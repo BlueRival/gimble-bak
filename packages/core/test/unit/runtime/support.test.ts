@@ -1,0 +1,71 @@
+import { expect, test } from 'vitest';
+import { FieldDefinition } from '../../../src/model/fields.js';
+import { capabilitiesOf, type Methods } from '../../../src/runtime/support.js';
+import { features, field } from '../../samples/features.js';
+
+const run = () => undefined;
+const every: Methods = {
+  list: run,
+  get: run,
+  create: run,
+  update: run,
+  delete: run,
+  search: run,
+  listDeleted: run,
+  convert: run,
+};
+const definition = (key: string, unifiedField: string, readOnly: boolean) =>
+  FieldDefinition.parse({
+    objectType: 'deal',
+    key,
+    label: key,
+    type: 'text',
+    custom: false,
+    unifiedField,
+    required: false,
+    readOnly,
+  });
+
+test('every method the connector has is an operation', () => {
+  expect(capabilitiesOf(every, features(), []).operations).toEqual([
+    'list',
+    'get',
+    'create',
+    'update',
+    'delete',
+    'search',
+    'list_deleted',
+    'convert',
+  ]);
+  expect(capabilitiesOf({ get: run }, features(), []).operations).toEqual(['get']);
+  expect(capabilitiesOf(undefined, features(), []).operations).toEqual([]);
+});
+
+test('a write is an operation only when some field can be written that way', () => {
+  const only = (writable: 'create_only' | 'update_only' | 'never') =>
+    capabilitiesOf({ create: run, update: run }, features({ fields: { name: field({ writable }) } }), []).operations;
+  expect(only('create_only')).toEqual(['create']);
+  expect(only('update_only')).toEqual(['update']);
+  expect(only('never')).toEqual([]);
+});
+
+test('delete and search need their feature', () => {
+  const { deletion: _deletion, ...kept } = features({ searchFields: [] });
+  expect(capabilitiesOf({ delete: run, search: run }, kept, []).operations).toEqual([]);
+});
+
+test('a unified field the tenant made read-only cannot be written, cleared or required', () => {
+  const made = capabilitiesOf(every, features(), [definition('deal_name', 'name', true)]);
+  expect(made.fields['name']).toEqual({ readable: true, writable: 'never', requiredOnCreate: false, clearable: false });
+  expect(made.fields['ownerId']).toEqual(field());
+});
+
+test('writes end when the tenant made every field read-only', () => {
+  const definitions = [definition('deal_name', 'name', true), definition('owner', 'ownerId', true)];
+  expect(capabilitiesOf({ get: run, create: run, update: run }, features(), definitions).operations).toEqual(['get']);
+});
+
+test('a unified field made of several fields can be written while one of them can', () => {
+  const definitions = [definition('first', 'name', true), definition('second', 'name', false)];
+  expect(capabilitiesOf(every, features(), definitions).fields).toEqual(features().fields);
+});

@@ -21,6 +21,7 @@ export type { Result } from './model/result.js';
 export { InputField, SetupStep } from './model/setup.js';
 export {
   Address,
+  DeleteOptions,
   EmailAddress,
   EmailAddresses,
   PhoneNumber,

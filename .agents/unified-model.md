@@ -126,6 +126,7 @@ owners report those in `customFields` in version 1, and `ownerId` is absent.
 ### 3.3 Updates and clearing
 
 ```ts
+export const DeleteOptions = z.object({ expectedVersion: z.string().min(1).optional() }).readonly();
 export const UpdateOptions = z.object({
   expectedVersion: z.string().min(1).optional(),
   clear: z.array(z.string().min(1)).readonly().optional(),   // names of standard optional fields to clear
@@ -133,6 +134,7 @@ export const UpdateOptions = z.object({
 // update(id, changes, options): changes is the create schema made partial. Absent means unchanged.
 // A list (emails, phones, addresses, contactIds, attendees), when given, replaces the whole list.
 // A name in `clear` that is also in `changes`, or that is not an optional field of that object, is validation_failed.
+// An update with no changes and nothing to clear is validation_failed.
 ```
 
 ## 4. People and organizations

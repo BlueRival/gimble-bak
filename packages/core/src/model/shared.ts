@@ -66,10 +66,17 @@ export type Address = z.infer<typeof Address>;
 export const RecordRef = z.strictObject({ objectType: ObjectType, id: RemoteId }).readonly();
 export type RecordRef = z.infer<typeof RecordRef>;
 
+const versionCheck = {
+  /** The `version` of the record as last read. The write is refused when the record changed since. */
+  expectedVersion: z.string().min(1).exactOptional(),
+};
+
+export const DeleteOptions = z.strictObject(versionCheck).readonly();
+export type DeleteOptions = z.infer<typeof DeleteOptions>;
+
 export const UpdateOptions = z
   .strictObject({
-    /** The `version` of the record as last read. The update is refused when the record changed since. */
-    expectedVersion: z.string().min(1).exactOptional(),
+    ...versionCheck,
     /** The names of optional fields to empty. */
     clear: z.array(z.string().min(1)).readonly().exactOptional(),
   })

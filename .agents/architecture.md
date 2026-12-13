@@ -195,6 +195,7 @@ When something fails:
   connects again with the new value.
 - The vendor refuses an API key: the same, at once. An API key is never refreshed.
 - A transient failure returns a retryable error.
+- The connector's `refresh` throws: the call returns `internal`, and the saved value stays as it is.
 - `update` throws after the vendor issued a new token: the call returns `unavailable`, retryable. The `Crm` keeps the
   new credentials, and the next call saves them through step 3 before it sends anything. If the process ends before
   that, the user has to sign in again.
@@ -271,7 +272,7 @@ interface ObjectApi<R, C, U> {
   get(id: string, options?: Pick<In<typeof ListQuery>, 'fields'>): Promise<Result<R>>;
   create(input: C): Promise<Result<R>>;
   update(id: string, changes: U, options?: In<typeof UpdateOptions>): Promise<Result<R>>;
-  delete(id: string, options?: In<typeof UpdateOptions>): Promise<Result<void>>;
+  delete(id: string, options?: In<typeof DeleteOptions>): Promise<Result<void>>;
   search(query: In<typeof SearchQuery>): Promise<Result<Page<R>>>;
   listDeleted(query: { since: string; cursor?: string }): Promise<Result<Page<DeletedRecord>>>;
 }
@@ -404,7 +405,8 @@ from the testkit and never wait in real time.
 - Each object's capability says whether modified-since is `reliable`, `best_effort` (vendor documents cases that do
   not update the timestamp), or `none`.
 - `listDeleted({ since })` returns `{ id, deletedAt? }` records where the vendor exposes deletions. Where it does not,
-  the capability is absent and hosts reconcile with a full list.
+  the capability is absent and hosts reconcile with a full list. A `since` further back than `deletedWindowDays` returns
+  `unsupported` with `since` in the issues, never a part of what was asked for.
 - Merges are deletions too: when a vendor merges two records, the losing id is reported by `listDeleted` with
   `mergedInto` set where the vendor exposes it.
 
@@ -458,7 +460,9 @@ an extension.
   read-only field, a value of the wrong type, or an enum option that does not exist returns `validation_failed` with
   the field key in the path.
 - `list` and `get` accept `fields?: readonly string[]` to request only some custom fields, for vendors where asking
-  for every field is slow or limited. Without it, every field is returned.
+  for every field is slow or limited. Without it, every field is returned. Core drops the custom fields a connector
+  returns that were not asked for, so the result is the same for every connector. A key that no definition has returns
+  `validation_failed`.
 
 ## 7. Errors
 

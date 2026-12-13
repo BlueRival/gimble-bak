@@ -102,9 +102,9 @@ export type ObjectFeatures = { readonly [K in ObjectType]?: Omit<ObjectCapabilit
 
 Operations are not listed in the features. They are derived from which handler methods exist (section 4), so the two
 can never disagree. `capabilities()` is built from the connection's version: its features, narrowed for the connection,
-plus the derived operations, less any unified field the tenant's field definitions mark read-only. Core refuses what is
-not listed with `unsupported`, so a handler is never called for it. The vendor limits and oddities that capabilities
-cannot express go in the connector's README, for operators.
+plus the derived operations, less any unified field the tenant's field definitions mark read-only (all of them, when it
+is made of several). Core refuses what is not listed with `unsupported`, so a handler is never called for it. The vendor
+limits and oddities that capabilities cannot express go in the connector's README, for operators.
 
 ## 3. Setup and auth
 
@@ -176,7 +176,7 @@ export interface ObjectHandler<R, C, U> {
   get?(ctx: CallContext, id: RemoteId, options: ReadOptions): Promise<Outcome<R>>;
   create?(ctx: CallContext, input: C): Promise<Outcome<R>>;
   update?(ctx: CallContext, id: RemoteId, changes: U, options: UpdateOptions): Promise<Outcome<R>>;
-  delete?(ctx: CallContext, id: RemoteId, options: UpdateOptions): Promise<Outcome<void>>;
+  delete?(ctx: CallContext, id: RemoteId, options: DeleteOptions): Promise<Outcome<void>>;
   search?(ctx: CallContext, query: SearchQuery): Promise<Outcome<Page<R>>>;
   listDeleted?(ctx: CallContext, query: { since: Instant; cursor?: string }): Promise<Outcome<Page<DeletedRecord>>>;
 }

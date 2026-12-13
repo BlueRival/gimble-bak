@@ -18,7 +18,7 @@ import type {
 import type { Lead, LeadConvert, LeadConvertResult, LeadCreate, LeadUpdate } from '../model/people.js';
 import { ConnectorId, CurrencyCode, type Instant, type RemoteId } from '../model/primitives.js';
 import type { InputField } from '../model/setup.js';
-import type { UpdateOptions } from '../model/shared.js';
+import type { DeleteOptions, UpdateOptions } from '../model/shared.js';
 import type { HttpClient } from './http.js';
 import type { JsonObject } from './json.js';
 import type { CreateOf, RecordOf, UpdateOf } from './objects.js';
@@ -151,7 +151,7 @@ export interface ObjectHandler<R, C, U> {
   get?(ctx: CallContext, id: RemoteId, options: ReadOptions): Promise<Outcome<R>>;
   create?(ctx: CallContext, input: C): Promise<Outcome<R>>;
   update?(ctx: CallContext, id: RemoteId, changes: U, options: UpdateOptions): Promise<Outcome<R>>;
-  delete?(ctx: CallContext, id: RemoteId, options: UpdateOptions): Promise<Outcome<void>>;
+  delete?(ctx: CallContext, id: RemoteId, options: DeleteOptions): Promise<Outcome<void>>;
   search?(ctx: CallContext, query: SearchQuery): Promise<Outcome<Page<R>>>;
   listDeleted?(ctx: CallContext, query: DeletedQuery): Promise<Outcome<Page<DeletedRecord>>>;
 }

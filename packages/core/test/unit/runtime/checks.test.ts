@@ -1,0 +1,143 @@
+import { describe, expect, test } from 'vitest';
+import { Company } from '../../../src/model/people.js';
+import {
+  checkConvert,
+  checkCreate,
+  checkDelete,
+  checkDeleted,
+  checkList,
+  checkOperation,
+  checkSearch,
+  checkUpdate,
+  optionalNames,
+} from '../../../src/runtime/checks.js';
+import { features, field } from '../../samples/features.js';
+
+const refused = (code: 'unsupported' | 'validation_failed', ...paths: string[]) => ({
+  ok: false,
+  error: { code, issues: paths.map((path) => ({ path })) },
+});
+
+describe('queries', () => {
+  test('an operation that is not listed is unsupported, and so is an object that is absent', () => {
+    const { operations } = { operations: ['list', 'get'] as const };
+    expect(checkOperation({ ...features(), operations }, 'get')).toBeUndefined();
+    expect(checkOperation({ ...features(), operations }, 'create')).toMatchObject({ error: { code: 'unsupported' } });
+    expect(checkOperation(undefined, 'list')).toMatchObject({ error: { code: 'unsupported' } });
+  });
+
+  test('a list since a time needs a connection that can do that', () => {
+    const modifiedSince = '2026-01-01T00:00:00Z';
+    expect(checkList(features(), { modifiedSince })).toBeUndefined();
+    const none = features({ modifiedSince: 'none' });
+    expect(checkList(none, {})).toBeUndefined();
+    expect(checkList(none, { modifiedSince })).toMatchObject(refused('unsupported', 'modifiedSince'));
+  });
+
+  test('a search needs a listed field, and a value with something to look for', () => {
+    const searchable = features({ searchFields: ['name', 'phone', 'domain', 'email'] });
+    expect(checkSearch(features(), { field: 'email', value: 'a@b.c' })).toMatchObject(refused('unsupported', 'field'));
+    expect(checkSearch(searchable, { field: 'phone', value: '+1 555' })).toBeUndefined();
+    for (const query of [
+      { field: 'phone', value: 'none' },
+      { field: 'name', value: '  ' },
+      { field: 'domain', value: 'https://www.' },
+      { field: 'email', value: ' ' },
+    ] as const) {
+      expect(checkSearch(searchable, query)).toMatchObject(refused('validation_failed', 'value'));
+    }
+  });
+
+  test('deleted records are listed only as far back as the connection keeps them', () => {
+    const now = Date.parse('2026-01-31T00:00:00Z');
+    const short = features({ deletedWindowDays: 30 });
+    expect(checkDeleted(short, '2026-01-01T00:00:00Z', now)).toBeUndefined();
+    expect(checkDeleted(short, '2025-12-31T23:59:59Z', now)).toMatchObject(refused('unsupported', 'since'));
+    expect(checkDeleted(features(), '2001-01-01T00:00:00Z', now)).toBeUndefined();
+  });
+
+  test('an expected version needs a connection that compares versions', () => {
+    const options = { expectedVersion: '7' };
+    const loose = features({ optimisticConcurrency: false });
+    expect(checkDelete(features(), options)).toBeUndefined();
+    expect(checkDelete(loose, {})).toBeUndefined();
+    expect(checkDelete(loose, options)).toMatchObject(refused('unsupported', 'expectedVersion'));
+  });
+});
+
+describe('create', () => {
+  const all = features();
+  const create = (on: typeof all, input: object) => checkCreate(on, input);
+
+  test('every field that cannot be written is named, whether it is listed or not', () => {
+    const fixed = features({ fields: { name: field(), ownerId: field({ writable: 'update_only' }) } });
+    expect(create(fixed, { name: 'A', ownerId: '1', domain: 'a.example', customFields: {} })).toMatchObject(
+      refused('unsupported', 'ownerId', 'domain'),
+    );
+  });
+
+  test('a required field that is missing is invalid', () => {
+    expect(create(all, { name: 'A' })).toBeUndefined();
+    expect(create(all, { ownerId: '1' })).toMatchObject(refused('validation_failed', 'name'));
+  });
+
+  test('links beyond the most of their type are invalid, and other types are not counted', () => {
+    const linked = features({ fields: { links: field() }, maxLinks: { deal: 1, company: 0 } });
+    const link = (objectType: 'deal' | 'company' | 'contact') => ({ objectType, id: '1' });
+    expect(checkCreate(linked, { links: [link('contact'), link('deal'), link('contact')] })).toBeUndefined();
+    const many = { links: [link('deal'), link('contact'), link('deal'), link('company')] };
+    expect(checkCreate(linked, many)).toMatchObject(refused('validation_failed', 'links.2', 'links.3'));
+    expect(checkUpdate(linked, { changes: many, options: {}, optional: new Set() })).toMatchObject(
+      refused('validation_failed', 'links.2', 'links.3'),
+    );
+  });
+});
+
+describe('update', () => {
+  const optional = optionalNames(Company);
+  const all = features({
+    fields: {
+      name: field({ clearable: false }),
+      ownerId: field(),
+      domain: field({ clearable: false }),
+      website: field({ writable: 'create_only' }),
+    },
+  });
+  const check = (changes: object, options: object = {}) => checkUpdate(all, { changes, options, optional });
+
+  test('something has to change', () => {
+    expect(check({})).toMatchObject({ error: { code: 'validation_failed' } });
+    expect(check({ customFields: {} })).toMatchObject({ error: { code: 'validation_failed' } });
+    expect(check({}, { clear: [] })).toMatchObject({ error: { code: 'validation_failed' } });
+    expect(check({ name: 'B' })).toBeUndefined();
+    expect(check({ customFields: { region: {} } })).toBeUndefined();
+    expect(check({}, { clear: ['ownerId'] })).toBeUndefined();
+  });
+
+  test('only optional fields can be cleared, and not while they are also written', () => {
+    expect(check({ ownerId: '1' }, { clear: ['name', 'emails', 'nonsense', 'ownerId'] })).toMatchObject(
+      refused('validation_failed', 'name', 'emails', 'nonsense', 'ownerId'),
+    );
+  });
+
+  test('a field the connection cannot empty or write is unsupported, which is said before what is invalid', () => {
+    expect(check({ website: 'a.example' }, { clear: ['domain', 'industry', 'name'] })).toMatchObject(
+      refused('unsupported', 'website', 'domain', 'industry'),
+    );
+    const changes: object = { name: 'B' };
+    const loose = { ...all, optimisticConcurrency: false };
+    expect(checkUpdate(loose, { changes, options: { expectedVersion: '7' }, optional })).toMatchObject(
+      refused('unsupported', 'expectedVersion'),
+    );
+    expect(check({}, { clear: ['website'] })).toMatchObject(refused('unsupported', 'website'));
+  });
+});
+
+test('a conversion needs a close date for its deal when the connection says so', () => {
+  const strict = features({ convertRequires: ['deal.closeDate'] });
+  const input = { contact: { mode: 'create' }, company: { mode: 'none' } } as const;
+  const deal = { name: 'D' };
+  expect(checkConvert(strict, input)).toBeUndefined();
+  expect(checkConvert(features(), { ...input, deal })).toBeUndefined();
+  expect(checkConvert(strict, { ...input, deal })).toMatchObject(refused('validation_failed', 'deal.closeDate'));
+});

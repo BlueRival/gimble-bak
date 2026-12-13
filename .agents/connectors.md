@@ -1,0 +1,436 @@
+# Connector decisions
+
+Per-vendor decisions made for version 1. The research behind them, with source URLs, is in `vendors/`. Every fact
+below must be confirmed against the vendor's official docs before it is coded (AGENTS.md, "Read the vendor's
+manual"). Items under "Unsettled" are settled by sandbox calls during that connector's milestone; until settled, the
+feature that depends on one is reported as not done.
+
+Default limits below are starting values in each manifest. The operator overrides per connection.
+
+Words used below: `apiBase` is the address the connector's own code builds its requests on; it is private to the
+connector. A "README note" is text for operators in the connector's README, never a run-time value. "Pinned in one
+constant" means one constant per connector version (architecture section 3.7). Each connector starts with one version.
+
+Rules that hold for every connector:
+
+- Activity objects that a vendor stores in one table with a type field (a task row that is a call) are split by that
+  field into the unified types. A row whose type matches no unified type is not returned by any list.
+- Search that the vendor serves from a search index, not from the record store, is declared `eventual`. When one
+  object's search fields are served by both kinds, the object declares `eventual`.
+- An owner that is a queue, team or group is not a `User`: `ownerId` is absent and the owner goes into
+  `customFields` (unified model section 3).
+- Every object that supports `delete` declares `deletion` (`recoverable` or `permanent`), and every object declares its
+  per-field capabilities. Both are written from the vendor's reference during that connector's milestone.
+- A deleted-records window shorter than the caller's `since` returns `validation_failed` naming the window. It never
+  returns a partial list as if it were complete.
+
+## 1. Salesforce (`salesforce`)
+
+- Notes: `vendors/salesforce.md`.
+- API: REST API, version pinned in one constant (`v67.0` at the time of writing); changing it is a reviewed change.
+  Lead conversion is the one call outside REST (see Objects).
+- Auth: OAuth 2.0 authorization code with PKCE (S256) through an external client app; connected apps can no longer
+  be created. `tenancy: one_per_grant`. The org id is `tenant.tenantId`. The org's My Domain URL from the token
+  response is stored in `credentials.attributes.instanceUrl`, and every call goes to it. `apiBase` is
+  `<instanceUrl>/services/data/<version>`. Revoke endpoint exists. `refreshTokenRotation: 'unknown'` until settled.
+- Environments: a factory option `loginHost`, default `login.salesforce.com`; sandboxes use the sandbox login host
+  (unsettled, below).
+- allowedHosts: `login.salesforce.com`, the sandbox login host once settled, `*.my.salesforce.com`.
+- Objects:
+  - user: `User`, read only.
+  - company: `Account`. Person accounts (an account that is also a person) are returned as companies, with the
+    person fields in `customFields`; they are not returned as contacts in version 1.
+  - contact: `Contact`. `companyId` from `AccountId`, the primary account only.
+  - lead: `Lead`. Queue owners per the shared rule.
+  - deal: `Opportunity`. `contactIds` from `OpportunityContactRole`. `outcome` from the stage's `IsClosed` and
+    `IsWon`. `amount` is read only when the opportunity has line items (the vendor ignores writes to it then):
+    a write returns `validation_failed`.
+  - pipeline: one pipeline per sales process. Until reading sales processes is settled, one pipeline named
+    "Opportunity stages" with every active `OpportunityStage`, and a README note saying so.
+  - task: `Task` rows whose subtype is not a call. call: `Task` rows whose subtype is a call. meeting: `Event`.
+    note: `Note`; the newer `ContentNote` is unsettled. email: `EmailMessage`.
+  - Lead conversion: the vendor documents it as the SOAP `convertLead` call. The connector sends it as a `text`
+    body with the SOAP envelope, on the same host and token. `convert` stays undeclared until a sandbox call proves it.
+- Sync: SOQL filtered on `SystemModstamp` (`modifiedSince: reliable`). Lists page with `nextRecordsUrl`, 2,000 rows
+  at most per page.
+- Deletes: the deleted endpoint per object, 15 days back at most (`deletedWindowDays: 15`; shorter when the recycle
+  bin is emptied: a README note says so). `mergedInto` from `MasterRecordId`, read through `queryAll` for the deleted ids.
+- Search: email by SOQL equality (`immediate`); phone by SOSL in phone fields, then filtered exactly by core's
+  normalizer (`eventual`, so contact and lead declare `eventual`); company domain by SOQL on `Website` filtered by the
+  domain normalizer; names by SOQL equality.
+- Concurrency: `optimisticConcurrency: false` until `If-Match` on record updates is settled.
+- Custom fields: describe per object. The key is the field's API name (custom names end in `__c`). Picklist values
+  come from describe and become `FieldOption`s.
+- Money: `currency` fields with `CurrencyIsoCode` when the org has multi-currency; otherwise the org's currency from
+  `TenantSettings.defaultCurrency`.
+- Limits: `daily_quota` per tenant from the edition (15,000 for Developer Edition; production orgs vary by licenses, so
+  the host sets it); `concurrency` per tenant 25 (5 on Developer Edition), which the vendor counts only for requests
+  over 20 seconds, so it is a safe upper bound. Quota readings from the limit info response header. `crm.limits()`
+  may also read the limits resource.
+- Errors: a JSON array of `{ errorCode, message, fields }`. `REQUEST_LIMIT_EXCEEDED` (403) is `quota_exhausted`.
+  `API_DISABLED_FOR_ORG` is `plan_restricted`.
+- Unsettled: sandbox login host and sandbox My Domain pattern; refresh token lifetime, rotation and admin policies;
+  access token lifetime; PKCE required or optional; whether one token can reach more than one org; the id URL
+  contents; validation, duplicate and permission error codes (`DUPLICATES_DETECTED` expected); duplicate rule header
+  default; `If-Match` on record PATCH; Retry-After on limit errors; the limit info header format; `convertLead` over
+  SOAP with an OAuth token; sales processes per record type; `Note` versus `ContentNote`; sObject Collections size;
+  how person accounts appear on `Contact` queries.
+
+## 2. HubSpot (`hubspot`)
+
+- Notes: `vendors/hubspot.md`.
+- API: the date-versioned paths (`/crm/objects/2026-09/...`, `/crm/properties/2026-09/...`,
+  `/crm/pipelines/2026-09/...`), version pinned in one constant. The older `v3` and `v4` paths are not used.
+- Auth: two grant kinds.
+  - `authorization_code` for an app many accounts install. Authorize at `app.hubspot.com`, tokens at
+    `api.hubspot.com/oauth/2026-09/token` (form body). Access tokens last 30 minutes. The vendor says a `401` is not a
+    reliable sign of expiry, so core's refresh before expiry is the main path and the `401` retry is the fallback.
+    `pkce: false` (not documented). `refreshTokenRotation: 'unknown'`: store whatever refresh token comes back.
+    Revoke endpoint exists.
+  - `api_key` for a private app's static token or a service key: the host connecting its own account.
+    `verifyApiKey` calls the account details endpoint.
+- Tenancy: `one_per_grant`. `tenant.tenantId` is `hub_id` from the token response (`portalId` from account details
+  for an API key). `TenantSettings` from account details: `companyCurrency`, `additionalCurrencies` (multi-currency
+  when non-empty), `timeZone`.
+- allowedHosts: `api.hubapi.com`, `api.hubspot.com`. `apiBase` is `https://api.hubapi.com`.
+- Objects:
+  - user: owners (`/crm/owners/2026-09`), read only. `User.id` is the owner id, because records reference owners by
+    owner id (`hubspot_owner_id`), not by user id. Deactivated owners come from `archived=true`.
+  - company: `companies`. contact: `contacts`; `companyId` is the primary company association.
+  - lead: `leads`, a separate object. Create needs an association to a contact: `LeadCreate` without one returns
+    `validation_failed` from the connector. `convert` is not declared (no documented conversion).
+  - deal: `deals`. `contactIds` and `companyId` from associations (primary company association for `companyId`).
+  - pipeline: the Pipelines API for deals. Stage probability from `metadata.probability`; how won and lost are read is
+    unsettled (below), and `outcome` depends on it.
+  - task, call, meeting, note, email: the five engagement objects, one to one. Links to records are associations
+    created with the record (the documented default association type ids per pair).
+  - Requests ask for every property key of the object from the field cache, because the vendor returns only a default
+    set otherwise.
+- Sync: no modified-since list parameter. `list` with `modifiedSince` uses search filtered on the last-modified
+  property, sorted ascending. Search returns at most 10,000 results per query, so the connector's cursor keeps the last
+  timestamp and id and starts a new query from that timestamp when the 10,000 mark is reached. Search lags behind
+  writes, so `modifiedSince: best_effort`, with a README note that a host should overlap its windows by a few
+  minutes. `list` without it uses the plain list endpoint, 100 per page.
+- Deletes: `archived=true` lists, filtered by `archivedAt` at or after `since` (`best_effort`; how long archived
+  records stay listed is unsettled). `mergedInto` is unsettled.
+- Search: exact filters (`EQ`) on email (contacts also match additional emails), company `domain`, names. Phone search
+  uses the vendor's searchable phone property, which drops the country code, then core's exact filter.
+  `searchConsistency: eventual` everywhere.
+- Concurrency: `optimisticConcurrency: false`. Clearing a field sends an empty string.
+- Custom fields: Properties API. The key is the property's internal name. Enum values are written by internal value;
+  multi-select values are joined with semicolons. Numbers travel as strings, which map straight to `Decimal`.
+- Limits (factory option `distribution: 'marketplace' | 'private'`, default `marketplace`):
+  - marketplace: `rate` 110 per 10 seconds per tenant.
+  - private: `rate` 100 per 10 seconds per app (Free and Starter; hosts on higher tiers override), `daily_quota`
+    250,000 per tenant.
+  - always: `rate` 5 per second per tenant for the `<object>.search` operations only.
+  - Quota readings from the remaining-requests headers; search responses carry none.
+- Errors: `{ status, message, category, errors[] }`. `429` with `policyName` `DAILY` is `quota_exhausted`, otherwise
+  `rate_limited`. `423 Locked` retries after 2 seconds. `477` (account moving data centers) is `unavailable` with its
+  `Retry-After`. `403` with missing scopes is `permission_denied`.
+- Unsettled: refresh token lifetime and rotation; PKCE; the won and lost markers of deal stages; deal currency
+  property; how long archived records are listed; how merged ids are reported for `mergedInto`; the error for a
+  duplicate email on create; the search delay in practice; the activity object scopes; the URL length limit when
+  every property is requested (fall back to batch read if it is too short); the private app tier limits by plan.
+
+## 3. Pipedrive (`pipedrive`)
+
+- Notes: `vendors/pipedrive.md`.
+- API: version 2 (`/api/v2/...`) for deals, persons, organizations, activities, pipelines, stages, the field
+  endpoints, search and lead conversion. Version 1 (`/api/v1/...`) only where version 2 has no endpoint: leads, notes,
+  users, activity types. The vendor ended support for the version 1 endpoints that version 2 replaces on 2026-08-01,
+  so the connector never calls those.
+- Auth: two grant kinds.
+  - `authorization_code`: authorize at `oauth.pipedrive.com`, tokens at `oauth.pipedrive.com/oauth/token` with
+    the client id and secret as HTTP basic auth and a form body. Access tokens last 60 minutes. The refresh token
+    keeps its value and expires after 60 days without use, so `refreshTokenRotation: 'none'`; a grant unused for 60
+    days needs the install flow again (`reauthorization_required`). `pkce: false` (not documented). No revoke
+    endpoint is documented: `revoke` is not declared.
+  - `api_key`: a user's personal API token in the `x-api-token` header. One per user; making a new one breaks the
+    old. `verifyApiKey` calls the current-user endpoint.
+- Tenancy: `one_per_grant`, one company account per grant. `tenant.tenantId` is the numeric company id from the
+  current-user endpoint. The token response's `api_domain` (the company's own host) is stored in
+  `credentials.attributes.apiDomain` and is `apiBase`. For an API key `apiBase` is `https://api.pipedrive.com`.
+  `TenantSettings` come from the current user (`default_currency`, `timezone_name`); company-level values are
+  unsettled.
+- allowedHosts: `oauth.pipedrive.com`, `api.pipedrive.com`, `*.pipedrive.com`.
+- Objects:
+  - user: `users` (v1), read only.
+  - company: `organizations`. contact: `persons`; `companyId` from `org_id` (one organization per person).
+  - lead: `leads` (v1, UUID ids). A vendor lead holds a title and links to a person and an organization, not its own
+    name and contact details. Read: `name` from the title; `emails`, `phones` and names from the linked person;
+    `companyName` from the linked organization (fetched in one batch per page with the `ids` filter). Create: the
+    connector creates the person (and the organization when `companyName` is set), then the lead; if a later call
+    fails, the error carries `partial` with the ids already created, as for `convert`. `converted` and
+    `convertedDealId` from the lead's `deal_id`.
+  - lead convert: declared. The vendor converts asynchronously: the connector starts the job, then polls its status
+    with the backoff of the retry policy until `completed`, `failed` or `rejected`, or until the call's deadline
+    (`timeout`). The vendor always makes a deal and keeps the lead's person and organization, so `deal` absent, or a
+    `contact` or `company` other than the lead's own (`create` returns the linked ones), is `validation_failed`
+    before any call.
+  - deal: `deals`. `amount` from `value` and `currency`. `contactIds` is `[person_id]`; deal participants are not
+    read in version 1. `outcome` from the deal `status` (`open`, `won`, `lost`).
+  - pipeline: `pipelines` with their `stages`, `probability` from `deal_probability`. Won and lost are deal statuses,
+    not stages, so each pipeline lists two more stages after its own: `won:<pipelineId>` and `lost:<pipelineId>`,
+    outcomes `won` and `lost`. An update to one of them sets the deal status and keeps the deal's real stage; a read
+    always reports the real stage, with `outcome` from the status.
+  - task, call, meeting: `activities`, split by the activity type key: `call` is call, `meeting` is meeting, every
+    other type (task, deadline, email, lunch, custom types) is task. note: `notes` (v1). email: not declared (the
+    mailbox API is unsettled).
+- Sync: version 2 lists take `updated_since`, sorted by update time ascending, cursor pages of up to 500
+  (`modifiedSince: reliable`; the filter has whole seconds, so the cursor carries the last timestamp and id).
+  Leads (v1) filter on their update time too. Notes have no documented filter: `modifiedSince: none`.
+- Deletes: deleted records are kept 30 days. Only deals can be listed deleted (`status=deleted`), so only deal
+  declares `listDeleted`; the others learn of deletes from webhooks (M11). `mergedInto` is not available from lists
+  (webhooks carry it).
+- Search: the vendor search endpoints with `exact_match`: persons by email, phone and name; organizations by name;
+  leads by title. Phone matches are then filtered by core's normalizer. Company domain search is not declared (the
+  website field is not searchable). Search is index-served: `searchConsistency: eventual`.
+- Concurrency: `optimisticConcurrency: false`. Clearing a field sends `null`.
+- Custom fields: the version 2 field endpoints. The key is the vendor's 40-character field hash; leads use the deal
+  fields. Values are in the record's `custom_fields` object. Type mapping: `varchar`, `varchar_auto` text; `text`
+  textarea; `double` number; `monetary` money; `enum` enum and `set` multi_enum, with option ids as keys; `date` date;
+  `phone` phone; `user` user; `org` reference to company; `people` reference to contact; `time`, `timerange`,
+  `daterange`, `address` unknown.
+- Limits: the daily budget is counted in cost units per call, which the limiter does not count, so there is no
+  `daily_quota` rule; the budget shows up as `quota_exhausted` errors. Burst rules per grant, the lowest plan's values
+  by default (hosts on higher plans override): `rate` 80 per 2 seconds for OAuth, 20 per 2 seconds for an API key;
+  always `rate` 10 per 2 seconds for the `<object>.search` operations. Quota readings from the rate limit headers.
+- Errors: `{ success: false, error, error_info }`. `402` (account not paid) and `415` (feature not enabled) are
+  `plan_restricted`. `410` is `not_found`. `429` is `rate_limited`, or `quota_exhausted` when the window header still
+  shows requests left. A `403` with an HTML body after repeated `429`s is `rate_limited`. A `403` for an entity limit
+  is `rejected`.
+- Unsettled: how a daily budget `429` differs from a burst `429`; Retry-After; PKCE; the fields of the current-user
+  endpoint (company id, currency, time zone); duplicate detection and its error; the error for a write to a
+  contact-sync-only person field; the scope for lead conversion; whether `null` clears every field type; listing
+  deleted persons, organizations and activities; the mailbox API for email; deal participants.
+
+## 4. Zoho CRM (`zoho-crm`)
+
+- Notes: `vendors/zoho-crm.md`.
+- API: REST API version 8, pinned in one constant. `apiBase` is `<api_domain>/crm/v8`.
+- Auth: `authorization_code` only, as a server-based client, with `access_type=offline` so a refresh token comes
+  back. Zoho has no static API key; a self-client refresh token made by the host for its own account is stored as an
+  ordinary OAuth grant. Data centers: the redirect carries `accounts-server`, and `exchange` sends the code to that
+  accounts server (any other host fails with `invalid_client`). The token response's `api_domain` is stored in
+  `credentials.attributes.apiDomain` and the accounts server in `credentials.attributes.accountsServer`, which
+  `refresh` and `revoke` use. Access tokens last 60 minutes. Refresh tokens do not expire, but a user keeps at most
+  20 and the 21st invalidates the oldest (a README note says so). The vendor allows 10 refreshes per 10 minutes per
+  refresh token, which core's refresh lease keeps far below. `pkce: false` (not documented).
+  `refreshTokenRotation: 'unknown'`. Revoke endpoint exists.
+- Tenancy: `one_per_grant`: tokens belong to one organization in one environment (production, sandbox, developer;
+  the consent screen asks which organization). `tenant.tenantId` is the organization id from the organization
+  endpoint (unsettled). `TenantSettings` from the same endpoint.
+- allowedHosts: one table in one constant, per data center: the accounts server (`accounts.zoho.com`,
+  `accounts.zoho.eu`, `accounts.zoho.in`, `accounts.zoho.com.au`, `accounts.zoho.jp`, `accounts.zoho.com.cn`,
+  `accounts.zoho.sa`, `accounts.zohocloud.ca`) and its API hosts (`www.`, `sandbox.` and `developer.` in front of the
+  data center's `zohoapis` domain). An `accounts-server` or `api_domain` outside the table fails the grant with
+  `response_invalid`. The API domains of the data centers the docs do not show are unsettled.
+- Objects:
+  - user: `users`, read only; inactive users from the deactivated list.
+  - company: `Accounts`. contact: `Contacts`; `companyId` from the `Account_Name` lookup.
+  - lead: `Leads`. `converted` from `Converted__s`; ids of the converted records from the convert fields.
+  - lead convert: declared, one call. `existing` contact and company map to the vendor's `Contacts` and `Accounts`
+    ids; `create` lets the vendor create them. `company: none` is `unsupported` (unsettled whether the vendor allows
+    it). The vendor needs a close date on the deal, so a `deal` without `closeDate` is `validation_failed`.
+  - deal: `Deals`. `contactIds` is `[Contact_Name]`; the contact roles list is not read in version 1. `outcome` from
+    the stage's forecast type (`Open`, `Closed Won`, `Closed Lost`).
+  - pipeline: the pipelines API, read for each deal layout. A tenant without pipelines gets one pipeline from the
+    `Stage` picklist. Stage probability is unsettled.
+  - task: `Tasks`. call: `Calls`. meeting: `Events`. note: `Notes`. email: not declared.
+- Sync: `list` uses the query language (COQL), because the plain list endpoint returns at most 50 fields per call:
+  `Modified_Time` at or after `modifiedSince`, ordered by `Modified_Time` and `id`, 2,000 rows per call. A query can
+  reach 100,000 rows, so the cursor keeps the last timestamp and id and starts a new query from there
+  (`modifiedSince: reliable`). `get` uses the record endpoint.
+- Deletes: the deleted-records endpoint with `If-Modified-Since`; entries stay 60 days (recycle bin) or 120 days
+  (permanent). `mergedInto` is unsettled.
+- Search: the search endpoint's `email` and `phone` parameters, and `criteria` with `equals` for names and `Website`.
+  The vendor's `equals` matches like "contains", so core's exact filter always runs after it. Needs the vendor's
+  search scope as well. `searchConsistency: eventual` (inferred, not stated).
+- Concurrency: the vendor takes `If-Unmodified-Since` on update, but the error on a mismatch is not documented, so
+  `optimisticConcurrency: false` until a sandbox call proves it. Clearing a field sends `null`.
+- Writes: at most 100 records per call; a `207` means some records failed, each with its own code.
+- Custom fields: the field metadata endpoint. The key is the field's API name. Type mapping: `text` text;
+  `integer`, `bigint`, `decimal` number; `percent` percent; `currency` money; `boolean`; `date`; `datetime`;
+  `picklist` enum and `multiselectpicklist` multi_enum, with the actual value as the option key; `email`; `phone`;
+  `website` url; `lookup` reference; `ownerlookup` and `userlookup` user; every other type unknown.
+- Money: the organization's home currency unless the tenant has more than one currency (unsettled).
+- Limits: the daily budget is in credits per call over a rolling 24 hours, which the limiter does not count, so there
+  is no `daily_quota` rule; quota readings from the remaining-credits header, which the vendor sends only past half
+  the budget. `concurrency` per tenant 5 by default (the Free edition; hosts on paid editions override with 10 to
+  25), and `concurrency` 10 for every `<object>.list` operation and `lead.convert`, which the vendor counts
+  separately.
+- Errors: `{ code, details, message, status }`, per record. `INVALID_DATA`, `MANDATORY_NOT_FOUND`,
+  `REQUIRED_PARAM_MISSING` are `validation_failed`. `DUPLICATE_DATA` is `duplicate`. `ID_ALREADY_CONVERTED` is
+  `conflict`. `RECORD_LOCKED` and `NOT_APPROVED` are `rejected`. `NO_PERMISSION` and `OAUTH_SCOPE_MISMATCH`
+  are `permission_denied`. `429` is `rate_limited`, or `quota_exhausted` when it is the daily budget.
+- Unsettled: the organization endpoint and its fields; the API domains of the CA, SA, JP, IN and AU data centers;
+  refresh request parameters and rotation; PKCE; Retry-After; how a daily-budget `429` differs from a concurrency
+  `429`; COQL's rules (required WHERE clause, field types it cannot select, date format); the `If-Unmodified-Since`
+  error; multi-currency fields; stage probability; activity link fields (`What_Id`, `Who_Id`); converting without a
+  company; merged records; search page size.
+
+## 5. Dynamics 365 Sales (`dynamics-365`)
+
+- Notes: `vendors/dynamics-365.md`.
+- API: the Dataverse Web API (OData 4.0), version `v9.2` pinned in one constant. `apiBase` is
+  `https://<org>.api.<region>.dynamics.com/api/data/v9.2`. Every request sends `Accept: application/json`,
+  `OData-MaxVersion: 4.0` and `OData-Version: 4.0`.
+- Auth: `authorization_code` through Microsoft Entra ID (v2.0 endpoints at `login.microsoftonline.com`, authority
+  `organizations`), as a confidential client with a client secret. `pkce: true` (S256; Entra recommends it for every
+  client). Scopes: `<environment URL>/user_impersonation`, `offline_access`, `openid`. Access tokens last 60 to 90
+  minutes. Refresh tokens last 90 days and are replaced on every use (`refreshTokenRotation: 'every_refresh'`).
+  There is no revoke endpoint, so `revoke` is absent. Client credentials (an application user) come later with that
+  grant type (roadmap).
+- Environment: one access token reaches one environment, and the scope must name it before sign-in. It is a
+  setup input, `environmentUrl` (connector contract section 3). The connector
+  accepts only `https://<org>.crm<N>.dynamics.com` (with `<N>` empty or a number) and derives the API host from it.
+  Finding a user's environments through the Global Discovery Service comes later: the scope it needs and whether one
+  refresh token serves several environments are unsettled.
+- Tenancy: `one_per_grant`. `tenant.tenantId` is the organization id from `WhoAmI` (unsettled: `WhoAmI` was not read).
+  `credentials.attributes` holds `environmentUrl` and `apiUrl`.
+- allowedHosts: `login.microsoftonline.com` and `*.dynamics.com`. Sovereign clouds (US government, China, the
+  `microsoftdynamics.*` hosts) are not in version 1.
+- Objects:
+  - user: `systemusers`, read only. `isdisabled` sets `active`. Application users (`applicationid` set) are left out.
+  - company: `accounts`. contact: `contacts`; `companyId` from `parentcustomerid` when it points to an account, and
+    written with `parentcustomerid_account@odata.bind`.
+  - lead: `leads`. `converted` is true when `statecode` is Qualified; the deal id comes from
+    `qualifyingopportunityid`. Qualified and disqualified leads are read only at the vendor; an update to one is
+    `rejected`.
+  - lead convert: declared, the `QualifyLead` action (`CreateAccount`, `CreateContact`, `CreateOpportunity` from
+    `create` and `deal`; `OpportunityCustomerId` from an `existing` company; `OpportunityCurrencyId` from the deal's
+    currency or the organization's base currency). An `existing` contact is first set on the lead's
+    `parentcontactid`, then the action runs: two calls, with `partial` on failure. A `deal` with a name, stage or
+    close date is updated after the action: one more call, with `partial` on failure.
+  - deal: `opportunities`. `amount` is `estimatedvalue` in the record's currency; `closeDate` is
+    `estimatedclosedate`; `companyId` is `parentaccountid`; `contactIds` is `[parentcontactid]`. `outcome` from
+    `statecode` (Open, Won, Lost).
+  - pipeline: each active business process flow on opportunities is one pipeline, and its process stages are the
+    stages, in order. Each pipeline also gets the synthetic stages `won:<processId>` and `lost:<processId>`. An update
+    to a won stage calls `WinOpportunity`, to a lost stage `LoseOpportunity` with the default lost status
+    (Canceled), each with an `opportunityclose` record. Won and lost opportunities are read only at the vendor:
+    moving one back to an open stage is `unsupported` in version 1. Stages have no probability (`closeprobability`
+    belongs to the deal). How a stage move within a flow is written (the flow instance's active stage) is unsettled.
+  - task: `tasks`. call: `phonecalls`. meeting: `appointments`. email: `emails`, `list` and `get` only. note:
+    `annotations`, linked by `objectid`; attachment content is not read in version 1 (files come later).
+  - activity links: `regardingobjectid` fills the one link of the matching type. For calls and meetings, the contact
+    parties (`from`, `to`, `requiredattendees`) fill the contact links.
+- Sync: `list` filters `modifiedon` at or after `modifiedSince`, ordered by `modifiedon` and the primary key, with
+  `Prefer: odata.maxpagesize` (at most 5,000). Pages follow `@odata.nextLink` unchanged; the cursor holds it.
+  `modifiedSince: reliable` (inferred: a plain filter on a system column; the docs give no sync recipe).
+- Deletes: not declared in version 1. The vendor reports deletes only through change tracking, which works from a
+  delta token, not from a time, and only on tables where an admin turned it on. A token-based delete feed is a
+  contract change for later (roadmap). Merged accounts, contacts and leads are deactivated with `masterid` set, so
+  they arrive through `list` as updates; `masterid` goes into `customFields`.
+- Search: `$filter` equality on `emailaddress1`, `emailaddress2` and `emailaddress3`, `telephone1`, `name` or
+  `fullname`, and `websiteurl`. Phone and website then pass core's exact filter. `searchConsistency: immediate`
+  (inferred: the filter reads the record store).
+- Concurrency: `optimisticConcurrency: true`. `version` is the record's `@odata.etag`; `expectedVersion` is sent as
+  `If-Match`, and `412` with `ConcurrencyVersionMismatch` is `conflict`. Clearing a field sends `null`.
+- Duplicates: the vendor suppresses duplicate detection on API writes by default. The connector keeps that default,
+  so the vendor never returns `duplicate` unless a later option turns detection on.
+- Custom fields: `EntityDefinitions(LogicalName=...)/Attributes`, custom ones where `IsCustomAttribute` is true. The
+  key is the column's logical name (it carries the publisher prefix, for example `new_`). Type mapping: `String`
+  text (email, phone or url when its format says so; unsettled); `Memo` textarea; `Integer`, `BigInt`, `Decimal`,
+  `Double` number; `Money` money; `Boolean` boolean; `DateTime` date when its behavior is date only, otherwise
+  datetime; `Picklist` enum and `MultiSelectPicklist` multi_enum, with the option's integer value as the key;
+  `Lookup` and `Customer` reference; `Owner` user; every other type unknown. Lookups are written with the
+  navigation property named in the relationship metadata.
+- Money: every record carries `transactioncurrencyid`; the connector reads `isocurrencycode` from
+  `transactioncurrencies` and caches it per tenant. Writes with a currency set `transactioncurrencyid` from that
+  table; an unknown code is `validation_failed`.
+- Limits: the vendor counts per user and per web server, over a 5-minute sliding window: 6,000 requests, 20 minutes
+  of execution time, and 52 at once. Defaults: `rate` 6,000 per 300 seconds per grant and `concurrency` 50 per grant
+  (one grant is one user). Execution time is not counted; its `429` is handled like any other. The 24-hour
+  entitlement (40,000 requests per licensed user) is not enforced by the vendor today, so there is no `daily_quota`
+  rule; a note says so.
+- Errors: `{ error: { code, message } }` with a hex code. `400` is `validation_failed`, `401` is `auth_required`
+  after one refresh, `403` is `permission_denied`, `404` is `not_found`, `405` is `rejected`, `412` is
+  `conflict` (or `duplicate` with `DuplicateRecord`), `413` is `validation_failed`, `429` is `rate_limited` with
+  `Retry-After` in seconds, `503` is `unavailable`. A `500` with code `0x80040333` is `duplicate`.
+- Unsettled: `WhoAmI` and the organization id; the Global Discovery Service scope; whether a test environment with
+  the Sales tables is still free (unmanaged developer environments are suspended from 2026-12-15); the Web API
+  request and response bodies of `QualifyLead`, `WinOpportunity` and `LoseOpportunity` (only the SDK pages were
+  read); writing a stage move within a business process flow; reading a flow's stages by name; the converted
+  contact and company ids on a qualified lead; string column formats; which status a duplicate returns (412 or 500).
+
+## 6. Freshsales (`freshsales`)
+
+- Notes: `vendors/freshsales.md`. The vendor's reference is one page with inconsistent samples, so more items than
+  usual are unsettled, and this connector is built last.
+- API: REST, unversioned. `apiBase` is `https://<bundle alias>/crm/sales/api`.
+- Auth: `api_key` only. The vendor documents no OAuth for apps outside its marketplace. Each user has one key, sent as
+  `Authorization: Token token=<key>`. The setup inputs are the API key and `bundleAlias` (the host name shown under
+  the key, for example `example.myfreshworks.com`); `verifyApiKey` checks it with one call to the owners selector.
+  `pkce: false`, `refreshTokenRotation: 'none'`. No revoke. A `401` is `auth_required`, and the grant then needs a
+  new key.
+- Tenancy: `one_per_grant`. One key reaches the CRM account named by the bundle alias, and the vendor offers no
+  account id endpoint, so `tenant.tenantId` is the bundle alias in lower case.
+- allowedHosts: `*.myfreshworks.com` and `*.freshworks.com`. A bundle alias outside them is `validation_failed`.
+- Objects:
+  - user: the owners selector, `list` only (id and name; no email, so user search is not declared).
+  - company: `sales_accounts`. contact: `contacts`; `companyId` is the entry of `sales_accounts` with
+    `is_primary`. The other links go into `customFields` until many to many links exist (roadmap).
+  - lead: not declared. The reference has no lead endpoint; leads are contacts with a lifecycle stage.
+  - deal: `deals`. `amount` and `currency_id` (code from the currencies selector, cached per tenant); `closeDate` is
+    `expected_close`; `companyId` is `sales_account_id`. `contactIds` is written as the difference against the
+    current list (`contacts_added_list`, `contacts_removed_list`), so an update that changes it reads first. How
+    contacts are read on a deal is unsettled.
+  - pipeline: the deal pipelines selector and each pipeline's stages. Closed stages carry `choice_type` 4; how a won
+    stage differs from a lost one is unsettled, and until it is settled `outcome` is not done. No stage probability.
+  - task: `tasks`. The list endpoint needs one filter, so `list` runs the open and the completed filter in turn.
+    meeting: `appointments`, the same way. note: `notes`, `create`, `update` and `delete` only (the reference has no
+    read). call: not declared (calls can be logged but not read). email: not declared.
+- Sync: there is no list without a view and no modified-since filter. `list` uses the account's default view of all
+  records (unsettled: which view that is), sorted by `updated_at` descending, and stops at the first record older
+  than `modifiedSince`. Records updated while a sync pages can move between pages, so `modifiedSince: best_effort`.
+  Page size is unsettled (default 25).
+- Deletes: not declared. The vendor has no deleted-records list.
+- Search: the lookup endpoint, exact match on one field: contacts by email and name, companies and deals by name.
+  Phone and website search are not declared (the lookup does not take them). `searchConsistency: eventual` (a guess:
+  the docs do not say).
+- Concurrency: `optimisticConcurrency: false`. Clearing a field sends `null` (unsettled: the docs state it for reads).
+- Custom fields: `settings/<entity>/fields`, custom ones read from and written to the `custom_field` object with
+  `cf_` keys. The key is the field's `name`. Type mapping: `text` text; `textarea` and `paragraph` textarea;
+  `number` and `decimal` number; `checkbox` boolean; `date` date; `date_time` datetime; `dropdown` and `radio` enum
+  and `multi_select_dropdown` multi_enum, with the choice id as the option key (unsettled); `auto_complete`
+  reference (unsettled); every other type unknown.
+- Money: `amount` in the deal's currency; `base_currency_amount` goes into `customFields`.
+- Limits: `rate` 400 per 60 seconds and 1,000 per 3,600 seconds per tenant (the Free and Growth plans; hosts on Pro
+  and Enterprise override with 2,000 and 5,000 per hour). One vendor article says the limit is per account, another
+  per user; the defaults assume per account, the stricter reading.
+- Errors: `{ errors: { code, message } }`. `400` is `validation_failed`, `401` is `auth_required`, `403` is
+  `permission_denied`, `404` is `not_found`, `429` is `rate_limited` (no `Retry-After` is documented, so core's
+  backoff applies), `500` is `unavailable`. Accounts created before 2018-08-17 return `500` for validation errors;
+  the connector cannot tell those apart, which a README note says.
+- Unsettled: the default all-records view and page size; reading a deal's contacts; won versus lost stages; reading
+  notes; how `null` clears a field; choice keys; whether limits count per account or per user; rate limit headers;
+  how duplicates are reported; the older `freshsales.io` hosts; whether a free test account exists beyond the
+  trial (14 days; no free plan was listed in December 2026).
+
+## Candidates for later
+
+Notes: `vendors/prior-art.md` (one pass over vendor pages; many cells are not read). Ranked by fit with the unified
+model and the version 1 contract. Each one gets its own research file, like the six above, before its section is
+written.
+
+1. Close: REST; API key and OAuth 2.0; leads, opportunities and custom fields over the API. Unknown: modified-since
+   filter and rate numbers.
+2. Copper: REST; API key and OAuth 2.0; leads with convert, opportunities, pipelines and custom fields; 180 requests
+   per minute. Unknown: modified-since filter.
+3. Attio: REST; API key and OAuth 2.0; 100 reads and 25 writes per second; webhooks. Its object model (lists and
+   attributes) is the least like the unified model, so its mapping is the first thing to research.
+4. Twenty: open source, REST and GraphQL; API key and OAuth; custom fields through its metadata API; can be self
+   hosted for tests. Unknown: modified-since filter and leads.
+5. Insightly: REST; API key only; leads, opportunities, custom fields; a daily quota per plan (`daily_quota` rule).
+6. Bitrix24: REST; leads and deals; a leaky bucket limit per IP and account, which the version 1 LimitRule kinds do
+   not express. Research the limit first.
+7. Nutshell, Capsule, Keap, SugarCRM, monday CRM, folk: public APIs exist; too little was read to rank them.
+8. Not candidates for now: Odoo (external API only on its custom plans, XML-RPC) and Less Annoying CRM (no public API
+   page found).
+
+Prior art, for positioning only. Hosted unified APIs (Merge, Unified.to, Apideck, Paragon, Membrane, hotglue) are
+services, not libraries. The open-source servers (Nango, Revert) run as separate processes, and Revert has had no
+release since 2024-05. The npm search found no maintained open-source library that unifies several CRMs in process,
+which is the gap Gimble fills (inferred from one search pass, not proven).

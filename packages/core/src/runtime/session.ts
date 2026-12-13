@@ -14,6 +14,7 @@ import { createGrant, type UpdateConnection } from './grant.js';
 import { aborted, type Access, createHttpClient } from './http.js';
 import { limitsFor } from './limits.js';
 import type { Origin } from './report.js';
+import { signInContext } from './sign-in-context.js';
 
 export interface SessionSettings {
   readonly env: Environment;
@@ -78,10 +79,7 @@ export function openSession(settings: SessionSettings, version: ConnectorVersion
     // It has a signal of its own, because closing the handle must not stop a refresh.
     refresh:
       refresh &&
-      ((credentials, signal) => {
-        const http = createHttpClient({ env, origin: ownOrigin, allowedHosts, signal });
-        return refresh({ http, clock, logger, signal }, credentials);
-      }),
+      ((credentials, signal) => refresh(signInContext(env, ownOrigin, manifest, signal), credentials)),
   });
 
   const access: Access = {

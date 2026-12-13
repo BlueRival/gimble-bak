@@ -1,6 +1,6 @@
 import { z } from 'zod';
-import { Attributes, Credentials, LimitRule, TenantSummary } from './connection.js';
-import { Instant, SavedConnection, SavedSetup, SetupId, TenantId } from './primitives.js';
+import { Attributes, LimitRule, SignedIn } from './connection.js';
+import { ConnectorId, Instant, SavedConnection, SavedSetup, SetupId, TenantId } from './primitives.js';
 
 /** One input of a setup form. `label` and `help` are text to show to a person. */
 export const InputField = z
@@ -38,6 +38,7 @@ export type SetupStep = z.infer<typeof SetupStep>;
 export const SetupData = z
   .strictObject({
     format: z.literal(1),
+    connectorId: ConnectorId,
     setupId: SetupId,
     returnUrl: z.string(),
     /** Present when the setup signs in again for a connection that exists. */
@@ -53,10 +54,7 @@ export const SetupData = z
     attributes: Attributes,
     pkceVerifier: z.string().exactOptional(),
     /** Present while the user chooses an account. */
-    signedIn: z
-      .strictObject({ credentials: Credentials, tenants: z.array(TenantSummary).readonly() })
-      .readonly()
-      .exactOptional(),
+    signedIn: SignedIn.exactOptional(),
     expiresAt: Instant,
   })
   .readonly();

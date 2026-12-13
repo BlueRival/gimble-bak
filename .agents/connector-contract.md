@@ -51,9 +51,31 @@ export interface ConnectorVersion {
   readonly fields: FieldsHandler;          // section 4
   // Narrows `features` for one connection whose plan, edition or permissions allow less. It can only remove.
   // Absent when every connection gets the same features. Cached with the field definitions.
-  narrow?(ctx: CallContext, features: ObjectFeatures): Promise<Result<ObjectFeatures>>;
+  narrow?(ctx: CallContext, features: ObjectFeatures): Promise<Outcome<ObjectFeatures>>;
 }
 ```
+
+### 1.1 What connector functions return
+
+```ts
+export type Outcome<T> =
+  | { readonly ok: true; readonly value: T }
+  | { readonly ok: false; readonly error: ClassifiedError; readonly diagnostic?: VendorDiagnostic };
+
+// The half the application sees. Core adds reference, connectionId and operation.
+export type ClassifiedError = Omit<CrmError, 'reference' | 'connectionId' | 'operation'>
+  & { readonly reference?: string };
+// The half only the operator sees (architecture section 8).
+export interface VendorDiagnostic { readonly code?: string; readonly message?: string }
+
+// Builds a failed outcome. retryable is false unless `details` says otherwise.
+export function fail(code: ErrorCode, message: string, details?: ...): Failure;
+```
+
+A connector never makes a `reference`. Core sets one on every error its HTTP client returns, when it reports the
+vendor's side to the operator, so that a connector can return that error as it is and it is not reported twice. Core
+gives every other error its reference when the call ends. A connector function that throws has a bug: core lets the
+error through.
 
 ## 2. Manifest
 
@@ -69,7 +91,7 @@ export const ConnectorManifest = z.object({
   refreshTokenRotation: z.enum(['every_refresh', 'periodic', 'none', 'unknown']),
   // Hosts this connector may send credentials to. An entry is an exact host ("api.example.com") or a suffix
   // starting with "*." ("*.example.com", which does not match "example.com" itself). https only.
-  allowedHosts: z.array(z.string().min(3)).min(1).readonly(),
+  allowedHosts: z.array(z.string().regex(hostPattern)).min(1).readonly(),
   limits: z.array(LimitRule).readonly(),
 }).readonly();
 
@@ -91,7 +113,7 @@ export interface ConnectorSetup {
   // What to ask the user before sign-in, for example an API key or a company domain. Pure. Empty when not needed.
   inputs(): readonly InputField[];
   // Check the answers and say how to sign in. Pure. Invalid answers return validation_failed with input keys as paths.
-  plan(values: Readonly<Record<string, string>>): Result<SetupPlan>;
+  plan(values: Readonly<Record<string, string>>): Outcome<SetupPlan>;
 }
 export type SetupPlan =
   | { readonly kind: 'authorization_code'; readonly attributes: Readonly<Record<string, string>> }
@@ -107,7 +129,7 @@ saved value. When a customer brings their own OAuth app, its id and secret are s
 export interface ConnectorAuth {
   // Build the vendor's authorize URL. Pure; no I/O. Absent when grantTypes has no authorization_code.
   authorizationUrl?(input: {
-    redirectUri: string; state: string; scopes?: readonly string[]; pkceChallenge?: string;
+    redirectUri: string; state: string; pkceChallenge?: string;
     attributes: Readonly<Record<string, string>>;   // from the setup plan
   }): string;
 
@@ -115,18 +137,15 @@ export interface ConnectorAuth {
   exchange?(ctx: AuthContext, input: {
     redirectUri: string; callbackParams: Readonly<Record<string, string>>; pkceVerifier?: string;
     attributes: Readonly<Record<string, string>>;   // from the setup plan
-  }): Promise<Result<{ credentials: Credentials; tenants: readonly TenantSummary[] }>>;
+  }): Promise<Outcome<{ credentials: Credentials; tenants: readonly TenantSummary[] }>>;
 
   // Refresh. 'invalid_grant' (or the vendor's equivalent) returns error auth_required, which core treats as final.
-  refresh?(ctx: AuthContext, credentials: Credentials): Promise<Result<Credentials>>;
+  refresh?(ctx: AuthContext, credentials: Credentials): Promise<Outcome<Credentials>>;
 
   // Check an API key with one cheap vendor call and return the credentials to save. Absent without api_key.
   verifyApiKey?(ctx: AuthContext, input: {
     apiKey: string; attributes: Readonly<Record<string, string>>;
-  }): Promise<Result<{ credentials: Credentials; tenants: readonly TenantSummary[] }>>;
-
-  // Tenants reachable now.
-  listTenants(ctx: AuthContext, credentials: Credentials): Promise<Result<readonly TenantSummary[]>>;
+  }): Promise<Outcome<{ credentials: Credentials; tenants: readonly TenantSummary[] }>>;
 
   // How the credentials go on a request. Pure. Core calls it for every request with auth 'grant'.
   // Most vendors: { headers: { authorization: 'Bearer ...' } }. Some API keys go in a header or a query parameter.
@@ -135,7 +154,7 @@ export interface ConnectorAuth {
   };
 
   // Revoke at the vendor where supported. Absent means the vendor has no revoke endpoint.
-  revoke?(ctx: AuthContext, credentials: Credentials): Promise<Result<void>>;
+  revoke?(ctx: AuthContext, credentials: Credentials): Promise<Outcome<void>>;
 }
 ```
 
@@ -143,25 +162,27 @@ export interface ConnectorAuth {
 - Vendor-specific values needed for later calls (instance URL, API domain, data center, organization URL) are kept
   in `credentials.attributes` or `tenant.attributes`. The connector defines and validates their shape with its own
   zod schema; core treats them as an opaque string map.
-- `AuthContext` gives the connector `http` (section 6) without grant credentials, the clock, and the logger.
+- `AuthContext` gives the connector `http` (section 6) without grant credentials, the clock, the logger and the signal.
+- When the browser comes back with the standard OAuth `error` parameter, core returns `permission_denied` and does not
+  call `exchange`.
 - A credential placed in a query parameter is removed from every URL core logs or puts in an error.
 
 ## 4. Object handlers
 
 ```ts
 export interface ObjectHandler<R, C, U> {
-  list?(ctx: CallContext, query: ListQuery): Promise<Result<Page<R>>>;
-  get?(ctx: CallContext, id: RemoteId, options: ReadOptions): Promise<Result<R>>;
-  create?(ctx: CallContext, input: C): Promise<Result<R>>;
-  update?(ctx: CallContext, id: RemoteId, changes: U, options: UpdateOptions): Promise<Result<R>>;
-  delete?(ctx: CallContext, id: RemoteId, options: UpdateOptions): Promise<Result<void>>;
-  search?(ctx: CallContext, query: SearchQuery): Promise<Result<Page<R>>>;
-  listDeleted?(ctx: CallContext, query: { since: Instant; cursor?: string }): Promise<Result<Page<DeletedRecord>>>;
+  list?(ctx: CallContext, query: ListQuery): Promise<Outcome<Page<R>>>;
+  get?(ctx: CallContext, id: RemoteId, options: ReadOptions): Promise<Outcome<R>>;
+  create?(ctx: CallContext, input: C): Promise<Outcome<R>>;
+  update?(ctx: CallContext, id: RemoteId, changes: U, options: UpdateOptions): Promise<Outcome<R>>;
+  delete?(ctx: CallContext, id: RemoteId, options: UpdateOptions): Promise<Outcome<void>>;
+  search?(ctx: CallContext, query: SearchQuery): Promise<Outcome<Page<R>>>;
+  listDeleted?(ctx: CallContext, query: { since: Instant; cursor?: string }): Promise<Outcome<Page<DeletedRecord>>>;
 }
 // ReadOptions = Pick<ListQuery, 'fields'>.
 
 export interface LeadHandler extends ObjectHandler<Lead, LeadCreate, LeadUpdate> {
-  convert?(ctx: CallContext, id: RemoteId, input: LeadConvert): Promise<Result<LeadConvertResult>>;
+  convert?(ctx: CallContext, id: RemoteId, input: LeadConvert): Promise<Outcome<LeadConvertResult>>;
 }
 
 // One entry per ObjectType, typed by the unified read, create and update types of that object.
@@ -183,11 +204,11 @@ export type ObjectHandlers = {
 
 export interface FieldsHandler {
   // Every field definition of one object in this tenant, standard and custom.
-  list(ctx: FieldsContext, objectType: ObjectType): Promise<Result<readonly FieldDefinition[]>>;
+  list(ctx: FieldsContext, objectType: ObjectType): Promise<Outcome<readonly FieldDefinition[]>>;
   // Tenant settings the mappings need. Read once per connection and cached with the field definitions.
-  settings(ctx: FieldsContext): Promise<Result<TenantSettings>>;
+  settings(ctx: FieldsContext): Promise<Outcome<TenantSettings>>;
 }
-// FieldsContext is CallContext without `fields` (section 5).
+// FieldsContext is CallContext without `fields` (section 5). CallContext extends it, and it extends AuthContext.
 
 export const TenantSettings = z.object({
   defaultCurrency: CurrencyCode.optional(),
@@ -259,13 +280,9 @@ export interface HttpResponse {
 
 export type Classification =
   | { readonly kind: 'ok'; readonly quota?: QuotaReading }
-  | { readonly kind: 'retry'; readonly afterMs?: number; readonly reason: ErrorCode; readonly quota?: QuotaReading }
+  | { readonly kind: 'retry'; readonly afterMs?: number; readonly reason: ErrorCode; readonly quota?: QuotaReading;
+      readonly diagnostic?: VendorDiagnostic }
   | { readonly kind: 'error'; readonly error: ClassifiedError; readonly diagnostic?: VendorDiagnostic };
-
-// The unified half goes to the client. Core adds reference, connectionId and operation.
-export type ClassifiedError = Omit<CrmError, 'reference' | 'connectionId' | 'operation'>;
-// The vendor half goes to the operator only (architecture section 8).
-export type VendorDiagnostic = { readonly code?: string; readonly message?: string };
 
 // Remaining quota the vendor reported in this response (architecture 4.3).
 export type QuotaReading = {
@@ -277,8 +294,8 @@ export interface HttpClient {
   // Sends, applies core policy, classifies with `classify`. On 'ok' parses the body as JSON and returns it through
   // the schema. This is the single trust boundary where unknown data becomes typed.
   json<T>(request: HttpRequest, schema: z.ZodType<T>, classify: Classifier):
-    Promise<Result<{ value: T; response: HttpResponse }>>;
-  text(request: HttpRequest, classify: Classifier): Promise<Result<HttpResponse>>;
+    Promise<Outcome<{ value: T; response: HttpResponse }>>;
+  text(request: HttpRequest, classify: Classifier): Promise<Outcome<HttpResponse>>;
 }
 export type Classifier = (response: HttpResponse) => Classification;
 ```
@@ -294,20 +311,27 @@ export type Classifier = (response: HttpResponse) => Classification;
   Classification reads the body when needed. The vendor notes in `vendors/` say which shapes exist.
 - `classify.ts` writes the unified `message` itself and never copies the vendor's text into it. When the vendor names a
   field, `classify` reports it in `issues` under the unified field or field key.
-- Core handles: network errors, aborts, timeouts, the 401 refresh-and-retry, and retries per the policy.
+- A classification of `auth_required` on a request with the grant makes core refresh the grant and send the request once
+  more. Core does not look at the status code: which response means that the credentials were refused is the vendor's
+  language. A permission the user lacks is `permission_denied`, never `auth_required`.
+- Core handles: network errors, aborts, timeouts, refresh-and-retry, and retries per the policy.
+- Core does not follow redirects. A redirect response goes to `classify` like any other, so credentials never reach a
+  host that was not checked.
 
 ## 7. Pagination helpers
 
-Core exports helpers connectors use to encode cursors, so every connector's cursor is opaque and versioned the same
-way: `encodeCursor({ v: 1, version, ...fields })` produces a base64url JSON string; `decodeCursor(cursor, schema)`
-returns a Result. `version` is the connector version that made the cursor; core sends the next page to that version. A
-cursor from another connector, or from a version the connector no longer has, returns `validation_failed`.
+`nextCursor` is any string that lets the same method of the same adapter continue. Core wraps it before the client sees
+it, together with the connector, its version and the operation, and unwraps it on the next call. So the handler gets
+back exactly the string it returned, and the page goes to the version that made the cursor. A cursor from another
+connector or operation, or from a version the connector no longer has, returns `validation_failed`.
+
+A connector whose position has several parts packs them with `encodeCursor(fields)` and reads them with
+`decodeCursor(cursor, schema)`, which returns an `Outcome`. Both are exported by `gimble/connector`.
 
 ## 8. Connector checks
 
 The contract suite (section 9) fails a connector when any of these is true. They are faults in a connector's code, so
 they are found when it is tested and not looked for again on every `connect`:
-
 
 - the manifest fails its schema;
 - `versions` is empty, or `defaultVersion` is not one of its keys;
@@ -331,7 +355,7 @@ against the mock fetch:
 2. Every error fixture classifies to its expected error code and retryability.
 3. A list with two pages walks both pages and stops; a repeated cursor ends with `internal`.
 4. A write sends a request whose body matches the recorded expected request fixture.
-5. A `401` on an OAuth grant triggers exactly one refresh and one retry.
+5. A refused access token on an OAuth grant triggers exactly one refresh and one retry.
 6. A rate-limit response with a delay is retried after exactly that delay on the fake clock (no real waiting).
 7. A record fixture with one custom field of every type the vendor has maps each to the right `CustomFieldValue`,
    and a write of each type sends the vendor's format back.

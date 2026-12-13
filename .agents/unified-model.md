@@ -667,6 +667,7 @@ export const ConnectionSummary = z.object({
 
 export const SetupData = z.object({
   format: z.literal(1),
+  connectorId: ConnectorId,                    // as in ConnectionData
   setupId: SetupId,
   returnUrl: z.string(),
   restarts: z.object({                         // set when startSetup is given a connection

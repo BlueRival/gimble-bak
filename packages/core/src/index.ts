@@ -1,7 +1,7 @@
 export * from './model/activities.js';
-export { ConnectionSummary, LimitRule } from './model/connection.js';
+export { ConnectionSummary, LimitRule, QuotaReading } from './model/connection.js';
 export * from './model/deals.js';
-export * from './model/errors.js';
+export { CrmError, ErrorCode, Issue } from './model/errors.js';
 export * from './model/fields.js';
 export {
   Capabilities,

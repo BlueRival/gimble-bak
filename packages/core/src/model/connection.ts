@@ -40,6 +40,23 @@ export const LimitRule = z.discriminatedUnion('kind', [
 ]);
 export type LimitRule = z.infer<typeof LimitRule>;
 
+/** The remaining quota of one kind, as the CRM last reported it. */
+export const QuotaReading = z
+  .strictObject({
+    rule: z.enum(['rate', 'daily_quota']),
+    remaining: z.number().nonnegative(),
+    limit: z.number().nonnegative().exactOptional(),
+    resetsAt: Instant.exactOptional(),
+  })
+  .readonly();
+export type QuotaReading = z.infer<typeof QuotaReading>;
+
+/** What a sign-in gives: the credentials, and the accounts they reach. */
+export const SignedIn = z
+  .strictObject({ credentials: Credentials, tenants: z.array(TenantSummary).readonly() })
+  .readonly();
+export type SignedIn = z.infer<typeof SignedIn>;
+
 /** What is inside a `SavedConnection`. */
 export const ConnectionData = z
   .strictObject({

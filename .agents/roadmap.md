@@ -36,9 +36,9 @@ starts. A milestone with an unsettled specific is reported as partly done, namin
 
 ## M4. Testkit and fake connector
 
-- Do: mock fetch, fake clock, fixture loader, `runConnectorContract` with the connector checks, a fake connector (in testkit's tests) that uses
-  every part of the contract, both grant kinds, two versions, and every custom field type; the
-  generic client.
+- Do: mock fetch, fake clock, fixture loader, `runConnectorContract` with the connector checks, a fake connector (in
+  testkit's tests) that uses every part of the contract, both grant kinds, two versions, and every custom field type;
+  the generic client.
 - Done when: the fake connector passes the contract suite, and a deliberately broken copy fails each of the eleven
   suite checks. Two fake connectors with different features run the generic client unchanged.
 

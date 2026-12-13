@@ -16,7 +16,8 @@ of which spec file to read for which work.
 
 ## Status
 
-Nothing is built yet. Work follows `.agents/roadmap.md` milestone by milestone, in order.
+The unified model (M1) is written. The scaffold (M0) is partly done: lint, package checks, metrics and CI wait for
+the approval of the dev dependencies. Work follows `.agents/roadmap.md` milestone by milestone, in order.
 
 ## Manifest: read before acting
 

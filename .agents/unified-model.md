@@ -1,14 +1,18 @@
 # Unified model
 
 This is the language core and every connector speak. Every type is `z.infer` of a schema below. The code here is
-the design: field names, types, enums and rules are decided. Check exact zod 4 API names against the zod
-documentation while writing `packages/core/src/model/`.
+the design: field names, types, enums and rules are decided. The schemas are built in `packages/core/src/model/`.
 
 ## 1. Conventions
 
 - Every object is plain, readonly data that survives `JSON.stringify` and `JSON.parse` unchanged.
 - Optional fields are absent when unknown or empty, never `null`. (`exactOptionalPropertyTypes` enforces it.) The
   one place a value means "clear this" is a write, and it is spelled out (section 3.3 and section 7.3).
+- The blocks below write `z.object` and `.optional()` for short. The code uses `z.strictObject` and
+  `.exactOptional()`: an object with a field the schema does not name is refused, so a misspelled field is an error and
+  never lost in silence, and a field is either present with a value or absent, never `undefined`.
+- JavaScript callers often pass `undefined` for "not given". At the client's side of the interface, before validation,
+  core drops properties whose value is `undefined`. Everything past that point sees only absent fields.
 - Ids are opaque strings. A connector may compose them (for example `call:42`) when the vendor's own ids are not
   unique across what the unified model merges. Hosts never parse them.
 - Money on CRM records is a decimal string plus a currency, not minor units: CRM amounts are estimates and prices
@@ -48,9 +52,10 @@ export const Decimal = z.string().regex(/^-?(0|[1-9][0-9]*)(\.[0-9]+)?$/).brand<
 export const LocalDate = z.string().regex(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/) /* .refine(isCalendarDate) */
   .brand<'LocalDate'>();
 
-// UTC instant, e.g. 2026-12-13T07:10:00Z or with milliseconds.
+// UTC instant, e.g. 2026-12-13T07:10:00Z or with milliseconds. The date and the time of day must exist.
 export const Instant = z.string()
-  .regex(/^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}(\.[0-9]{1,3})?Z$/).brand<'Instant'>();
+  .regex(/^[0-9]{4}-[0-9]{2}-[0-9]{2}T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9](\.[0-9]{1,3})?Z$/)
+  /* .refine(isCalendarDate of the date part) */.brand<'Instant'>();
 
 export const Money = z.object({
   amount: Decimal,
@@ -108,7 +113,7 @@ export const Address = z.object({
 export const RecordRef = z.object({ objectType: ObjectType, id: RemoteId }).readonly();
 ```
 
-- Lists of emails, phones and addresses hold at most one `primary: true` each. A vendor with fixed slots (for
+- Lists of emails and phones hold at most one `primary: true` each. A vendor with fixed slots (for
   example "Email", "Mobile Phone", "Other Phone") maps each filled slot to one entry; the connector's mapping table
   says which slot is which kind. On write, entries map back to the same slots; an entry that has no free slot returns
   `validation_failed` naming it.
@@ -510,7 +515,7 @@ export const ObjectCapabilities = z.object({
 }).readonly();
 
 export const Capabilities = z.object({
-  objects: z.partialRecord(ObjectType, ObjectCapabilities),   // check the zod 4 name for a partial record
+  objects: z.partialRecord(ObjectType, ObjectCapabilities).readonly(),
 }).readonly();
 ```
 

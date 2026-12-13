@@ -36,8 +36,9 @@ Each package:
 ```
 packages/<name>/
   package.json
-  tsconfig.json          extends ../../tsconfig.base.json
-  tsconfig.cjs.json      same, module CommonJS, outDir dist/cjs
+  tsconfig.json          extends ../../tsconfig.base.json; type checks src and test, writes nothing
+  tsconfig.esm.json      builds src into dist/esm
+  tsconfig.cjs.json      extends tsconfig.esm.json: module CommonJS, outDir dist/cjs
   src/
   test/
   dist/                  build output, not committed
@@ -77,8 +78,9 @@ the last step; no extra dependency.
 
 `tsconfig.base.json`: `strict`, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noImplicitOverride`,
 `noPropertyAccessFromIndexSignature`, `noFallthroughCasesInSwitch`, `useUnknownInCatchVariables`, `isolatedModules`,
-`verbatimModuleSyntax`, `declaration`, `declarationMap`, `sourceMap`, `target` ES2023, `lib` ES2023 plus DOM types only
-for `fetch` (or `@types/node` globals; choose one and document it here). ESM build: `module` and `moduleResolution`
+`verbatimModuleSyntax` (off in the CommonJS build, which forbids it), `noImplicitReturns`, `noUnusedLocals`,
+`noUnusedParameters`, `declaration`, `declarationMap`, `sourceMap`, `target` ES2023, `lib` ES2023. `fetch` comes from the
+globals of `@types/node`, not from DOM types. ESM build: `module` and `moduleResolution`
 `NodeNext`. Source files import with `.js` extensions.
 
 ## 5. Lint rules
@@ -149,7 +151,7 @@ a look-alike host (`api.example.com.evil.test`), `http:`, and a URL with user in
 Speed: the whole `npm test` stays under 10 seconds on a laptop; any single test over 100 ms is a defect. No real
 timers, network or file system writes in unit tests.
 
-Coverage: thresholds in `vitest.config.ts` start at 90 percent lines and branches for core and testkit and ratchet up.
+Coverage: thresholds in `vitest.config.mts` start at 90 percent lines and branches for core and testkit and ratchet up.
 Connectors start at 85 percent.
 
 ## 7. Metrics

@@ -120,7 +120,10 @@ export interface ConnectorAuth {
   authorizationUrl?(input: AuthorizationInput): string;
   /** Exchanges the code for credentials. */
   exchange?(ctx: AuthContext, input: ExchangeInput): Promise<Outcome<SignedIn>>;
-  /** Returns `auth_required` when the grant is no longer valid. Gimble then stops using it. */
+  /**
+   * Returns `auth_required` when the grant is no longer valid. Gimble then stops using it. Credentials without a
+   * refresh token mean that the old one stays valid.
+   */
   refresh?(ctx: AuthContext, credentials: Credentials): Promise<Outcome<Credentials>>;
   /** Checks an API key with one cheap request. */
   verifyApiKey?(

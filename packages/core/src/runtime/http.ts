@@ -3,6 +3,7 @@ import { fail, type Failure, type Outcome } from '../contract/outcome.js';
 import type { Limit, Limiter } from '../contract/services.js';
 import type { Credentials, QuotaReading } from '../model/connection.js';
 import { bounded } from './bounded.js';
+import { describe } from './describe.js';
 import type { Environment } from './environment.js';
 import { allowedUrl } from './hosts.js';
 import { parseJson } from './parse.js';
@@ -15,9 +16,9 @@ const defaultTimeoutMs = 30_000;
 /** Puts the grant on requests, and keeps to the limits that come with it. */
 export interface Access {
   /** Credentials that are valid now. */
-  current(signal: AbortSignal): Promise<Outcome<Credentials>>;
+  current(): Promise<Outcome<Credentials>>;
   /** Credentials that take the place of ones the CRM has just refused. */
-  renew(refused: Credentials, signal: AbortSignal): Promise<Outcome<Credentials>>;
+  renew(refused: Credentials): Promise<Outcome<Credentials>>;
   apply(credentials: Credentials): Signature;
   readonly limiter: Limiter;
   limits(operation: string): readonly Limit[];
@@ -63,11 +64,6 @@ interface Signed {
 
 const aborted = fail('aborted', 'The connection was closed before the call was done.');
 
-function describe(error: unknown): string {
-  if (!(error instanceof Error)) return 'No response arrived.';
-  return error.cause instanceof Error ? `${error.message}: ${error.cause.message}` : error.message;
-}
-
 export function createHttpClient(settings: HttpSettings): HttpClient {
   const { env, origin, allowedHosts, signal, access } = settings;
   const { clock } = env;
@@ -76,7 +72,7 @@ export function createHttpClient(settings: HttpSettings): HttpClient {
     if (auth === 'none') return { ok: true, value: { signature: {} } };
     if (auth !== 'grant') return { ok: true, value: { signature: basicSignature(auth.user, auth.password) } };
     if (access === undefined) return fail('internal', 'The connector asked for a grant where there is none yet.');
-    const credentials = await access.current(signal);
+    const credentials = await access.current();
     if (!credentials.ok) return credentials;
     return { ok: true, value: { signature: access.apply(credentials.value), credentials: credentials.value } };
   };
@@ -158,7 +154,7 @@ export function createHttpClient(settings: HttpSettings): HttpClient {
     const { error, diagnostic } = refusal;
     const failure: Failure = { ok: false, error, ...(diagnostic === undefined ? {} : { diagnostic }) };
     if (error.code !== 'auth_required' || access === undefined || renewable === undefined) return failure;
-    const renewed = await access.renew(renewable, signal);
+    const renewed = await access.renew(renewable);
     return renewed.ok ? undefined : { ...failure, ...renewed };
   };
 

@@ -140,6 +140,7 @@ export interface ConnectorAuth {
   }): Promise<Outcome<{ credentials: Credentials; tenants: readonly TenantSummary[] }>>;
 
   // Refresh. 'invalid_grant' (or the vendor's equivalent) returns error auth_required, which core treats as final.
+  // Returns what the vendor sent. Without a new refresh token in it, core keeps the old one.
   refresh?(ctx: AuthContext, credentials: Credentials): Promise<Outcome<Credentials>>;
 
   // Check an API key with one cheap vendor call and return the credentials to save. Absent without api_key.

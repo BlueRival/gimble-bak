@@ -193,12 +193,19 @@ When something fails:
 - The vendor says the grant is invalid: the call returns `auth_required`, and so does every later call on this `Crm`,
   without a vendor call. The application shows its user a sign-in through `startSetup` with the saved connection, and
   connects again with the new value.
+- The vendor refuses an API key: the same, at once. An API key is never refreshed.
 - A transient failure returns a retryable error.
 - `update` throws after the vendor issued a new token: the call returns `unavailable`, retryable. The `Crm` keeps the
   new credentials, and the next call saves them through step 3 before it sends anything. If the process ends before
   that, the user has to sign in again.
 - `update` may run `work` more than once (a transaction that is retried). Step 3 makes the second run return the
   credentials the first one got.
+- `update` never runs `work`: the call returns `unavailable`.
+- `current` cannot be read, or belongs to another account: the call returns `validation_failed` and the saved value stays
+  as it is.
+
+A refresh answer without a new refresh token keeps the old one (RFC 6749 section 6). An access token without an expiry
+time is refreshed only after the vendor refuses it.
 
 The refresh HTTP timeout is 20 s by default, so a lock held by `update` lasts no longer than that plus one save.
 

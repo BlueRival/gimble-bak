@@ -85,14 +85,13 @@ export type CustomFieldValue = z.infer<typeof CustomFieldValue>;
 export const CustomFields = z.record(FieldKey, CustomFieldValue).readonly();
 export type CustomFields = z.infer<typeof CustomFields>;
 
-/** Custom fields to write, by field key. Only the named fields change. `{ type: 'clear' }` empties a field. */
-export const CustomFieldWrite = z
-  .record(
-    FieldKey,
-    z.discriminatedUnion('type', [
-      ...customFieldValueOptions,
-      z.strictObject({ type: z.literal('clear') }).readonly(),
-    ]),
-  )
-  .readonly();
+/** One change to a custom field: its new value, or `{ type: 'clear' }` to empty it. */
+export const CustomFieldChange = z.discriminatedUnion('type', [
+  ...customFieldValueOptions,
+  z.strictObject({ type: z.literal('clear') }).readonly(),
+]);
+export type CustomFieldChange = z.infer<typeof CustomFieldChange>;
+
+/** Custom fields to write, by field key. Only the named fields change. */
+export const CustomFieldWrite = z.record(FieldKey, CustomFieldChange).readonly();
 export type CustomFieldWrite = z.infer<typeof CustomFieldWrite>;

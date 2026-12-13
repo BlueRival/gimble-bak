@@ -441,20 +441,26 @@ export const CustomFieldValue = z.discriminatedUnion('type', [
 - A field with no value is absent from `customFields`.
 - `type` always equals the definition's `type`. Core checks it, and checks that `enum` and `multi_enum` keys exist in
   the definition's options (inactive options are allowed on read: old records keep them).
-- A `reference` value whose target is not a unified type has no `objectType`.
+- A `reference` value whose target is not a unified type has no `objectType`. One that is given must be in the
+  definition's `referenceTo`.
 
 ### 7.3 Values on write
 
 ```ts
-export const CustomFieldWrite = z.record(
-  FieldKey,
-  z.union([CustomFieldValue, z.object({ type: z.literal('clear') })]),   // clear empties the field
-).readonly();
+// The variants of CustomFieldValue, and clear, which empties the field.
+export const CustomFieldChange = z.discriminatedUnion('type', [
+  /* ...the variants of CustomFieldValue, */ z.object({ type: z.literal('clear') }),
+]);
+export const CustomFieldWrite = z.record(FieldKey, CustomFieldChange).readonly();
 ```
 
 - Core checks every entry against the definitions (architecture 6.2) before the connector sees it. On write,
   `enum` and `multi_enum` keys must be active options, and a field of type `unsupported` is refused with
   `unsupported`: Gimble does not write values it cannot check.
+- A field with `unifiedField` set is written through that unified field. Naming it in `customFields` returns
+  `validation_failed`, so one value never arrives from two places.
+- One refused write lists an issue for every field that is wrong. Its code is `unsupported` when any of them has type
+  `unsupported`, and `validation_failed` otherwise.
 - A `customFields` write changes only the keys it names.
 
 ## 8. Operations, queries, pages, capabilities

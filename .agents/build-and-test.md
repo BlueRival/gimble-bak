@@ -142,6 +142,8 @@ Required cases for fields (core):
 - a write naming an unknown key or a read-only field fails with the key in the issue path;
 - the field cache serves a second call without a connector call, expires after `fieldCacheTtlMs` on the fake clock,
   and is dropped after a vendor "unknown field" error;
+- a value that fails against cached definitions is checked once more against fresh ones: it passes when an admin added
+  the field or option, and fails after exactly one reload when nothing changed;
 - the search normalizers on their edge cases: mixed case email, phone with country code and punctuation, domain with
   scheme, `www.` and a trailing slash, name with surrounding spaces.
 

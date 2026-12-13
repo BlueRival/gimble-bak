@@ -404,6 +404,8 @@ from the testkit and never wait in real time.
   the vendor's result to exact matches by core's rules before returning it: emails compare case-insensitively,
   phones compare by digits only, domains compare without `www.` and case-insensitively, names compare exactly after
   trimming.
+- A search value with nothing left to compare after that (a phone with no digits, only spaces) returns
+  `validation_failed` before any vendor call. It would otherwise match every record whose value is empty.
 - Search results may lag behind writes on vendors whose search index is eventually consistent. The capability marks
   those `eventual`, and the docs tell hosts not to search for a record they just created.
 - Free-text and multi-field queries are not in version 1.
@@ -424,6 +426,9 @@ an extension.
 - Core caches definitions per object type for `fieldCacheTtlMs` (default 10 minutes), in memory, inside the `Crm`.
   `crm.fields.refresh(objectType)` drops the cache entry. A write that the vendor rejects because of an unknown
   field drops the entry too, so the next call sees the admin's change.
+- A record or a write can fail the checks of section 6.2 only because the cached definitions are older than an admin's
+  change, such as a new field or option. When a check against cached definitions fails, core loads the definitions
+  again once and repeats the check before it reports anything.
 
 ### 6.2 Values
 

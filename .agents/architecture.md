@@ -352,9 +352,14 @@ other limits, and leaves the one passed in as it was. A version the connector do
   sleep; it returns `rate_limited` or `quota_exhausted` with `retryAfterMs`, and the host decides.
 - Requests are retried only when the connector marks them safe: reads always; writes only when the connector sent
   an idempotency key the vendor honors.
-- A `401` on a request with an OAuth grant triggers one forced refresh of the grant and one retry of the request,
-  through the coordination in 3.4. A `401` with an API key grant returns `auth_required`, and so
-  does every later call on that `Crm`.
+- A response that `classify` calls `auth_required`, on a request with an OAuth grant, triggers one forced refresh of the
+  grant and one retry of the request, through the coordination in 3.4. When the new token is refused too, the call
+  returns `auth_required`, and the next call tries again. With an API key grant, `auth_required` is returned at once,
+  and so it is by every later call on that `Crm`.
+- A request and its retries have one `reference`. The operator gets one diagnostic for them, when they have failed.
+- A network failure or a timeout is retried under the same rules, because the vendor may have done the write.
+- Each attempt has its own timeout, 30 s by default, which includes the wait for the limiter.
+- The limits apply to requests with the grant. Sign-in and refresh requests do not wait for the limiter.
 
 ### 4.3 Limiter
 
@@ -366,12 +371,13 @@ other limits, and leaves the one passed in as it was. A version the connector do
   `Crm` has its own unless the application passes one in. An application that has several `Crm`s open for one account
   passes the same limiter, made with `createLimiter`, to each. A rule with `operations` applies only to requests with
   one of those operation names, in addition to the rules without `operations`.
-- The limiter is an interface. A host running many processes can supply a shared one (for example backed by its
-  database or cache).
+- The limiter is an interface with one method, `acquire(limits, signal)`. Each limit has a `key` that core builds from
+  the connector, scope, scope id and rule, so a limiter only counts by key and knows nothing about connections. A host
+  running many processes can supply a shared one (for example backed by its database or cache).
 - The operator can override a connection's limits (`change`), because some vendors' limits depend on the customer's
   plan or edition (recorded per vendor in `connectors.md`).
 - Where a vendor reports remaining quota in response headers, the connector's `classify` passes it on and core
-  records it on the connection's limiter state, so a client can read `crm.limits()` before a large sync.
+  keeps the latest reading of each kind in the `Crm`, so a client can read `crm.limits()` before a large sync.
 - A request waiting for the limiter respects its abort signal and its timeout.
 
 ### 4.4 Clock, ids, randomness
@@ -468,12 +474,13 @@ Throws are reserved for:
 
 - Logger: `debug`, `info`, `warn`, `error`, each `(event: string, fields: Readonly<Record<string, string | number |
   boolean>>)`. Events are stable snake_case names (for example `grant_refresh_failed`).
-- `onRequest({ connectorId, connectionId, operation, status, attempt, durationMs })` for metrics.
-- `onDiagnostic({ reference, connectorId, version, connectionId, operation, vendorStatus, vendorCode, vendorMessage })`
-  for every failed vendor call. The logger gets the same event without `vendorMessage`, because vendors can echo
-  customer data in messages; an operator who wants the message handles the hook.
+- `onRequest({ connectorId, connectionId, operation, status, attempt, durationMs })` for metrics. `status` is absent
+  when no response arrived.
+- `onDiagnostic({ reference, connectorId, version, connectionId, operation, errorCode, vendorStatus, vendorCode,
+  vendorMessage })` for every error a call returns. The logger gets the same event without `vendorMessage`, because
+  vendors can echo customer data in messages; an operator who wants the message handles the hook.
 - Logs and hooks are for operators. The docs tell hosts not to feed them back into client code.
-- Hooks are awaited with a timeout and their failures are logged, never propagated into the data call.
+- Hooks are awaited for at most 5 s and their failures are logged, never propagated into the data call.
 
 ## 9. Webhooks (later milestone)
 

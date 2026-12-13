@@ -3,7 +3,7 @@ import { fail, type Failure, type Outcome } from '../contract/outcome.js';
 import type { Limit, Limiter } from '../contract/services.js';
 import type { Credentials, QuotaReading } from '../model/connection.js';
 import { bounded } from './bounded.js';
-import { describe } from './describe.js';
+import { describe, describeIssues } from './describe.js';
 import type { Environment } from './environment.js';
 import { allowedUrl } from './hosts.js';
 import { parseJson } from './parse.js';
@@ -62,7 +62,8 @@ interface Signed {
   readonly credentials?: Credentials;
 }
 
-const aborted = fail('aborted', 'The connection was closed before the call was done.');
+/** The answer of every call on a closed handle. */
+export const aborted = fail('aborted', 'The connection was closed before the call was done.');
 
 export function createHttpClient(settings: HttpSettings): HttpClient {
   const { env, origin, allowedHosts, signal, access } = settings;
@@ -199,9 +200,9 @@ export function createHttpClient(settings: HttpSettings): HttpClient {
       if (!answered.ok) return answered;
       const parsed = parseJson(answered.value.bodyText, schema);
       if (parsed.ok) return { ok: true, value: { value: parsed.value, response: answered.value } };
-      const message = parsed.issues.map((issue) => `${issue.path}: ${issue.message}`).join('; ');
       const failure = fail('response_invalid', 'The CRM sent an answer that Gimble does not understand.');
-      return reported(request, { ...failure, diagnostic: { message } }, answered.value.status);
+      const diagnostic = { message: describeIssues(parsed.issues) };
+      return reported(request, { ...failure, diagnostic }, answered.value.status);
     },
   };
 }

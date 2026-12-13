@@ -2,7 +2,7 @@ import { type Failure, fail, type Outcome } from '../contract/outcome.js';
 import type { Clock } from '../contract/services.js';
 import { type ConnectionData, Credentials } from '../model/connection.js';
 import { bounded } from './bounded.js';
-import { describe } from './describe.js';
+import { describe, describeIssues } from './describe.js';
 import { parseInput } from './parse.js';
 import { openConnection, saveConnection } from './saved.js';
 
@@ -71,8 +71,8 @@ function keptRefreshToken(old: Credentials, issued: Credentials): Partial<Creden
 function complete(old: Credentials, issued: Credentials): Outcome<Credentials> {
   const checked = parseInput({ ...keptRefreshToken(old, issued), ...issued }, Credentials);
   if (checked.ok) return checked;
-  const message = checked.issues.map((issue) => `${issue.path}: ${issue.message}`).join('; ');
-  return { ...fail('response_invalid', 'The CRM sent new credentials that cannot be used.'), diagnostic: { message } };
+  const diagnostic = { message: describeIssues(checked.issues) };
+  return { ...fail('response_invalid', 'The CRM sent new credentials that cannot be used.'), diagnostic };
 }
 
 class GrantKeeper implements Grant {

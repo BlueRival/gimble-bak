@@ -86,7 +86,7 @@ for `fetch` (or `@types/node` globals; choose one and document it here). ESM bui
 - typescript-eslint `strict-type-checked` and `stylistic-type-checked`.
 - `no-explicit-any`, `consistent-type-assertions` with `assertionStyle: never`, `no-non-null-assertion`: error.
 - `no-restricted-syntax` banning the `unknown` keyword outside an allowlist of files (the HTTP trust boundary,
-  the store record parser, catch clauses).
+  the saved value parser, catch clauses).
 - A local rule `gimble/no-recursion` in `eslint-rules/`: reports a function that calls itself by name, directly or as
   a method on `this`. Mutual recursion is caught in review.
 - `no-restricted-imports`: core may not import any connector; connectors may import only `gimble` and
@@ -97,9 +97,10 @@ for `fetch` (or `@types/node` globals; choose one and document it here). ESM bui
 
 Layers:
 
-1. Unit tests next to each module's concern, in `test/unit/`. Pure functions with plain values; runtime parts with
-   the mock fetch and the fake clock. Examples: decimal conversion, custom field checks, search normalizers, cursor encoding, retry delay computation, limiter
-   window math, refresh coordination with a store mock that forces conflicts, each mapper with each fixture.
+1. Unit tests next to each module's concern, in `test/unit/`. Pure functions with plain values; runtime parts with the
+   mock fetch and the fake clock. Examples: decimal conversion, custom field checks, search normalizers, cursor
+   encoding, retry delay computation, limiter window math, refresh coordination with a mock `update`, each mapper with
+   each fixture.
 2. Contract tests in `test/contract/`: core runtime with the testkit's fake connector; each real connector with
    `runConnectorContract` and its fixtures.
 3. Package tests: `npm run check:package` runs publint and Are The Types Wrong on each built package, then the three
@@ -108,25 +109,29 @@ Layers:
    connector's README. They settle unsettled specifics and record new fixtures (scrubbed). Never run in `npm test` or
    in CI by default.
 
-Required cases for refresh coordination (core), each with a fake clock and a store mock:
+Required cases for refresh coordination (core), each with a fake clock and a mock `update` that runs one at a time:
 
-- two concurrent calls in one process cause one vendor refresh;
-- two "processes" (two core instances sharing one MemoryStore) cause one vendor refresh;
-- a holder that crashes after claiming the lease is recovered after lease expiry;
-- `invalid_grant` marks the grant `reauthorization_required` and fires the hook once;
-- the lease is never shorter than twice the refresh timeout (options validation).
+- two concurrent calls on one `Crm` cause one vendor refresh;
+- two `Crm`s with the same saved connection and the same `update` cause one vendor refresh;
+- `update` throwing after the vendor issued a token returns `unavailable`, and the next call saves that token before it
+  sends anything and without a second refresh;
+- `update` running `work` twice causes one vendor refresh;
+- a saved value with another `authorizationId` wins over the one in memory; a lower `revision` never does;
+- a version or limits changed by the operator during a refresh are still in the saved value afterwards;
+- `invalid_grant` returns `auth_required`, and later calls return it without a vendor call;
+- an API key grant never refreshes, and a `401` on it returns `auth_required`.
 
-- an API key grant never refreshes, and a `401` on it marks the grant `reauthorization_required` once.
+Required cases for setup and handles (core):
 
-Required cases for setup and customer separation (core):
-
-- a form, redirect and account choice in sequence end in one connection;
-- a setup step used twice, after expiry, or by another customer returns `not_found` and makes no vendor call;
-- two concurrent `returned` calls with the same parameters make one exchange;
-- `open`, `list`, `reconnect` and `remove` never reach another customer's connection;
-- `reconnect` to a different account leaves the connection unchanged;
-- a `Crm` opened before `remove` returns `not_found` afterwards;
-- two connections of one customer to the same target, with different versions, each use their own version.
+- a form, redirect and account choice in sequence end in one saved connection;
+- an expired setup, and a `state` that belongs to another setup, are refused without a vendor call;
+- a saved value that was cut short or edited returns `validation_failed` and never throws;
+- signing in again to a different account is refused; to the same account it keeps the version and limits;
+- `crm.close()` during a data call returns `aborted`; during a refresh it waits until the new token is saved;
+- a closed `Crm` sends nothing, and a `Crm` opened after it starts with an empty field cache and limiter;
+- two `Crm`s that were given one limiter share its counts, and two that were not do not;
+- a saved connection from another connector is refused;
+- two connections through one connector, with different versions, each use their own version.
 
 Required cases for fields (core):
 
@@ -169,5 +174,5 @@ owner's decision; publishing uses npm provenance from CI. The release tool is pr
 - Root `README.md`: what Gimble is, a short host example in TypeScript and in plain JavaScript, the connector list with
   a capability table generated from each connector version's features by a script (`npm run docs:capabilities`), and
   the license.
-- Each connector's `README.md`: app registration steps at the vendor, factory options, scopes, limits, known gaps.
+- Each connector's `README.md`: app registration steps at the vendor, connector options, scopes, limits, known gaps.
 - TSDoc on every public export.

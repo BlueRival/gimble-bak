@@ -1,7 +1,7 @@
 # Gimble
 
 Gimble is an open-source TypeScript library that puts one interface in front of many CRM systems. A host
-application registers connectors, links any number of its customers' CRM accounts (each through the CRM that
+application passes in the connectors it uses, links any number of its customers' CRM accounts (each through the CRM that
 customer uses), and then reads and writes users, companies, contacts, leads, deals, pipelines, tasks, notes, calls
 and meetings, including each customer's custom fields, through one set of types, whichever CRM is behind each link.
 
@@ -60,11 +60,11 @@ Nothing is built yet. Work follows `.agents/roadmap.md` milestone by milestone, 
 - No `any`. No type assertions (`as`, `<T>x`, non-null `!`). No `@ts-ignore` or `@ts-expect-error` outside tests.
 - `unknown` appears only at the trust boundary: the one core function that turns vendor bytes into a value and
   hands it to a zod schema, and catch variables. Lint enforces this with an allowlist.
-- zod schemas are the single source of truth. Every public data type is `z.infer` of a schema. Never write a type
-  by hand that a schema already describes.
+- zod schemas are the single source of truth. Every public data type is `z.infer` of a schema, or `z.input` where the
+  caller passes it in. Never write a type by hand that a schema already describes.
 - All data is `readonly`. Functions never modify their inputs; they return new values.
 - No classes for data. Data is plain objects that survive JSON. Classes are allowed for stateful runtime parts
-  (limiter, store implementations) when they make the code simpler.
+  (limiter, handles) when they make the code simpler.
 - Exhaustive handling of every discriminated union, checked by the compiler (`satisfies never` in the default
   branch).
 - No recursion of any kind: not direct, not mutual, not bounded. Use loops or an explicit stack. Recursive type
@@ -78,14 +78,25 @@ The measure of success: for any correctly written client of the unified interfac
 time, and the client works 100% with whatever part of the interface the new one supports, with no change to its code.
 
 - Every connector implements the one contract in `.agents/connector-contract.md`, with no additions.
-- Only the operator's config names a connector. `connections.open` is the factory: it assembles the connector, version
-  and credentials and returns a `Crm`, whose type is the same for every connection.
+- Only the operator's config names a connector. `connect` is the factory: it assembles the connector, version and
+  credentials and returns a `Crm`, whose type is the same for every connection.
 - No vendor name, type, code, message, raw record, API version or rule reaches the client, and there is no way around
   the interface to the vendor's API. Vendor details for diagnosis go to the operator's log and hooks.
 - What a connection supports is data the client reads (`capabilities()`). What is listed works; anything else returns
   `unsupported`.
 - Several versions of a vendor's API can be live at once. They are adapters inside the connector, chosen per connection.
 - The testkit's generic client runs unchanged against every connector and version. One that fails it does not ship.
+
+### Code only, no data
+
+- The library owns no data. Nothing is kept at module level, and nothing is read from or written to a database, file or
+  environment variable.
+- There is no library object to create first, no registry of connectors, and no list of open handles.
+- The application passes in what a handle needs, the connector included, and keeps what it wants to keep. State lives in
+  memory inside a handle and is gone when the handle is closed.
+- Exported functions are named for what they do (`connect`, `startSetup`), never for the library. A connector package
+  exports its connector as a constant under the vendor's name (`hubspot`). Consumers import a package as a namespace or
+  rename the import.
 
 ### Boundaries
 
@@ -135,7 +146,8 @@ time, and the client works 100% with whatever part of the interface the new one 
 
 - DRY within this repo: every fact has one place. Do not merge code that only looks alike; merge only the same
   fact. Never remove duplication by adding flags, modes or indirection.
-- Low coupling, high cohesion, small modules. Side effects live at clear edges (HTTP, store, clock).
+- Low coupling, high cohesion, small modules. Side effects live at clear edges (HTTP, clock, the functions the
+  application passes in).
 - New code leaves the code it touches at least as clean as it found it.
 
 ### Writing

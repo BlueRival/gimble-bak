@@ -5,23 +5,24 @@ public exports of core (`gimble` and `gimble/connector`). Everything here lives 
 layer.
 
 Every connector implements this one interface, with no additions. Core treats every connector the same way and never
-asks which one it has. A connector exports its factory, its options schema and nothing else. Vendor names, types,
-codes and versions stay inside the connector package; what leaves it is the unified model, the features data below, and
-diagnostics for the operator.
+asks which one it has. A connector package exports its connector, its options schema and nothing else. Vendor names,
+types, codes and versions stay inside the connector package; what leaves it is the unified model, the features data
+below, and diagnostics for the operator.
 
-## 1. Factory and connector
+## 1. Connector
 
-Each connector package exports one factory. The operator passes app credentials and options; the factory validates them
-with zod and throws `GimbleUsageError` when invalid.
+Each connector package exports one `Connector`, under the vendor's name, and the schema and type `Options`. The
+connector is a constant with no state. The application passes it to the functions of `gimble` together with the options
+(architecture 3.1).
 
 ```ts
 // in @gimble/hubspot
-export function hubspot(options: HubspotOptions): Connector;
-export const HubspotOptions = z.object({
+export const hubspot: Connector;
+export const Options = z.object({
   clientId: z.string().min(1),
   clientSecret: z.string().min(1),
   scopes: z.array(z.string()).readonly().optional(),   // defaults to what the supported operations need
-  defaultVersion: z.enum(hubspotVersions).optional(),  // for new connections; defaults to the connector's own
+  defaultVersion: z.enum(versionNames).optional(),     // for new connections; defaults to the connector's own
   timeoutMs: z.number().int().positive().optional(),
 }).readonly();
 // A connector whose vendor offers both OAuth and API keys makes clientId and clientSecret optional. Without them its
@@ -31,6 +32,12 @@ export const HubspotOptions = z.object({
 ```ts
 export interface Connector {
   readonly manifest: ConnectorManifest;
+  // Checks the options with the connector's own schema and returns the parts built with them. Pure: no I/O and
+  // nothing kept. Throws UsageError on invalid options. Core calls it once per connect or setup call.
+  configure(options: JsonObject): ConfiguredConnector;
+}
+
+export interface ConfiguredConnector {
   readonly setup: ConnectorSetup;
   readonly auth: ConnectorAuth;
   readonly versions: Readonly<Record<string, ConnectorVersion>>;   // one adapter per supported version, by name
@@ -50,12 +57,12 @@ export interface ConnectorVersion {
 
 ## 2. Manifest
 
-Plain data, a zod schema in core. Core reads it at registration and checks it against the handlers (see 8).
+Plain data, a zod schema in core. The testkit checks it against the handlers (section 8).
 
 ```ts
 export const ConnectorManifest = z.object({
   id: ConnectorId,
-  displayName: z.string().min(1),          // default label of a target, for people
+  displayName: z.string().min(1),          // default label, for people
   tenancy: z.enum(['one_per_grant', 'many_per_grant']),
   grantTypes: z.array(z.enum(['authorization_code', 'api_key', 'client_credentials', 'jwt_bearer'])).readonly(),
   pkce: z.boolean(),
@@ -72,11 +79,10 @@ export type ObjectFeatures = { readonly [K in ObjectType]?: Omit<ObjectCapabilit
 ```
 
 Operations are not listed in the features. They are derived from which handler methods exist (section 4), so the two
-can never disagree. `capabilities()` is built
-from the connection's version: its features, narrowed for the connection, plus the derived operations, less any unified
-field the tenant's field definitions mark read-only. Core refuses what is not listed with `unsupported`, so a handler is
-never called for it. The vendor limits and oddities that capabilities cannot express go in the connector's README, for
-operators.
+can never disagree. `capabilities()` is built from the connection's version: its features, narrowed for the connection,
+plus the derived operations, less any unified field the tenant's field definitions mark read-only. Core refuses what is
+not listed with `unsupported`, so a handler is never called for it. The vendor limits and oddities that capabilities
+cannot express go in the connector's README, for operators.
 
 ## 3. Setup and auth
 
@@ -92,10 +98,10 @@ export type SetupPlan =
   | { readonly kind: 'api_key'; readonly apiKey: string; readonly attributes: Readonly<Record<string, string>> };
 ```
 
-Core runs the setup loop (architecture 3.5): it stores the plan, creates the state, redirects, calls `exchange` or
-`verifyApiKey`, and asks which account when there is more than one. `attributes` is the connector's own data. It goes
-from the plan to the auth calls and the stored credentials, and never to the client. When a customer brings their own
-OAuth app, its id and secret are setup inputs and travel in `attributes`.
+Core runs the setup loop (architecture 3.5): it puts the plan in the saved setup, creates the state, redirects, calls
+`exchange` or `verifyApiKey`, and asks which account when there is more than one. `attributes` is the connector's own
+data. It goes from the plan to the auth calls and the saved credentials. The client only ever holds it inside an opaque
+saved value. When a customer brings their own OAuth app, its id and secret are setup inputs and travel in `attributes`.
 
 ```ts
 export interface ConnectorAuth {
@@ -114,7 +120,7 @@ export interface ConnectorAuth {
   // Refresh. 'invalid_grant' (or the vendor's equivalent) returns error auth_required, which core treats as final.
   refresh?(ctx: AuthContext, credentials: Credentials): Promise<Result<Credentials>>;
 
-  // Check an API key with one cheap vendor call and return the credentials to store. Absent without api_key.
+  // Check an API key with one cheap vendor call and return the credentials to save. Absent without api_key.
   verifyApiKey?(ctx: AuthContext, input: {
     apiKey: string; attributes: Readonly<Record<string, string>>;
   }): Promise<Result<{ credentials: Credentials; tenants: readonly TenantSummary[] }>>;
@@ -134,7 +140,7 @@ export interface ConnectorAuth {
 ```
 
 - PKCE verifier and challenge are generated by core (S256) when `manifest.pkce` is true.
-- Vendor-specific values needed for later calls (instance URL, API domain, data center, organization URL) are stored
+- Vendor-specific values needed for later calls (instance URL, API domain, data center, organization URL) are kept
   in `credentials.attributes` or `tenant.attributes`. The connector defines and validates their shape with its own
   zod schema; core treats them as an opaque string map.
 - `AuthContext` gives the connector `http` (section 6) without grant credentials, the clock, and the logger.
@@ -215,7 +221,7 @@ Rules for handlers:
 
 ```ts
 export interface CallContext {
-  readonly connection: ConnectionRecord;
+  readonly tenant: TenantSummary;
   readonly credentials: Credentials;       // fresh: core refreshed it if needed
   readonly http: HttpClient;               // adds grant auth, host check, limiter, retries, timeout
   readonly fields: FieldCache;             // definitions(objectType) and settings(), from core's cache
@@ -257,7 +263,7 @@ export type Classification =
   | { readonly kind: 'error'; readonly error: ClassifiedError; readonly diagnostic?: VendorDiagnostic };
 
 // The unified half goes to the client. Core adds reference, connectionId and operation.
-export type ClassifiedError = Omit<GimbleError, 'reference' | 'connectionId' | 'operation'>;
+export type ClassifiedError = Omit<CrmError, 'reference' | 'connectionId' | 'operation'>;
 // The vendor half goes to the operator only (architecture section 8).
 export type VendorDiagnostic = { readonly code?: string; readonly message?: string };
 
@@ -279,9 +285,10 @@ export type Classifier = (response: HttpResponse) => Classification;
 
 - Before every send, core parses `url`, requires `https:`, and checks its host against `manifest.allowedHosts`. A
   miss returns `internal`, and nothing is sent.
-- `JsonValue` is the JSON value type of request bodies, defined in core's `contract/`. A self-referencing type alias for
-  JSON is the one documented exception to the no-recursion rule, limited to `JsonValue`'s declaration. Every function
-  over it uses an explicit stack.
+- `JsonValue` is the JSON value type of request bodies and connector options, defined in core's `contract/`, and
+  `JsonObject` is a `JsonValue` that is an object. A self-referencing type alias for JSON is the one documented
+  exception to the no-recursion rule, limited to `JsonValue`'s declaration. Every function over it uses an explicit
+  stack.
 - Each connector has one `classify.ts` that knows the vendor's error shapes. Status codes alone are not enough for
   several vendors (errors inside 200 responses, several error codes under 400, partial success in batch calls).
   Classification reads the body when needed. The vendor notes in `vendors/` say which shapes exist.
@@ -296,9 +303,11 @@ way: `encodeCursor({ v: 1, version, ...fields })` produces a base64url JSON stri
 returns a Result. `version` is the connector version that made the cursor; core sends the next page to that version. A
 cursor from another connector, or from a version the connector no longer has, returns `validation_failed`.
 
-## 8. Registration checks
+## 8. Connector checks
 
-At `createGimble`, core checks every connector and throws `GimbleUsageError` when:
+The contract suite (section 9) fails a connector when any of these is true. They are faults in a connector's code, so
+they are found when it is tested and not looked for again on every `connect`:
+
 
 - the manifest fails its schema;
 - `versions` is empty, or `defaultVersion` is not one of its keys;
@@ -313,8 +322,9 @@ At `createGimble`, core checks every connector and throws `GimbleUsageError` whe
 
 ## 9. Testkit contract suite
 
-`@gimble/testkit` exports `runConnectorContract({ connector, fixtures })`. A connector's test file calls it once. It
-runs for every version of the connector and, for each declared operation, against the mock fetch:
+`@gimble/testkit` exports `runConnectorContract({ connector, options, fixtures })`. A connector's test file calls it
+once. It makes the checks of section 8, then runs for every version of the connector and, for each declared operation,
+against the mock fetch:
 
 1. A success response from fixtures maps to a value that passes the unified read schema and the fixture's field
    definitions.
@@ -326,15 +336,15 @@ runs for every version of the connector and, for each declared operation, agains
 7. A record fixture with one custom field of every type the vendor has maps each to the right `CustomFieldValue`,
    and a write of each type sends the vendor's format back.
 8. A request to a host outside `allowedHosts` is refused and the mock fetch is never called.
-9. The generic client passes. It is one program in the testkit, written only against `Gimble` and `Crm`. It sets up a
-   connection through the setup loop, reads `capabilities()`, uses every operation and field listed, and checks that
-   everything not listed returns `unsupported` without a request. It is the same code for every connector and version,
-   and takes no connector-specific argument.
+9. The generic client passes. It is one program in the testkit, written only against the setup steps and `Crm`. It is
+   handed a target and never looks inside it. It sets up a connection through the setup loop, reads `capabilities()`,
+   uses every operation and field listed, and checks that everything not listed returns `unsupported` without a
+   request. It is the same code for every connector and version, and takes no connector-specific argument.
 10. Nothing of the vendor reaches the client: for every fixture, no returned error contains the vendor's name, code or
     message from that fixture.
 11. Versions agree: the same record, given as a fixture in each version's format, has the same id and field keys.
 
-Fixture layout per connector: `test/fixtures/<version>/<object>/<case>.json` with
-`{ source: "<vendor doc URL or 'sandbox YYYY-MM-DD'>", request?: {...}, response: { status, headers, body } }`, and
-`test/fixtures/<version>/fields/<object>.json` for field definitions. Every fixture names its source.
-Sandbox fixtures are scrubbed (see AGENTS.md).
+Fixture layout per connector: `test/fixtures/<version>/<object>/<case>.json` with `{ source: "<vendor doc URL or
+'sandbox YYYY-MM-DD'>", request?: {...}, response: { status, headers, body } }`, and
+`test/fixtures/<version>/fields/<object>.json` for field definitions. Every fixture names its source. Sandbox fixtures
+are scrubbed (see AGENTS.md).

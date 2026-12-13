@@ -22,18 +22,18 @@ documentation while writing `packages/core/src/model/`.
 - Picklist values that differ per tenant (lead status, industry, lead source, call outcome) are plain strings as the
   vendor stores them. Gimble does not invent a fixed list for them. Each is an option key of the field definition whose
   `unifiedField` names it (section 7.1), so a client reads the allowed values and their labels from `crm.fields.list`
-  and never writes one into code. Where the unified model needs a fixed meaning
-  (deal won or lost, task done or open), it has its own enum and the vendor's value is kept beside it.
+  and never writes one into code. Where the unified model needs a fixed meaning (deal won or lost, task done or open),
+  it has its own enum and the vendor's value is kept beside it.
 
 ## 2. Primitives (`model/primitives.ts`)
 
 ```ts
 export const ConnectorId = z.string().regex(/^[a-z][a-z0-9-]{1,39}$/).brand<'ConnectorId'>();
-export const GrantId = z.string().min(1).max(128).brand<'GrantId'>();
-export const CustomerId = z.string().min(1).max(256).brand<'CustomerId'>();   // the host's customer
 export const SetupId = z.string().min(22).max(128).brand<'SetupId'>();
-export const TargetKey = z.string().regex(/^[a-z][a-z0-9-]{0,63}$/).brand<'TargetKey'>();
-export const ConnectionId = z.string().min(1).max(256).brand<'ConnectionId'>();
+
+export const AuthorizationId = z.string().min(22).max(128).brand<'AuthorizationId'>();
+export const SavedConnection = z.string().min(1).brand<'SavedConnection'>();   // opaque; section 10.2
+export const SavedSetup = z.string().min(1).brand<'SavedSetup'>();             // opaque; section 10.2
 export const TenantId = z.string().min(1).max(256).brand<'TenantId'>();
 export const RemoteId = z.string().min(1).max(256).brand<'RemoteId'>();
 export const FieldKey = z.string().min(1).max(256).brand<'FieldKey'>();
@@ -526,7 +526,7 @@ export const Capabilities = z.object({
 export const ErrorCode = z.enum([
   'validation_failed',        // the caller's input does not match the unified schema or the tenant's fields
   'unsupported',              // this connection does not offer this operation or field (capabilities say so)
-  'auth_required',            // the grant must be authorized again by the user
+  'auth_required',            // the user must sign in again (architecture 3.4)
   'permission_denied',        // authorized, but the user's role, profile or the granted scopes do not allow it
   'plan_restricted',          // the vendor edition or plan does not allow it (for example no API access)
   'not_found',
@@ -535,20 +535,20 @@ export const ErrorCode = z.enum([
   'rejected',                 // the CRM refused the write for a business rule (validation rule, locked record)
   'rate_limited',             // short-term limit; retryAfterMs when known
   'quota_exhausted',          // daily or monthly quota; retryAfterMs when known
-  'unavailable',              // CRM outage, 5xx, network failure
+  'unavailable',              // CRM outage, 5xx, network failure, or the application's update function failed
   'timeout',
-  'aborted',                  // the caller's abort signal fired
+  'aborted',                  // the caller's abort signal fired, or the handle was closed
   'response_invalid',         // the CRM's response could not be understood
   'internal',                 // a bug in Gimble or a connector
 ]);
 
-export const GimbleError = z.object({
+export const CrmError = z.object({
   code: ErrorCode,
   message: z.string().min(1),                // plain sentence for the host developer
   retryable: z.boolean(),
   retryAfterMs: z.number().int().nonnegative().optional(),
   reference: z.string().min(1),              // random id; finds the matching operator diagnostic
-  connectionId: ConnectionId.optional(),
+  connectionId: z.string().optional(),       // the application's own id, as passed to connect
   operation: z.string().optional(),          // e.g. "deal.create"
   issues: z.array(z.object({ path: z.string(), message: z.string() }).readonly()).readonly().optional(),
   duplicateOf: z.array(RemoteId).readonly().optional(),
@@ -561,9 +561,9 @@ export const GimbleError = z.object({
 
 `Result<T>` is defined in `architecture.md` section 7. Helpers `ok(value)` and `err(error)` live in `model/result.ts`.
 
-## 10. Connections and store records
+## 10. Setup steps and saved values
 
-### 10.1 Setup steps and connection info (client view)
+### 10.1 Setup steps (client view)
 
 ```ts
 export const InputField = z.object({
@@ -576,24 +576,24 @@ export const InputField = z.object({
   options: z.array(z.object({ value: z.string(), label: z.string() }).readonly()).readonly().optional(),
 }).readonly();
 
-export const ConnectionInfo = z.object({
-  id: ConnectionId,
-  label: z.string(),                           // given by the host or its user at create
-  status: z.enum(['active', 'needs_sign_in']),
-}).readonly();
-
 export const SetupStep = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('form'), setupId: SetupId, fields: z.array(InputField).readonly() }).readonly(),
-  z.object({ kind: z.literal('redirect'), url: z.string() }).readonly(),
-  z.object({ kind: z.literal('ready'), connection: ConnectionInfo }).readonly(),
+  z.object({
+    kind: z.literal('form'), setupId: SetupId, setup: SavedSetup, fields: z.array(InputField).readonly(),
+  }).readonly(),
+  z.object({ kind: z.literal('redirect'), setupId: SetupId, setup: SavedSetup, url: z.string() }).readonly(),
+  z.object({ kind: z.literal('ready'), connection: SavedConnection }).readonly(),
 ]);
 ```
 
 - Labels and help are text for a person, and may name the vendor's own screens ("your company domain"). Programs use
   only `key`, `type`, `required` and `options`.
-- A `secret` input is never returned, logged or put in an error.
+- A `secret` input is never logged, put in an error or returned in readable form. It may be inside `setup` and
+  `connection`, which the application keeps as secrets.
 
-### 10.2 Store records (core and operator only)
+### 10.2 What is inside a saved value (core only)
+
+`SavedConnection` is base64url of the JSON of `ConnectionData`, and `SavedSetup` the same of `SetupData`. Neither schema
+is exported. The application gets the strings, and the operator can read a `ConnectionSummary`.
 
 ```ts
 export const Credentials = z.discriminatedUnion('kind', [
@@ -615,17 +615,6 @@ export const Credentials = z.discriminatedUnion('kind', [
   }).readonly(),
 ]);
 
-export const GrantRecord = z.object({
-  grantId: GrantId,
-  connectorId: ConnectorId,
-  version: z.number().int().nonnegative(),
-  status: z.enum(['active', 'reauthorization_required', 'revoked']),
-  credentials: Credentials,
-  refreshLease: z.object({ holder: z.string().min(1), expiresAt: Instant }).readonly().optional(),
-  createdAt: Instant,
-  updatedAt: Instant,
-}).readonly();
-
 export const TenantSummary = z.object({
   tenantId: TenantId,
   name: z.string().optional(),
@@ -646,40 +635,46 @@ export const LimitRule = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('daily_quota'), ...LimitScope, limit: z.number().int().positive() }),
 ]);
 
-export const ConnectionRecord = z.object({
-  connectionId: ConnectionId,
-  customerId: CustomerId,
-  label: z.string(),
-  grantId: GrantId,
-  targetKey: TargetKey,
-  connectorId: ConnectorId,                    // must match the target's connector; a mismatch is refused
+export const ConnectionData = z.object({
+  format: z.literal(1),
+  connectorId: ConnectorId,                    // must match the connector passed in; a mismatch is refused
   connectorVersion: z.string().min(1),         // architecture 3.7
   tenant: TenantSummary,
   limitsOverride: z.array(LimitRule).readonly().optional(),
-  createdAt: Instant,
+  authorizationId: AuthorizationId,            // random; new at each sign-in
+  revision: z.number().int().nonnegative(),    // plus one at each refresh
+  credentials: Credentials,
 }).readonly();
-```
 
-```ts
-export const SetupRecord = z.object({
+export const ConnectionSummary = z.object({
+  connectorId: ConnectorId,
+  connectorVersion: z.string().min(1),
+  tenantId: TenantId,
+  tenantName: z.string().optional(),
+  limits: z.array(LimitRule).readonly(),       // the override, or the connector's own
+}).readonly();
+
+export const SetupData = z.object({
+  format: z.literal(1),
   setupId: SetupId,
-  customerId: CustomerId,
-  targetKey: TargetKey,
-  label: z.string(),
   returnUrl: z.string(),
-  reconnects: ConnectionId.optional(),         // set by connections.reconnect
+  restarts: z.object({                         // set when startSetup is given a connection
+    tenantId: TenantId,
+    connectorVersion: z.string().min(1),
+    limitsOverride: z.array(LimitRule).readonly().optional(),
+  }).readonly().optional(),
   waitingFor: z.enum(['inputs', 'return', 'account']),
   attributes: z.record(z.string(), z.string()).readonly(),   // from the connector's setup plan; may hold secrets
   pkceVerifier: z.string().optional(),
-  grantId: GrantId.optional(),                 // once signed in, while the user chooses an account
+  signedIn: z.object({                         // while the user chooses an account
+    credentials: Credentials, tenants: z.array(TenantSummary).readonly(),
+  }).readonly().optional(),
   expiresAt: Instant,
 }).readonly();
 ```
 
-- `SetupRecord`s hold secrets, like grants, and get the same encryption advice. A grant whose setup expires before a
-  connection is made is revoked and deleted the next time core handles a setup of the same customer.
 - Every URL the connector builds from `attributes` is checked against the connector's `allowedHosts`
-  (`connector-contract.md`), so a tampered store record cannot send a token to another host.
+  (`connector-contract.md`), so a saved value that was tampered with cannot send a token to another host.
 
 ## 11. What is not in version 1
 

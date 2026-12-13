@@ -54,7 +54,8 @@ Rules that hold for every connector:
 - Sync: SOQL filtered on `SystemModstamp` (`modifiedSince: reliable`). Lists page with `nextRecordsUrl`, 2,000 rows
   at most per page.
 - Deletes: the deleted endpoint per object, 15 days back at most (`deletedWindowDays: 15`; shorter when the recycle
-  bin is emptied: a README note says so). `mergedInto` from `MasterRecordId`, read through `queryAll` for the deleted ids.
+  bin is emptied: a README note says so). `mergedInto` from `MasterRecordId`, read through `queryAll` for the deleted
+  ids.
 - Search: email by SOQL equality (`immediate`); phone by SOSL in phone fields, then filtered exactly by core's
   normalizer (`eventual`, so contact and lead declare `eventual`); company domain by SOQL on `Website` filtered by the
   domain normalizer; names by SOQL equality.
@@ -85,7 +86,7 @@ Rules that hold for every connector:
   - `authorization_code` for an app many accounts install. Authorize at `app.hubspot.com`, tokens at
     `api.hubspot.com/oauth/2026-09/token` (form body). Access tokens last 30 minutes. The vendor says a `401` is not a
     reliable sign of expiry, so core's refresh before expiry is the main path and the `401` retry is the fallback.
-    `pkce: false` (not documented). `refreshTokenRotation: 'unknown'`: store whatever refresh token comes back.
+    `pkce: false` (not documented). `refreshTokenRotation: 'unknown'`: keep whatever refresh token comes back.
     Revoke endpoint exists.
   - `api_key` for a private app's static token or a service key: the host connecting its own account.
     `verifyApiKey` calls the account details endpoint.
@@ -144,7 +145,7 @@ Rules that hold for every connector:
   - `authorization_code`: authorize at `oauth.pipedrive.com`, tokens at `oauth.pipedrive.com/oauth/token` with
     the client id and secret as HTTP basic auth and a form body. Access tokens last 60 minutes. The refresh token
     keeps its value and expires after 60 days without use, so `refreshTokenRotation: 'none'`; a grant unused for 60
-    days needs the install flow again (`reauthorization_required`). `pkce: false` (not documented). No revoke
+    days needs the install flow again (`auth_required`). `pkce: false` (not documented). No revoke
     endpoint is documented: `revoke` is not declared.
   - `api_key`: a user's personal API token in the `x-api-token` header. One per user; making a new one breaks the
     old. `verifyApiKey` calls the current-user endpoint.
@@ -212,11 +213,11 @@ Rules that hold for every connector:
 - Auth: `authorization_code` only, as a server-based client, with `access_type=offline` so a refresh token comes
   back. Zoho has no static API key; a self-client refresh token made by the host for its own account is stored as an
   ordinary OAuth grant. Data centers: the redirect carries `accounts-server`, and `exchange` sends the code to that
-  accounts server (any other host fails with `invalid_client`). The token response's `api_domain` is stored in
+  accounts server (any other host fails with `invalid_client`). The token response's `api_domain` is kept in
   `credentials.attributes.apiDomain` and the accounts server in `credentials.attributes.accountsServer`, which
   `refresh` and `revoke` use. Access tokens last 60 minutes. Refresh tokens do not expire, but a user keeps at most
   20 and the 21st invalidates the oldest (a README note says so). The vendor allows 10 refreshes per 10 minutes per
-  refresh token, which core's refresh lease keeps far below. `pkce: false` (not documented).
+  refresh token, which core's refresh coordination keeps far below. `pkce: false` (not documented).
   `refreshTokenRotation: 'unknown'`. Revoke endpoint exists.
 - Tenancy: `one_per_grant`: tokens belong to one organization in one environment (production, sandbox, developer;
   the consent screen asks which organization). `tenant.tenantId` is the organization id from the organization
@@ -282,11 +283,11 @@ Rules that hold for every connector:
   minutes. Refresh tokens last 90 days and are replaced on every use (`refreshTokenRotation: 'every_refresh'`).
   There is no revoke endpoint, so `revoke` is absent. Client credentials (an application user) come later with that
   grant type (roadmap).
-- Environment: one access token reaches one environment, and the scope must name it before sign-in. It is a
-  setup input, `environmentUrl` (connector contract section 3). The connector
-  accepts only `https://<org>.crm<N>.dynamics.com` (with `<N>` empty or a number) and derives the API host from it.
-  Finding a user's environments through the Global Discovery Service comes later: the scope it needs and whether one
-  refresh token serves several environments are unsettled.
+- Environment: one access token reaches one environment, and the scope must name it before sign-in. It is a setup
+  input, `environmentUrl` (connector contract section 3). The connector accepts only
+  `https://<org>.crm<N>.dynamics.com` (with `<N>` empty or a number) and derives the API host from it. Finding a user's
+  environments through the Global Discovery Service comes later: the scope it needs and whether one refresh token
+  serves several environments are unsettled.
 - Tenancy: `one_per_grant`. `tenant.tenantId` is the organization id from `WhoAmI` (unsettled: `WhoAmI` was not read).
   `credentials.attributes` holds `environmentUrl` and `apiUrl`.
 - allowedHosts: `login.microsoftonline.com` and `*.dynamics.com`. Sovereign clouds (US government, China, the

@@ -28,15 +28,15 @@ starts. A milestone with an unsettled specific is reported as partly done, namin
 ## M3. Core runtime
 
 - Do: HTTP client with the host check, classification and retries, limiter with quota readings, clock, ids, logger,
-  store interface and `MemoryStore`, refresh coordination, API key grants, registry of targets with registration checks,
-  the setup loop, the `Crm` factory with input and output validation, field definition cache, pagination,
-  connector versions, the operator interface, hooks.
+  saved connections and setups, refresh coordination, API key grants, connector options, the setup loop, the `Crm`
+  factory with input and output validation, field definition cache, pagination, connector versions, `inspect` and
+  `change`, hooks.
 - Done when: the required refresh coordination, field cache and host check cases pass; retries and limiter are proven
-  on the fake clock; registration checks reject each invalid manifest case.
+  on the fake clock; the setup and handle cases pass.
 
 ## M4. Testkit and fake connector
 
-- Do: mock fetch, fake clock, fixture loader, `runConnectorContract`, a fake connector (in testkit's tests) that uses
+- Do: mock fetch, fake clock, fixture loader, `runConnectorContract` with the connector checks, a fake connector (in testkit's tests) that uses
   every part of the contract, both grant kinds, two versions, and every custom field type; the
   generic client.
 - Done when: the fake connector passes the contract suite, and a deliberately broken copy fails each of the eleven

@@ -317,7 +317,9 @@ interface Crm {
 - Every call validates its input with the unified write schema before anything goes out, so plain JavaScript callers
   get the same protection as TypeScript callers. Invalid input returns `validation_failed` with paths.
 - Every value a connector returns is validated against the unified read schema before the client sees it. A failure
-  returns `response_invalid`; the connector, object and path go to the operator's log at error level.
+  returns `response_invalid`; the connector, object and path go to the operator's log at error level. A record that was
+  written but cannot be checked afterwards also returns `response_invalid`, never a retryable error, because the write
+  was done and repeating it could do it twice.
 - A `Crm` can stay open and be shared by many calls. An application that removes a connection closes the `Crm`s it has
   open for it.
 

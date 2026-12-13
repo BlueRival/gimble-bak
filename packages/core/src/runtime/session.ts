@@ -32,8 +32,9 @@ export interface SessionSettings {
 export interface Session {
   readonly env: Environment;
   readonly connectorId: string;
-  /** The name of the version that the connection uses. */
   readonly versionName: string;
+  /** The version that the connection uses. */
+  readonly current: ConnectorVersion;
   readonly facts: Facts;
   readonly signal: AbortSignal;
   origin(versionName: string): Origin;
@@ -46,10 +47,15 @@ export interface Session {
   close(): Promise<void>;
 }
 
+/** The adapter with this name, when the connector has it. */
+export function versionOf({ versions }: ConfiguredConnector, name: string): ConnectorVersion | undefined {
+  return Object.hasOwn(versions, name) ? versions[name] : undefined;
+}
+
 /** Puts together what a connection needs. It sends nothing. The version of `data` must be one the connector has. */
 export function openSession(settings: SessionSettings, version: ConnectorVersion): Session {
   const { env, manifest, configured, data, limiter } = settings;
-  const { auth, versions } = configured;
+  const { auth } = configured;
   const { clock, logger } = env;
   const { allowedHosts, id: connectorId } = manifest;
   const { tenant } = data;
@@ -111,10 +117,11 @@ export function openSession(settings: SessionSettings, version: ConnectorVersion
     env,
     connectorId,
     versionName: data.connectorVersion,
+    current: version,
     facts,
     signal: closing.signal,
     origin,
-    version: (versionName) => (Object.hasOwn(versions, versionName) ? versions[versionName] : undefined),
+    version: (versionName) => versionOf(configured, versionName),
     context: async (versionName) => {
       const opened = await open(versionName);
       return opened.ok ? { ok: true, value: { ...opened.value, fields: facts.fields } } : opened;

@@ -82,7 +82,8 @@ export function createFacts({ env, origin, ttlMs, version, open }: FactsSettings
   const loadPipelines = async (cursor: string | undefined): Promise<Outcome<z.infer<typeof Pipelines>>> => {
     const ctx = await open();
     if (!ctx.ok) return reported(site('pipeline.list'), ctx);
-    const query = cursor === undefined ? {} : { cursor };
+    // A deal can be in an archived pipeline, so those count as known too.
+    const query = { includeArchived: true, ...(cursor === undefined ? {} : { cursor }) };
     const listed = await version.objects.pipeline?.list?.({ ...ctx.value, fields }, query);
     return received(site('pipeline.list'), Pipelines, listed ?? { ok: true, value: { items: [] } });
   };

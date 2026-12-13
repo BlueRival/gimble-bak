@@ -26,7 +26,7 @@ interface Change {
 
 const dayMs = 86_400_000;
 
-const unsupportedOperation = fail(
+export const unsupportedOperation = fail(
   'unsupported',
   'This connection does not support this operation. See capabilities().',
 );

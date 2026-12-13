@@ -70,6 +70,21 @@ export async function report(
   return { ...error, reference };
 }
 
+/** The error the application gets for a failure. */
+export async function finishFailure(
+  env: Environment,
+  origin: Origin,
+  operation: string,
+  failure: Failure,
+): Promise<{ readonly ok: false; readonly error: CrmError }> {
+  const error: CrmError = {
+    ...(await report(env, origin, operation, failure)),
+    operation,
+    ...(origin.connectionId === undefined ? {} : { connectionId: origin.connectionId }),
+  };
+  return { ok: false, error };
+}
+
 /** Turns the outcome of a call into the result the application gets. */
 export async function finish<T>(
   env: Environment,
@@ -77,11 +92,5 @@ export async function finish<T>(
   operation: string,
   outcome: Outcome<T>,
 ): Promise<Result<T>> {
-  if (outcome.ok) return outcome;
-  const error: CrmError = {
-    ...(await report(env, origin, operation, outcome)),
-    operation,
-    ...(origin.connectionId === undefined ? {} : { connectionId: origin.connectionId }),
-  };
-  return { ok: false, error };
+  return outcome.ok ? outcome : finishFailure(env, origin, operation, outcome);
 }

@@ -8,7 +8,13 @@ const pipeline = (id: string, isDefault: boolean, ...stageIds: string[]) =>
     name: id,
     isDefault,
     status: 'active',
-    stages: stageIds.map((stageId, order) => ({ id: stageId, name: stageId, order, outcome: 'open', status: 'active' })),
+    stages: stageIds.map((stageId, order) => ({
+      id: stageId,
+      name: stageId,
+      order,
+      outcome: 'open',
+      status: 'active',
+    })),
   });
 const pipelines = [pipeline('sales', true, 's-1', 's-2'), pipeline('renewals', false, 'r-1')];
 const paths = (place: Parameters<typeof stageIssues>[1], by: 'create' | 'update' = 'create') =>

@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { ConnectorVersion, FieldsContext } from '../../../src/contract/connector.js';
 import { fail, type Outcome } from '../../../src/contract/outcome.js';
 import type { FieldDefinition } from '../../../src/model/fields.js';
+import type { ListQuery } from '../../../src/model/operations.js';
 import { createEnvironment } from '../../../src/runtime/environment.js';
 import { createFacts, recheck } from '../../../src/runtime/facts.js';
 import { createHttpClient } from '../../../src/runtime/http.js';
@@ -86,13 +87,17 @@ describe('facts about the tenant', () => {
     expect(open).not.toHaveBeenCalled();
   });
 
-  it('loads every page of the pipelines', async () => {
-    const list = vi.fn(async (_ctx: unknown, { cursor }: { readonly cursor?: string }) => ({
+  it('loads every page of the pipelines, the archived ones included', async () => {
+    const list = vi.fn(async (_ctx: unknown, { cursor }: ListQuery) => ({
       ok: true as const,
       value: cursor === undefined ? { items: [pipeline()], nextCursor: 'a' } : { items: [pipeline({ id: 'p-2' })] },
     }));
     const { facts } = setUp({ objects: { pipeline: { list } } });
     expect(await facts.pipelines.get('all')).toEqual({ ok: true, value: [pipeline(), pipeline({ id: 'p-2' })] });
+    expect(list.mock.calls.map(([, query]) => query)).toEqual([
+      { includeArchived: true },
+      { includeArchived: true, cursor: 'a' },
+    ]);
   });
 
   it('gives an error when the pages of the pipelines repeat', async () => {

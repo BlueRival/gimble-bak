@@ -18,6 +18,8 @@ test.each([
   'https://evil.test/?api.example.com',
   'https://api.example.com@evil.test/',
   'https://user@api.example.com/',
+  'https://:secret@api.example.com/',
+  'https://evil-api.example.com/',
   'https://api.example.com:8443/',
   '/relative',
 ])('%s may not', (address) => {

@@ -303,7 +303,8 @@ export const DealCreate = z.object({
 
 - Absent `pipelineId` on create means the default pipeline. Absent `stageId` means its first open stage. A `stageId`
   that is not in the pipeline is `validation_failed`; core checks it against the cached pipelines before the
-  vendor call. An archived pipeline the CRM still lists counts as known; whether a deal may go there is the CRM's answer.
+  vendor call. An archived pipeline the CRM still lists counts as known; whether a deal may go there is the CRM's
+  answer.
 - Moving a deal to won or lost is an update of `stageId` to a stage with that outcome. Vendors that keep won and lost
   as a status separate from the stage get both written by the connector.
 - `outcome` is computed, never written by the host.

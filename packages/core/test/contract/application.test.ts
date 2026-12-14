@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import type { HttpRequest } from '../../src/connector.js';
 import * as gimble from '../../src/index.js';
 import { deal } from '../samples/deals.js';
 import { oauthConnection } from '../samples/connections.js';
@@ -28,7 +27,7 @@ function acme() {
             ...handlers(),
             get: async ({ http }, id) => {
               const url = `https://api.example.com/deals/${id}`;
-              const request: HttpRequest = { operation: 'deal.get', method: 'GET', url, retrySafe: true, auth: 'grant' };
+              const request = { operation: 'deal.get', method: 'GET', url, retrySafe: true, auth: 'grant' } as const;
               const got = await http.text(request, () => ({ kind: 'ok' }));
               return got.ok ? { ok: true, value: deal() } : got;
             },

@@ -51,6 +51,23 @@ describe('rate limits', () => {
   });
 });
 
+describe('rate limits over a long time', () => {
+  test('a start counts until its own window is over, also when that is longer than a minute', async () => {
+    const clock = fakeClock();
+    const { started, ask } = asking(createLimiter({ clock }));
+    const perHour: Limit = { key: 'a', kind: 'rate', limit: 1, windowMs: 3_600_000 };
+    await ask('first', [perHour]);
+    clock.advance(60_000);
+    await ask('other', [perSecond('b', 1)]);
+    const second = ask('second', [perHour]);
+    await clock.whenSleeping(3_540_000);
+    expect(started).toEqual(['first', 'other']);
+    clock.advance(3_540_000);
+    await second;
+    expect(started).toEqual(['first', 'other', 'second']);
+  });
+});
+
 describe('concurrency limits', () => {
   test('a place given back goes to the one that waits longest, and giving it back twice counts once', async () => {
     const { started, ask } = asking(createLimiter({ clock: fakeClock() }));

@@ -79,9 +79,9 @@ the last step; no extra dependency.
 `tsconfig.base.json`: `strict`, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noImplicitOverride`,
 `noPropertyAccessFromIndexSignature`, `noFallthroughCasesInSwitch`, `useUnknownInCatchVariables`, `isolatedModules`,
 `verbatimModuleSyntax` (off in the CommonJS build, which forbids it), `noImplicitReturns`, `noUnusedLocals`,
-`noUnusedParameters`, `declaration`, `declarationMap`, `sourceMap`, `target` ES2023, `lib` ES2023. `fetch` comes from the
-globals of `@types/node`, not from DOM types. ESM build: `module` and `moduleResolution`
-`NodeNext`. Source files import with `.js` extensions.
+`noUnusedParameters`, `declaration`, `declarationMap`, `sourceMap`, `target` ES2023, `lib` ES2023. `fetch` comes from
+the globals of `@types/node`, not from DOM types. ESM build: `module` and `moduleResolution` `NodeNext`. Source files
+import with `.js` extensions.
 
 ## 5. Lint rules
 

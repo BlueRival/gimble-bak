@@ -99,6 +99,32 @@ describe('a call', () => {
     expect(objects.deal.search).not.toHaveBeenCalled();
   });
 
+  it('refuses an object that the plan of the tenant leaves out', async () => {
+    const objects = { deal: handlers() };
+    const narrow = async () => ({ ok: true as const, value: {} });
+    const { crm } = await openCrm({ objects, version: { features: { deal: everything }, narrow } });
+    expect(await crm.deals.get('d-1')).toMatchObject({ error: { code: 'unsupported' } });
+    expect(objects.deal.get).not.toHaveBeenCalled();
+  });
+
+  it('refuses a list of deleted records from before the window of the connection', async () => {
+    const objects = { deal: handlers() };
+    const version = { features: { deal: features({ deletedWindowDays: 30 }) } };
+    const { crm, clock } = await openCrm({ objects, version });
+    const daysAgo = (days: number) => new Date(clock.now() - days * 86_400_000).toISOString();
+    expect((await crm.deals.listDeleted({ since: daysAgo(30) })).ok).toBe(true);
+    expect(await crm.deals.listDeleted({ since: daysAgo(31) })).toMatchObject({ error: { code: 'unsupported' } });
+    expect(objects.deal.listDeleted).toHaveBeenCalledOnce();
+  });
+
+  it('sends nothing when it cannot be found out what the tenant has', async () => {
+    const objects = { deal: handlers() };
+    const narrow = async () => fail('permission_denied', 'The user may not see this.');
+    const { crm } = await openCrm({ objects, version: { features: { deal: everything }, narrow } });
+    expect(await crm.deals.get('d-1')).toMatchObject({ error: { code: 'permission_denied', operation: 'deal.get' } });
+    expect(objects.deal.get).not.toHaveBeenCalled();
+  });
+
   it('gives only the custom fields that were asked for', async () => {
     const record = tiered('tier');
     const { crm } = await setUp({

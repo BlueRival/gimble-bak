@@ -21,14 +21,14 @@ const request = {
 } as const;
 
 /** Deals that are read over HTTP. */
-const online: ObjectHandlers = {
+const online = {
   deal: {
     get: async (ctx) => {
       const answer = await ctx.http.json(request, z.object({}), () => ({ kind: 'ok' }));
       return answer.ok ? { ok: true, value: deal() } : answer;
     },
   },
-};
+} satisfies ObjectHandlers;
 
 describe('connect', () => {
   it('sends nothing and saves nothing', async () => {
@@ -75,6 +75,38 @@ describe('a Crm', () => {
     const found = await crm.capabilities();
     expect(found.ok && Object.keys(found.value.objects)).toEqual(['deal']);
     expect(found).toMatchObject({ value: { objects: { deal: { operations: ['get'] } } } });
+  });
+
+  it('sends the calls of each object to the handler of that object', async () => {
+    const types = [
+      ['user', 'users'], ['company', 'companies'], ['contact', 'contacts'], ['lead', 'leads'], ['deal', 'deals'],
+      ['pipeline', 'pipelines'], ['task', 'tasks'], ['call', 'calls'], ['meeting', 'meetings'], ['note', 'notes'],
+      ['email', 'emails'],
+    ] as const;
+    const called: string[] = [];
+    const get = (objectType: string) => async () => {
+      called.push(objectType);
+      return fail('not_found', 'There is no such record.');
+    };
+    const objects = Object.fromEntries(types.map(([objectType]) => [objectType, { get: get(objectType) }]));
+    const { crm } = await openCrm({ objects });
+    for (const [objectType, name] of types) {
+      const answer = await crm[name].get('x-1');
+      expect(answer).toMatchObject({ error: { code: 'not_found', operation: `${objectType}.get` } });
+    }
+    expect(called).toEqual(types.map(([objectType]) => objectType));
+  });
+
+  it('tells the quota that the CRM told last', async () => {
+    const quota = { rule: 'daily_quota', remaining: 500 } as const;
+    const get: typeof online.deal.get = async (ctx) => {
+      await ctx.http.text(request, () => ({ kind: 'ok', quota }));
+      return { ok: true, value: deal() };
+    };
+    const { crm } = await openCrm({ objects: { deal: { get } } });
+    expect(await crm.limits()).toEqual({ ok: true, value: [] });
+    await crm.deals.get('d-1');
+    expect(await crm.limits()).toEqual({ ok: true, value: [quota] });
   });
 
   it('gives the failure when the fields cannot be looked up', async () => {

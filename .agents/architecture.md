@@ -202,8 +202,8 @@ When something fails:
 - `update` may run `work` more than once (a transaction that is retried). Step 3 makes the second run return the
   credentials the first one got.
 - `update` never runs `work`: the call returns `unavailable`.
-- `current` cannot be read, or belongs to another account: the call returns `validation_failed` and the saved value stays
-  as it is.
+- `current` cannot be read, or belongs to another account: the call returns `validation_failed` and the saved value
+  stays as it is.
 
 A refresh answer without a new refresh token keeps the old one (RFC 6749 section 6). An access token without an expiry
 time is refreshed only after the vendor refuses it.

@@ -66,6 +66,16 @@ function setUp(answer: Parameters<typeof mockFetch>[0], access: Partial<Access> 
 }
 
 describe('sending', () => {
+  test('a body is sent as a form or as text of its own type', async () => {
+    const { http, sent } = setUp(() => json(200, {}));
+    const form = { kind: 'form', value: { grant_type: 'x', scope: 'a b&c' } } as const;
+    const text = { kind: 'text', value: 'id\n1', contentType: 'text/csv' } as const;
+    for (const body of [form, text]) await http.text({ ...create, body }, classify);
+    expect(sent.map(({ body }) => body)).toEqual(['grant_type=x&scope=a+b%26c', 'id\n1']);
+    const types = sent.map(({ headers }) => headers.get('content-type'));
+    expect(types).toEqual(['application/x-www-form-urlencoded', 'text/csv']);
+  });
+
   test('a request carries its query, body and credentials, and the answer goes through the schema', async () => {
     const { http, sent } = setUp(() => json(200, { id: 7 }));
 

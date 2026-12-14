@@ -16,9 +16,9 @@ of which spec file to read for which work.
 
 ## Status
 
-The unified model (M1) and the custom field checks (M2) are written. The scaffold (M0) is partly done: lint, package
-checks, metrics and CI wait for the approval of the dev dependencies. Work follows `.agents/roadmap.md` milestone by
-milestone, in order.
+The unified model (M1), the custom field checks (M2) and the core runtime (M3) are written. The scaffold (M0) is
+partly done: lint, package checks, metrics and CI wait for the approval of the dev dependencies. Work follows
+`.agents/roadmap.md` milestone by milestone, in order.
 
 ## Manifest: read before acting
 

@@ -230,14 +230,16 @@ Core owns the loop; the connector only states its inputs and interprets the answ
 section 3):
 
 - When the connector has inputs, the first step is a form. Invalid answers return `validation_failed` with the input key
-  in each issue's path, and the same `setup` stays usable.
+  in each issue's path, and the same `setup` stays usable. Core checks that required answers are there and that the
+  answer to a `choice` is one of its options; the connector checks the rest in `plan`. An empty answer counts as absent,
+  and an answer the form did not ask for is dropped.
 - The setup id is a random value of at least 128 bits and is the OAuth state. After a redirect, `continueSetup` refuses
   an `input` whose `state` is not the id inside `setup`, with `validation_failed`, before any vendor call.
 - A setup expires 30 minutes after `startSetup`. An expired one returns `not_found`.
 - `setup` holds the PKCE verifier and may hold secrets the user typed. It is encoded, not encrypted: the docs tell hosts
   never to send it to a browser, and to delete it when the next step or `ready` replaces it.
-- When one authorization reaches several accounts, the next step is a form with one `choice` input listing them. One
-  setup makes one connection.
+- When one authorization reaches several accounts, the next step is a form with one `choice` input, `account`, listing
+  them. One setup makes one connection.
 - `startSetup` with `connection` runs the same loop for a connection that needs a new sign-in, and keeps its version
   and limits. `ready` then carries the value that replaces the old one. If the user signs in to a different account, it
   returns `validation_failed`, and the old value is untouched.

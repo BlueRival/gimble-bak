@@ -34,6 +34,16 @@
         "types": "./dist/cjs/index.d.ts",
         "default": "./dist/cjs/index.js"
       }
+    },
+    "./connector": {
+      "import": {
+        "types": "./dist/esm/connector.d.ts",
+        "default": "./dist/esm/connector.js"
+      },
+      "require": {
+        "types": "./dist/cjs/connector.d.ts",
+        "default": "./dist/cjs/connector.js"
+      }
     }
   },
   "files": [

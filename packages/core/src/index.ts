@@ -1,3 +1,16 @@
+export type { Connector } from './contract/connector.js';
+export type { JsonObject, JsonValue } from './contract/json.js';
+export type {
+  Clock,
+  DiagnosticEvent,
+  Hooks,
+  Limit,
+  Limiter,
+  LogFields,
+  Logger,
+  RequestEvent,
+} from './contract/services.js';
+export { UsageError } from './contract/usage-error.js';
 export * from './model/activities.js';
 export { ConnectionSummary, LimitRule, QuotaReading } from './model/connection.js';
 export * from './model/deals.js';
@@ -29,3 +42,13 @@ export {
   RecordRef,
   UpdateOptions,
 } from './model/shared.js';
+export type { ApiOf, Crm, DeletedInput, FieldsApi, Input, LeadApi, ObjectApi } from './runtime/api.js';
+export { connect } from './runtime/connect.js';
+export type { ConnectInput, Target } from './runtime/connect.js';
+export type { Runtime } from './runtime/environment.js';
+export type { UpdateConnection } from './runtime/grant.js';
+export { createLimiter } from './runtime/limiter.js';
+export { change, inspect, revoke } from './runtime/manage.js';
+export type { ChangeInput, InspectInput, RevokeInput } from './runtime/manage.js';
+export { continueSetup, startSetup } from './runtime/setup.js';
+export type { ContinueSetupInput, StartSetupInput } from './runtime/setup.js';

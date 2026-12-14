@@ -30,7 +30,7 @@ async function findContact(crm: Crm, id: string): Promise<Contact | undefined> {
 
 ## Links
 
-- [Home page](https://bluerival.com/gimble)
+- [Home page](https://bluerival.com/oss/gimble)
 - [Source code](https://github.com/BlueRival/gimble)
 - [Issues](https://github.com/BlueRival/gimble/issues)
 

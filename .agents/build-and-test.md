@@ -59,7 +59,7 @@ packages/<name>/
       "require": { "types": "./dist/cjs/index.d.ts", "default": "./dist/cjs/index.js" }
     }
   },
-  "homepage": "https://bluerival.com/gimble",
+  "homepage": "https://bluerival.com/oss/gimble",
   "repository": { "type": "git", "url": "git+https://github.com/BlueRival/gimble.git", "directory": "packages/<name>" },
   "bugs": { "url": "https://github.com/BlueRival/gimble/issues" },
   "license": "MIT",

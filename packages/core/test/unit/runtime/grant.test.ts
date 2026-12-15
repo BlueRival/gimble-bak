@@ -4,7 +4,7 @@ import type { ConnectionData, Credentials } from '../../../src/model/connection.
 import { createGrant, type Grant } from '../../../src/runtime/grant.js';
 import { openConnection, saveConnection } from '../../../src/runtime/saved.js';
 import { keyConnection, oauthConnection } from '../../samples/connections.js';
-import { fakeClock } from '../../support/fake-clock.js';
+import { fakeClock } from '@trailboss/testkit';
 import { mockStore } from '../../support/mock-store.js';
 
 type Refresh = (credentials: Credentials, signal: AbortSignal) => Promise<Outcome<Credentials>>;

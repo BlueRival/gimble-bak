@@ -38,7 +38,9 @@ export function mockFetch(answer: (request: Sent, index: number) => Reply | Prom
 }
 
 function onAbort(signal: AbortSignal | null | undefined, reject: (reason: Error) => void): void {
-  signal?.addEventListener('abort', () => { reject(new Error('The request was aborted.')); });
+  const aborted = (): void => { reject(new Error('The request was aborted.')); };
+  if (signal?.aborted === true) aborted();
+  else signal?.addEventListener('abort', aborted);
 }
 
 export const json = (status: number, body: object, headers: Record<string, string> = {}): Response =>

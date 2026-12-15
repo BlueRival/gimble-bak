@@ -3,7 +3,7 @@ import { fail } from '../../../src/contract/outcome.js';
 import type { DiagnosticEvent, Hooks } from '../../../src/contract/services.js';
 import { createEnvironment } from '../../../src/runtime/environment.js';
 import { finishFailure } from '../../../src/runtime/report.js';
-import { fakeClock } from '../../support/fake-clock.js';
+import { fakeClock } from '@trailboss/testkit';
 
 const origin = { connectorId: 'example-crm', version: 'v2' };
 

@@ -9,7 +9,7 @@ import { createHttpClient } from '../../../src/runtime/http.js';
 import { pipeline } from '../../samples/deals.js';
 import { definition } from '../../samples/fields.js';
 import { oauthConnection } from '../../samples/connections.js';
-import { fakeClock } from '../../support/fake-clock.js';
+import { fakeClock } from '@trailboss/testkit';
 import { mockFeatures, mockVersion } from '../../support/mock-connector.js';
 
 const ttlMs = 600_000;

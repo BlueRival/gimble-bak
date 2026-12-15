@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import { bounded } from '../../../src/runtime/bounded.js';
-import { fakeClock } from '../../support/fake-clock.js';
+import { fakeClock } from '@trailboss/testkit';
 
 const never = () => new Promise<never>(() => undefined);
 

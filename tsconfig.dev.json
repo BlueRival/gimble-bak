@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "paths": {
+      "trailboss": ["./packages/core/src/index.ts"],
+      "trailboss/connector": ["./packages/core/src/connector.ts"],
+      "@trailboss/testkit": ["./packages/testkit/src/index.ts"]
+    }
+  }
+}

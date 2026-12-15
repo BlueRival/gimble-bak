@@ -1,0 +1,48 @@
+{
+  "name": "@trailboss/testkit",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Mock fetch, fake clock and the contract suite for Trailboss connectors.",
+  "homepage": "https://bluerival.com/oss/trailboss/testkit",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BlueRival/trailboss.git",
+    "directory": "packages/testkit"
+  },
+  "bugs": {
+    "url": "https://github.com/BlueRival/trailboss/issues"
+  },
+  "license": "MIT",
+  "author": "BlueRival Software",
+  "main": "./dist/cjs/index.js",
+  "types": "./dist/cjs/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && node ../../scripts/mark-commonjs.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "trailboss": "^0.0.1"
+  }
+}

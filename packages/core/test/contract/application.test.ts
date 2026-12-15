@@ -3,9 +3,9 @@ import * as trailboss from '../../src/index.js';
 import { deal } from '../samples/deals.js';
 import { oauthConnection } from '../samples/connections.js';
 import { handlers } from '../support/deal-handlers.js';
-import { fakeClock } from '../support/fake-clock.js';
+import { fakeClock } from '@trailboss/testkit';
 import { mockConnector, mockFeatures, mockVersion } from '../support/mock-connector.js';
-import { json, mockFetch } from '../support/mock-fetch.js';
+import { json, mockFetch } from '@trailboss/testkit';
 import { mockStore } from '../support/mock-store.js';
 
 const { credentials, tenant } = oauthConnection();

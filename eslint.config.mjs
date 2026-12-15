@@ -103,8 +103,21 @@ export default tseslint.config(
       '@typescript-eslint/ban-ts-comment': ['error', { 'ts-expect-error': 'allow-with-description' }],
       // Mocks implement async contracts with plain values.
       '@typescript-eslint/require-await': 'off',
+      // The matchers of vitest (expect.any, expect.stringContaining) are typed any, and tests pass input of the
+      // wrong type on purpose, through JSON.parse, to check the validation at run time.
+      '@typescript-eslint/no-unsafe-assignment': 'off',
+      '@typescript-eslint/no-unsafe-argument': 'off',
       'max-lines-per-function': 'off',
       'max-nested-callbacks': ['error', 4],
+    },
+  },
+  {
+    // Type tests are compiled, never run. Their lines are written to fail the type check, or to compare types.
+    files: ['packages/*/test/types/**/*.ts'],
+    rules: {
+      '@typescript-eslint/no-unnecessary-type-parameters': 'off',
+      '@typescript-eslint/no-unsafe-call': 'off',
+      '@typescript-eslint/no-unused-expressions': 'off',
     },
   },
 );

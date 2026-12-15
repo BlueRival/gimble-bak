@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { ConnectorVersion, FieldsContext } from '../../../src/contract/connector.js';
+import type { CallContext, ConnectorVersion, FieldsContext } from '../../../src/contract/connector.js';
 import { fail, type Outcome } from '../../../src/contract/outcome.js';
 import type { FieldDefinition } from '../../../src/model/fields.js';
 import type { ListQuery } from '../../../src/model/operations.js';
@@ -88,7 +88,7 @@ describe('facts about the tenant', () => {
   });
 
   it('loads every page of the pipelines, the archived ones included', async () => {
-    const list = vi.fn(async (_ctx: unknown, { cursor }: ListQuery) => ({
+    const list = vi.fn(async (_ctx: CallContext, { cursor }: ListQuery) => ({
       ok: true as const,
       value: cursor === undefined ? { items: [pipeline()], nextCursor: 'a' } : { items: [pipeline({ id: 'p-2' })] },
     }));

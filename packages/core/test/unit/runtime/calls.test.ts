@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fail, type Outcome } from '../../../src/contract/outcome.js';
 import type { FieldDefinition } from '../../../src/model/fields.js';
-import type { Result } from '../../../src/model/result.js';
+import type { CrmError } from '../../../src/model/errors.js';
 import { deal, pipeline } from '../../samples/deals.js';
 import { field, features } from '../../samples/features.js';
 import { definition } from '../../samples/fields.js';
@@ -24,31 +24,35 @@ async function setUp(changes: Partial<Deals> = {}) {
 }
 
 /** The places in the input that a refused call names, each of them once. */
-const paths = (result: Result<unknown>) =>
+const paths = (result: { readonly ok: true } | { readonly ok: false; readonly error: CrmError }) =>
   result.ok ? undefined : [...new Set(result.error.issues?.map(({ path }) => path))];
 
 describe('a call', () => {
-  it('passes the input of every operation to the connector and gives its answer', async () => {
+  it('passes the input of every read to the connector and gives its answer', async () => {
     const { crm, deals } = await setUp();
     const since = '2025-12-31T00:00:00Z';
     expect(await crm.deals.list({ pageSize: 5 })).toEqual({ ok: true, value: { items: [deal()] } });
     expect(await crm.deals.get('d-1')).toEqual({ ok: true, value: deal() });
-    expect(await crm.deals.create({ name: 'New roof' })).toEqual({ ok: true, value: deal() });
-    const updated = await crm.deals.update('d-1', { name: 'Roof' }, { clear: ['ownerId'] });
-    expect(updated).toEqual({ ok: true, value: deal() });
-    expect(await crm.deals.delete('d-1', { expectedVersion: '3' })).toEqual({ ok: true, value: undefined });
     expect(await crm.deals.search({ field: 'name', value: 'roof' })).toEqual({ ok: true, value: { items: [deal()] } });
     expect(await crm.deals.listDeleted({ since })).toMatchObject({ ok: true, value: { items: [{ id: 'd-9' }] } });
     expect(deals.list.mock.calls[0]?.[1]).toEqual({ pageSize: 5 });
     expect(deals.get.mock.calls[0]?.slice(1)).toEqual(['d-1', {}]);
+    expect(deals.search.mock.calls[0]?.[1]).toEqual({ field: 'name', value: 'roof' });
+    expect(deals.listDeleted.mock.calls[0]?.[1]).toEqual({ since });
+  });
+
+  it('passes the input of every write to the connector and gives its answer', async () => {
+    const { crm, deals } = await setUp();
+    expect(await crm.deals.create({ name: 'New roof' })).toEqual({ ok: true, value: deal() });
+    const updated = await crm.deals.update('d-1', { name: 'Roof' }, { clear: ['ownerId'] });
+    expect(updated).toEqual({ ok: true, value: deal() });
+    expect(await crm.deals.delete('d-1', { expectedVersion: '3' })).toEqual({ ok: true, value: undefined });
     expect(deals.create.mock.calls[0]?.[1]).toEqual({ name: 'New roof' });
     expect(deals.update.mock.calls[0]?.slice(1)).toEqual([
       'd-1',
       { changes: { name: 'Roof' }, options: { clear: ['ownerId'] } },
     ]);
     expect(deals.delete.mock.calls[0]?.slice(1)).toEqual(['d-1', { expectedVersion: '3' }]);
-    expect(deals.search.mock.calls[0]?.[1]).toEqual({ field: 'name', value: 'roof' });
-    expect(deals.listDeleted.mock.calls[0]?.[1]).toEqual({ since });
   });
 
   it('refuses what the connection does not support, whatever the input is', async () => {

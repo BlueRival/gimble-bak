@@ -38,19 +38,23 @@ function acme() {
   });
 }
 
+/** Goes through the sign-in of `acme` and gives the saved connection. */
+async function setUp(target: trailboss.Target, runtime: trailboss.Runtime): Promise<string> {
+  const step = await trailboss.startSetup({ ...target, ...runtime, returnUrl: 'https://app.example.com/return' });
+  if (!step.ok || step.value.kind !== 'redirect') throw new Error('The setup did not redirect.');
+  const { setup, setupId: state } = step.value;
+  const last = await trailboss.continueSetup({ ...target, ...runtime, setup, input: { state, code: 'code-1' } });
+  if (!last.ok || last.value.kind !== 'ready') throw new Error('The setup is not ready.');
+  return last.value.connection;
+}
+
 describe('an application', () => {
   it('sets up a connection, uses it and reads what it is, through the public functions', async () => {
     const web = mockFetch(() => json(200, {}));
     const target: trailboss.Target = { connector: acme(), options: {} };
     const runtime: trailboss.Runtime = { clock: fakeClock(), fetch: web.fetch };
 
-    const step = await trailboss.startSetup({ ...target, ...runtime, returnUrl: 'https://app.example.com/return' });
-    if (!step.ok || step.value.kind !== 'redirect') throw new Error('The setup did not redirect.');
-    const { setup, setupId: state } = step.value;
-    const last = await trailboss.continueSetup({ ...target, ...runtime, setup, input: { state, code: 'code-1' } });
-    if (!last.ok || last.value.kind !== 'ready') throw new Error('The setup is not ready.');
-
-    const store = mockStore(last.value.connection);
+    const store = mockStore(await setUp(target, runtime));
     const opened = await trailboss.connect({ ...target, ...runtime, connection: store.saved(), update: store.update });
     if (!opened.ok) throw new Error(opened.error.message);
     const crm: trailboss.Crm = opened.value;

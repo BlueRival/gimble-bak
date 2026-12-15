@@ -148,27 +148,23 @@ describe('a session', () => {
   });
 
   it('waits for a refresh to be saved before it is closed, and its call ends', async () => {
-    let finish: (outcome: Outcome<Credentials>) => void = () => undefined;
-    let begin: () => void = () => undefined;
-    const started = new Promise<void>((resolve) => {
-      begin = resolve;
-    });
-    const refresh = () =>
-      new Promise<Outcome<Credentials>>((resolve) => {
-        finish = resolve;
-        begin();
-      });
+    const started = Promise.withResolvers<undefined>();
+    const answer = Promise.withResolvers<Outcome<Credentials>>();
+    const refresh = () => {
+      started.resolve(undefined);
+      return answer.promise;
+    };
     const { clock, session, store } = setUp({ auth: { refresh } });
     clock.advance(3_600_000);
     const call = session.context('v2');
-    await started;
+    await started.promise;
     let closed = false;
     const closing = session.close().then(() => {
       closed = true;
     });
     await Promise.resolve();
     expect(closed).toBe(false);
-    finish({ ok: true, value: renewed });
+    answer.resolve({ ok: true, value: renewed });
     await closing;
     expect(openConnection(store.saved(), oauthConnection().connectorId)).toMatchObject({ value: { revision: 1 } });
     expect(await call).toMatchObject({ error: { code: 'aborted' } });

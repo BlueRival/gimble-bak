@@ -3,7 +3,7 @@ import type { UpdateConnection } from '../../src/runtime/grant.js';
 /** The table of an application that holds one saved connection. Its `update` runs one at a time. */
 export function mockStore(initial: string) {
   let saved = initial;
-  let last: Promise<unknown> = Promise.resolve();
+  let last: Promise<string | undefined> = Promise.resolve(undefined);
   let updates = 0;
   let failures = 0;
   let runs = 1;

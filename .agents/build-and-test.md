@@ -90,15 +90,31 @@ import with `.js` extensions.
 
 ## 5. Lint rules
 
+`npm run lint` runs ESLint with no warnings allowed, the type check of every package, and the ASCII check. Inline
+`eslint-disable` comments are switched off; an exception is a rule in `eslint.config.mjs`, with its reason beside it.
+
 - typescript-eslint `strict-type-checked` and `stylistic-type-checked`.
 - `no-explicit-any`, `consistent-type-assertions` with `assertionStyle: never`, `no-non-null-assertion`: error.
+- `method-signature-style: property`: a function member of an interface is a property, so destructuring it is safe.
+  `consistent-type-definitions: interface`.
 - `no-restricted-syntax` banning the `unknown` keyword outside an allowlist of files (the HTTP trust boundary,
-  the saved value parser, catch clauses).
-- A local rule `trailboss/no-recursion` in `eslint-rules/`: reports a function that calls itself by name, directly or as
-  a method on `this`. Mutual recursion is caught in review.
-- `no-restricted-imports`: core may not import any connector; connectors may import only `trailboss` and
-  `trailboss/connector`; nothing imports from another package's `src` or `dist` by path.
-- A check that every source and doc file is ASCII (a script in `scripts/`, run by `npm run lint`).
+  the saved value parser, catch clauses), and banning the globals that are injected (clock, timers, fetch, random)
+  outside the edge files that wrap them.
+- Size and complexity, the same for every file: `complexity` 8, `max-lines-per-function` 30, `max-statements` 15,
+  `max-depth` 3, `max-nested-callbacks` 2, `max-params` 3, `max-lines` 500, `max-len` 120. Cognitive complexity is not
+  measured: the plugin that does it is not on the dependency list.
+- A local rule `trailboss/no-recursion` in `eslint-rules/`: reports every function that can call itself through calls
+  in the same file, directly, through `this.<name>`, or through a cycle of other functions. Names are resolved by
+  scope. A callback passed to `then`, `catch`, `finally`, `addEventListener` or a timer runs later from the event loop
+  and does not count; neither does a function that is returned or stored. Recursion across files is an import cycle.
+- A local rule `trailboss/package-boundary`: a relative import may not leave the package of the importing file.
+- `no-restricted-imports`: core may not import any connector; nothing imports a package's inner paths, only its
+  published entry points (`trailboss`, `trailboss/connector`, `@trailboss/<name>`).
+- Tests differ in four rules: `max-lines-per-function` is off, `max-nested-callbacks` is 4, `require-await` is off
+  (mocks implement async contracts with plain values), and `no-unsafe-assignment` and `no-unsafe-argument` are off
+  (the matchers of vitest are typed `any`, and tests pass input of the wrong type on purpose). Type tests in
+  `test/types/` also allow lines written to fail the type check.
+- A check that every tracked file except `package-lock.json` is ASCII: `scripts/check-ascii.mjs`.
 
 ## 6. Tests
 

@@ -12,6 +12,7 @@
     "build": "npm run build --workspaces",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "lint": "eslint --max-warnings 0 . && npm run typecheck --workspaces && node scripts/check-ascii.mjs",
     "check:package": "npm run build && npm exec --workspaces -- publint && npm exec --workspaces -- attw --pack ."
   },
   "devDependencies": {

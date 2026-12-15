@@ -13,11 +13,19 @@ export function saveSetup(data: SetupData): SavedSetup {
   return SavedSetup.parse(encodeOpaque(data));
 }
 
+/** What a saved value holds, and what it is called in a message. */
+interface Kind<T> {
+  readonly name: string;
+  readonly schema: z.ZodType<T>;
+}
+
+const connection: Kind<ConnectionData> = { name: 'connection', schema: ConnectionData };
+const setup: Kind<SetupData> = { name: 'setup', schema: SetupData };
+
 function open<T extends { readonly connectorId: ConnectorId }>(
-  kind: 'connection' | 'setup',
   saved: string,
-  schema: z.ZodType<T>,
   connectorId: ConnectorId,
+  { name: kind, schema }: Kind<T>,
 ): Outcome<T> {
   const opened = decodeOpaque(saved, schema);
   if (!opened.ok) {
@@ -30,9 +38,9 @@ function open<T extends { readonly connectorId: ConnectorId }>(
 }
 
 export function openConnection(saved: string, connectorId: ConnectorId): Outcome<ConnectionData> {
-  return open('connection', saved, ConnectionData, connectorId);
+  return open(saved, connectorId, connection);
 }
 
 export function openSetup(saved: string, connectorId: ConnectorId): Outcome<SetupData> {
-  return open('setup', saved, SetupData, connectorId);
+  return open(saved, connectorId, setup);
 }

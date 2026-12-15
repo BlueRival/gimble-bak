@@ -61,7 +61,8 @@ function originsOf(connectorId: string, connectionId: string | undefined): (vers
   });
 }
 
-function grantFor({ env, manifest, configured: { auth }, data, update }: SessionSettings, ownOrigin: Origin): Grant {
+function grantFor(settings: SessionSettings, ownOrigin: Origin): Grant {
+  const { env, manifest: { allowedHosts }, configured: { auth }, data, update } = settings;
   const refresh = auth.refresh?.bind(auth);
   return createGrant({
     clock: env.clock,
@@ -70,7 +71,7 @@ function grantFor({ env, manifest, configured: { auth }, data, update }: Session
     // It has a signal of its own, because closing the handle must not stop a refresh.
     refresh:
       refresh &&
-      ((credentials, signal) => refresh(signInContext(env, ownOrigin, { allowedHosts: manifest.allowedHosts, signal }), credentials)),
+      ((credentials, signal) => refresh(signInContext(env, ownOrigin, { allowedHosts, signal }), credentials)),
   });
 }
 

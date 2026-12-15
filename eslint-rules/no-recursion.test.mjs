@@ -32,7 +32,9 @@ tester.run('no-recursion', noRecursion, {
       errors: [recursion('walk')],
     },
     {
-      code: 'function isEven(n) { return n === 0 || isOdd(n - 1); } function isOdd(n) { return n !== 0 && isEven(n - 1); }',
+      code:
+        'function isEven(n) { return n === 0 || isOdd(n - 1); } ' +
+        'function isOdd(n) { return n !== 0 && isEven(n - 1); }',
       errors: [recursion('isEven'), recursion('isOdd')],
     },
     {

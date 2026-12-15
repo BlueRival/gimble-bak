@@ -21,38 +21,48 @@ interface Entry<T> {
   readonly expiresAt?: number;
 }
 
-export function createCache<K, T>({ ttlMs, clock, load }: CacheSettings<K, T>): Cache<K, T> {
+/** The settings of one cache, and the entries it keeps. */
+interface Store<K, T> extends CacheSettings<K, T> {
+  readonly entries: Map<K, Entry<T>>;
+}
+
+function isFresh<T>(clock: Clock, { expiresAt }: Entry<T>): boolean {
+  return expiresAt === undefined || expiresAt > clock.now();
+}
+
+/** Keeps a good answer and forgets a bad one, unless the entry was dropped or replaced in the meantime. */
+function settle<K, T>({ entries, clock, ttlMs }: Store<K, T>, key: K, settled: { entry: Entry<T>; arrived: boolean }) {
+  const { entry, arrived } = settled;
+  if (entries.get(key) !== entry) return;
+  if (arrived) entries.set(key, { ...entry, expiresAt: clock.now() + ttlMs });
+  else entries.delete(key);
+}
+
+function start<K, T>(store: Store<K, T>, key: K): Promise<Outcome<T>> {
+  const run = async (): Promise<Outcome<T>> => store.load(key);
+  const entry: Entry<T> = { outcome: run() };
+  store.entries.set(key, entry);
+  // Added before any caller can wait, so the entry is settled by the time a caller goes on.
+  entry.outcome.then(
+    ({ ok }) => { settle(store, key, { entry, arrived: ok }); },
+    () => { settle(store, key, { entry, arrived: false }); },
+  );
+  return entry.outcome;
+}
+
+export function createCache<K, T>(settings: CacheSettings<K, T>): Cache<K, T> {
+  const { clock } = settings;
   const entries = new Map<K, Entry<T>>();
-
-  const isFresh = ({ expiresAt }: Entry<T>): boolean => expiresAt === undefined || expiresAt > clock.now();
-
-  /** Keeps a good answer and forgets a bad one, unless the entry was dropped or replaced in the meantime. */
-  const settle = (key: K, entry: Entry<T>, arrived: boolean): void => {
-    if (entries.get(key) !== entry) return;
-    if (arrived) entries.set(key, { ...entry, expiresAt: clock.now() + ttlMs });
-    else entries.delete(key);
-  };
-
-  const start = (key: K): Promise<Outcome<T>> => {
-    const run = async (): Promise<Outcome<T>> => load(key);
-    const entry: Entry<T> = { outcome: run() };
-    entries.set(key, entry);
-    // Added before any caller can wait, so the entry is settled by the time a caller goes on.
-    entry.outcome.then(
-      ({ ok }) => { settle(key, entry, ok); },
-      () => { settle(key, entry, false); },
-    );
-    return entry.outcome;
-  };
+  const store: Store<K, T> = { ...settings, entries };
 
   return {
     get: (key) => {
       const entry = entries.get(key);
-      return entry !== undefined && isFresh(entry) ? entry.outcome : start(key);
+      return entry !== undefined && isFresh(clock, entry) ? entry.outcome : start(store, key);
     },
     has: (key) => {
       const entry = entries.get(key);
-      return entry?.expiresAt !== undefined && isFresh(entry);
+      return entry?.expiresAt !== undefined && isFresh(clock, entry);
     },
     drop: (key) => {
       entries.delete(key);

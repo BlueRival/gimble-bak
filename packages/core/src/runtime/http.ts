@@ -164,7 +164,8 @@ async function send(settings: HttpSettings, attempt: Attempt): Promise<Reply> {
     }),
   );
   const response = ended.kind === 'done' ? ended.value : undefined;
-  if (sentAt !== undefined) await onRequest(settings, attempt, { sentAt, ...(response && { status: response.status }) });
+  const status = response === undefined ? {} : { status: response.status };
+  if (sentAt !== undefined) await onRequest(settings, attempt, { sentAt, ...status });
   if (response !== undefined) return read(settings.access, response, classify);
   if (signal.aborted) return { kind: 'aborted' };
   return noResponse(ended.kind === 'timeout', lost);
@@ -200,7 +201,8 @@ async function run(settings: HttpSettings, job: Job): Promise<Ended> {
     if (reply.kind === 'aborted') break;
     if (reply.kind === 'accepted') return { outcome: { ok: true, value: reply.response } };
     const { refusal, kind: _kind, ...answer } = reply;
-    const failure = await recover(settings, { refusal, request, attempt, renewable: renewed ? undefined : credentials });
+    const renewable = renewed ? undefined : credentials;
+    const failure = await recover(settings, { refusal, request, attempt, renewable });
     if (failure !== undefined) return { ...answer, outcome: failure };
     // A refused token says nothing about the request itself, so sending it again is not a retry.
     if (refusal.kind === 'retry') attempt += 1;
@@ -213,7 +215,11 @@ async function reported(site: Site, failure: Failure, status?: number): Promise<
   return { ok: false, error: await report(site, failure, status) };
 }
 
-async function text(settings: HttpSettings, request: HttpRequest, classify: Classifier): Promise<Outcome<HttpResponse>> {
+async function text(
+  settings: HttpSettings,
+  request: HttpRequest,
+  classify: Classifier,
+): Promise<Outcome<HttpResponse>> {
   const url = allowedUrl(request.url, settings.allowedHosts);
   const site = siteOf(settings, request);
   if (url === undefined) {

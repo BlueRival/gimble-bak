@@ -13,6 +13,7 @@ test('work that the caller ends is aborted, and not timed out', async () => {
 
 test('work that the caller ended before does not start', async () => {
   const work = vi.fn(async () => 1);
-  expect(await bounded(fakeClock(), { timeoutMs: 100, signal: AbortSignal.abort() }, work)).toEqual({ kind: 'aborted' });
+  const ended = await bounded(fakeClock(), { timeoutMs: 100, signal: AbortSignal.abort() }, work);
+  expect(ended).toEqual({ kind: 'aborted' });
   expect(work).not.toHaveBeenCalled();
 });

@@ -58,12 +58,19 @@ function supportOf({ objectType, handler }: Method, version: ConnectorVersion): 
   };
 }
 
+type Check = (features: ObjectFeatures, definitions: readonly FieldDefinition[]) => Refused;
+
+/** A plan, and the check of its operation and parts against what the object supports. */
+interface Checked<T> {
+  readonly plan: Plan<T>;
+  readonly check: Check;
+}
+
 /** Checks a plan against what is known about the tenant. */
 async function checkWithFacts<T>(
   { facts }: Session,
   { objectType }: Method,
-  plan: Plan<T>,
-  check: (features: ObjectFeatures, definitions: readonly FieldDefinition[]) => Refused,
+  { plan, check }: Checked<T>,
 ): Promise<Refused> {
   const refused = refusalIn(await recheck(facts.features, 'all', (features) => check(features, [])));
   if (refused !== undefined) return refused;
@@ -105,11 +112,11 @@ async function carryOut<T>(
   const prepared = prepare(session);
   if (!prepared.ok) return prepared;
   const plan = prepared.value;
-  const check = (features: ObjectFeatures, definitions: readonly FieldDefinition[]): Refused => {
+  const check: Check = (features, definitions) => {
     const capabilities = support(features, definitions);
     return checkOperation(capabilities, method.operation) ?? (capabilities && plan.check(capabilities));
   };
-  const refused = check(session.current.features, []) ?? (await checkWithFacts(session, method, plan, check));
+  const refused = check(session.current.features, []) ?? (await checkWithFacts(session, method, { plan, check }));
   return refused ?? send(session, method, plan);
 }
 

@@ -34,6 +34,7 @@ const deepImport = {
 const complexity = {
   complexity: ['error', { max: 8 }],
   'max-lines-per-function': ['error', { max: 30, skipBlankLines: true, skipComments: true }],
+  'max-len': ['error', { code: 120 }],
   'max-statements': ['error', 15],
   'max-depth': ['error', 3],
   'max-nested-callbacks': ['error', 2],

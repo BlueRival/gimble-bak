@@ -222,7 +222,7 @@ export function planDelete<R extends Row, C extends WriteInput, U extends WriteI
   if (!id.ok) return id;
   const options = readInput(input.options, DeleteOptions);
   if (!options.ok) return options;
-  return planned<void>({
+  return planned({
     versionName: session.versionName,
     check: (capabilities) => checkDelete(capabilities, options.value),
     send: (version, ctx) => {

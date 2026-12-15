@@ -35,7 +35,7 @@ async function readCapabilities({ current, facts }: Session): Promise<Outcome<Ca
       definitions: await facts.definitions.get(objectType),
     })),
   );
-  const objects: { -readonly [K in ObjectType]?: ObjectCapabilities } = {};
+  const objects: Partial<Record<ObjectType, ObjectCapabilities>> = {};
   for (const { objectType, own, definitions } of found) {
     if (!definitions.ok) return definitions;
     objects[objectType] = capabilitiesOf(current.objects[objectType], own, definitions.value);
@@ -76,7 +76,7 @@ export function createCrm(opened: Session): Crm {
     emails: createObjectApi(handle, specOf('email', objectSchemas.email, ({ objects }) => objects.email)),
     fields,
     capabilities: () => run(handle, 'capabilities', readCapabilities),
-    limits: () => run(handle, 'limits', async (open) => ({ ok: true, value: open.quotas() })),
+    limits: () => run(handle, 'limits', (open) => Promise.resolve({ ok: true, value: open.quotas() })),
     close: () => {
       closed ??= opened.close();
       session = undefined;

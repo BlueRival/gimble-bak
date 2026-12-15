@@ -128,20 +128,20 @@ class GrantKeeper implements Grant {
 
   /** Brings the credentials held here and the ones saved by the application together, with a refresh when needed. */
   async #synchronize(refused: Credentials | undefined): Promise<Outcome<Credentials>> {
-    let outcome: Outcome<Credentials> = updateSkipped;
-    let saves = false;
+    // Set inside the update callback, which the application may also never call.
+    const result: { outcome: Outcome<Credentials>; saves: boolean } = { outcome: updateSkipped, saves: false };
     try {
       await this.#settings.update(async (saved) => {
         const merged = await this.#merge(saved, refused);
-        outcome = merged.outcome;
-        saves = merged.next !== saved;
+        result.outcome = merged.outcome;
+        result.saves = merged.next !== saved;
         return merged.next;
       });
     } catch (error) {
       return { ...updateFailed, diagnostic: { message: describe(error) } };
     }
-    if (saves) this.#unsaved = false;
-    return outcome;
+    if (result.saves) this.#unsaved = false;
+    return result.outcome;
   }
 
   /** The work inside `update`: decides what to save. It gives back `saved` itself when there is nothing new. */

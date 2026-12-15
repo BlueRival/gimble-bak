@@ -21,14 +21,19 @@ export function parseJson<T>(text: string, schema: z.ZodType<T>): Parsed<T> {
   return { ok: false, issues };
 }
 
+/** JSON text, or undefined for a value JSON cannot hold, whatever the type of stringify says. */
+function encoded(input: unknown): string | undefined {
+  return JSON.stringify(input);
+}
+
 /**
  * Checks a value the application passed in. It goes through JSON first, so a property set to undefined counts as
  * absent and the result shares nothing with the original.
  */
 export function parseInput<T, Input>(input: Input, schema: z.ZodType<T, Input>): Parsed<T> {
   try {
-    // The result is undefined for a value JSON cannot hold, whatever the type of stringify says.
-    return parseJson(String(JSON.stringify(input)), schema);
+    const text = encoded(input);
+    return text === undefined ? notJson : parseJson(text, schema);
   } catch {
     return notJson;
   }

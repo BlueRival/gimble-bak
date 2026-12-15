@@ -10,7 +10,7 @@ import type { Limiter } from '../contract/services.js';
 import type { ConnectionData, QuotaReading } from '../model/connection.js';
 import type { Environment } from './environment.js';
 import { createFacts, type Facts } from './facts.js';
-import { createGrant, type UpdateConnection } from './grant.js';
+import { createGrant, type Grant, type UpdateConnection } from './grant.js';
 import { aborted, type Access, createHttpClient } from './http.js';
 import { limitsFor } from './limits.js';
 import type { Origin } from './report.js';
@@ -53,36 +53,33 @@ export function versionOf({ versions }: ConfiguredConnector, name: string): Conn
   return Object.hasOwn(versions, name) ? versions[name] : undefined;
 }
 
-/** Puts together what a connection needs. It sends nothing. The version of `data` must be one the connector has. */
-export function openSession(settings: SessionSettings, version: ConnectorVersion): Session {
-  const { env, manifest, configured, data, limiter } = settings;
-  const { auth } = configured;
-  const { clock, logger } = env;
-  const { allowedHosts, id: connectorId } = manifest;
-  const { tenant } = data;
-  const closing = new AbortController();
-  const quotas = new Map<QuotaReading['rule'], QuotaReading>();
-  const rules = data.limitsOverride ?? manifest.limits;
-
-  const origin = (versionName: string): Origin => ({
+function originsOf(connectorId: string, connectionId: string | undefined): (versionName: string) => Origin {
+  return (versionName) => ({
     connectorId,
     version: versionName,
-    ...(settings.connectionId === undefined ? {} : { connectionId: settings.connectionId }),
+    ...(connectionId === undefined ? {} : { connectionId }),
   });
-  const ownOrigin = origin(data.connectorVersion);
+}
 
+function grantFor({ env, manifest, configured: { auth }, data, update }: SessionSettings, ownOrigin: Origin): Grant {
   const refresh = auth.refresh?.bind(auth);
-  const grant = createGrant({
-    clock,
+  return createGrant({
+    clock: env.clock,
     connection: data,
-    update: settings.update,
+    update,
     // It has a signal of its own, because closing the handle must not stop a refresh.
     refresh:
       refresh &&
       ((credentials, signal) => refresh(signInContext(env, ownOrigin, manifest, signal), credentials)),
   });
+}
 
-  const access: Access = {
+type Quotas = Map<QuotaReading['rule'], QuotaReading>;
+
+function accessFor(settings: SessionSettings, grant: Grant, quotas: Quotas): Access {
+  const { configured: { auth }, data, limiter, manifest } = settings;
+  const rules = data.limitsOverride ?? manifest.limits;
+  return {
     current: () => grant.current(),
     renew: (refused) => grant.renew(refused),
     apply: (credentials) => auth.apply(credentials),
@@ -92,38 +89,65 @@ export function openSession(settings: SessionSettings, version: ConnectorVersion
       quotas.set(quota.rule, quota);
     },
   };
+}
 
-  const open = async (versionName: string): Promise<Outcome<FieldsContext>> => {
-    const { signal } = closing;
-    if (signal.aborted) return aborted;
+type Open = (versionName: string) => Promise<Outcome<FieldsContext>>;
+
+interface OpenerParts {
+  readonly settings: SessionSettings;
+  readonly grant: Grant;
+  readonly access: Access;
+  readonly origin: (versionName: string) => Origin;
+  readonly signal: AbortSignal;
+}
+
+/** Gives the context of one call, with credentials that are valid now, until the handle is closed. */
+function openerOf({ settings, grant, access, origin, signal }: OpenerParts): Open {
+  const { env, manifest, data } = settings;
+  const { allowedHosts } = manifest;
+  const { clock, logger } = env;
+  // A call, so the check after an await reads the signal again.
+  const isClosed = () => signal.aborted;
+  return async (versionName) => {
+    if (isClosed()) return aborted;
     const credentials = await grant.current();
-    if (signal.aborted) return aborted;
+    if (isClosed()) return aborted;
     if (!credentials.ok) return credentials;
     const http = createHttpClient({ env, origin: origin(versionName), allowedHosts, signal, access });
-    return { ok: true, value: { tenant, credentials: credentials.value, http, clock, logger, signal } };
+    return { ok: true, value: { tenant: data.tenant, credentials: credentials.value, http, clock, logger, signal } };
   };
+}
 
-  const facts = createFacts({
-    env,
-    origin: ownOrigin,
-    ttlMs: settings.ttlMs,
-    version,
-    open: () => open(data.connectorVersion),
-  });
+function contextOf(open: Open, facts: Facts): Session['context'] {
+  return async (versionName) => {
+    const opened = await open(versionName);
+    return opened.ok ? { ok: true, value: { ...opened.value, fields: facts.fields } } : opened;
+  };
+}
+
+/** Puts together what a connection needs. It sends nothing. The version of `data` must be one the connector has. */
+export function openSession(settings: SessionSettings, version: ConnectorVersion): Session {
+  const { env, manifest, configured, data } = settings;
+  const closing = new AbortController();
+  const quotas: Quotas = new Map();
+  const origin = originsOf(manifest.id, settings.connectionId);
+  const ownOrigin = origin(data.connectorVersion);
+  const grant = grantFor(settings, ownOrigin);
+  const access = accessFor(settings, grant, quotas);
+  const open = openerOf({ settings, grant, access, origin, signal: closing.signal });
+  const openOwn = () => open(data.connectorVersion);
+  const facts = createFacts({ env, origin: ownOrigin, ttlMs: settings.ttlMs, version, open: openOwn });
 
   return {
     env,
-    connectorId,
+    connectorId: manifest.id,
     versionName: data.connectorVersion,
     current: version,
     facts,
     signal: closing.signal,
     origin,
     version: (versionName) => versionOf(configured, versionName),
-    context: async (versionName) => {
-      const opened = await open(versionName);
-      return opened.ok ? { ok: true, value: { ...opened.value, fields: facts.fields } } : opened;
-    },
+    context: contextOf(open, facts),
     quotas: () => [...quotas.values()],
     close: () => {
       closing.abort();

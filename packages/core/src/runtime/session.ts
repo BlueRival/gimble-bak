@@ -70,7 +70,7 @@ function grantFor({ env, manifest, configured: { auth }, data, update }: Session
     // It has a signal of its own, because closing the handle must not stop a refresh.
     refresh:
       refresh &&
-      ((credentials, signal) => refresh(signInContext(env, ownOrigin, manifest, signal), credentials)),
+      ((credentials, signal) => refresh(signInContext(env, ownOrigin, { allowedHosts: manifest.allowedHosts, signal }), credentials)),
   });
 }
 

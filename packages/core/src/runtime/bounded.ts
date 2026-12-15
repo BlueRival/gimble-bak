@@ -5,14 +5,18 @@ export type Bounded<T> =
   | { readonly kind: 'timeout' }
   | { readonly kind: 'aborted' };
 
+export interface Limit {
+  readonly timeoutMs: number;
+  readonly signal?: AbortSignal | undefined;
+}
+
 /**
  * Runs `work` until it is done, `timeoutMs` has passed or `signal` aborts, whichever is first. The signal that
  * `work` gets aborts in the last two cases.
  */
 export async function bounded<T>(
   clock: Clock,
-  timeoutMs: number,
-  signal: AbortSignal | undefined,
+  { timeoutMs, signal }: Limit,
   work: (signal: AbortSignal) => Promise<T>,
 ): Promise<Bounded<T>> {
   if (signal?.aborted === true) return { kind: 'aborted' };

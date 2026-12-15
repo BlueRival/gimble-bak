@@ -6,13 +6,13 @@ const never = () => new Promise<never>(() => undefined);
 
 test('work that the caller ends is aborted, and not timed out', async () => {
   const caller = new AbortController();
-  const ended = bounded(fakeClock(), 100, caller.signal, never);
+  const ended = bounded(fakeClock(), { timeoutMs: 100, signal: caller.signal }, never);
   caller.abort();
   expect(await ended).toEqual({ kind: 'aborted' });
 });
 
 test('work that the caller ended before does not start', async () => {
   const work = vi.fn(async () => 1);
-  expect(await bounded(fakeClock(), 100, AbortSignal.abort(), work)).toEqual({ kind: 'aborted' });
+  expect(await bounded(fakeClock(), { timeoutMs: 100, signal: AbortSignal.abort() }, work)).toEqual({ kind: 'aborted' });
   expect(work).not.toHaveBeenCalled();
 });

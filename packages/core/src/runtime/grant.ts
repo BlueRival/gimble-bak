@@ -182,7 +182,7 @@ class GrantKeeper implements Grant {
     const { refresh, clock } = this.#settings;
     if (refresh === undefined) return signInAgain;
     try {
-      const ended = await bounded(clock, refreshTimeoutMs, undefined, (signal) => refresh(credentials, signal));
+      const ended = await bounded(clock, { timeoutMs: refreshTimeoutMs }, (signal) => refresh(credentials, signal));
       return ended.kind === 'done' ? ended.value : refreshTimedOut;
     } catch (error) {
       // Thrown on, it would reach the update function of the application as if its own work had failed.

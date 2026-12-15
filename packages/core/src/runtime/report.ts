@@ -39,7 +39,7 @@ export async function runHook(
   run: () => void | Promise<void>,
 ): Promise<void> {
   try {
-    const ended = await bounded(clock, hookTimeoutMs, undefined, async () => run());
+    const ended = await bounded(clock, { timeoutMs: hookTimeoutMs }, async () => run());
     if (ended.kind !== 'done') logger.warn('hook_timed_out', { hook });
   } catch {
     logger.warn('hook_failed', { hook });

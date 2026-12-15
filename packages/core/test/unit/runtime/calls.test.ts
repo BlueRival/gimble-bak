@@ -42,7 +42,10 @@ describe('a call', () => {
     expect(deals.list.mock.calls[0]?.[1]).toEqual({ pageSize: 5 });
     expect(deals.get.mock.calls[0]?.slice(1)).toEqual(['d-1', {}]);
     expect(deals.create.mock.calls[0]?.[1]).toEqual({ name: 'New roof' });
-    expect(deals.update.mock.calls[0]?.slice(1)).toEqual(['d-1', { name: 'Roof' }, { clear: ['ownerId'] }]);
+    expect(deals.update.mock.calls[0]?.slice(1)).toEqual([
+      'd-1',
+      { changes: { name: 'Roof' }, options: { clear: ['ownerId'] } },
+    ]);
     expect(deals.delete.mock.calls[0]?.slice(1)).toEqual(['d-1', { expectedVersion: '3' }]);
     expect(deals.search.mock.calls[0]?.[1]).toEqual({ field: 'name', value: 'roof' });
     expect(deals.listDeleted.mock.calls[0]?.[1]).toEqual({ since });

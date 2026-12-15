@@ -175,7 +175,7 @@ export interface ObjectHandler<R, C, U> {
   list?(ctx: CallContext, query: ListQuery): Promise<Outcome<Page<R>>>;
   get?(ctx: CallContext, id: RemoteId, options: ReadOptions): Promise<Outcome<R>>;
   create?(ctx: CallContext, input: C): Promise<Outcome<R>>;
-  update?(ctx: CallContext, id: RemoteId, changes: U, options: UpdateOptions): Promise<Outcome<R>>;
+  update?(ctx: CallContext, id: RemoteId, input: { changes: U; options: UpdateOptions }): Promise<Outcome<R>>;
   delete?(ctx: CallContext, id: RemoteId, options: DeleteOptions): Promise<Outcome<void>>;
   search?(ctx: CallContext, query: SearchQuery): Promise<Outcome<Page<R>>>;
   listDeleted?(ctx: CallContext, query: { since: Instant; cursor?: string }): Promise<Outcome<Page<DeletedRecord>>>;

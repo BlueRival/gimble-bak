@@ -207,7 +207,7 @@ export function planUpdate<R extends Row, C extends WriteInput, U extends WriteI
     checkFields: checkWrittenFields(changes.value),
     checkPipelines: checkPlace(changes.value, 'update'),
     send: (version, ctx, site) => {
-      const answer = handler(version)?.update?.(ctx, id.value, changes.value, options.value);
+      const answer = handler(version)?.update?.(ctx, id.value, { changes: changes.value, options: options.value });
       return answer?.then((outcome) => receiveRecord({ session, site, objectType, wrote: true }, schema, outcome));
     },
   });

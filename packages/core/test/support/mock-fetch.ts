@@ -30,7 +30,7 @@ export function mockFetch(answer: (request: Sent, index: number) => Reply | Prom
       };
       sent.push(entry);
       const reply = await answer(entry, sent.length - 1);
-      if (reply === 'never') return new Promise((_, reject) => onAbort(init?.signal, reject));
+      if (reply === 'never') return new Promise((_, reject) => { onAbort(init?.signal, reject); });
       if (reply instanceof Error) throw reply;
       return reply;
     },
@@ -38,7 +38,7 @@ export function mockFetch(answer: (request: Sent, index: number) => Reply | Prom
 }
 
 function onAbort(signal: AbortSignal | null | undefined, reject: (reason: Error) => void): void {
-  signal?.addEventListener('abort', () => reject(new Error('The request was aborted.')));
+  signal?.addEventListener('abort', () => { reject(new Error('The request was aborted.')); });
 }
 
 export const json = (status: number, body: object, headers: Record<string, string> = {}): Response =>

@@ -17,14 +17,14 @@ import { capabilitiesOf, type Methods } from './support.js';
 export interface Handle {
   readonly env: Environment;
   readonly origin: Origin;
-  session(): Session | undefined;
+  session: () => Session | undefined;
 }
 
 /** One operation of one object type. */
 export interface Method {
   readonly objectType: ObjectType;
   readonly operation: Operation;
-  handler(version: ConnectorVersion): Methods | undefined;
+  handler: (version: ConnectorVersion) => Methods | undefined;
 }
 
 type Refused = Failure | undefined;
@@ -34,13 +34,13 @@ export interface Plan<T> {
   /** The version that carries it out: the one of the connection, or the one that made the cursor. */
   readonly versionName: string;
   /** Compares the parts of the call with what the object supports. */
-  check(capabilities: ObjectCapabilities): Refused;
+  check: (capabilities: ObjectCapabilities) => Refused;
   /** Present when the call depends on the fields of the tenant. */
   readonly checkFields?: ((definitions: readonly FieldDefinition[]) => Refused) | undefined;
   /** Present when the call names a pipeline or a stage. */
   readonly checkPipelines?: ((pipelines: readonly Pipeline[]) => Refused) | undefined;
   /** Returns undefined when this version cannot do it. */
-  send(version: ConnectorVersion, ctx: CallContext, site: Site): Promise<Outcome<T>> | undefined;
+  send: (version: ConnectorVersion, ctx: CallContext, site: Site) => Promise<Outcome<T>> | undefined;
 }
 
 const outdatedCursor = fail('validation_failed', 'This cursor can no longer be used. Start again without a cursor.', {

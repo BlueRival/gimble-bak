@@ -38,14 +38,14 @@ export interface Session {
   readonly current: ConnectorVersion;
   readonly facts: Facts;
   readonly signal: AbortSignal;
-  origin(versionName: string): Origin;
-  version(versionName: string): ConnectorVersion | undefined;
+  origin: (versionName: string) => Origin;
+  version: (versionName: string) => ConnectorVersion | undefined;
   /** What a handler of this version may use, with credentials that are valid now. */
-  context(versionName: string): Promise<Outcome<CallContext>>;
+  context: (versionName: string) => Promise<Outcome<CallContext>>;
   /** The last quota of each kind that the CRM told. */
-  quotas(): readonly QuotaReading[];
+  quotas: () => readonly QuotaReading[];
   /** Ends every call. Resolves once a refresh that was already sent is saved. */
-  close(): Promise<void>;
+  close: () => Promise<void>;
 }
 
 /** The adapter with this name, when the connector has it. */

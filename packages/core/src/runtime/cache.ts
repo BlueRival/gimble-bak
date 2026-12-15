@@ -9,10 +9,10 @@ export interface CacheSettings<K, T> {
 
 /** Keeps loaded values for a while. Callers that want the same value at the same time share one load. */
 export interface Cache<K, T> {
-  get(key: K): Promise<Outcome<T>>;
+  get: (key: K) => Promise<Outcome<T>>;
   /** Whether `get` would answer now, without a load. */
-  has(key: K): boolean;
-  drop(key: K): void;
+  has: (key: K) => boolean;
+  drop: (key: K) => void;
 }
 
 interface Entry<T> {
@@ -39,8 +39,8 @@ export function createCache<K, T>({ ttlMs, clock, load }: CacheSettings<K, T>): 
     entries.set(key, entry);
     // Added before any caller can wait, so the entry is settled by the time a caller goes on.
     entry.outcome.then(
-      ({ ok }) => settle(key, entry, ok),
-      () => settle(key, entry, false),
+      ({ ok }) => { settle(key, entry, ok); },
+      () => { settle(key, entry, false); },
     );
     return entry.outcome;
   };

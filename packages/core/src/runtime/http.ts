@@ -16,13 +16,13 @@ const defaultTimeoutMs = 30_000;
 /** Puts the grant on requests, and keeps to the limits that come with it. */
 export interface Access {
   /** Credentials that are valid now. */
-  current(): Promise<Outcome<Credentials>>;
+  current: () => Promise<Outcome<Credentials>>;
   /** Credentials that take the place of ones the CRM has just refused. */
-  renew(refused: Credentials): Promise<Outcome<Credentials>>;
-  apply(credentials: Credentials): Signature;
+  renew: (refused: Credentials) => Promise<Outcome<Credentials>>;
+  apply: (credentials: Credentials) => Signature;
   readonly limiter: Limiter;
-  limits(operation: string): readonly Limit[];
-  onQuota(quota: QuotaReading): void;
+  limits: (operation: string) => readonly Limit[];
+  onQuota: (quota: QuotaReading) => void;
 }
 
 export interface HttpSettings {

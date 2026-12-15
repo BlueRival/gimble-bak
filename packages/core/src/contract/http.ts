@@ -48,11 +48,11 @@ export type Classifier = (response: HttpResponse) => Classification;
 
 export interface HttpClient {
   /** Sends a request and passes the JSON body of the response through `schema`. */
-  json<T>(
+  json: <T>(
     request: HttpRequest,
     schema: z.ZodType<T>,
     classify: Classifier,
-  ): Promise<Outcome<{ readonly value: T; readonly response: HttpResponse }>>;
+  ) => Promise<Outcome<{ readonly value: T; readonly response: HttpResponse }>>;
   /** Sends a request and returns the response as it is, for example one without a body. */
-  text(request: HttpRequest, classify: Classifier): Promise<Outcome<HttpResponse>>;
+  text: (request: HttpRequest, classify: Classifier) => Promise<Outcome<HttpResponse>>;
 }

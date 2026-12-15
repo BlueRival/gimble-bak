@@ -16,7 +16,7 @@ const methodOf = {
 } as const satisfies Record<Operation, string>;
 
 /** Which methods the handler of an object has. */
-export type Methods = { readonly [Name in (typeof methodOf)[Operation]]?: object };
+export type Methods = Readonly<Partial<Record<(typeof methodOf)[Operation], object>>>;
 
 const operations: readonly Operation[] = [
   'list',

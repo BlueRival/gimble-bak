@@ -98,7 +98,7 @@ export function createLimiter({ clock = systemClock }: { readonly clock?: Clock 
   return {
     acquire: (limits, signal) =>
       new Promise((resolve) => {
-        if (signal.aborted) return resolve(undefined);
+        if (signal.aborted) { resolve(undefined); return; }
         sweep();
         const leave = () => {
           waiters = waiters.filter((other) => other !== waiter);

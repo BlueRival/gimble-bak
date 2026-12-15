@@ -15,9 +15,9 @@ export interface Runtime {
 
 export interface Random {
   /** 256 random bits as 43 characters that are safe in a URL. */
-  id(): string;
+  id: () => string;
   /** A number from 0 up to 1. */
-  fraction(): number;
+  fraction: () => number;
 }
 
 export interface Environment {
@@ -35,7 +35,7 @@ export const systemClock: Clock = {
   now: () => Date.now(),
   sleep: (ms, signal) =>
     new Promise((resolve) => {
-      if (signal?.aborted === true) return resolve();
+      if (signal?.aborted === true) { resolve(); return; }
       const wake = () => {
         clearTimeout(timer);
         signal?.removeEventListener('abort', wake);

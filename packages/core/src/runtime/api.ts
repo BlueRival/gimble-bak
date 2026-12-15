@@ -23,15 +23,15 @@ export type Input<Schema extends z.ZodType> = z.input<Schema>;
  */
 export interface ObjectApi<R, C, U> {
   /** Gives one page. Pass its `nextCursor` as `cursor` to get the page after it. */
-  list(query?: Input<typeof ListQuery>): Promise<Result<Page<R>>>;
+  list: (query?: Input<typeof ListQuery>) => Promise<Result<Page<R>>>;
   /** Gives every record of every page, and ends after the first error. */
-  all(query?: Omit<Input<typeof ListQuery>, 'cursor'>): AsyncIterable<Result<R>>;
-  get(id: string, options?: Pick<Input<typeof ListQuery>, 'fields'>): Promise<Result<R>>;
-  create(input: C): Promise<Result<R>>;
-  update(id: string, changes: U, options?: Input<typeof UpdateOptions>): Promise<Result<R>>;
-  delete(id: string, options?: Input<typeof DeleteOptions>): Promise<Result<void>>;
-  search(query: Input<typeof SearchQuery>): Promise<Result<Page<R>>>;
-  listDeleted(query: DeletedInput): Promise<Result<Page<DeletedRecord>>>;
+  all: (query?: Omit<Input<typeof ListQuery>, 'cursor'>) => AsyncIterable<Result<R>>;
+  get: (id: string, options?: Pick<Input<typeof ListQuery>, 'fields'>) => Promise<Result<R>>;
+  create: (input: C) => Promise<Result<R>>;
+  update: (id: string, changes: U, options?: Input<typeof UpdateOptions>) => Promise<Result<R>>;
+  delete: (id: string, options?: Input<typeof DeleteOptions>) => Promise<Result<void>>;
+  search: (query: Input<typeof SearchQuery>) => Promise<Result<Page<R>>>;
+  listDeleted: (query: DeletedInput) => Promise<Result<Page<DeletedRecord>>>;
 }
 
 export interface DeletedInput {
@@ -52,14 +52,14 @@ export type ApiOf<K extends ObjectType> = ObjectApi<
 /** The operations of leads: those of every object, and `convert`. */
 export interface LeadApi extends ApiOf<'lead'> {
   /** Turns a lead into a contact, and into a company and a deal when asked. */
-  convert(id: string, input: Input<typeof LeadConvert>): Promise<Result<LeadConvertResult>>;
+  convert: (id: string, input: Input<typeof LeadConvert>) => Promise<Result<LeadConvertResult>>;
 }
 
 /** The fields of the records of one connection, the ones its tenant added included. */
 export interface FieldsApi {
-  list(objectType: ObjectType): Promise<Result<readonly FieldDefinition[]>>;
+  list: (objectType: ObjectType) => Promise<Result<readonly FieldDefinition[]>>;
   /** Forgets the kept definitions of this object, so the next call that needs them asks the CRM. */
-  refresh(objectType: ObjectType): void;
+  refresh: (objectType: ObjectType) => void;
 }
 
 /** One open connection to the CRM account of a customer. It looks the same whichever CRM is behind it. */
@@ -77,9 +77,9 @@ export interface Crm {
   readonly emails: ApiOf<'email'>;
   readonly fields: FieldsApi;
   /** What works on this connection. Anything that is not in it returns `unsupported`. */
-  capabilities(): Promise<Result<Capabilities>>;
+  capabilities: () => Promise<Result<Capabilities>>;
   /** The last quota readings that the CRM sent. Empty when it has not sent any. */
-  limits(): Promise<Result<readonly QuotaReading[]>>;
+  limits: () => Promise<Result<readonly QuotaReading[]>>;
   /** Ends the calls in flight and forgets everything. Resolves once a token refresh that was already sent is saved. */
-  close(): Promise<void>;
+  close: () => Promise<void>;
 }

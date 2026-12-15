@@ -49,7 +49,7 @@ export const ConnectorManifest = z
 export type ConnectorManifest = z.infer<typeof ConnectorManifest>;
 
 /** What each object supports in one connector version. The operations follow from the handlers. */
-export type ObjectFeatures = { readonly [K in ObjectType]?: Omit<ObjectCapabilities, 'operations'> };
+export type ObjectFeatures = Readonly<Partial<Record<ObjectType, Omit<ObjectCapabilities, 'operations'>>>>;
 
 /** Settings of the tenant that mappings need. */
 export const TenantSettings = z
@@ -79,8 +79,8 @@ export interface FieldsContext extends AuthContext {
 
 /** Field definitions and settings of the tenant, from the cache of the handle. */
 export interface FieldCache {
-  definitions(objectType: ObjectType): Promise<Outcome<readonly FieldDefinition[]>>;
-  settings(): Promise<Outcome<TenantSettings>>;
+  definitions: (objectType: ObjectType) => Promise<Outcome<readonly FieldDefinition[]>>;
+  settings: () => Promise<Outcome<TenantSettings>>;
 }
 
 /** What an object handler may use. `http` adds the grant. */
@@ -95,9 +95,9 @@ export type SetupPlan =
 
 export interface ConnectorSetup {
   /** What to ask the user before sign-in. Empty when nothing is needed. */
-  inputs(): readonly InputField[];
+  inputs: () => readonly InputField[];
   /** Checks the answers. An answer that is wrong returns `validation_failed` with the input key as the path. */
-  plan(values: Readonly<Record<string, string>>): Outcome<SetupPlan>;
+  plan: (values: Readonly<Record<string, string>>) => Outcome<SetupPlan>;
 }
 
 export interface AuthorizationInput {
@@ -117,47 +117,47 @@ export interface ExchangeInput {
 
 export interface ConnectorAuth {
   /** Builds the address of the sign-in page. */
-  authorizationUrl?(input: AuthorizationInput): string;
+  authorizationUrl?: (input: AuthorizationInput) => string;
   /** Exchanges the code for credentials. */
-  exchange?(ctx: AuthContext, input: ExchangeInput): Promise<Outcome<SignedIn>>;
+  exchange?: (ctx: AuthContext, input: ExchangeInput) => Promise<Outcome<SignedIn>>;
   /**
    * Returns `auth_required` when the grant is no longer valid. Trailboss then stops using it. Credentials without a
    * refresh token mean that the old one stays valid.
    */
-  refresh?(ctx: AuthContext, credentials: Credentials): Promise<Outcome<Credentials>>;
+  refresh?: (ctx: AuthContext, credentials: Credentials) => Promise<Outcome<Credentials>>;
   /** Checks an API key with one cheap request. */
-  verifyApiKey?(
+  verifyApiKey?: (
     ctx: AuthContext,
     input: { readonly apiKey: string; readonly attributes: Attributes },
-  ): Promise<Outcome<SignedIn>>;
+  ) => Promise<Outcome<SignedIn>>;
   /** How the credentials go on a request. */
-  apply(credentials: Credentials): {
+  apply: (credentials: Credentials) => {
     readonly headers?: Readonly<Record<string, string>>;
     readonly query?: Readonly<Record<string, string>>;
   };
   /** Absent when the vendor has no way to revoke. */
-  revoke?(ctx: AuthContext, credentials: Credentials): Promise<Outcome<void>>;
+  revoke?: (ctx: AuthContext, credentials: Credentials) => Promise<Outcome<void>>;
 }
 
 export type ReadOptions = Pick<ListQuery, 'fields'>;
-export type DeletedQuery = { readonly since: Instant; readonly cursor?: string };
+export interface DeletedQuery { readonly since: Instant; readonly cursor?: string }
 
 /**
  * The operations of one object. A method that is absent is not supported. `nextCursor` is any text that lets the
  * same method continue; Trailboss wraps it before the application sees it.
  */
 export interface ObjectHandler<R, C, U> {
-  list?(ctx: CallContext, query: ListQuery): Promise<Outcome<Page<R>>>;
-  get?(ctx: CallContext, id: RemoteId, options: ReadOptions): Promise<Outcome<R>>;
-  create?(ctx: CallContext, input: C): Promise<Outcome<R>>;
-  update?(ctx: CallContext, id: RemoteId, changes: U, options: UpdateOptions): Promise<Outcome<R>>;
-  delete?(ctx: CallContext, id: RemoteId, options: DeleteOptions): Promise<Outcome<void>>;
-  search?(ctx: CallContext, query: SearchQuery): Promise<Outcome<Page<R>>>;
-  listDeleted?(ctx: CallContext, query: DeletedQuery): Promise<Outcome<Page<DeletedRecord>>>;
+  list?: (ctx: CallContext, query: ListQuery) => Promise<Outcome<Page<R>>>;
+  get?: (ctx: CallContext, id: RemoteId, options: ReadOptions) => Promise<Outcome<R>>;
+  create?: (ctx: CallContext, input: C) => Promise<Outcome<R>>;
+  update?: (ctx: CallContext, id: RemoteId, changes: U, options: UpdateOptions) => Promise<Outcome<R>>;
+  delete?: (ctx: CallContext, id: RemoteId, options: DeleteOptions) => Promise<Outcome<void>>;
+  search?: (ctx: CallContext, query: SearchQuery) => Promise<Outcome<Page<R>>>;
+  listDeleted?: (ctx: CallContext, query: DeletedQuery) => Promise<Outcome<Page<DeletedRecord>>>;
 }
 
 export interface LeadHandler extends ObjectHandler<Lead, LeadCreate, LeadUpdate> {
-  convert?(ctx: CallContext, id: RemoteId, input: LeadConvert): Promise<Outcome<LeadConvertResult>>;
+  convert?: (ctx: CallContext, id: RemoteId, input: LeadConvert) => Promise<Outcome<LeadConvertResult>>;
 }
 
 export type ObjectHandlers = {
@@ -168,8 +168,8 @@ export type ObjectHandlers = {
 
 export interface FieldsHandler {
   /** Every field of one object in this tenant, standard and custom. */
-  list(ctx: FieldsContext, objectType: ObjectType): Promise<Outcome<readonly FieldDefinition[]>>;
-  settings(ctx: FieldsContext): Promise<Outcome<TenantSettings>>;
+  list: (ctx: FieldsContext, objectType: ObjectType) => Promise<Outcome<readonly FieldDefinition[]>>;
+  settings: (ctx: FieldsContext) => Promise<Outcome<TenantSettings>>;
 }
 
 /** The adapter for one version of the vendor's API. */
@@ -178,7 +178,7 @@ export interface ConnectorVersion {
   readonly objects: ObjectHandlers;
   readonly fields: FieldsHandler;
   /** Removes what the plan or permissions of one connection do not allow. */
-  narrow?(ctx: CallContext, features: ObjectFeatures): Promise<Outcome<ObjectFeatures>>;
+  narrow?: (ctx: CallContext, features: ObjectFeatures) => Promise<Outcome<ObjectFeatures>>;
 }
 
 /** A connector together with its options. */
@@ -194,5 +194,5 @@ export interface ConfiguredConnector {
 export interface Connector {
   readonly manifest: ConnectorManifest;
   /** Checks the options and builds the parts that need them. Throws `UsageError` when the options are wrong. */
-  configure(options: JsonObject): ConfiguredConnector;
+  configure: (options: JsonObject) => ConfiguredConnector;
 }

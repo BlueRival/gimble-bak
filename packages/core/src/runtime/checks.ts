@@ -112,7 +112,7 @@ export function checkCreate(features: Features, input: Write): Refused {
 }
 
 /** The names of the fields that a record can be without. */
-export function optionalNames(read: { unwrap(): { readonly shape: Readonly<Record<string, z.ZodType>> } }) {
+export function optionalNames(read: { unwrap: () => { readonly shape: Readonly<Record<string, z.ZodType>> } }) {
   const entries = Object.entries(read.unwrap().shape);
   return new Set(entries.filter(([, schema]) => schema instanceof z.ZodExactOptional).map(([name]) => name));
 }

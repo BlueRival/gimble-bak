@@ -23,11 +23,11 @@ export interface GrantSettings {
 /** Keeps the credentials of one handle valid. */
 export interface Grant {
   /** Credentials that are valid now. */
-  current(): Promise<Outcome<Credentials>>;
+  current: () => Promise<Outcome<Credentials>>;
   /** Credentials that take the place of ones the CRM has just refused. */
-  renew(refused: Credentials): Promise<Outcome<Credentials>>;
+  renew: (refused: Credentials) => Promise<Outcome<Credentials>>;
   /** Resolves when no refresh is running. */
-  settled(): Promise<void>;
+  settled: () => Promise<void>;
 }
 
 const skewMs = 120_000;

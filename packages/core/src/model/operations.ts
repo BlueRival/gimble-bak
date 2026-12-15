@@ -53,7 +53,7 @@ export function page<Item extends z.ZodType>(item: Item) {
     .readonly();
 }
 /** One page of results. `nextCursor` is absent on the last page. */
-export type Page<Item> = { readonly items: readonly Item[]; readonly nextCursor?: string };
+export interface Page<Item> { readonly items: readonly Item[]; readonly nextCursor?: string }
 
 export const DeletedRecord = z
   .strictObject({

@@ -38,7 +38,7 @@ export interface ObjectSpec<R extends Row, C extends WriteInput, U extends Write
   readonly update: z.ZodType<U, object>;
   /** The fields of a record that can be empty. */
   readonly optional: ReadonlySet<string>;
-  handler(version: ConnectorVersion): ObjectHandler<R, C, U> | undefined;
+  handler: (version: ConnectorVersion) => ObjectHandler<R, C, U> | undefined;
 }
 
 type AnySpec = ObjectSpec<Row, WriteInput, WriteInput>;
@@ -77,7 +77,7 @@ interface Position {
   readonly versionName: string;
   /** Replaces the cursor of the application in what the connector gets. */
   readonly next: { readonly cursor?: string };
-  wrap(next: string): string;
+  wrap: (next: string) => string;
 }
 
 /** Finds out where a list goes on. The version that made a cursor also finishes it. */

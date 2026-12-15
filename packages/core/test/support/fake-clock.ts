@@ -8,9 +8,9 @@ interface Sleeper {
 
 export interface FakeClock extends Clock {
   /** Moves the time and wakes the sleepers whose time has come, earliest first. */
-  advance(ms: number): void;
+  advance: (ms: number) => void;
   /** Resolves when something sleeps for exactly `ms`. */
-  whenSleeping(ms: number): Promise<void>;
+  whenSleeping: (ms: number) => Promise<void>;
 }
 
 /** A clock that only moves when a test moves it. It starts at 2026-01-01T00:00:00Z. */
@@ -21,7 +21,7 @@ export function fakeClock(): FakeClock {
 
   const notifyWatchers = (): void => {
     const sleeping = (ms: number) => sleepers.some((sleeper) => sleeper.ms === ms);
-    watchers.filter(({ ms }) => sleeping(ms)).forEach(({ notify }) => notify());
+    watchers.filter(({ ms }) => sleeping(ms)).forEach(({ notify }) => { notify(); });
     watchers = watchers.filter(({ ms }) => !sleeping(ms));
   };
 
@@ -29,7 +29,7 @@ export function fakeClock(): FakeClock {
     now: () => now,
     sleep: (ms, signal) =>
       new Promise((resolve) => {
-        if (signal?.aborted === true) return resolve();
+        if (signal?.aborted === true) { resolve(); return; }
         const wake = () => {
           sleepers = sleepers.filter((other) => other !== sleeper);
           signal?.removeEventListener('abort', wake);
@@ -43,7 +43,7 @@ export function fakeClock(): FakeClock {
     advance: (ms) => {
       now += ms;
       const due = sleepers.filter(({ at }) => at <= now);
-      due.toSorted((a, b) => a.at - b.at).forEach(({ wake }) => wake());
+      due.toSorted((a, b) => a.at - b.at).forEach(({ wake }) => { wake(); });
     },
     whenSleeping: (ms) =>
       new Promise((notify) => {

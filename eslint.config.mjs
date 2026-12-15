@@ -1,0 +1,101 @@
+import tseslint from 'typescript-eslint';
+import local from './eslint-rules/index.mjs';
+
+// The only source files that may name the `unknown` type: the one place where vendor bytes become a
+// typed value, and the function that describes a caught error.
+const unknownAllowed = ['packages/core/src/runtime/parse.ts', 'packages/core/src/runtime/describe.ts'];
+
+// The only source file that may reach the clock, timers, randomness and the global fetch. Everything
+// else receives them from it.
+const edge = ['packages/core/src/runtime/environment.ts'];
+
+const noUnknown = {
+  selector:
+    "TSUnknownKeyword:not(CatchClause TSUnknownKeyword, CallExpression[callee.property.name='catch'] > ArrowFunctionExpression TSUnknownKeyword)",
+  message: 'unknown is allowed only where vendor bytes are parsed and in catch variables. Parse with a schema.',
+};
+const edgeOnlySyntax = [
+  { selector: "CallExpression[callee.object.name='Date'][callee.property.name='now']", message: 'Use the injected clock.' },
+  { selector: "NewExpression[callee.name='Date'][arguments.length=0]", message: 'Use the injected clock.' },
+  { selector: "CallExpression[callee.object.name='Math'][callee.property.name='random']", message: 'Use the injected random source.' },
+];
+const edgeOnlyGlobals = [
+  { name: 'process', message: 'The library reads no environment. Take the value as an argument.' },
+  { name: 'setTimeout', message: 'Use the injected clock.' },
+  { name: 'setInterval', message: 'Use the injected clock.' },
+  { name: 'fetch', message: 'Use the injected fetch.' },
+];
+
+const deepImport = {
+  group: ['trailboss/*', '!trailboss/connector', '@trailboss/*/*'],
+  message: 'Import only the public entry points of a package.',
+};
+
+const complexity = {
+  complexity: ['error', { max: 8 }],
+  'max-lines-per-function': ['error', { max: 30, skipBlankLines: true, skipComments: true }],
+  'max-statements': ['error', 15],
+  'max-depth': ['error', 3],
+  'max-nested-callbacks': ['error', 2],
+  'max-params': ['error', 3],
+  'max-lines': ['error', { max: 500, skipBlankLines: true, skipComments: true }],
+};
+
+export default tseslint.config(
+  { ignores: ['**/dist/**', 'coverage/**', '.cache/**', 'node_modules/**'] },
+  { linterOptions: { noInlineConfig: true, reportUnusedDisableDirectives: 'error' } },
+  {
+    files: ['**/*.mjs'],
+    plugins: { trailboss: local },
+    rules: { 'trailboss/no-recursion': 'error' },
+  },
+  {
+    files: ['packages/*/{src,test}/**/*.ts'],
+    extends: [tseslint.configs.strictTypeChecked, tseslint.configs.stylisticTypeChecked],
+    languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
+    plugins: { trailboss: local },
+    rules: {
+      ...complexity,
+      'trailboss/no-recursion': 'error',
+      '@typescript-eslint/no-explicit-any': 'error',
+      '@typescript-eslint/no-non-null-assertion': 'error',
+      '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
+      '@typescript-eslint/ban-ts-comment': 'error',
+      'no-restricted-syntax': ['error', noUnknown, ...edgeOnlySyntax],
+      'no-restricted-globals': ['error', ...edgeOnlyGlobals],
+      'trailboss/package-boundary': 'error',
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            deepImport,
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['packages/core/**/*.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            deepImport,
+            { group: ['@trailboss/*'], message: 'Core never imports a connector.' },
+          ],
+        },
+      ],
+    },
+  },
+  { files: unknownAllowed, rules: { 'no-restricted-syntax': ['error', ...edgeOnlySyntax] } },
+  { files: edge, rules: { 'no-restricted-syntax': ['error', noUnknown], 'no-restricted-globals': 'off' } },
+  {
+    files: ['packages/*/test/**/*.ts'],
+    rules: {
+      '@typescript-eslint/ban-ts-comment': ['error', { 'ts-expect-error': 'allow-with-description' }],
+      'max-lines-per-function': 'off',
+      'max-nested-callbacks': ['error', 4],
+    },
+  },
+);

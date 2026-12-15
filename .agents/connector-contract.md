@@ -369,6 +369,10 @@ against the mock fetch:
     message from that fixture.
 11. Versions agree: the same record, given as a fixture in each version's format, has the same id and field keys.
 
+`runConnectorContract` returns a promise of a report: one entry per check, each with its name, the version and object
+it ran on, and whether it passed with a message saying what failed. It does not call a test framework itself, so the
+testkit depends on none. A connector's test asserts that the report has no failures, in whatever framework it uses.
+
 Fixture layout per connector: `test/fixtures/<version>/<object>/<case>.json` with `{ source: "<vendor doc URL or
 'sandbox YYYY-MM-DD'>", request?: {...}, response: { status, headers, body } }`, and
 `test/fixtures/<version>/fields/<object>.json` for field definitions. Every fixture names its source. Sandbox fixtures

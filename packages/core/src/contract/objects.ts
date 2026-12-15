@@ -30,6 +30,7 @@ import {
   LeadUpdate,
   User,
 } from '../model/people.js';
+import { recordMeta } from '../model/shared.js';
 
 /** The schemas of every object type. `z.never()` marks what cannot be written. */
 export const objectSchemas = {
@@ -50,3 +51,8 @@ type Schemas = typeof objectSchemas;
 export type RecordOf<K extends ObjectType> = z.infer<Schemas[K]['read']>;
 export type CreateOf<K extends ObjectType> = z.infer<Schemas[K]['create']>;
 export type UpdateOf<K extends ObjectType> = z.infer<Schemas[K]['update']>;
+
+/** The names of the unified fields of an object: every key of its record except what every record carries. */
+export function unifiedFields(objectType: ObjectType): readonly string[] {
+  return Object.keys(objectSchemas[objectType].read.unwrap().shape).filter((name) => !Object.hasOwn(recordMeta, name));
+}

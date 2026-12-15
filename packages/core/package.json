@@ -1,5 +1,5 @@
 {
-  "name": "gimble",
+  "name": "trailboss",
   "version": "0.0.1",
   "type": "module",
   "description": "One TypeScript interface for many CRM systems. Early preview.",
@@ -11,14 +11,14 @@
     "contacts",
     "deals"
   ],
-  "homepage": "https://bluerival.com/oss/gimble",
+  "homepage": "https://bluerival.com/oss/trailboss",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/BlueRival/gimble.git",
+    "url": "git+https://github.com/BlueRival/trailboss.git",
     "directory": "packages/core"
   },
   "bugs": {
-    "url": "https://github.com/BlueRival/gimble/issues"
+    "url": "https://github.com/BlueRival/trailboss/issues"
   },
   "license": "MIT",
   "author": "BlueRival Software",

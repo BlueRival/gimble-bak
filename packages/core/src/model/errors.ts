@@ -31,7 +31,7 @@ export const ErrorCode = z.enum([
   'aborted',
   /** The response of the CRM could not be understood. */
   'response_invalid',
-  /** A bug in Gimble or in a connector. */
+  /** A bug in Trailboss or in a connector. */
   'internal',
 ]);
 export type ErrorCode = z.infer<typeof ErrorCode>;

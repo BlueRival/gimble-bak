@@ -60,9 +60,9 @@ packages/<name>/
       "require": { "types": "./dist/cjs/index.d.ts", "default": "./dist/cjs/index.js" }
     }
   },
-  "homepage": "https://bluerival.com/oss/gimble",
-  "repository": { "type": "git", "url": "git+https://github.com/BlueRival/gimble.git", "directory": "packages/<name>" },
-  "bugs": { "url": "https://github.com/BlueRival/gimble/issues" },
+  "homepage": "https://bluerival.com/oss/trailboss",
+  "repository": { "type": "git", "url": "git+https://github.com/BlueRival/trailboss.git", "directory": "packages/<name>" },
+  "bugs": { "url": "https://github.com/BlueRival/trailboss/issues" },
   "license": "MIT",
   "files": ["dist", "README.md", "LICENSE"],
   "sideEffects": false
@@ -90,10 +90,10 @@ import with `.js` extensions.
 - `no-explicit-any`, `consistent-type-assertions` with `assertionStyle: never`, `no-non-null-assertion`: error.
 - `no-restricted-syntax` banning the `unknown` keyword outside an allowlist of files (the HTTP trust boundary,
   the saved value parser, catch clauses).
-- A local rule `gimble/no-recursion` in `eslint-rules/`: reports a function that calls itself by name, directly or as
+- A local rule `trailboss/no-recursion` in `eslint-rules/`: reports a function that calls itself by name, directly or as
   a method on `this`. Mutual recursion is caught in review.
-- `no-restricted-imports`: core may not import any connector; connectors may import only `gimble` and
-  `gimble/connector`; nothing imports from another package's `src` or `dist` by path.
+- `no-restricted-imports`: core may not import any connector; connectors may import only `trailboss` and
+  `trailboss/connector`; nothing imports from another package's `src` or `dist` by path.
 - A check that every source and doc file is ASCII (a script in `scripts/`, run by `npm run lint`).
 
 ## 6. Tests
@@ -177,8 +177,8 @@ owner's decision; publishing uses npm provenance from CI. The release tool is pr
 
 ## 10. Documentation
 
-- Root `README.md`: what Gimble is, a short host example in TypeScript and in plain JavaScript, the connector list with
-  a capability table generated from each connector version's features by a script (`npm run docs:capabilities`), and
-  the license.
+- Root `README.md`: what Trailboss is, a short host example in TypeScript and in plain JavaScript, the connector list
+  with a capability table generated from each connector version's features by a script (`npm run docs:capabilities`),
+  and the license.
 - Each connector's `README.md`: app registration steps at the vendor, connector options, scopes, limits, known gaps.
 - TSDoc on every public export.

@@ -31,7 +31,7 @@ export interface HttpResponse {
   readonly bodyText: string;
 }
 
-/** What a response means. `auth_required` on a request with the grant makes Gimble refresh it and try once more. */
+/** What a response means. `auth_required` on a request with the grant makes Trailboss refresh it and try once more. */
 export type Classification =
   | { readonly kind: 'ok'; readonly quota?: QuotaReading }
   | {

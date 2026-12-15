@@ -47,7 +47,7 @@ function problemOnRead(value: CustomFieldValue, definition: FieldDefinition): Pr
 }
 
 function problemOnWrite(change: CustomFieldChange, definition: FieldDefinition): Problem {
-  if (definition.type === 'unsupported') return 'Gimble cannot write fields of this type.';
+  if (definition.type === 'unsupported') return 'Trailboss cannot write fields of this type.';
   if (definition.readOnly) return 'This field is read-only.';
   if (change.type === 'clear') return undefined;
   const wrong = wrongValue(change, definition);

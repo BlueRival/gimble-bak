@@ -7,7 +7,7 @@ const activityDetails = {
   subject: z.string().exactOptional(),
   /** Plain text. */
   body: z.string().exactOptional(),
-  /** Rich text as the CRM stores it. Gimble does not make it safe to show on a page. */
+  /** Rich text as the CRM stores it. Trailboss does not make it safe to show on a page. */
   bodyHtml: z.string().exactOptional(),
   ownerId: RemoteId.exactOptional(),
 };

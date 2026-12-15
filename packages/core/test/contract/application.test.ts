@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import * as gimble from '../../src/index.js';
+import * as trailboss from '../../src/index.js';
 import { deal } from '../samples/deals.js';
 import { oauthConnection } from '../samples/connections.js';
 import { handlers } from '../support/deal-handlers.js';
@@ -41,23 +41,23 @@ function acme() {
 describe('an application', () => {
   it('sets up a connection, uses it and reads what it is, through the public functions', async () => {
     const web = mockFetch(() => json(200, {}));
-    const target: gimble.Target = { connector: acme(), options: {} };
-    const runtime: gimble.Runtime = { clock: fakeClock(), fetch: web.fetch };
+    const target: trailboss.Target = { connector: acme(), options: {} };
+    const runtime: trailboss.Runtime = { clock: fakeClock(), fetch: web.fetch };
 
-    const step = await gimble.startSetup({ ...target, ...runtime, returnUrl: 'https://app.example.com/return' });
+    const step = await trailboss.startSetup({ ...target, ...runtime, returnUrl: 'https://app.example.com/return' });
     if (!step.ok || step.value.kind !== 'redirect') throw new Error('The setup did not redirect.');
     const { setup, setupId: state } = step.value;
-    const last = await gimble.continueSetup({ ...target, ...runtime, setup, input: { state, code: 'code-1' } });
+    const last = await trailboss.continueSetup({ ...target, ...runtime, setup, input: { state, code: 'code-1' } });
     if (!last.ok || last.value.kind !== 'ready') throw new Error('The setup is not ready.');
 
     const store = mockStore(last.value.connection);
-    const opened = await gimble.connect({ ...target, ...runtime, connection: store.saved(), update: store.update });
+    const opened = await trailboss.connect({ ...target, ...runtime, connection: store.saved(), update: store.update });
     if (!opened.ok) throw new Error(opened.error.message);
-    const crm: gimble.Crm = opened.value;
+    const crm: trailboss.Crm = opened.value;
     expect(await crm.deals.get('d-1')).toEqual({ ok: true, value: deal() });
     expect(web.sent.map(({ url }) => String(url))).toEqual(['https://api.example.com/deals/d-1']);
 
-    const summary = gimble.inspect({ ...target, connection: store.saved() });
+    const summary = trailboss.inspect({ ...target, connection: store.saved() });
     expect(summary).toMatchObject({ ok: true, value: { tenantId: tenant.tenantId, connectorVersion: 'v2' } });
   });
 });

@@ -1,12 +1,12 @@
-# Gimble
+# Trailboss
 
-Gimble is an open-source TypeScript library that puts one interface in front of many CRM systems. A host
+Trailboss is an open-source TypeScript library that puts one interface in front of many CRM systems. A host
 application passes in the connectors it uses, links any number of its customers' CRM accounts (each through the CRM that
 customer uses), and then reads and writes users, companies, contacts, leads, deals, pipelines, tasks, notes, calls
 and meetings, including each customer's custom fields, through one set of types, whichever CRM is behind each link.
 
-- `gimble` holds everything that is the same for every CRM.
-- Each connector package (`@gimble/salesforce`, `@gimble/hubspot`, ...) is the only code that knows one
+- `trailboss` holds everything that is the same for every CRM.
+- Each connector package (`@trailboss/salesforce`, `@trailboss/hubspot`, ...) is the only code that knows one
   vendor's API. It translates between that vendor's language and the unified model.
 - The packages ship ESM, CommonJS and type declarations, so TypeScript and plain JavaScript (`import` or
   `require`) projects use the same package.
@@ -24,7 +24,7 @@ partly done: lint, package checks, metrics and CI wait for the approval of the d
 
 | Read | When |
 |---|---|
-| `.agents/architecture.md` | Before any work on `gimble`, and before deciding where any piece of logic lives. |
+| `.agents/architecture.md` | Before any work on `trailboss`, and before deciding where any piece of logic lives. |
 | `.agents/unified-model.md` | Before writing or changing a unified schema, a type, a mapping to or from a vendor, or custom field handling. |
 | `.agents/connector-contract.md` | Before writing or changing a connector, the connector interface, or the testkit. |
 | `.agents/connectors.md` | Before working on one specific connector: the decisions already made for that vendor. |
@@ -72,7 +72,7 @@ partly done: lint, package checks, metrics and CI wait for the approval of the d
 - No recursion of any kind: not direct, not mutual, not bounded. Use loops or an explicit stack. Recursive type
   aliases are also avoided; trees are represented as flat lists with depth and parent index.
 - Expected outcomes (not found, rejected, rate limited, unsupported) are typed results, never throws. A throw
-  means a programming error by the caller or a bug in Gimble.
+  means a programming error by the caller or a bug in Trailboss.
 
 ### The client never knows which connector it has
 
@@ -135,7 +135,7 @@ time, and the client works 100% with whatever part of the interface the new one 
 
 ### Generic, public, safe
 
-- The project's home page is `https://bluerival.com/oss/gimble`, and the publisher named in LICENSE and package
+- The project's home page is `https://bluerival.com/oss/trailboss`, and the publisher named in LICENSE and package
   metadata is the only company named anywhere in the repo.
 - This repo is public. Apart from the publisher, nothing in it names a company, a customer, an account id, a host,
   or a business decision. Examples use invented names.
@@ -163,8 +163,8 @@ time, and the client works 100% with whatever part of the interface the new one 
 - Small commits, one per working step, each with passing tests.
 - Work on a branch; changes reach `main` through a pull request with green checks.
 - Publishing to npm and pushing tags are the owner's decisions.
-- npm names: `gimble` for core, `@gimble/<name>` for every other package.
-- The npm organization `gimble` owns the `@gimble` scope.
+- npm names: `trailboss` for core, `@trailboss/<name>` for every other package.
+- The npm organization `trailboss` owns the `@trailboss` scope.
 
 ## Commands
 
@@ -175,7 +175,7 @@ Defined in milestone M0; until then they do not exist.
 | `npm run build` | Builds every package: ESM, CommonJS and declarations. |
 | `npm test` | Unit and contract tests of every package. |
 | `npm test -w <package name>` | Tests of one package. |
-| `npm run test:live -w @gimble/<connector>` | Live tests against a vendor sandbox. Needs sandbox credentials in env vars. Never part of `npm test`. |
+| `npm run test:live -w @trailboss/<connector>` | Live tests against a vendor sandbox. Needs sandbox credentials in env vars. Never part of `npm test`. |
 | `npm run lint` | ESLint and type check. |
 | `npm run check:package` | publint and Are The Types Wrong on every built package. |
 | `npm run metrics` | Measures the metrics and compares them with `metrics.json`. |

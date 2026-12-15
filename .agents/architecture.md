@@ -6,19 +6,19 @@ npm workspaces in one repo. Each package is versioned and published on its own.
 
 | Package | Folder | Contents |
 |---|---|---|
-| `gimble` | `packages/core` | Unified model (schemas and types), runtime (setup, connections, auth coordination, HTTP, limits, retries, pagination), field metadata and custom field conversion. Runtime dependency: `zod` only. |
-| `@gimble/testkit` | `packages/testkit` | Mock fetch, fake clock, fixture loader, and the connector contract suite. Published, so third parties can build and verify their own connectors. Depends on `gimble`. |
-| `@gimble/salesforce` | `packages/salesforce` | Connector for Salesforce Sales Cloud (REST API). |
-| `@gimble/hubspot` | `packages/hubspot` | Connector for HubSpot CRM. |
-| `@gimble/dynamics-365` | `packages/dynamics-365` | Connector for Microsoft Dynamics 365 Sales (Dataverse Web API). |
-| `@gimble/pipedrive` | `packages/pipedrive` | Connector for Pipedrive. |
-| `@gimble/zoho-crm` | `packages/zoho-crm` | Connector for Zoho CRM. |
-| `@gimble/freshsales` | `packages/freshsales` | Connector for Freshsales (Freshworks CRM). |
+| `trailboss` | `packages/core` | Unified model (schemas and types), runtime (setup, connections, auth coordination, HTTP, limits, retries, pagination), field metadata and custom field conversion. Runtime dependency: `zod` only. |
+| `@trailboss/testkit` | `packages/testkit` | Mock fetch, fake clock, fixture loader, and the connector contract suite. Published, so third parties can build and verify their own connectors. Depends on `trailboss`. |
+| `@trailboss/salesforce` | `packages/salesforce` | Connector for Salesforce Sales Cloud (REST API). |
+| `@trailboss/hubspot` | `packages/hubspot` | Connector for HubSpot CRM. |
+| `@trailboss/dynamics-365` | `packages/dynamics-365` | Connector for Microsoft Dynamics 365 Sales (Dataverse Web API). |
+| `@trailboss/pipedrive` | `packages/pipedrive` | Connector for Pipedrive. |
+| `@trailboss/zoho-crm` | `packages/zoho-crm` | Connector for Zoho CRM. |
+| `@trailboss/freshsales` | `packages/freshsales` | Connector for Freshsales (Freshworks CRM). |
 
-Connectors depend on `gimble` as a peer dependency, so a host has one copy of core and of zod.
+Connectors depend on `trailboss` as a peer dependency, so a host has one copy of core and of zod.
 
-Core is published under the unscoped npm name `gimble`. Every other package is published in the `@gimble` npm scope,
-which the npm organization `gimble` owns.
+Core is published under the unscoped npm name `trailboss`. Every other package is published in the `@trailboss` npm
+scope, which the npm organization `trailboss` owns.
 
 `examples/` holds three tiny consumer projects (TypeScript, JavaScript ESM, JavaScript CommonJS) that import the
 built packages. They are test fixtures for packaging, not documentation.
@@ -62,22 +62,22 @@ There are two audiences, with separate interfaces:
 
 ### 3.1 Functions
 
-`gimble` exports plain functions by name. A function is named for what it does, never for the library. A consumer
+`trailboss` exports plain functions by name. A function is named for what it does, never for the library. A consumer
 imports the package as a namespace, or renames the import.
 
 ```ts
-import * as gimble from 'gimble';
-import { hubspot } from '@gimble/hubspot';
-import { salesforce } from '@gimble/salesforce';
+import * as trailboss from 'trailboss';
+import { hubspot } from '@trailboss/hubspot';
+import { salesforce } from '@trailboss/salesforce';
 
 // The application's own table. The library never sees the keys.
-const targets: Readonly<Record<string, gimble.Target>> = {
+const targets: Readonly<Record<string, trailboss.Target>> = {
   'hubspot': { connector: hubspot, options: { clientId, clientSecret } },
   'salesforce': { connector: salesforce, options: { clientId, clientSecret } },
   'salesforce-sandbox': { connector: salesforce, options: { clientId, clientSecret, loginHost } },
 };
 
-const opened = await gimble.connect({ ...target, connection: saved, update });
+const opened = await trailboss.connect({ ...target, connection: saved, update });
 ```
 
 ```ts
@@ -99,7 +99,7 @@ interface ConnectInput extends Target, Runtime {
   readonly fieldCacheTtlMs?: number;                     // default 600000 (section 6.1)
 }
 
-interface Functions {                                    // each member is a named export of `gimble`
+interface Functions {                                    // each member is a named export of `trailboss`
   startSetup(i: Target & Runtime & { returnUrl: string; connection?: string }): Promise<Result<SetupStep>>;
   continueSetup(i: Target & Runtime & {
     setup: string; input: Readonly<Record<string, string>>;
@@ -252,7 +252,7 @@ section 3):
 it.
 
 ```ts
-const opened = await gimble.connect({ ...target, connection: saved, update });
+const opened = await trailboss.connect({ ...target, connection: saved, update });
 if (!opened.ok) return opened;
 const crm = opened.value;
 const page = await crm.contacts.list({ modifiedSince, pageSize: 100 });
@@ -476,7 +476,7 @@ Expected outcomes return `Result<T>`:
 type Result<T> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: CrmError };
 ```
 
-`CrmError` and its codes are in `unified-model.md` section 9. An error says what happened in Gimble's terms only. It
+`CrmError` and its codes are in `unified-model.md` section 9. An error says what happened in Trailboss's terms only. It
 carries a `reference`, and the vendor's side of the story goes to the operator under the same reference (section 8).
 
 Throws are reserved for:

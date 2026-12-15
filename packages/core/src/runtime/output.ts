@@ -15,7 +15,7 @@ export interface Site {
 
 const mostPaths = 20;
 
-const notUnderstood = fail('response_invalid', 'The answer of the CRM does not fit what Gimble promises.');
+const notUnderstood = fail('response_invalid', 'The answer of the CRM does not fit what Trailboss promises.');
 
 /** Tells the operator about a failure, unless that was done before. */
 export async function reported({ env, origin, operation }: Site, failure: Failure): Promise<Failure> {

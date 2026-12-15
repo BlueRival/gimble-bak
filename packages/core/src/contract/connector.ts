@@ -35,7 +35,7 @@ export const ConnectorManifest = z
     displayName: z.string().min(1),
     tenancy: z.enum(['one_per_grant', 'many_per_grant']),
     grantTypes: z.array(z.enum(['authorization_code', 'api_key', 'client_credentials', 'jwt_bearer'])).readonly(),
-    /** Whether the sign-in uses PKCE. Gimble makes the verifier and the challenge (S256). */
+    /** Whether the sign-in uses PKCE. Trailboss makes the verifier and the challenge (S256). */
     pkce: z.boolean(),
     refreshTokenRotation: z.enum(['every_refresh', 'periodic', 'none', 'unknown']),
     /**
@@ -121,7 +121,7 @@ export interface ConnectorAuth {
   /** Exchanges the code for credentials. */
   exchange?(ctx: AuthContext, input: ExchangeInput): Promise<Outcome<SignedIn>>;
   /**
-   * Returns `auth_required` when the grant is no longer valid. Gimble then stops using it. Credentials without a
+   * Returns `auth_required` when the grant is no longer valid. Trailboss then stops using it. Credentials without a
    * refresh token mean that the old one stays valid.
    */
   refresh?(ctx: AuthContext, credentials: Credentials): Promise<Outcome<Credentials>>;
@@ -144,7 +144,7 @@ export type DeletedQuery = { readonly since: Instant; readonly cursor?: string }
 
 /**
  * The operations of one object. A method that is absent is not supported. `nextCursor` is any text that lets the
- * same method continue; Gimble wraps it before the application sees it.
+ * same method continue; Trailboss wraps it before the application sees it.
  */
 export interface ObjectHandler<R, C, U> {
   list?(ctx: CallContext, query: ListQuery): Promise<Outcome<Page<R>>>;
@@ -190,7 +190,7 @@ export interface ConfiguredConnector {
   readonly defaultVersion: string;
 }
 
-/** The one interface between Gimble and a vendor. */
+/** The one interface between Trailboss and a vendor. */
 export interface Connector {
   readonly manifest: ConnectorManifest;
   /** Checks the options and builds the parts that need them. Throws `UsageError` when the options are wrong. */

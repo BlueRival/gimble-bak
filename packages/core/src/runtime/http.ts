@@ -200,7 +200,7 @@ export function createHttpClient(settings: HttpSettings): HttpClient {
       if (!answered.ok) return answered;
       const parsed = parseJson(answered.value.bodyText, schema);
       if (parsed.ok) return { ok: true, value: { value: parsed.value, response: answered.value } };
-      const failure = fail('response_invalid', 'The CRM sent an answer that Gimble does not understand.');
+      const failure = fail('response_invalid', 'The CRM sent an answer that Trailboss does not understand.');
       const diagnostic = { message: describeIssues(parsed.issues) };
       return reported(request, { ...failure, diagnostic }, answered.value.status);
     },

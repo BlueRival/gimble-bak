@@ -250,7 +250,7 @@ describe('a save that goes wrong', () => {
 });
 
 describe('a refresh that fails', () => {
-  test('a connector that throws is a bug in Gimble, and the saved value stays', async () => {
+  test('a connector that throws is a bug in Trailboss, and the saved value stays', async () => {
     const { grant, store } = setUp(undefined, () => Promise.reject(new TypeError('Boom')));
     const before = store.saved();
 

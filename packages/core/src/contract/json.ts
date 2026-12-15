@@ -1,4 +1,4 @@
-/** A JSON value. This alias is the one type in Gimble that names itself. */
+/** A JSON value. This alias is the one type in Trailboss that names itself. */
 export type JsonValue =
   | string
   | number

@@ -434,4 +434,4 @@ written.
 Prior art, for positioning only. Hosted unified APIs (Merge, Unified.to, Apideck, Paragon, Membrane, hotglue) are
 services, not libraries. The open-source servers (Nango, Revert) run as separate processes, and Revert has had no
 release since 2024-05. The npm search found no maintained open-source library that unifies several CRMs in process,
-which is the gap Gimble fills (inferred from one search pass, not proven).
+which is the gap Trailboss fills (inferred from one search pass, not proven).

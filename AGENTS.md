@@ -16,9 +16,8 @@ of which spec file to read for which work.
 
 ## Status
 
-The unified model (M1), the custom field checks (M2) and the core runtime (M3) are written. The scaffold (M0) is
-partly done: lint, package checks, metrics and CI wait for the approval of the dev dependencies. Work follows
-`.agents/roadmap.md` milestone by milestone, in order.
+The scaffold (M0), the unified model (M1), the custom field checks (M2) and the core runtime (M3) are done. Work
+follows `.agents/roadmap.md` milestone by milestone, in order.
 
 ## Manifest: read before acting
 
@@ -169,7 +168,6 @@ time, and the client works 100% with whatever part of the interface the new one 
 
 ## Commands
 
-Defined in milestone M0; until then they do not exist.
 
 | Command | What it does |
 |---|---|
@@ -178,5 +176,5 @@ Defined in milestone M0; until then they do not exist.
 | `npm test -w <package name>` | Tests of one package. |
 | `npm run test:live -w @trailboss/<connector>` | Live tests against a vendor sandbox. Needs sandbox credentials in env vars. Never part of `npm test`. |
 | `npm run lint` | ESLint and type check. |
-| `npm run check:package` | publint and Are The Types Wrong on every built package. |
+| `npm run check:package` | publint and Are The Types Wrong on every built package, then the `examples/` projects. |
 | `npm run metrics` | Measures the metrics and compares them with `metrics.json`. |

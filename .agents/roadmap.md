@@ -38,15 +38,17 @@ starts. A milestone with an unsettled specific is reported as partly done, namin
 
 - Do: mock fetch, fake clock, fixture loader, `runConnectorContract` with the connector checks, a fake connector (in
   testkit's tests) that uses every part of the contract, both grant kinds, two versions, and every custom field type;
-  the generic client.
+  the generic client; the test data generator and `runLiveSuite` (`connector-contract.md` section 10).
 - Done when: the fake connector passes the contract suite, and a deliberately broken copy fails each of the eleven
-  suite checks. Two fake connectors with different features run the generic client unchanged.
+  suite checks. Two fake connectors with different features run the generic client unchanged. Every generated
+  record passes the unified write schema and its field definitions for 1000 seeds, and one seed always gives the same
+  values.
 
 ## M5. HubSpot connector
 
 - Do: everything in `connectors.md` for HubSpot.
-- Done when: the contract suite passes with doc-sample fixtures; live tests against a developer test account pass for
-  every declared operation, including a custom field of every type the vendor has; unsettled items are settled and
+- Done when: the contract suite passes with doc-sample fixtures; `runLiveSuite` against a developer test account passes
+  for every declared operation, including a custom field of every type the vendor has; unsettled items are settled and
   recorded in `connectors.md`.
 - Needs first: a HubSpot developer account, app and test account (owner).
 

@@ -109,7 +109,8 @@ Layers:
 3. Package tests: `npm run check:package` runs publint and Are The Types Wrong on each built package, then the three
    `examples/` projects import the built packages (TypeScript compile, `node` ESM run, `node` CommonJS run).
 4. Live tests (`test/live/`, `npm run test:live`): opt-in, against vendor sandboxes, need env vars named in each
-   connector's README. They settle unsettled specifics and record new fixtures (scrubbed). Never run in `npm test` or
+   connector's README. Each calls the testkit's `runLiveSuite` (`connector-contract.md` section 10). They settle
+   unsettled specifics and record new fixtures (scrubbed). Never run in `npm test` or
    in CI by default.
 
 Required cases for refresh coordination (core), each with a fake clock and a mock `update` that runs one at a time:

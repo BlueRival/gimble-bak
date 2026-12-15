@@ -373,3 +373,52 @@ Fixture layout per connector: `test/fixtures/<version>/<object>/<case>.json` wit
 'sandbox YYYY-MM-DD'>", request?: {...}, response: { status, headers, body } }`, and
 `test/fixtures/<version>/fields/<object>.json` for field definitions. Every fixture names its source. Sandbox fixtures
 are scrubbed (see AGENTS.md).
+
+## 10. Live suite and test data generator
+
+`@gimble/testkit` also exports `runLiveSuite({ crm, seed })` and `generate`. A connector's `test/live/` file opens a
+`Crm` on a sandbox connection and calls `runLiveSuite` once. The live suite is the generic client of section 9 check 9,
+run against the real CRM instead of the mock fetch, with values from the generator. It takes no connector-specific
+argument.
+
+The generator:
+
+- Makes values for every unified object the connection lists in `capabilities()`, for every field listed there, and
+  for every custom field in the connection's field definitions. It never makes a value for a field the connection
+  does not list, and never writes a read-only field.
+- Is deterministic: a seeded generator inside the testkit, no `Math.random`. The same seed gives the same values. The
+  seed is printed at the start of the run and in every failure, so a failure can be run again exactly.
+- Makes readable values from built-in word lists (ASCII source, invented and common words): first and last names,
+  company names, deal titles, task subjects, sentences for notes. No dependency for this.
+- Keeps every value fictional: email addresses at `example.com`, `example.org` and `example.net` (reserved by
+  RFC 2606), phone numbers in the fictional range 555-0100 to 555-0199, web sites under `example.com`, invented
+  street names.
+- Makes values per field type: text and textarea of several lengths; number, percent and money as decimal strings
+  with the decimals the field allows; dates and date-times inside one year around the run; `enum` and `multi_enum`
+  only from the field's options; `reference` and `user` only to records the run created or users the connection
+  lists; boolean both ways.
+- Has two profiles. `plain` makes typical values. `hard` adds names with apostrophes and quotes (O'Brien), letters
+  outside ASCII written in source as `\u` escapes, the largest and smallest numbers the field's decimals allow, and
+  clearing every optional field on update.
+
+What the live suite does, for each listed object and operation, in order:
+
+1. Create a record with every writable listed field, then `get` it and compare field by field: text exactly, decimals
+   by value, enums by option key, dates by date.
+2. Update a part of the fields, `get`, and compare again.
+3. Find it by `search` on each listed search field. Where `searchConsistency` is `eventual`, it asks again until the
+   record appears or a deadline passes; it waits for the record, not for a fixed time.
+4. Find it by `list`, walking pages.
+5. Delete it, check that `get` returns `not_found`, and, where listed, that `listDeleted` returns it.
+6. Call one operation the connection does not list, and check it returns `unsupported` without a request.
+
+Safety of the sandbox:
+
+- Every record the suite creates carries a run tag, `gimble-live-<seed>-<start time>`, in its name or subject. The
+  suite only updates and deletes records it created in this run, by the ids it got back. It never changes a record it
+  did not create.
+- At the end it deletes every record it created, also after a failure. At the start, where `search` by name is listed,
+  it deletes tagged records older than one day that a crashed run left behind.
+
+Recording: a live run can save its responses as fixtures for section 9. The values are fictional by construction;
+ids that identify the tenant are still scrubbed.

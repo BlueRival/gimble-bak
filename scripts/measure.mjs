@@ -1,0 +1,103 @@
+// The numbers of `npm run metrics`, as pure functions of the reports that vitest, ESLint and npm write.
+
+import path from 'node:path';
+
+/** How each metric is judged. `better` says which way it improves; `info` is reported and never fails. */
+export const metrics = [
+  { metric: 'linesPct', better: 'higher' },
+  { metric: 'branchesPct', better: 'higher' },
+  { metric: 'tests', better: 'info' },
+  { metric: 'testMs', better: 'lower', slack: 2 },
+  { metric: 'lintProblems', better: 'lower' },
+  { metric: 'unpackedBytes', better: 'lower' },
+];
+
+const minTestsPerSecond = 100;
+
+const round = (value) => Math.round(value * 100) / 100;
+const inside = (dir) => (file) => file.startsWith(dir + path.sep);
+const percent = (covered, total) => (total === 0 ? 100 : round((covered / total) * 100));
+
+function coverageOf(coverage, isMine) {
+  const sums = { lines: [0, 0], branches: [0, 0] };
+  for (const [file, summary] of Object.entries(coverage)) {
+    if (!isMine(file)) continue;
+    for (const kind of ['lines', 'branches']) {
+      sums[kind][0] += summary[kind].covered;
+      sums[kind][1] += summary[kind].total;
+    }
+  }
+  return { linesPct: percent(...sums.lines), branchesPct: percent(...sums.branches) };
+}
+
+function testsOf(tests, isMine) {
+  const mine = tests.testResults.filter(({ name }) => isMine(name)).flatMap((file) => file.assertionResults);
+  const testMs = mine.reduce((sum, { duration }) => sum + (duration ?? 0), 0);
+  return { tests: mine.length, testMs: Math.round(testMs) };
+}
+
+function lintOf(lint, isMine) {
+  const mine = lint.filter(({ filePath }) => isMine(filePath));
+  return { lintProblems: mine.reduce((sum, file) => sum + file.errorCount + file.warningCount, 0) };
+}
+
+/** The metrics of each package, keyed by package name. */
+export function measure({ packages, coverage, tests, lint, packs }) {
+  const measured = {};
+  for (const { name, dir } of packages) {
+    const isMine = inside(dir);
+    measured[name] = {
+      ...coverageOf(coverage, isMine),
+      ...testsOf(tests, isMine),
+      ...lintOf(lint, isMine),
+      unpackedBytes: packs[name]?.unpackedSize ?? 0,
+    };
+  }
+  return measured;
+}
+
+function judge({ better, slack = 1 }, bar, actual) {
+  if (better === 'higher') return actual >= bar;
+  if (better === 'lower') return actual <= bar * slack;
+  return true;
+}
+
+function rowsOf(name, recorded, measured) {
+  const rows = metrics.map((rule) => {
+    const bar = recorded[rule.metric];
+    const actual = measured[rule.metric];
+    return { name, metric: rule.metric, bar, actual, pass: judge(rule, bar, actual) };
+  });
+  const perSecond = measured.testMs === 0 ? Infinity : Math.round((measured.tests * 1000) / measured.testMs);
+  const pass = perSecond >= minTestsPerSecond;
+  rows.push({ name, metric: 'testsPerSecond', bar: minTestsPerSecond, actual: perSecond, pass });
+  return rows;
+}
+
+/** One row per metric of each package. A package on one side only is a failing row. */
+export function compare(recorded, measured) {
+  const names = [...new Set([...Object.keys(recorded), ...Object.keys(measured)])].sort();
+  return names.flatMap((name) => {
+    const before = recorded[name];
+    const after = measured[name];
+    if (before === undefined) return [{ name, metric: 'recorded', bar: 'yes', actual: 'no', pass: false }];
+    if (after === undefined) return [{ name, metric: 'measured', bar: 'yes', actual: 'no', pass: false }];
+    return rowsOf(name, before, after);
+  });
+}
+
+function better({ better: way }, before, after) {
+  if (before === undefined || way === 'info') return after;
+  return way === 'higher' ? Math.max(before, after) : Math.min(before, after);
+}
+
+/** The recorded values moved to every measured value that is better. A new package is recorded as measured. */
+export function improve(recorded, measured) {
+  const next = {};
+  for (const [name, after] of Object.entries(measured)) {
+    const before = recorded[name] ?? {};
+    const values = metrics.map((rule) => [rule.metric, better(rule, before[rule.metric], after[rule.metric])]);
+    next[name] = Object.fromEntries(values);
+  }
+  return next;
+}

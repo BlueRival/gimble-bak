@@ -180,9 +180,16 @@ Connectors start at 85 percent.
 
 ## 7. Metrics
 
-`metrics.json` at the root holds, per package: line and branch coverage, test count, test run time, lint warning count
-(target zero), packed size (`npm pack --dry-run`). `npm run metrics` measures and fails when any metric is worse than
-recorded. Improving a metric updates the file in the same commit.
+`metrics.json` at the root holds, per package: line and branch coverage of its `src`, the number of its tests, the sum
+of their run times in milliseconds, its ESLint problems (target zero), and its unpacked size (`npm pack --dry-run`).
+`npm run metrics` (`scripts/metrics.mjs`) measures and prints each metric next to its recorded bar, plus tests per
+second against a floor of 100. It exits 1 when any metric is worse than recorded, or a package is missing on either
+side. Coverage, lint problems and size may not get worse at all. Test run time fails only past twice the recorded
+value, because timing varies between runs. The test count is reported and never fails on its own: fewer, better tests
+are allowed, and coverage guards against losing what they covered.
+
+`npm run metrics -- --update` moves each recorded value to the measured one where it improved, and records a new
+package as measured. Improving a metric updates the file in the same commit.
 
 ## 8. CI
 

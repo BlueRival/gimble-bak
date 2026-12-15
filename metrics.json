@@ -1,0 +1,10 @@
+{
+  "trailboss": {
+    "linesPct": 99.11,
+    "branchesPct": 94.27,
+    "tests": 316,
+    "testMs": 513,
+    "lintProblems": 0,
+    "unpackedBytes": 1508642
+  }
+}

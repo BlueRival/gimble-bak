@@ -24,6 +24,13 @@
   "author": "BlueRival Software",
   "main": "./dist/cjs/index.js",
   "types": "./dist/cjs/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "connector": [
+        "./dist/cjs/connector.d.ts"
+      ]
+    }
+  },
   "exports": {
     ".": {
       "import": {

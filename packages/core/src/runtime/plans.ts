@@ -144,7 +144,7 @@ export function planList<R extends Row, C extends WriteInput, U extends WriteInp
     send: (version, ctx, site) => {
       const answer = handler(version)?.list?.(ctx, { ...query.value, ...next });
       const answered = { session, site, objectType, wrote: false, keys };
-      return answer?.then((outcome) => receiveRecords(answered, schema, outcome, wrap));
+      return answer?.then((outcome) => receiveRecords(answered, schema, outcome)).then((page) => rewrap(page, wrap));
     },
   });
 }
@@ -248,7 +248,7 @@ export function planSearch<R extends Row, C extends WriteInput, U extends WriteI
     send: (version, ctx, site) => {
       const answer = handler(version)?.search?.(ctx, { ...query.value, ...next });
       const answered = { session, site, objectType, wrote: false };
-      return answer?.then((outcome) => receiveRecords(answered, schema, outcome, wrap));
+      return answer?.then((outcome) => receiveRecords(answered, schema, outcome)).then((page) => rewrap(page, wrap));
     },
   });
 }
@@ -268,10 +268,7 @@ export function planDeleted<R extends Row, C extends WriteInput, U extends Write
     check: (capabilities) => checkDeleted(capabilities, query.value.since, session.env.clock.now()),
     send: (version, ctx, site) => {
       const answer = handler(version)?.listDeleted?.(ctx, { ...query.value, ...next });
-      return answer?.then(async (outcome) => {
-        const listed = await received(site, DeletedPage, outcome);
-        return listed.ok ? { ok: true, value: rewrap(listed.value, wrap) } : listed;
-      });
+      return answer?.then((outcome) => received(site, DeletedPage, outcome)).then((page) => rewrap(page, wrap));
     },
   });
 }

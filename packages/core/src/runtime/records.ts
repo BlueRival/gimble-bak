@@ -66,22 +66,23 @@ export async function receiveRecord<R extends Row>(
   return wrong ?? { ok: true, value: pick(record.value, answered.keys) };
 }
 
-/** Checks a page of records. `wrap` turns the position of the connector into the cursor the application gets. */
+/** Checks a page of records. */
 export async function receiveRecords<R extends Row>(
   answered: Answered,
   schema: z.ZodType<R, object>,
   outcome: Outcome<Page<R>>,
-  wrap: (next: string) => string,
 ): Promise<Outcome<Page<R>>> {
   const listed = await received<Page<R>, Page<object>>(answered.site, page(schema), outcome);
   if (!listed.ok) return listed;
   const { items } = listed.value;
   const wrong = await checkCustomFields(answered, items, (index) => `items.${index}.`);
   if (wrong !== undefined) return wrong;
-  const picked = { ...listed.value, items: items.map((one) => pick(one, answered.keys)) };
-  return { ok: true, value: rewrap(picked, wrap) };
+  return { ok: true, value: { ...listed.value, items: items.map((one) => pick(one, answered.keys)) } };
 }
 
-export function rewrap<T>({ items, nextCursor }: Page<T>, wrap: (next: string) => string): Page<T> {
-  return nextCursor === undefined ? { items } : { items, nextCursor: wrap(nextCursor) };
+/** Turns the position of the connector in a page into the cursor the application gets. */
+export function rewrap<T>(outcome: Outcome<Page<T>>, wrap: (next: string) => string): Outcome<Page<T>> {
+  if (!outcome.ok) return outcome;
+  const { items, nextCursor } = outcome.value;
+  return { ok: true, value: nextCursor === undefined ? { items } : { items, nextCursor: wrap(nextCursor) } };
 }

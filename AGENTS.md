@@ -135,7 +135,8 @@ time, and the client works 100% with whatever part of the interface the new one 
 
 ### Generic, public, safe
 
-- The project's home page is `https://bluerival.com/oss/trailboss`, and the publisher named in LICENSE and package
+- The project's home page is `https://bluerival.com/oss/trailboss`, and each connector's is
+  `https://bluerival.com/oss/trailboss/<connector>`. The publisher named in LICENSE and package
   metadata is the only company named anywhere in the repo.
 - This repo is public. Apart from the publisher, nothing in it names a company, a customer, an account id, a host,
   or a business decision. Examples use invented names.

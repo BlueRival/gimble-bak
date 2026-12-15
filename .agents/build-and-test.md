@@ -69,6 +69,10 @@ packages/<name>/
 }
 ```
 
+`homepage` is the page of that package: `https://bluerival.com/oss/trailboss` for core, and
+`https://bluerival.com/oss/trailboss/<name>` for every other package, where `<name>` is the package name without the
+scope (`@trailboss/hubspot` has `https://bluerival.com/oss/trailboss/hubspot`).
+
 Core has a second entry `./connector` for the connector contract, so hosts do not see connector-only exports in
 autocomplete.
 

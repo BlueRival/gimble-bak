@@ -126,8 +126,9 @@ Layers:
    each fixture.
 2. Contract tests in `test/contract/`: core runtime with the testkit's fake connector; each real connector with
    `runConnectorContract` and its fixtures.
-3. Package tests: `npm run check:package` runs publint and Are The Types Wrong on each built package, then the three
-   `examples/` projects import the built packages (TypeScript compile, `node` ESM run, `node` CommonJS run).
+3. Package tests: `npm run check:package` runs publint and Are The Types Wrong on each built package, then
+   `npm run check:examples`: the three `examples/` projects import the built packages through their published entry
+   points (strict TypeScript compile with library checks on, `node` ESM run, `node` CommonJS run).
 4. Live tests (`test/live/`, `npm run test:live`): opt-in, against vendor sandboxes, need env vars named in each
    connector's README. Each calls the testkit's `runLiveSuite` (`connector-contract.md` section 10). They settle
    unsettled specifics and record new fixtures (scrubbed). Never run in `npm test` or

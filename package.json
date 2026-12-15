@@ -14,7 +14,8 @@
     "test:coverage": "vitest run --coverage",
     "lint": "eslint --max-warnings 0 . && npm run typecheck --workspaces && node scripts/check-ascii.mjs",
     "metrics": "node scripts/metrics.mjs",
-    "check:package": "npm run build && npm exec --workspaces -- publint && npm exec --workspaces -- attw --pack ."
+    "check:package": "npm run build && npm exec --workspaces -- publint && npm exec --workspaces -- attw --pack . && npm run check:examples",
+    "check:examples": "node examples/esm/index.mjs && node examples/cjs/index.cjs && tsc -p examples/typescript"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.6",

@@ -2,7 +2,8 @@
 
 ## 1. Toolchain
 
-- Node.js 22 or newer (`"engines": { "node": ">=22" }`). Node 20 is past end of life.
+- Node.js 26 or newer (`"engines": { "node": ">=26" }`). `.nvmrc` names 26. `@types/node` follows the same major
+  version, so the compiler flags any Node feature newer than the oldest supported version.
 - npm workspaces. One `package-lock.json` at the root.
 - TypeScript, compiled by `tsc` only. No bundler.
 
@@ -79,7 +80,7 @@ the last step; no extra dependency.
 `tsconfig.base.json`: `strict`, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noImplicitOverride`,
 `noPropertyAccessFromIndexSignature`, `noFallthroughCasesInSwitch`, `useUnknownInCatchVariables`, `isolatedModules`,
 `verbatimModuleSyntax` (off in the CommonJS build, which forbids it), `noImplicitReturns`, `noUnusedLocals`,
-`noUnusedParameters`, `declaration`, `declarationMap`, `sourceMap`, `target` ES2023, `lib` ES2023. `fetch` comes from
+`noUnusedParameters`, `declaration`, `declarationMap`, `sourceMap`, `target` ES2025, `lib` ES2025. `fetch` comes from
 the globals of `@types/node`, not from DOM types. ESM build: `module` and `moduleResolution` `NodeNext`. Source files
 import with `.js` extensions.
 
@@ -164,7 +165,7 @@ recorded. Improving a metric updates the file in the same commit.
 
 ## 8. CI
 
-GitHub Actions workflow (`.github/workflows/ci.yml`): on pull request and push to main, Node 22 and 24, `npm ci`,
+GitHub Actions workflow (`.github/workflows/ci.yml`): on pull request and push to main, Node 26, `npm ci`,
 `npm run lint`, `npm run build`, `npm test`, `npm run check:package`, `npm run metrics`. Third-party actions pinned
 to a commit SHA. No secrets in CI; live tests do not run there.
 

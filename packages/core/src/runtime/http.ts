@@ -201,9 +201,8 @@ async function run(settings: HttpSettings, job: Job): Promise<Ended> {
     if (reply.kind === 'aborted') break;
     if (reply.kind === 'accepted') return { outcome: { ok: true, value: reply.response } };
     const { refusal, kind: _kind, ...answer } = reply;
-    const renewable = renewed ? undefined : credentials;
-    const failure = await recover(settings, { refusal, request, attempt, renewable });
-    if (failure !== undefined) return { ...answer, outcome: failure };
+    const failed = await recover(settings, { refusal, request, attempt, renewable: renewed ? undefined : credentials });
+    if (failed !== undefined) return { ...answer, outcome: failed };
     // A refused token says nothing about the request itself, so sending it again is not a retry.
     if (refusal.kind === 'retry') attempt += 1;
     else renewed = true;

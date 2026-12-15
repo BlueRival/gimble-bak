@@ -33,7 +33,7 @@ export function createObjectApi<R extends Row, C extends WriteInput, U extends W
     all: (query = {}) =>
       walkPages(
         (cursor) => list(cursor === undefined ? query : { ...query, cursor }),
-        () => finishFailure(handle.env, handle.origin, `${objectType}.list`, endlessList),
+        () => finishFailure({ env: handle.env, origin: handle.origin, operation: `${objectType}.list` }, endlessList),
       ),
     get: (id, options = {}) => run('get', (session) => planGet(session, spec, { id, options })),
     create: (input) => run('create', (session) => planCreate(session, spec, input)),

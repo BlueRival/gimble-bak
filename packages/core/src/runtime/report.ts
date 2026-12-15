@@ -13,6 +13,13 @@ export interface Origin {
   readonly connectionId?: string;
 }
 
+/** Where the connector is asked for something. */
+export interface Site {
+  readonly env: Environment;
+  readonly origin: Origin;
+  readonly operation: string;
+}
+
 const hookTimeoutMs = 5000;
 
 /** The level of each code that is not a warning. A bug is an error; an everyday answer only helps when debugging. */
@@ -45,9 +52,7 @@ function logFields({ vendorMessage: _private, ...event }: DiagnosticEvent): LogF
 
 /** Tells the operator about a failure, and returns the half the application may see, with its reference. */
 export async function report(
-  env: Environment,
-  origin: Origin,
-  operation: string,
+  { env, origin, operation }: Site,
   failure: Failure,
   vendorStatus?: number,
 ): Promise<ClassifiedError & { readonly reference: string }> {
@@ -72,13 +77,12 @@ export async function report(
 
 /** The error the application gets for a failure. */
 export async function finishFailure(
-  env: Environment,
-  origin: Origin,
-  operation: string,
+  site: Site,
   failure: Failure,
 ): Promise<{ readonly ok: false; readonly error: CrmError }> {
+  const { origin, operation } = site;
   const error: CrmError = {
-    ...(await report(env, origin, operation, failure)),
+    ...(await report(site, failure)),
     operation,
     ...(origin.connectionId === undefined ? {} : { connectionId: origin.connectionId }),
   };
@@ -86,11 +90,6 @@ export async function finishFailure(
 }
 
 /** Turns the outcome of a call into the result the application gets. */
-export async function finish<T>(
-  env: Environment,
-  origin: Origin,
-  operation: string,
-  outcome: Outcome<T>,
-): Promise<Result<T>> {
-  return outcome.ok ? outcome : finishFailure(env, origin, operation, outcome);
+export async function finish<T>(site: Site, outcome: Outcome<T>): Promise<Result<T>> {
+  return outcome.ok ? outcome : finishFailure(site, outcome);
 }

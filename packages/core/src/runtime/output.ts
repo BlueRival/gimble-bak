@@ -2,24 +2,16 @@ import type { z } from 'zod';
 import { fail, type Failure, type Outcome } from '../contract/outcome.js';
 import type { Issue } from '../model/errors.js';
 import { describeIssues } from './describe.js';
-import type { Environment } from './environment.js';
 import { parseInput } from './parse.js';
-import { type Origin, report } from './report.js';
-
-/** Where the connector is asked for something. */
-export interface Site {
-  readonly env: Environment;
-  readonly origin: Origin;
-  readonly operation: string;
-}
+import { report, type Site } from './report.js';
 
 const mostPaths = 20;
 
 const notUnderstood = fail('response_invalid', 'The answer of the CRM does not fit what Trailboss promises.');
 
 /** Tells the operator about a failure, unless that was done before. */
-export async function reported({ env, origin, operation }: Site, failure: Failure): Promise<Failure> {
-  return { ok: false, error: await report(env, origin, operation, failure) };
+export async function reported(site: Site, failure: Failure): Promise<Failure> {
+  return { ok: false, error: await report(site, failure) };
 }
 
 /** The failure for a value of the connector that breaks the unified model. */

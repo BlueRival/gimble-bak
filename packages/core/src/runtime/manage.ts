@@ -82,7 +82,7 @@ export async function revoke(input: RevokeInput): Promise<Result<void>> {
   const opened = openConnection(connection, manifest.id);
   const version = opened.ok ? opened.value.connectorVersion : 'unknown';
   const origin = { connectorId: manifest.id, version };
-  if (!opened.ok) return finish(env, origin, 'revoke', opened);
+  if (!opened.ok) return finish({ env, origin, operation: 'revoke' }, opened);
   const ended = (await auth.revoke?.(signInContext(env, origin, manifest), opened.value.credentials)) ?? noRevoke;
-  return finish(env, origin, 'revoke', ended.ok ? { ok: true, value: undefined } : ended);
+  return finish({ env, origin, operation: 'revoke' }, ended.ok ? { ok: true, value: undefined } : ended);
 }

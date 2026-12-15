@@ -8,7 +8,7 @@ import { checkOperation } from './checks.js';
 import type { Environment } from './environment.js';
 import { recheck } from './facts.js';
 import { aborted } from './http.js';
-import type { Site } from './output.js';
+import type { Site } from './report.js';
 import { finish, type Origin } from './report.js';
 import type { Session } from './session.js';
 import { capabilitiesOf, type Methods } from './support.js';
@@ -121,5 +121,5 @@ export async function runCall<T>(
 ): Promise<Result<T>> {
   const open = session();
   const outcome = open === undefined ? aborted : await carryOut(open, method, prepare);
-  return finish(env, origin, `${method.objectType}.${method.operation}`, outcome);
+  return finish({ env, origin, operation: `${method.objectType}.${method.operation}` }, outcome);
 }

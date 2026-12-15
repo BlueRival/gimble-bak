@@ -50,7 +50,7 @@ async function run<T>(
   work: (session: Session) => Promise<Outcome<T>>,
 ): Promise<Result<T>> {
   const open = session();
-  return finish(env, origin, operation, open === undefined ? aborted : await work(open));
+  return finish({ env, origin, operation }, open === undefined ? aborted : await work(open));
 }
 
 /** The handle that the application gets. It drops the session when it is closed. */

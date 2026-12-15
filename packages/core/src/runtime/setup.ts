@@ -10,7 +10,8 @@ import { type Answers, checkAnswers } from './answers.js';
 import { invalid } from './checks.js';
 import type { Target } from './connect.js';
 import { createEnvironment, type Runtime } from './environment.js';
-import { received, type Site } from './output.js';
+import { received } from './output.js';
+import type { Site } from './report.js';
 import { parseInput } from './parse.js';
 import { finish } from './report.js';
 import { openConnection, openSetup, saveConnection, saveSetup } from './saved.js';
@@ -63,7 +64,7 @@ function loopOf({ connector, options, ...runtime }: Target & Runtime, operation:
 }
 
 function finishStep({ site: { env, origin, operation } }: Loop, step: Step): Promise<Result<SetupStep>> {
-  return finish(env, origin, operation, step);
+  return finish({ env, origin, operation }, step);
 }
 
 function form(data: SetupData, fields: readonly InputField[]): Step {

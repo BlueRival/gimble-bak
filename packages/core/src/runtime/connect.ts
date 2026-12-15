@@ -47,7 +47,7 @@ export async function connect(input: ConnectInput): Promise<Result<Crm>> {
   const env = createEnvironment(input);
   const own = connectionId === undefined ? {} : { connectionId };
   const refuse = (version: string, failure: Failure) =>
-    finish<Crm>(env, { connectorId: manifest.id, version, ...own }, 'connect', failure);
+    finish<Crm>({ env, origin: { connectorId: manifest.id, version, ...own }, operation: 'connect' }, failure);
 
   const opened = openConnection(connection, manifest.id);
   if (!opened.ok) return refuse('unknown', opened);

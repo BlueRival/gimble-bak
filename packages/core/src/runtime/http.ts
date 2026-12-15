@@ -181,7 +181,7 @@ export function createHttpClient(settings: HttpSettings): HttpClient {
 
   const reported = async (request: HttpRequest, failure: Failure, status?: number): Promise<Failure> => ({
     ok: false,
-    error: await report(env, origin, request.operation, failure, status),
+    error: await report({ env, origin, operation: request.operation }, failure, status),
   });
 
   const text = async (request: HttpRequest, classify: Classifier): Promise<Outcome<HttpResponse>> => {

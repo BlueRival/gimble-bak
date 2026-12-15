@@ -12,7 +12,8 @@ import { FieldDefinition } from '../model/fields.js';
 import { type ObjectType, page } from '../model/operations.js';
 import { type Cache, createCache } from './cache.js';
 import type { Environment } from './environment.js';
-import { received, reported, type Site } from './output.js';
+import { received, reported } from './output.js';
+import type { Site } from './report.js';
 import { walkPages } from './pages.js';
 import type { Origin } from './report.js';
 

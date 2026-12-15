@@ -6,7 +6,8 @@ import type { CustomFields, FieldDefinition } from '../model/fields.js';
 import { type ObjectType, type Page, page } from '../model/operations.js';
 import type { RemoteId } from '../model/primitives.js';
 import { recheck } from './facts.js';
-import { badOutput, received, type Site } from './output.js';
+import { badOutput, received } from './output.js';
+import type { Site } from './report.js';
 import type { Session } from './session.js';
 
 /** The parts of a record that are looked at here, whatever the object is. */

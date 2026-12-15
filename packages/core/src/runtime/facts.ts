@@ -13,9 +13,8 @@ import { type ObjectType, page } from '../model/operations.js';
 import { type Cache, createCache } from './cache.js';
 import type { Environment } from './environment.js';
 import { received, reported } from './output.js';
-import type { Site } from './report.js';
 import { walkPages } from './pages.js';
-import type { Origin } from './report.js';
+import type { Origin, Site } from './report.js';
 
 export interface FactsSettings {
   readonly env: Environment;
@@ -43,64 +42,66 @@ const Pipelines = page(Pipeline);
 /** The failure for a list that never ends. */
 export const endlessList = fail('internal', 'The list was stopped because its pages repeat or never end.');
 
+/** What the loaders of one tenant use. */
+interface Source {
+  readonly version: ConnectorVersion;
+  readonly open: () => Promise<Outcome<FieldsContext>>;
+  readonly site: (operation: string) => Site;
+}
+
+async function loadDefinitions({ version, open, site }: Source, objectType: ObjectType) {
+  const ctx = await open();
+  const listed = ctx.ok ? await version.fields.list(ctx.value, objectType) : ctx;
+  return received(site('fields.list'), Definitions, listed);
+}
+
+async function loadSettings({ version, open, site }: Source) {
+  const ctx = await open();
+  const read = ctx.ok ? await version.fields.settings(ctx.value) : ctx;
+  return received(site('fields.settings'), TenantSettings, read);
+}
+
+async function loadFeatures({ version, open, site }: Source, fields: FieldCache): Promise<Outcome<ObjectFeatures>> {
+  if (version.narrow === undefined) return { ok: true, value: version.features };
+  const ctx = await open();
+  const narrowed = ctx.ok ? await version.narrow({ ...ctx.value, fields }, version.features) : ctx;
+  return narrowed.ok ? narrowed : reported(site('capabilities'), narrowed);
+}
+
+/** Loads one page of pipelines. */
+async function loadPipelinePage({ version, open, site }: Source, fields: FieldCache, cursor: string | undefined) {
+  const ctx = await open();
+  if (!ctx.ok) return reported(site('pipeline.list'), ctx);
+  // A deal can be in an archived pipeline, so those count as known too.
+  const query = { includeArchived: true, ...(cursor === undefined ? {} : { cursor }) };
+  const listed = await version.objects.pipeline?.list?.({ ...ctx.value, fields }, query);
+  return received(site('pipeline.list'), Pipelines, listed ?? { ok: true, value: { items: [] } });
+}
+
+async function loadPipelines(source: Source, fields: FieldCache): Promise<Outcome<readonly Pipeline[]>> {
+  const found: Pipeline[] = [];
+  const loadPage = (cursor: string | undefined) => loadPipelinePage(source, fields, cursor);
+  for await (const one of walkPages(loadPage, () => reported(source.site('pipeline.list'), endlessList))) {
+    if (!one.ok) return one;
+    found.push(one.value);
+  }
+  return { ok: true, value: found };
+}
+
 export function createFacts({ env, origin, ttlMs, version, open }: FactsSettings): Facts {
   const settings = { ttlMs, clock: env.clock };
-  const site = (operation: string): Site => ({ env, origin, operation });
-
+  const source: Source = { version, open, site: (operation) => ({ env, origin, operation }) };
   const definitions = createCache<ObjectType, readonly FieldDefinition[]>({
     ...settings,
-    load: async (objectType) => {
-      const ctx = await open();
-      const listed = ctx.ok ? await version.fields.list(ctx.value, objectType) : ctx;
-      return received(site('fields.list'), Definitions, listed);
-    },
+    load: (objectType) => loadDefinitions(source, objectType),
   });
-
-  const tenant = createCache<'all', TenantSettings>({
-    ...settings,
-    load: async () => {
-      const ctx = await open();
-      const read = ctx.ok ? await version.fields.settings(ctx.value) : ctx;
-      return received(site('fields.settings'), TenantSettings, read);
-    },
-  });
-
+  const tenant = createCache<'all', TenantSettings>({ ...settings, load: () => loadSettings(source) });
   const fields: FieldCache = {
     definitions: (objectType) => definitions.get(objectType),
     settings: () => tenant.get('all'),
   };
-
-  const features = createCache<'all', ObjectFeatures>({
-    ...settings,
-    load: async () => {
-      if (version.narrow === undefined) return { ok: true, value: version.features };
-      const ctx = await open();
-      const narrowed = ctx.ok ? await version.narrow({ ...ctx.value, fields }, version.features) : ctx;
-      return narrowed.ok ? narrowed : reported(site('capabilities'), narrowed);
-    },
-  });
-
-  const loadPipelines = async (cursor: string | undefined): Promise<Outcome<z.infer<typeof Pipelines>>> => {
-    const ctx = await open();
-    if (!ctx.ok) return reported(site('pipeline.list'), ctx);
-    // A deal can be in an archived pipeline, so those count as known too.
-    const query = { includeArchived: true, ...(cursor === undefined ? {} : { cursor }) };
-    const listed = await version.objects.pipeline?.list?.({ ...ctx.value, fields }, query);
-    return received(site('pipeline.list'), Pipelines, listed ?? { ok: true, value: { items: [] } });
-  };
-
-  const pipelines = createCache<'all', readonly Pipeline[]>({
-    ...settings,
-    load: async () => {
-      const found: Pipeline[] = [];
-      for await (const one of walkPages(loadPipelines, () => reported(site('pipeline.list'), endlessList))) {
-        if (!one.ok) return one;
-        found.push(one.value);
-      }
-      return { ok: true, value: found };
-    },
-  });
-
+  const features = createCache<'all', ObjectFeatures>({ ...settings, load: () => loadFeatures(source, fields) });
+  const pipelines = createCache<'all', readonly Pipeline[]>({ ...settings, load: () => loadPipelines(source, fields) });
   return { definitions, features, pipelines, fields };
 }
 

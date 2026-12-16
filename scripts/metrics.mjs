@@ -2,7 +2,7 @@
 // `npm run metrics -- --update` also moves each recorded value to the measured one where it improved.
 
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { compare, improve, measure } from './measure.mjs';
 
@@ -37,6 +37,16 @@ function packReports(packages) {
   return packs;
 }
 
+/** The `.ts` files under each package's `src`, as paths without the extension. */
+function sourceLists(packages) {
+  const sources = {};
+  for (const { name, dir } of packages) {
+    const files = readdirSync(path.join(dir, 'src'), { recursive: true }).map((file) => file.split(path.sep).join('/'));
+    sources[name] = files.filter((file) => file.endsWith('.ts') && !file.endsWith('.d.ts')).map((file) => file.slice(0, -3));
+  }
+  return sources;
+}
+
 function table(rows) {
   const lines = rows.map(({ name, metric, bar, actual, pass }) =>
     [name, metric, String(bar), String(actual), pass ? 'pass' : 'FAIL'].join(' | '));
@@ -55,6 +65,7 @@ const measured = measure({
   tests: readJson(testsFile),
   lint: lintReport(),
   packs: packReports(packages),
+  sources: sourceLists(packages),
 });
 const recorded = readJson(recordedFile);
 const rows = compare(recorded, measured);

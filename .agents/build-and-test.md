@@ -182,10 +182,13 @@ Connectors start at 85 percent.
 ## 7. Metrics
 
 `metrics.json` at the root holds, per package: line and branch coverage of its `src`, the number of its tests, the sum
-of their run times in milliseconds, its ESLint problems (target zero), and its unpacked size (`npm pack --dry-run`).
+of their run times in milliseconds, its ESLint problems (target zero), its stray files, and its unpacked size (`npm pack --dry-run`). A stray file is
+a packed file that is not `package.json`, `README.md`, `LICENSE`, `dist/cjs/package.json`, or the code, declarations
+or source maps built from a file in `src`.
 `npm run metrics` (`scripts/metrics.mjs`) measures and prints each metric next to its recorded bar, plus tests per
 second against a floor of 100. It exits 1 when any metric is worse than recorded, or a package is missing on either
-side. Coverage, lint problems and size may not get worse at all. Test run time fails only past twice the recorded
+side. Coverage, lint problems and stray files may not get worse at all. The unpacked size is reported and never fails,
+because it grows with every feature; the stray file count catches a package that ships what it should not. Test run time fails only past twice the recorded
 value, because timing varies between runs. The test count is reported and never fails on its own: fewer, better tests
 are allowed, and coverage guards against losing what they covered.
 

@@ -22,22 +22,34 @@ const lint = [
   { filePath: '/repo/packages/core/src/a.ts', errorCount: 1, warningCount: 2 },
   { filePath: '/repo/eslint.config.mjs', errorCount: 4, warningCount: 0 },
 ];
-const packs = { trailboss: { unpackedSize: 5000 } };
+const files = (...paths) => paths.map((p) => ({ path: p }));
+const packs = {
+  trailboss: {
+    unpackedSize: 5000,
+    files: files('package.json', 'README.md', 'LICENSE', 'dist/cjs/package.json', 'dist/esm/a.js', 'dist/esm/a.js.map',
+      'dist/esm/a.d.ts', 'dist/esm/a.d.ts.map', 'dist/cjs/sub/b.js', 'dist/cjs/sub/b.d.ts'),
+  },
+};
+const sources = { trailboss: ['a', 'sub/b'] };
 
 const recorded = {
-  trailboss: { linesPct: 95, branchesPct: 90, tests: 3, testMs: 5, lintProblems: 3, unpackedBytes: 5000 },
+  trailboss: { linesPct: 95, branchesPct: 90, tests: 3, testMs: 5, lintProblems: 3, strayFiles: 0, unpackedBytes: 5000 },
 };
 
 describe('measure', () => {
   it('sums each package from the files under its directory only', () => {
-    expect(measure({ root, packages, coverage, tests, lint, packs })).toEqual({
-      trailboss: { linesPct: 95, branchesPct: 90, tests: 3, testMs: 5, lintProblems: 3, unpackedBytes: 5000 },
-    });
+    expect(measure({ packages, coverage, tests, lint, packs, sources })).toEqual(recorded);
   });
 
   it('counts a package with no branches as fully covered', () => {
     const only = { total: {}, '/repo/packages/core/src/b.ts': coverage['/repo/packages/core/src/b.ts'] };
-    expect(measure({ root, packages, coverage: only, tests, lint, packs }).trailboss?.branchesPct).toBe(100);
+    expect(measure({ packages, coverage: only, tests, lint, packs, sources }).trailboss?.branchesPct).toBe(100);
+  });
+
+  it('counts each packed file that is not a built source, the package metadata, the readme or the license', () => {
+    const extra = files('dist/esm/a.test.js', 'dist/esm/c.js', 'src/a.ts', 'tsconfig.json', 'dist/.tsbuildinfo');
+    const withExtra = { trailboss: { ...packs.trailboss, files: [...packs.trailboss.files, ...extra] } };
+    expect(measure({ packages, coverage, tests, lint, packs: withExtra, sources }).trailboss?.strayFiles).toBe(5);
   });
 });
 
@@ -65,9 +77,14 @@ describe('compare', () => {
     expect(compare(recorded, {}).some(({ pass }) => !pass)).toBe(true);
   });
 
-  it('reports the test count without failing on it', () => {
-    const fewer = compare(recorded, { trailboss: { ...recorded.trailboss, tests: 1 } });
-    expect(fewer.find(({ metric }) => metric === 'tests')).toMatchObject({ pass: true });
+  it('reports the test count and the packed size without failing on them', () => {
+    const changed = compare(recorded, { trailboss: { ...recorded.trailboss, tests: 1, unpackedBytes: 9000 } });
+    expect(changed.every(({ pass }) => pass)).toBe(true);
+  });
+
+  it('fails a package with a stray file', () => {
+    const rows = compare(recorded, { trailboss: { ...recorded.trailboss, strayFiles: 1 } });
+    expect(rows.filter(({ pass }) => !pass).map(({ metric }) => metric)).toEqual(['strayFiles']);
   });
 });
 
@@ -76,6 +93,12 @@ describe('improve', () => {
     const measured = { trailboss: { ...recorded.trailboss, linesPct: 97, branchesPct: 80, tests: 4, testMs: 3 } };
     expect(improve(recorded, measured)).toEqual({
       trailboss: { ...recorded.trailboss, linesPct: 97, tests: 4, testMs: 3 },
+    });
+  });
+
+  it('records the measured packed size, which may grow with the code', () => {
+    expect(improve(recorded, { trailboss: { ...recorded.trailboss, unpackedBytes: 9000 } })).toEqual({
+      trailboss: { ...recorded.trailboss, unpackedBytes: 9000 },
     });
   });
 

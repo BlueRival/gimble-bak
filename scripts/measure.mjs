@@ -2,14 +2,18 @@
 
 import path from 'node:path';
 
-/** How each metric is judged. `better` says which way it improves; `info` is reported and never fails. */
+/**
+ * How each metric is judged. `better` says which way it improves; `info` is reported and never fails. The packed size
+ * grows with the code, so it is reported; the stray file count is what catches a package that ships what it should not.
+ */
 export const metrics = [
   { metric: 'linesPct', better: 'higher' },
   { metric: 'branchesPct', better: 'higher' },
   { metric: 'tests', better: 'info' },
   { metric: 'testMs', better: 'lower', slack: 2 },
   { metric: 'lintProblems', better: 'lower' },
-  { metric: 'unpackedBytes', better: 'lower' },
+  { metric: 'strayFiles', better: 'lower' },
+  { metric: 'unpackedBytes', better: 'info' },
 ];
 
 const minTestsPerSecond = 100;
@@ -41,8 +45,18 @@ function lintOf(lint, isMine) {
   return { lintProblems: mine.reduce((sum, file) => sum + file.errorCount + file.warningCount, 0) };
 }
 
-/** The metrics of each package, keyed by package name. */
-export function measure({ packages, coverage, tests, lint, packs }) {
+const metadata = new Set(['package.json', 'README.md', 'LICENSE', 'dist/cjs/package.json']);
+// A file built from `src/<source>.ts` into one format directory: code, declarations and their source maps.
+const builtFile = /^dist\/[^/]+\/(.+?)\.(?:js|cjs|d\.ts|d\.cts)(?:\.map)?$/;
+
+function strayOf(pack, sources) {
+  const built = new Set(sources);
+  const isExpected = (file) => metadata.has(file) || built.has(builtFile.exec(file)?.[1]);
+  return { strayFiles: (pack?.files ?? []).filter(({ path: file }) => !isExpected(file)).length };
+}
+
+/** The metrics of each package, keyed by package name. `sources` lists each package's `src` files without `.ts`. */
+export function measure({ packages, coverage, tests, lint, packs, sources }) {
   const measured = {};
   for (const { name, dir } of packages) {
     const isMine = inside(dir);
@@ -50,6 +64,7 @@ export function measure({ packages, coverage, tests, lint, packs }) {
       ...coverageOf(coverage, isMine),
       ...testsOf(tests, isMine),
       ...lintOf(lint, isMine),
+      ...strayOf(packs[name], sources[name] ?? []),
       unpackedBytes: packs[name]?.unpackedSize ?? 0,
     };
   }

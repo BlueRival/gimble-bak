@@ -121,8 +121,8 @@ time, and the client works 100% with whatever part of the interface the new one 
 
 ### Metrics ratchet
 
-- `metrics.json` records coverage, test count, test run time, lint warnings, and packed size per package,
-  measured by `npm run metrics`.
+- `metrics.json` records coverage, test count, test run time, lint warnings, stray packed files, and packed size
+  per package, measured by `npm run metrics`.
 - A change may hold or improve every metric. A change that makes one worse is reported (metric, before, after,
   why) and needs the owner's explicit approval before merge.
 

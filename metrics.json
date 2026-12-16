@@ -2,17 +2,19 @@
   "@trailboss/testkit": {
     "linesPct": 100,
     "branchesPct": 100,
-    "tests": 9,
+    "tests": 19,
     "testMs": 24,
     "lintProblems": 0,
-    "unpackedBytes": 22219
+    "strayFiles": 0,
+    "unpackedBytes": 41100
   },
   "trailboss": {
     "linesPct": 99.11,
     "branchesPct": 94.27,
-    "tests": 316,
-    "testMs": 434,
+    "tests": 318,
+    "testMs": 393,
     "lintProblems": 0,
-    "unpackedBytes": 1508642
+    "strayFiles": 0,
+    "unpackedBytes": 1510882
   }
 }

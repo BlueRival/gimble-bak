@@ -177,5 +177,5 @@ time, and the client works 100% with whatever part of the interface the new one 
 | `npm test -w <package name>` | Tests of one package. |
 | `npm run test:live -w @gimble/<connector>` | Live tests against a vendor sandbox. Needs sandbox credentials in env vars. Never part of `npm test`. |
 | `npm run lint` | ESLint and type check. |
-| `npm run check:package` | publint and Are The Types Wrong on every built package, then the `examples/` projects. |
+| `npm run check:package` | publint, Are The Types Wrong and the source map check on every built package, then the `examples/` projects. |
 | `npm run metrics` | Measures the metrics and compares them with `metrics.json`. |

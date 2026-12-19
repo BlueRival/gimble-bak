@@ -49,10 +49,13 @@ function lintOf(lint, isMine) {
 const metadata = new Set(['package.json', 'README.md', 'LICENSE', 'dist/cjs/package.json']);
 // A file built from `src/<source>.ts` into one format directory: code, declarations and their source maps.
 const builtFile = /^dist\/[^/]+\/(.+?)\.(?:js|cjs|d\.ts|d\.cts)(?:\.map)?$/;
+// The source itself, which the source maps point at.
+const sourceFile = /^src\/(.+)\.ts$/;
 
 function strayOf(pack, sources) {
   const built = new Set(sources);
-  const isExpected = (file) => metadata.has(file) || built.has(builtFile.exec(file)?.[1]);
+  const fromSource = (file) => builtFile.exec(file)?.[1] ?? sourceFile.exec(file)?.[1];
+  const isExpected = (file) => metadata.has(file) || built.has(fromSource(file));
   return { strayFiles: (pack?.files ?? []).filter(({ path: file }) => !isExpected(file)).length };
 }
 

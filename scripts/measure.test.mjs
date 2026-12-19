@@ -47,9 +47,14 @@ describe('measure', () => {
   });
 
   it('counts each packed file that is not a built source, the package metadata, the readme or the license', () => {
-    const extra = files('dist/esm/a.test.js', 'dist/esm/c.js', 'src/a.ts', 'tsconfig.json', 'dist/.tsbuildinfo');
+    const extra = files('dist/esm/a.test.js', 'dist/esm/c.js', 'src/c.ts', 'tsconfig.json', 'dist/.tsbuildinfo');
     const withExtra = { gimble: { ...packs.gimble, files: [...packs.gimble.files, ...extra] } };
     expect(measure({ packages, coverage, tests, lint, packs: withExtra, sources }).gimble?.strayFiles).toBe(5);
+  });
+
+  it('expects the sources that the source maps point at', () => {
+    const withSources = { gimble: { ...packs.gimble, files: [...packs.gimble.files, ...files('src/a.ts', 'src/sub/b.ts')] } };
+    expect(measure({ packages, coverage, tests, lint, packs: withSources, sources }).gimble?.strayFiles).toBe(0);
   });
 });
 

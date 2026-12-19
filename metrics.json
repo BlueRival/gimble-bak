@@ -1,0 +1,20 @@
+{
+  "@gimble/testkit": {
+    "linesPct": 100,
+    "branchesPct": 100,
+    "tests": 19,
+    "testMs": 24,
+    "lintProblems": 0,
+    "strayFiles": 0,
+    "unpackedBytes": 41100
+  },
+  "gimble": {
+    "linesPct": 99.11,
+    "branchesPct": 94.27,
+    "tests": 318,
+    "testMs": 393,
+    "lintProblems": 0,
+    "strayFiles": 0,
+    "unpackedBytes": 1510882
+  }
+}

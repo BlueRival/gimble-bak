@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "paths": {
+      "gimble": ["./packages/core/src/index.ts"],
+      "gimble/connector": ["./packages/core/src/connector.ts"],
+      "@gimble/testkit": ["./packages/testkit/src/index.ts"]
+    }
+  }
+}

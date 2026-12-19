@@ -1,0 +1,72 @@
+{
+  "name": "gimble",
+  "version": "0.0.2",
+  "type": "module",
+  "description": "One TypeScript interface for many CRM systems. Early preview.",
+  "keywords": [
+    "crm",
+    "typescript",
+    "integration",
+    "unified-api",
+    "contacts",
+    "deals"
+  ],
+  "homepage": "https://bluerival.com/oss/gimble",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BlueRival/gimble.git",
+    "directory": "packages/core"
+  },
+  "bugs": {
+    "url": "https://github.com/BlueRival/gimble/issues"
+  },
+  "license": "MIT",
+  "author": "BlueRival Software",
+  "main": "./dist/cjs/index.js",
+  "types": "./dist/cjs/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "connector": [
+        "./dist/cjs/connector.d.ts"
+      ]
+    }
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    },
+    "./connector": {
+      "import": {
+        "types": "./dist/esm/connector.d.ts",
+        "default": "./dist/esm/connector.js"
+      },
+      "require": {
+        "types": "./dist/cjs/connector.d.ts",
+        "default": "./dist/cjs/connector.js"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && node ../../scripts/mark-commonjs.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  }
+}

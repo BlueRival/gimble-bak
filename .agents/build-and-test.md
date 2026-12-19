@@ -1,0 +1,217 @@
+# Build, packaging and tests
+
+## 1. Toolchain
+
+- Node.js 26 or newer (`"engines": { "node": ">=26" }`). `.nvmrc` names 26. `@types/node` follows the same major
+  version, so the compiler flags any Node feature newer than the oldest supported version.
+- npm workspaces. One `package-lock.json` at the root.
+- TypeScript, compiled by `tsc` only. No bundler.
+
+## 2. Dependencies
+
+Runtime (published packages):
+
+| Package | Used by | Why |
+|---|---|---|
+| `zod` ^4 | core (dependency), connectors (peer through core) | Schemas and runtime validation. |
+
+Development (root `devDependencies`):
+
+| Package | Why |
+|---|---|
+| `typescript` | Compiler. |
+| `vitest`, `@vitest/coverage-v8` | Tests and coverage. |
+| `eslint`, `typescript-eslint` | Lint, including the rules in section 5. |
+| `@types/node` | Node types. |
+| `publint` | Checks package.json and exports of each built package. |
+| `@arethetypeswrong/cli` | Checks types resolve for ESM and CommonJS consumers. |
+
+Each of these is installed only after the project owner approves it by name. Nothing else is added without the same
+approval (for example a changeset tool for releases, proposed in M12). No mock HTTP library: tests use the testkit's
+mock fetch.
+
+## 3. Package layout and output
+
+Each package:
+
+```
+packages/<name>/
+  package.json
+  tsconfig.json          extends ../../tsconfig.base.json; type checks src and test, writes nothing
+  tsconfig.esm.json      builds src into dist/esm
+  tsconfig.cjs.json      extends tsconfig.esm.json: module CommonJS, outDir dist/cjs
+  src/
+  test/
+  dist/                  build output, not committed
+    esm/                 ES modules and .d.ts
+    cjs/                 CommonJS and .d.ts, plus package.json {"type":"commonjs"}
+```
+
+`package.json` of a published package:
+
+```json
+{
+  "type": "module",
+  "main": "./dist/cjs/index.js",
+  "types": "./dist/cjs/index.d.ts",
+  "exports": {
+    ".": {
+      "import": { "types": "./dist/esm/index.d.ts", "default": "./dist/esm/index.js" },
+      "require": { "types": "./dist/cjs/index.d.ts", "default": "./dist/cjs/index.js" }
+    }
+  },
+  "homepage": "https://bluerival.com/oss/gimble",
+  "repository": { "type": "git", "url": "git+https://github.com/BlueRival/gimble.git", "directory": "packages/<name>" },
+  "bugs": { "url": "https://github.com/BlueRival/gimble/issues" },
+  "license": "MIT",
+  "files": ["dist", "README.md", "LICENSE"],
+  "sideEffects": false
+}
+```
+
+`homepage` is the page of that package: `https://bluerival.com/oss/gimble` for core, and
+`https://bluerival.com/oss/gimble/<name>` for every other package, where `<name>` is the package name without the
+scope (`@gimble/hubspot` has `https://bluerival.com/oss/gimble/hubspot`).
+
+Core has a second entry `./connector` for the connector contract, so hosts do not see connector-only exports in
+autocomplete.
+
+The build is two `tsc` runs per package plus writing `dist/cjs/package.json`. A small Node script in `scripts/` does
+the last step; no extra dependency.
+
+## 4. TypeScript configuration
+
+`tsconfig.base.json`: `strict`, `exactOptionalPropertyTypes`, `noUncheckedIndexedAccess`, `noImplicitOverride`,
+`noPropertyAccessFromIndexSignature`, `noFallthroughCasesInSwitch`, `useUnknownInCatchVariables`, `isolatedModules`,
+`verbatimModuleSyntax` (off in the CommonJS build, which forbids it), `noImplicitReturns`, `noUnusedLocals`,
+`noUnusedParameters`, `declaration`, `declarationMap`, `sourceMap`, `target` ES2025, `lib` ES2025. `fetch` comes from
+the globals of `@types/node`, not from DOM types. ESM build: `module` and `moduleResolution` `NodeNext`. Source files
+import with `.js` extensions.
+
+## 5. Lint rules
+
+`npm run lint` runs ESLint with no warnings allowed, the type check of every package, and the ASCII check. Inline
+`eslint-disable` comments are switched off; an exception is a rule in `eslint.config.mjs`, with its reason beside it.
+
+- typescript-eslint `strict-type-checked` and `stylistic-type-checked`.
+- `no-explicit-any`, `consistent-type-assertions` with `assertionStyle: never`, `no-non-null-assertion`: error.
+- `method-signature-style: property`: a function member of an interface is a property, so destructuring it is safe.
+  `consistent-type-definitions: interface`.
+- `no-restricted-syntax` banning the `unknown` keyword outside an allowlist of files (the HTTP trust boundary,
+  the saved value parser, catch clauses), and banning the globals that are injected (clock, timers, fetch, random)
+  outside the edge files that wrap them.
+- Size and complexity, the same for every file: `complexity` 8, `max-lines-per-function` 30, `max-statements` 15,
+  `max-depth` 3, `max-nested-callbacks` 2, `max-params` 3, `max-lines` 500, `max-len` 120. Cognitive complexity is not
+  measured: the plugin that does it is not on the dependency list.
+- A local rule `gimble/no-recursion` in `eslint-rules/`: reports every function that can call itself through calls
+  in the same file, directly, through `this.<name>`, or through a cycle of other functions. Names are resolved by
+  scope. A callback passed to `then`, `catch`, `finally`, `addEventListener` or a timer runs later from the event loop
+  and does not count; neither does a function that is returned or stored. Recursion across files is an import cycle.
+- A local rule `gimble/package-boundary`: a relative import may not leave the package of the importing file.
+- `no-restricted-imports`: core may not import any connector; nothing imports a package's inner paths, only its
+  published entry points (`gimble`, `gimble/connector`, `@gimble/<name>`).
+- Tests differ in four rules: `max-lines-per-function` is off, `max-nested-callbacks` is 4, `require-await` is off
+  (mocks implement async contracts with plain values), and `no-unsafe-assignment` and `no-unsafe-argument` are off
+  (the matchers of vitest are typed `any`, and tests pass input of the wrong type on purpose). Type tests in
+  `test/types/` also allow lines written to fail the type check.
+- A check that every tracked file except `package-lock.json` is ASCII: `scripts/check-ascii.mjs`.
+
+## 6. Tests
+
+Layers:
+
+1. Unit tests next to each module's concern, in `test/unit/`. Pure functions with plain values; runtime parts with the
+   mock fetch and the fake clock. Examples: decimal conversion, custom field checks, search normalizers, cursor
+   encoding, retry delay computation, limiter window math, refresh coordination with a mock `update`, each mapper with
+   each fixture.
+2. Contract tests in `test/contract/`: core runtime with the testkit's fake connector; each real connector with
+   `runConnectorContract` and its fixtures.
+3. Package tests: `npm run check:package` runs publint and Are The Types Wrong on each built package, then
+   `npm run check:examples`: the three `examples/` projects import the built packages through their published entry
+   points (strict TypeScript compile with library checks on, `node` ESM run, `node` CommonJS run).
+4. Live tests (`test/live/`, `npm run test:live`): opt-in, against vendor sandboxes, need env vars named in each
+   connector's README. Each calls the testkit's `runLiveSuite` (`connector-contract.md` section 10). They settle
+   unsettled specifics and record new fixtures (scrubbed). Never run in `npm test` or
+   in CI by default.
+
+Required cases for refresh coordination (core), each with a fake clock and a mock `update` that runs one at a time:
+
+- two concurrent calls on one `Crm` cause one vendor refresh;
+- two `Crm`s with the same saved connection and the same `update` cause one vendor refresh;
+- `update` throwing after the vendor issued a token returns `unavailable`, and the next call saves that token before it
+  sends anything and without a second refresh;
+- `update` running `work` twice causes one vendor refresh;
+- a saved value with another `authorizationId` wins over the one in memory; a lower `revision` never does;
+- a version or limits changed by the operator during a refresh are still in the saved value afterwards;
+- `invalid_grant` returns `auth_required`, and later calls return it without a vendor call;
+- an API key grant never refreshes, and a `401` on it returns `auth_required`.
+
+Required cases for setup and handles (core):
+
+- a form, redirect and account choice in sequence end in one saved connection;
+- an expired setup, and a `state` that belongs to another setup, are refused without a vendor call;
+- a saved value that was cut short or edited returns `validation_failed` and never throws;
+- signing in again to a different account is refused; to the same account it keeps the version and limits;
+- `crm.close()` during a data call returns `aborted`; during a refresh it waits until the new token is saved;
+- a closed `Crm` sends nothing, and a `Crm` opened after it starts with an empty field cache and limiter;
+- two `Crm`s that were given one limiter share its counts, and two that were not do not;
+- a saved connection from another connector is refused;
+- two connections through one connector, with different versions, each use their own version.
+
+Required cases for fields (core):
+
+- every `FieldType` value passes against a matching definition and fails against every other type;
+- an `enum` value with an inactive option passes on read and fails on write; an unknown option fails both;
+- a write naming an unknown key or a read-only field fails with the key in the issue path;
+- the field cache serves a second call without a connector call, expires after `fieldCacheTtlMs` on the fake clock,
+  and is dropped after a vendor "unknown field" error;
+- a value that fails against cached definitions is checked once more against fresh ones: it passes when an admin added
+  the field or option, and fails after exactly one reload when nothing changed;
+- the search normalizers on their edge cases: mixed case email, phone with country code and punctuation, domain with
+  scheme, `www.` and a trailing slash, name with surrounding spaces.
+
+Required cases for the host check: an exact host, a `*.` suffix match, the bare domain against a `*.` suffix (refused),
+a look-alike host (`api.example.com.evil.test`), `http:`, and a URL with user info.
+
+Speed: the whole `npm test` stays under 10 seconds on a laptop; any single test over 100 ms is a defect. No real
+timers, network or file system writes in unit tests.
+
+Coverage: thresholds in `vitest.config.mts` start at 90 percent lines and branches for core and testkit and ratchet up.
+Connectors start at 85 percent.
+
+## 7. Metrics
+
+`metrics.json` at the root holds, per package: line and branch coverage of its `src`, the number of its tests, the sum
+of their run times in milliseconds, its ESLint problems (target zero), its stray files, and its unpacked size (`npm pack --dry-run`). A stray file is
+a packed file that is not `package.json`, `README.md`, `LICENSE`, `dist/cjs/package.json`, or the code, declarations
+or source maps built from a file in `src`.
+`npm run metrics` (`scripts/metrics.mjs`) measures and prints each metric next to its recorded bar, plus tests per
+second against a floor of 100. It exits 1 when any metric is worse than recorded, or a package is missing on either
+side. Coverage, lint problems and stray files may not get worse at all. The unpacked size is reported and never fails,
+because it grows with every feature; the stray file count catches a package that ships what it should not. Test run time fails only past twice the recorded
+value, because timing varies between runs, and only on the kind of machine that recorded it: CI runs
+`npm run metrics -- --other-machine`, which reports test run time without failing on it, because a runner's speed
+depends on GitHub and not on the code. Tests per second still fails below its floor there. The test count is reported and never fails on its own: fewer, better tests
+are allowed, and coverage guards against losing what they covered.
+
+`npm run metrics -- --update` moves each recorded value to the measured one where it improved, and records a new
+package as measured. Improving a metric updates the file in the same commit.
+
+## 8. CI
+
+GitHub Actions workflow (`.github/workflows/ci.yml`): on pull request and push to main, Node 26, `npm ci`,
+`npm run lint`, `npm run build`, `npm test`, `npm run check:package`, `npm run metrics`. Third-party actions pinned
+to a commit SHA. No secrets in CI; live tests do not run there.
+
+## 9. Release
+
+Not before M12. Each package is versioned on its own with semantic versioning, starting at 0.1.0. A release is the
+owner's decision; publishing uses npm provenance from CI. The release tool is proposed in M12 for the owner's approval.
+
+## 10. Documentation
+
+- Root `README.md`: what Gimble is, a short host example in TypeScript and in plain JavaScript, the connector list
+  with a capability table generated from each connector version's features by a script (`npm run docs:capabilities`),
+  and the license.
+- Each connector's `README.md`: app registration steps at the vendor, connector options, scopes, limits, known gaps.
+- TSDoc on every public export.

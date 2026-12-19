@@ -1,0 +1,30 @@
+{
+  "name": "gimble-workspace",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
+    "lint": "eslint --max-warnings 0 . && npm run typecheck --workspaces && node scripts/check-ascii.mjs",
+    "metrics": "node scripts/metrics.mjs",
+    "check:package": "npm run build && npm exec --workspaces -- publint && npm exec --workspaces -- attw --pack . && npm run check:examples",
+    "check:examples": "node examples/esm/index.mjs && node examples/cjs/index.cjs && tsc -p examples/typescript"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.6",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^10.17.0",
+    "publint": "^0.3.25",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}

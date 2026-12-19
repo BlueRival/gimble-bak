@@ -1,0 +1,78 @@
+import type { FieldDefinition } from '../model/fields.js';
+import type { FieldCapability, ObjectCapabilities, Operation } from '../model/operations.js';
+
+/** What a connector declares for one object. The operations are not in it: they come from the methods it has. */
+export type Features = Omit<ObjectCapabilities, 'operations'>;
+
+const methodOf = {
+  list: 'list',
+  get: 'get',
+  create: 'create',
+  update: 'update',
+  delete: 'delete',
+  search: 'search',
+  list_deleted: 'listDeleted',
+  convert: 'convert',
+} as const satisfies Record<Operation, string>;
+
+/** Which methods the handler of an object has. */
+export type Methods = Readonly<Partial<Record<(typeof methodOf)[Operation], object>>>;
+
+const operations: readonly Operation[] = [
+  'list',
+  'get',
+  'create',
+  'update',
+  'delete',
+  'search',
+  'list_deleted',
+  'convert',
+];
+
+/** Whether the field can be written by this operation. */
+export function isWritable(field: FieldCapability | undefined, by: 'create' | 'update'): boolean {
+  return field?.writable === 'always' || field?.writable === `${by}_only`;
+}
+
+function hasFeature(operation: Operation, { fields, deletion, searchFields }: Features): boolean {
+  switch (operation) {
+    case 'create':
+    case 'update':
+      return Object.values(fields).some((field) => isWritable(field, operation));
+    case 'delete':
+      return deletion !== undefined;
+    case 'search':
+      return searchFields.length > 0;
+    default:
+      return true;
+  }
+}
+
+/** Takes the right to write from each unified field that the tenant has made read-only. */
+function withReadOnly(fields: Features['fields'], definitions: readonly FieldDefinition[]): Features['fields'] {
+  const writable = new Set(definitions.filter(({ readOnly }) => !readOnly).map(({ unifiedField }) => unifiedField));
+  const readOnly = new Set(
+    definitions.map(({ unifiedField }) => unifiedField).filter((name) => name !== undefined && !writable.has(name)),
+  );
+  return Object.fromEntries(
+    Object.entries(fields).map(([name, field]) => [
+      name,
+      readOnly.has(name) ? { ...field, writable: 'never', requiredOnCreate: false, clearable: false } : field,
+    ]),
+  );
+}
+
+/** What a connection supports for one object, given the fields of its tenant. */
+export function capabilitiesOf(
+  methods: Methods | undefined,
+  features: Features,
+  definitions: readonly FieldDefinition[],
+): ObjectCapabilities {
+  const open: Features = { ...features, fields: withReadOnly(features.fields, definitions) };
+  return {
+    ...open,
+    operations: operations.filter(
+      (operation) => methods?.[methodOf[operation]] !== undefined && hasFeature(operation, open),
+    ),
+  };
+}

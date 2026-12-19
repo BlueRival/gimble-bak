@@ -1,5 +1,7 @@
 // `npm run metrics`: measures every package and compares it with metrics.json. Exits 1 when a metric got worse.
 // `npm run metrics -- --update` also moves each recorded value to the measured one where it improved.
+// `npm run metrics -- --other-machine` reports the test run time without failing on it: CI runs on machines other than
+// the one that recorded the bars.
 
 import { execFileSync } from 'node:child_process';
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -68,7 +70,7 @@ const measured = measure({
   sources: sourceLists(packages),
 });
 const recorded = readJson(recordedFile);
-const rows = compare(recorded, measured);
+const rows = compare(recorded, measured, { otherMachine: process.argv.includes('--other-machine') });
 console.log(table(rows));
 if (process.argv.includes('--update')) {
   writeFileSync(recordedFile, JSON.stringify(improve(recorded, measured), null, 2) + '\n');

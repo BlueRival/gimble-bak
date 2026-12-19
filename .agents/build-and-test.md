@@ -189,7 +189,9 @@ or source maps built from a file in `src`.
 second against a floor of 100. It exits 1 when any metric is worse than recorded, or a package is missing on either
 side. Coverage, lint problems and stray files may not get worse at all. The unpacked size is reported and never fails,
 because it grows with every feature; the stray file count catches a package that ships what it should not. Test run time fails only past twice the recorded
-value, because timing varies between runs. The test count is reported and never fails on its own: fewer, better tests
+value, because timing varies between runs, and only on the kind of machine that recorded it: CI runs
+`npm run metrics -- --other-machine`, which reports test run time without failing on it, because a runner's speed
+depends on GitHub and not on the code. Tests per second still fails below its floor there. The test count is reported and never fails on its own: fewer, better tests
 are allowed, and coverage guards against losing what they covered.
 
 `npm run metrics -- --update` moves each recorded value to the measured one where it improved, and records a new

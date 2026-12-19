@@ -66,6 +66,15 @@ describe('compare', () => {
     expect(slower(11).find(({ metric }) => metric === 'testMs')?.pass).toBe(false);
   });
 
+  it('reports the test run time without failing on it when the bars were recorded on another machine', () => {
+    const slower = { gimble: { ...recorded.gimble, testMs: 25 } };
+    const rows = compare(recorded, slower, { otherMachine: true });
+    expect(rows.find(({ metric }) => metric === 'testMs')).toMatchObject({ pass: true, actual: 25 });
+    const slow = { gimble: { ...recorded.gimble, tests: 3, testMs: 31 } };
+    const floor = compare(recorded, slow, { otherMachine: true }).find(({ metric }) => metric === 'testsPerSecond');
+    expect(floor).toMatchObject({ pass: false });
+  });
+
   it('fails a package below 100 tests per second', () => {
     const slow = { gimble: { ...recorded.gimble, tests: 3, testMs: 31 } };
     const rows = compare({ gimble: { ...recorded.gimble, testMs: 100 } }, slow);

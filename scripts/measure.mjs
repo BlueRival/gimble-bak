@@ -3,14 +3,15 @@
 import path from 'node:path';
 
 /**
- * How each metric is judged. `better` says which way it improves; `info` is reported and never fails. The packed size
+ * How each metric is judged. `better` says which way it improves; `info` is reported and never fails. `timing` marks a
+ * time that depends on the machine as much as on the code. The packed size
  * grows with the code, so it is reported; the stray file count is what catches a package that ships what it should not.
  */
 export const metrics = [
   { metric: 'linesPct', better: 'higher' },
   { metric: 'branchesPct', better: 'higher' },
   { metric: 'tests', better: 'info' },
-  { metric: 'testMs', better: 'lower', slack: 2 },
+  { metric: 'testMs', better: 'lower', slack: 2, timing: true },
   { metric: 'lintProblems', better: 'lower' },
   { metric: 'strayFiles', better: 'lower' },
   { metric: 'unpackedBytes', better: 'info' },
@@ -71,17 +72,18 @@ export function measure({ packages, coverage, tests, lint, packs, sources }) {
   return measured;
 }
 
-function judge({ better, slack = 1 }, bar, actual) {
+function judge({ better, slack = 1, timing = false }, bar, actual, otherMachine) {
+  if (timing && otherMachine) return true;
   if (better === 'higher') return actual >= bar;
   if (better === 'lower') return actual <= bar * slack;
   return true;
 }
 
-function rowsOf(name, recorded, measured) {
+function rowsOf(name, recorded, measured, otherMachine) {
   const rows = metrics.map((rule) => {
     const bar = recorded[rule.metric];
     const actual = measured[rule.metric];
-    return { name, metric: rule.metric, bar, actual, pass: judge(rule, bar, actual) };
+    return { name, metric: rule.metric, bar, actual, pass: judge(rule, bar, actual, otherMachine) };
   });
   const perSecond = measured.testMs === 0 ? Infinity : Math.round((measured.tests * 1000) / measured.testMs);
   const pass = perSecond >= minTestsPerSecond;
@@ -89,15 +91,18 @@ function rowsOf(name, recorded, measured) {
   return rows;
 }
 
-/** One row per metric of each package. A package on one side only is a failing row. */
-export function compare(recorded, measured) {
+/**
+ * One row per metric of each package. A package on one side only is a failing row. With `otherMachine`, the bars were
+ * recorded on a different machine, so the test run time is reported and never fails; tests per second still does.
+ */
+export function compare(recorded, measured, { otherMachine = false } = {}) {
   const names = [...new Set([...Object.keys(recorded), ...Object.keys(measured)])].sort();
   return names.flatMap((name) => {
     const before = recorded[name];
     const after = measured[name];
     if (before === undefined) return [{ name, metric: 'recorded', bar: 'yes', actual: 'no', pass: false }];
     if (after === undefined) return [{ name, metric: 'measured', bar: 'yes', actual: 'no', pass: false }];
-    return rowsOf(name, before, after);
+    return rowsOf(name, before, after, otherMachine);
   });
 }
 

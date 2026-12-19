@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { json, mockFetch } from '@trailboss/testkit';
+import { json, mockFetch } from '@gimble/testkit';
 
 describe('mockFetch', () => {
   it('records each request and answers with the reply for it', async () => {

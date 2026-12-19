@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { compare, improve, measure } from './measure.mjs';
 
 const root = '/repo';
-const packages = [{ name: 'trailboss', dir: '/repo/packages/core' }];
+const packages = [{ name: 'gimble', dir: '/repo/packages/core' }];
 
 const coverage = {
   total: {},
@@ -24,16 +24,16 @@ const lint = [
 ];
 const files = (...paths) => paths.map((p) => ({ path: p }));
 const packs = {
-  trailboss: {
+  gimble: {
     unpackedSize: 5000,
     files: files('package.json', 'README.md', 'LICENSE', 'dist/cjs/package.json', 'dist/esm/a.js', 'dist/esm/a.js.map',
       'dist/esm/a.d.ts', 'dist/esm/a.d.ts.map', 'dist/cjs/sub/b.js', 'dist/cjs/sub/b.d.ts'),
   },
 };
-const sources = { trailboss: ['a', 'sub/b'] };
+const sources = { gimble: ['a', 'sub/b'] };
 
 const recorded = {
-  trailboss: { linesPct: 95, branchesPct: 90, tests: 3, testMs: 5, lintProblems: 3, strayFiles: 0, unpackedBytes: 5000 },
+  gimble: { linesPct: 95, branchesPct: 90, tests: 3, testMs: 5, lintProblems: 3, strayFiles: 0, unpackedBytes: 5000 },
 };
 
 describe('measure', () => {
@@ -43,32 +43,32 @@ describe('measure', () => {
 
   it('counts a package with no branches as fully covered', () => {
     const only = { total: {}, '/repo/packages/core/src/b.ts': coverage['/repo/packages/core/src/b.ts'] };
-    expect(measure({ packages, coverage: only, tests, lint, packs, sources }).trailboss?.branchesPct).toBe(100);
+    expect(measure({ packages, coverage: only, tests, lint, packs, sources }).gimble?.branchesPct).toBe(100);
   });
 
   it('counts each packed file that is not a built source, the package metadata, the readme or the license', () => {
     const extra = files('dist/esm/a.test.js', 'dist/esm/c.js', 'src/a.ts', 'tsconfig.json', 'dist/.tsbuildinfo');
-    const withExtra = { trailboss: { ...packs.trailboss, files: [...packs.trailboss.files, ...extra] } };
-    expect(measure({ packages, coverage, tests, lint, packs: withExtra, sources }).trailboss?.strayFiles).toBe(5);
+    const withExtra = { gimble: { ...packs.gimble, files: [...packs.gimble.files, ...extra] } };
+    expect(measure({ packages, coverage, tests, lint, packs: withExtra, sources }).gimble?.strayFiles).toBe(5);
   });
 });
 
 describe('compare', () => {
   it('passes what holds and fails what got worse', () => {
-    const measured = { trailboss: { ...recorded.trailboss, linesPct: 94.99, lintProblems: 2 } };
+    const measured = { gimble: { ...recorded.gimble, linesPct: 94.99, lintProblems: 2 } };
     const rows = compare(recorded, measured);
     expect(rows.filter(({ pass }) => !pass).map(({ metric }) => metric)).toEqual(['linesPct']);
   });
 
   it('allows the test run time to double before it fails, because timing varies between runs', () => {
-    const slower = (testMs) => compare(recorded, { trailboss: { ...recorded.trailboss, testMs } });
+    const slower = (testMs) => compare(recorded, { gimble: { ...recorded.gimble, testMs } });
     expect(slower(10).every(({ pass }) => pass)).toBe(true);
     expect(slower(11).find(({ metric }) => metric === 'testMs')?.pass).toBe(false);
   });
 
   it('fails a package below 100 tests per second', () => {
-    const slow = { trailboss: { ...recorded.trailboss, tests: 3, testMs: 31 } };
-    const rows = compare({ trailboss: { ...recorded.trailboss, testMs: 100 } }, slow);
+    const slow = { gimble: { ...recorded.gimble, tests: 3, testMs: 31 } };
+    const rows = compare({ gimble: { ...recorded.gimble, testMs: 100 } }, slow);
     expect(rows.find(({ metric }) => metric === 'testsPerSecond')).toMatchObject({ pass: false });
   });
 
@@ -78,27 +78,27 @@ describe('compare', () => {
   });
 
   it('reports the test count and the packed size without failing on them', () => {
-    const changed = compare(recorded, { trailboss: { ...recorded.trailboss, tests: 1, unpackedBytes: 9000 } });
+    const changed = compare(recorded, { gimble: { ...recorded.gimble, tests: 1, unpackedBytes: 9000 } });
     expect(changed.every(({ pass }) => pass)).toBe(true);
   });
 
   it('fails a package with a stray file', () => {
-    const rows = compare(recorded, { trailboss: { ...recorded.trailboss, strayFiles: 1 } });
+    const rows = compare(recorded, { gimble: { ...recorded.gimble, strayFiles: 1 } });
     expect(rows.filter(({ pass }) => !pass).map(({ metric }) => metric)).toEqual(['strayFiles']);
   });
 });
 
 describe('improve', () => {
   it('keeps the better of each value, and the measured test count', () => {
-    const measured = { trailboss: { ...recorded.trailboss, linesPct: 97, branchesPct: 80, tests: 4, testMs: 3 } };
+    const measured = { gimble: { ...recorded.gimble, linesPct: 97, branchesPct: 80, tests: 4, testMs: 3 } };
     expect(improve(recorded, measured)).toEqual({
-      trailboss: { ...recorded.trailboss, linesPct: 97, tests: 4, testMs: 3 },
+      gimble: { ...recorded.gimble, linesPct: 97, tests: 4, testMs: 3 },
     });
   });
 
   it('records the measured packed size, which may grow with the code', () => {
-    expect(improve(recorded, { trailboss: { ...recorded.trailboss, unpackedBytes: 9000 } })).toEqual({
-      trailboss: { ...recorded.trailboss, unpackedBytes: 9000 },
+    expect(improve(recorded, { gimble: { ...recorded.gimble, unpackedBytes: 9000 } })).toEqual({
+      gimble: { ...recorded.gimble, unpackedBytes: 9000 },
     });
   });
 

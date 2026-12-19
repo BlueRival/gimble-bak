@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { fakeClock } from '@trailboss/testkit';
+import { fakeClock } from '@gimble/testkit';
 
 describe('fakeClock', () => {
   it('starts at a fixed time and moves only when advanced', () => {

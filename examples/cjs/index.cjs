@@ -1,8 +1,8 @@
-// Loads trailboss from a plain JavaScript CommonJS module, the way an application that uses `require` does.
+// Loads gimble from a plain JavaScript CommonJS module, the way an application that uses `require` does.
 
 const assert = require('node:assert/strict');
-const { Decimal, connect } = require('trailboss');
-const { decodeCursor, encodeCursor } = require('trailboss/connector');
+const { Decimal, connect } = require('gimble');
+const { decodeCursor, encodeCursor } = require('gimble/connector');
 
 assert.equal(typeof connect, 'function');
 assert.equal(Decimal.parse('12.50'), '12.50');

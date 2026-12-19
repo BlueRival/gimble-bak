@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'vitest';
 import type { Limit, Limiter } from '../../../src/contract/services.js';
 import { createLimiter } from '../../../src/runtime/limiter.js';
-import { fakeClock } from '@trailboss/testkit';
+import { fakeClock } from '@gimble/testkit';
 
 const perSecond = (key: string, limit: number): Limit => ({ key, kind: 'rate', limit, windowMs: 1000 });
 const atOnce = (key: string, limit: number): Limit => ({ key, kind: 'concurrency', limit });

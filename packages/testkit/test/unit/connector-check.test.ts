@@ -5,8 +5,8 @@ import {
   type ConnectorVersion,
 
   type ObjectHandlers,
-} from 'trailboss/connector';
-import { ConnectorId, type FieldCapability, type ObjectCapabilities } from 'trailboss';
+} from 'gimble/connector';
+import { ConnectorId, type FieldCapability, type ObjectCapabilities } from 'gimble';
 import { describe, expect, it } from 'vitest';
 import { checkConnector } from '../../src/connector-check.js';
 

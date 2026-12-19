@@ -26,7 +26,7 @@ export interface FactsSettings {
   readonly open: () => Promise<Outcome<FieldsContext>>;
 }
 
-/** What Trailboss looks up about one tenant and keeps for a while. */
+/** What Gimble looks up about one tenant and keeps for a while. */
 export interface Facts {
   readonly definitions: Cache<ObjectType, readonly FieldDefinition[]>;
   /** What the connection supports, after the connector removed what its plan or permissions do not allow. */

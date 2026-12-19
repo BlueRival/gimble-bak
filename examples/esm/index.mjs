@@ -1,8 +1,8 @@
-// Loads trailboss from a plain JavaScript ES module, the way an application that uses `import` does.
+// Loads gimble from a plain JavaScript ES module, the way an application that uses `import` does.
 
 import assert from 'node:assert/strict';
-import { Decimal, connect } from 'trailboss';
-import { decodeCursor, encodeCursor } from 'trailboss/connector';
+import { Decimal, connect } from 'gimble';
+import { decodeCursor, encodeCursor } from 'gimble/connector';
 
 assert.equal(typeof connect, 'function');
 assert.equal(Decimal.parse('12.50'), '12.50');

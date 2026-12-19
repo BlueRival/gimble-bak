@@ -1,7 +1,7 @@
 # Connector contract
 
-The only interface between `trailboss` and a connector. Core imports no connector; a connector imports only the
-public exports of core (`trailboss` and `trailboss/connector`). Everything here lives in core's `contract/`
+The only interface between `gimble` and a connector. Core imports no connector; a connector imports only the
+public exports of core (`gimble` and `gimble/connector`). Everything here lives in core's `contract/`
 layer.
 
 Every connector implements this one interface, with no additions. Core treats every connector the same way and never
@@ -12,11 +12,11 @@ below, and diagnostics for the operator.
 ## 1. Connector
 
 Each connector package exports one `Connector`, under the vendor's name, and the schema and type `Options`. The
-connector is a constant with no state. The application passes it to the functions of `trailboss` together with the
+connector is a constant with no state. The application passes it to the functions of `gimble` together with the
 options (architecture 3.1).
 
 ```ts
-// in @trailboss/hubspot
+// in @gimble/hubspot
 export const hubspot: Connector;
 export const Options = z.object({
   clientId: z.string().min(1),
@@ -327,7 +327,7 @@ back exactly the string it returned, and the page goes to the version that made 
 connector or operation, or from a version the connector no longer has, returns `validation_failed`.
 
 A connector whose position has several parts packs them with `encodeCursor(fields)` and reads them with
-`decodeCursor(cursor, schema)`, which returns an `Outcome`. Both are exported by `trailboss/connector`.
+`decodeCursor(cursor, schema)`, which returns an `Outcome`. Both are exported by `gimble/connector`.
 
 ## 8. Connector checks
 
@@ -347,7 +347,7 @@ they are found when it is tested and not looked for again on every `connect`:
 
 ## 9. Testkit contract suite
 
-`@trailboss/testkit` exports `runConnectorContract({ connector, options, fixtures })`. A connector's test file calls it
+`@gimble/testkit` exports `runConnectorContract({ connector, options, fixtures })`. A connector's test file calls it
 once. It makes the checks of section 8, then runs for every version of the connector and, for each declared operation,
 against the mock fetch:
 
@@ -380,7 +380,7 @@ are scrubbed (see AGENTS.md).
 
 ## 10. Live suite and test data generator
 
-`@trailboss/testkit` also exports `runLiveSuite({ crm, seed })` and `generate`. A connector's `test/live/` file opens a
+`@gimble/testkit` also exports `runLiveSuite({ crm, seed })` and `generate`. A connector's `test/live/` file opens a
 `Crm` on a sandbox connection and calls `runLiveSuite` once. The live suite is the generic client of section 9 check 9,
 run against the real CRM instead of the mock fetch, with values from the generator. It takes no connector-specific
 argument.
@@ -418,7 +418,7 @@ What the live suite does, for each listed object and operation, in order:
 
 Safety of the sandbox:
 
-- Every record the suite creates carries a run tag, `trailboss-live-<seed>-<start time>`, in its name or subject. The
+- Every record the suite creates carries a run tag, `gimble-live-<seed>-<start time>`, in its name or subject. The
   suite only updates and deletes records it created in this run, by the ids it got back. It never changes a record it
   did not create.
 - At the end it deletes every record it created, also after a failure. At the start, where `search` by name is listed,

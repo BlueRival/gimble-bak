@@ -1,17 +1,17 @@
 {
-  "name": "@trailboss/testkit",
+  "name": "@gimble/testkit",
   "version": "0.0.0",
   "private": true,
   "type": "module",
-  "description": "Mock fetch, fake clock and the contract suite for Trailboss connectors.",
-  "homepage": "https://bluerival.com/oss/trailboss/testkit",
+  "description": "Mock fetch, fake clock and the contract suite for Gimble connectors.",
+  "homepage": "https://bluerival.com/oss/gimble/testkit",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/BlueRival/trailboss.git",
+    "url": "git+https://github.com/BlueRival/gimble.git",
     "directory": "packages/testkit"
   },
   "bugs": {
-    "url": "https://github.com/BlueRival/trailboss/issues"
+    "url": "https://github.com/BlueRival/gimble/issues"
   },
   "license": "MIT",
   "author": "BlueRival Software",
@@ -43,6 +43,6 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "trailboss": "^0.0.1"
+    "gimble": "^0.0.1"
   }
 }

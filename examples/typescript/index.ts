@@ -1,8 +1,8 @@
-// Compiles against the type declarations of trailboss, the way a strict TypeScript application does.
+// Compiles against the type declarations of gimble, the way a strict TypeScript application does.
 
-import { Decimal, connect } from 'trailboss';
-import type { Crm } from 'trailboss';
-import { encodeCursor } from 'trailboss/connector';
+import { Decimal, connect } from 'gimble';
+import type { Crm } from 'gimble';
+import { encodeCursor } from 'gimble/connector';
 
 const amount: Decimal = Decimal.parse('12.50');
 const cursor: string = encodeCursor({ page: 2 });

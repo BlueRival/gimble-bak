@@ -27,7 +27,7 @@ const edgeOnlyGlobals = [
 ];
 
 const deepImport = {
-  group: ['trailboss/*', '!trailboss/connector', '@trailboss/*/*'],
+  group: ['gimble/*', '!gimble/connector', '@gimble/*/*'],
   message: 'Import only the public entry points of a package.',
 };
 
@@ -47,17 +47,17 @@ export default tseslint.config(
   { linterOptions: { noInlineConfig: true, reportUnusedDisableDirectives: 'error' } },
   {
     files: ['**/*.mjs'],
-    plugins: { trailboss: local },
-    rules: { 'trailboss/no-recursion': 'error' },
+    plugins: { gimble: local },
+    rules: { 'gimble/no-recursion': 'error' },
   },
   {
     files: ['packages/*/{src,test}/**/*.ts'],
     extends: [tseslint.configs.strictTypeChecked, tseslint.configs.stylisticTypeChecked],
     languageOptions: { parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname } },
-    plugins: { trailboss: local },
+    plugins: { gimble: local },
     rules: {
       ...complexity,
-      'trailboss/no-recursion': 'error',
+      'gimble/no-recursion': 'error',
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/no-non-null-assertion': 'error',
       '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
@@ -70,7 +70,7 @@ export default tseslint.config(
       '@typescript-eslint/no-unused-vars': ['error', { ignoreRestSiblings: true }],
       'no-restricted-syntax': ['error', noUnknown, ...edgeOnlySyntax],
       'no-restricted-globals': ['error', ...edgeOnlyGlobals],
-      'trailboss/package-boundary': 'error',
+      'gimble/package-boundary': 'error',
       'no-restricted-imports': [
         'error',
         {
@@ -89,7 +89,7 @@ export default tseslint.config(
         {
           patterns: [
             deepImport,
-            { group: ['@trailboss/*'], message: 'Core never imports a connector.' },
+            { group: ['@gimble/*'], message: 'Core never imports a connector.' },
           ],
         },
       ],

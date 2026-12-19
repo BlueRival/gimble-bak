@@ -4,7 +4,7 @@ import type { ConnectionData, Credentials } from '../../../src/model/connection.
 import { createGrant, type Grant } from '../../../src/runtime/grant.js';
 import { openConnection, saveConnection } from '../../../src/runtime/saved.js';
 import { keyConnection, oauthConnection } from '../../samples/connections.js';
-import { fakeClock } from '@trailboss/testkit';
+import { fakeClock } from '@gimble/testkit';
 import { mockStore } from '../../support/mock-store.js';
 
 type Refresh = (credentials: Credentials, signal: AbortSignal) => Promise<Outcome<Credentials>>;
@@ -250,7 +250,7 @@ describe('a save that goes wrong', () => {
 });
 
 describe('a refresh that fails', () => {
-  test('a connector that throws is a bug in Trailboss, and the saved value stays', async () => {
+  test('a connector that throws is a bug in Gimble, and the saved value stays', async () => {
     const { grant, store } = setUp(undefined, () => Promise.reject(new TypeError('Boom')));
     const before = store.saved();
 

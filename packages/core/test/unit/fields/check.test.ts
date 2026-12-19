@@ -104,7 +104,7 @@ describe('fields that cannot be used', () => {
       code: 'unsupported',
       issues: [
         { path: 'customFields.nope', message: 'This record type has no field with this key.' },
-        { path: 'customFields.place', message: 'Trailboss cannot write fields of this type.' },
+        { path: 'customFields.place', message: 'Gimble cannot write fields of this type.' },
       ],
     });
   });

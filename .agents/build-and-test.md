@@ -60,18 +60,18 @@ packages/<name>/
       "require": { "types": "./dist/cjs/index.d.ts", "default": "./dist/cjs/index.js" }
     }
   },
-  "homepage": "https://bluerival.com/oss/trailboss",
-  "repository": { "type": "git", "url": "git+https://github.com/BlueRival/trailboss.git", "directory": "packages/<name>" },
-  "bugs": { "url": "https://github.com/BlueRival/trailboss/issues" },
+  "homepage": "https://bluerival.com/oss/gimble",
+  "repository": { "type": "git", "url": "git+https://github.com/BlueRival/gimble.git", "directory": "packages/<name>" },
+  "bugs": { "url": "https://github.com/BlueRival/gimble/issues" },
   "license": "MIT",
   "files": ["dist", "README.md", "LICENSE"],
   "sideEffects": false
 }
 ```
 
-`homepage` is the page of that package: `https://bluerival.com/oss/trailboss` for core, and
-`https://bluerival.com/oss/trailboss/<name>` for every other package, where `<name>` is the package name without the
-scope (`@trailboss/hubspot` has `https://bluerival.com/oss/trailboss/hubspot`).
+`homepage` is the page of that package: `https://bluerival.com/oss/gimble` for core, and
+`https://bluerival.com/oss/gimble/<name>` for every other package, where `<name>` is the package name without the
+scope (`@gimble/hubspot` has `https://bluerival.com/oss/gimble/hubspot`).
 
 Core has a second entry `./connector` for the connector contract, so hosts do not see connector-only exports in
 autocomplete.
@@ -103,13 +103,13 @@ import with `.js` extensions.
 - Size and complexity, the same for every file: `complexity` 8, `max-lines-per-function` 30, `max-statements` 15,
   `max-depth` 3, `max-nested-callbacks` 2, `max-params` 3, `max-lines` 500, `max-len` 120. Cognitive complexity is not
   measured: the plugin that does it is not on the dependency list.
-- A local rule `trailboss/no-recursion` in `eslint-rules/`: reports every function that can call itself through calls
+- A local rule `gimble/no-recursion` in `eslint-rules/`: reports every function that can call itself through calls
   in the same file, directly, through `this.<name>`, or through a cycle of other functions. Names are resolved by
   scope. A callback passed to `then`, `catch`, `finally`, `addEventListener` or a timer runs later from the event loop
   and does not count; neither does a function that is returned or stored. Recursion across files is an import cycle.
-- A local rule `trailboss/package-boundary`: a relative import may not leave the package of the importing file.
+- A local rule `gimble/package-boundary`: a relative import may not leave the package of the importing file.
 - `no-restricted-imports`: core may not import any connector; nothing imports a package's inner paths, only its
-  published entry points (`trailboss`, `trailboss/connector`, `@trailboss/<name>`).
+  published entry points (`gimble`, `gimble/connector`, `@gimble/<name>`).
 - Tests differ in four rules: `max-lines-per-function` is off, `max-nested-callbacks` is 4, `require-await` is off
   (mocks implement async contracts with plain values), and `no-unsafe-assignment` and `no-unsafe-argument` are off
   (the matchers of vitest are typed `any`, and tests pass input of the wrong type on purpose). Type tests in
@@ -208,7 +208,7 @@ owner's decision; publishing uses npm provenance from CI. The release tool is pr
 
 ## 10. Documentation
 
-- Root `README.md`: what Trailboss is, a short host example in TypeScript and in plain JavaScript, the connector list
+- Root `README.md`: what Gimble is, a short host example in TypeScript and in plain JavaScript, the connector list
   with a capability table generated from each connector version's features by a script (`npm run docs:capabilities`),
   and the license.
 - Each connector's `README.md`: app registration steps at the vendor, connector options, scopes, limits, known gaps.

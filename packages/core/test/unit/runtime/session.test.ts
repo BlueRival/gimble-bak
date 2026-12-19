@@ -9,9 +9,9 @@ import { createLimiter } from '../../../src/runtime/limiter.js';
 import { openConnection, saveConnection } from '../../../src/runtime/saved.js';
 import { openSession } from '../../../src/runtime/session.js';
 import { oauthConnection } from '../../samples/connections.js';
-import { fakeClock } from '@trailboss/testkit';
+import { fakeClock } from '@gimble/testkit';
 import { mockConnector, mockVersion } from '../../support/mock-connector.js';
-import { json, mockFetch } from '@trailboss/testkit';
+import { json, mockFetch } from '@gimble/testkit';
 import { mockStore } from '../../support/mock-store.js';
 
 const request = (changes: Partial<HttpRequest> = {}): HttpRequest => ({

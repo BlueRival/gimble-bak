@@ -7,8 +7,8 @@ starts. A milestone with an unsettled specific is reported as partly done, namin
 ## M0. Scaffold
 
 - Do: root `package.json` with workspaces, `tsconfig.base.json`, ESLint config with the rules in
-  `build-and-test.md` section 5 (including `trailboss/no-recursion` with its own tests), vitest config, empty
-  `trailboss` exporting one trivial function, the dual build, `scripts/` for the CommonJS package marker and ASCII
+  `build-and-test.md` section 5 (including `gimble/no-recursion` with its own tests), vitest config, empty
+  `gimble` exporting one trivial function, the dual build, `scripts/` for the CommonJS package marker and ASCII
   check, `examples/` consumer smoke tests, `metrics.json` and `npm run metrics`, CI workflow file.
 - Done when: `npm run lint`, `npm run build`, `npm test`, `npm run check:package` and `npm run metrics` pass; the three
   example projects import the trivial function; the recursion rule flags a recursive fixture and passes a loop.

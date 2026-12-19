@@ -14,7 +14,7 @@ import type { LeadConvert, LeadConvertResult } from '../model/people.js';
 import type { Result } from '../model/result.js';
 import type { DeleteOptions, UpdateOptions } from '../model/shared.js';
 
-/** What a caller may pass: plain strings and objects. Trailboss checks them when the call is made. */
+/** What a caller may pass: plain strings and objects. Gimble checks them when the call is made. */
 export type Input<Schema extends z.ZodType> = z.input<Schema>;
 
 /**

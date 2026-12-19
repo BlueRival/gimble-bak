@@ -7,7 +7,7 @@ import { report, type Site } from './report.js';
 
 const mostPaths = 20;
 
-const notUnderstood = fail('response_invalid', 'The answer of the CRM does not fit what Trailboss promises.');
+const notUnderstood = fail('response_invalid', 'The answer of the CRM does not fit what Gimble promises.');
 
 /** Tells the operator about a failure, unless that was done before. */
 export async function reported(site: Site, failure: Failure): Promise<Failure> {

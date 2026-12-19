@@ -1,5 +1,5 @@
 {
-  "@trailboss/testkit": {
+  "@gimble/testkit": {
     "linesPct": 100,
     "branchesPct": 100,
     "tests": 19,
@@ -8,7 +8,7 @@
     "strayFiles": 0,
     "unpackedBytes": 41100
   },
-  "trailboss": {
+  "gimble": {
     "linesPct": 99.11,
     "branchesPct": 94.27,
     "tests": 318,

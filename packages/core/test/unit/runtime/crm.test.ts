@@ -8,7 +8,7 @@ import { oauthConnection } from '../../samples/connections.js';
 import { deal } from '../../samples/deals.js';
 import { features } from '../../samples/features.js';
 import { definition } from '../../samples/fields.js';
-import { fakeClock } from '@trailboss/testkit';
+import { fakeClock } from '@gimble/testkit';
 import { mockVersion } from '../../support/mock-connector.js';
 import { connectInput, openCrm } from '../../support/open-crm.js';
 

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import * as trailboss from '../../src/index.js';
+import * as gimble from '../../src/index.js';
 import { deal } from '../samples/deals.js';
 import { oauthConnection } from '../samples/connections.js';
 import { handlers } from '../support/deal-handlers.js';
-import { fakeClock } from '@trailboss/testkit';
+import { fakeClock } from '@gimble/testkit';
 import { mockConnector, mockFeatures, mockVersion } from '../support/mock-connector.js';
-import { json, mockFetch } from '@trailboss/testkit';
+import { json, mockFetch } from '@gimble/testkit';
 import { mockStore } from '../support/mock-store.js';
 
 const { credentials, tenant } = oauthConnection();
@@ -39,11 +39,11 @@ function acme() {
 }
 
 /** Goes through the sign-in of `acme` and gives the saved connection. */
-async function setUp(target: trailboss.Target, runtime: trailboss.Runtime): Promise<string> {
-  const step = await trailboss.startSetup({ ...target, ...runtime, returnUrl: 'https://app.example.com/return' });
+async function setUp(target: gimble.Target, runtime: gimble.Runtime): Promise<string> {
+  const step = await gimble.startSetup({ ...target, ...runtime, returnUrl: 'https://app.example.com/return' });
   if (!step.ok || step.value.kind !== 'redirect') throw new Error('The setup did not redirect.');
   const { setup, setupId: state } = step.value;
-  const last = await trailboss.continueSetup({ ...target, ...runtime, setup, input: { state, code: 'code-1' } });
+  const last = await gimble.continueSetup({ ...target, ...runtime, setup, input: { state, code: 'code-1' } });
   if (!last.ok || last.value.kind !== 'ready') throw new Error('The setup is not ready.');
   return last.value.connection;
 }
@@ -51,17 +51,17 @@ async function setUp(target: trailboss.Target, runtime: trailboss.Runtime): Prom
 describe('an application', () => {
   it('sets up a connection, uses it and reads what it is, through the public functions', async () => {
     const web = mockFetch(() => json(200, {}));
-    const target: trailboss.Target = { connector: acme(), options: {} };
-    const runtime: trailboss.Runtime = { clock: fakeClock(), fetch: web.fetch };
+    const target: gimble.Target = { connector: acme(), options: {} };
+    const runtime: gimble.Runtime = { clock: fakeClock(), fetch: web.fetch };
 
     const store = mockStore(await setUp(target, runtime));
-    const opened = await trailboss.connect({ ...target, ...runtime, connection: store.saved(), update: store.update });
+    const opened = await gimble.connect({ ...target, ...runtime, connection: store.saved(), update: store.update });
     if (!opened.ok) throw new Error(opened.error.message);
-    const crm: trailboss.Crm = opened.value;
+    const crm: gimble.Crm = opened.value;
     expect(await crm.deals.get('d-1')).toEqual({ ok: true, value: deal() });
     expect(web.sent.map(({ url }) => String(url))).toEqual(['https://api.example.com/deals/d-1']);
 
-    const summary = trailboss.inspect({ ...target, connection: store.saved() });
+    const summary = gimble.inspect({ ...target, connection: store.saved() });
     expect(summary).toMatchObject({ ok: true, value: { tenantId: tenant.tenantId, connectorVersion: 'v2' } });
   });
 });

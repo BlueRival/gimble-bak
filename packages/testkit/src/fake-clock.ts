@@ -1,4 +1,4 @@
-import type { Clock } from 'trailboss/connector';
+import type { Clock } from 'gimble/connector';
 
 interface Sleeper {
   readonly ms: number;

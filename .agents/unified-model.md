@@ -16,7 +16,7 @@ the design: field names, types, enums and rules are decided. The schemas are bui
 - Ids are opaque strings. A connector may compose them (for example `call:42`) when the vendor's own ids are not
   unique across what the unified model merges. Hosts never parse them.
 - Money on CRM records is a decimal string plus a currency, not minor units: CRM amounts are estimates and prices
-  whose precision each tenant configures, and Trailboss never rounds them. `amount` keeps exactly the digits the vendor
+  whose precision each tenant configures, and Gimble never rounds them. `amount` keeps exactly the digits the vendor
   gave.
 - Quantities, probabilities, percentages and numbers in custom fields are decimal strings, never floats.
 - Calendar dates (close date, birthday) are `LocalDate` strings `YYYY-MM-DD` with no time zone.
@@ -24,7 +24,7 @@ the design: field names, types, enums and rules are decided. The schemas are bui
 - Read shapes and write shapes are separate schemas. Write shapes never contain ids of the record itself, versions,
   timestamps, or values the vendor computes.
 - Picklist values that differ per tenant (lead status, industry, lead source, call outcome) are plain strings as the
-  vendor stores them. Trailboss does not invent a fixed list for them. Each is an option key of the field definition
+  vendor stores them. Gimble does not invent a fixed list for them. Each is an option key of the field definition
   whose `unifiedField` names it (section 7.1), so a client reads the allowed values and their labels from
   `crm.fields.list` and never writes one into code. Where the unified model needs a fixed meaning (deal won or lost,
   task done or open), it has its own enum and the vendor's value is kept beside it.
@@ -66,7 +66,7 @@ export const RecordStatus = z.enum(['active', 'archived']);
 ```
 
 - A connector converts vendor numbers to `Decimal` from the number's shortest round-trip string (`String(n)`),
-  never by arithmetic. A vendor that sends amounts as JSON numbers can lose digits before Trailboss sees them; where the
+  never by arithmetic. A vendor that sends amounts as JSON numbers can lose digits before Gimble sees them; where the
   vendor offers a string form, the connector asks for it.
 - When a record carries no currency but the tenant has one default currency, the connector fills it from the
   tenant's settings (read once per connection and cached with the field definitions).
@@ -92,7 +92,7 @@ export const EmailAddress = z.object({
 }).readonly();
 
 export const PhoneNumber = z.object({
-  number: z.string().min(1).max(64),         // as the vendor stores it; Trailboss does not reformat phones
+  number: z.string().min(1).max(64),         // as the vendor stores it; Gimble does not reformat phones
   kind: z.enum(['work', 'mobile', 'home', 'fax', 'other']),
   primary: z.boolean(),
 }).readonly();
@@ -246,7 +246,7 @@ export const LeadConvertResult = z.object({
 }).readonly();
 ```
 
-- A vendor without a lead object omits `lead` from its capabilities. Trailboss does not fake leads from contacts with
+- A vendor without a lead object omits `lead` from its capabilities. Gimble does not fake leads from contacts with
   a status.
 - `convert` is one vendor call where the vendor has one. Where a vendor needs several calls, the connector makes them
   in order and, if one fails part way, returns the error with `partial` set to the ids already created (section 9),
@@ -319,7 +319,7 @@ const ActivityBase = {
   ...RecordMeta,
   subject: z.string().optional(),
   body: z.string().optional(),                 // plain text
-  bodyHtml: z.string().optional(),             // when the vendor stores rich text; never sanitized by Trailboss
+  bodyHtml: z.string().optional(),             // when the vendor stores rich text; never sanitized by Gimble
   ownerId: RemoteId.optional(),
   links: z.array(RecordRef).readonly(),        // the company, contacts, lead and deal it belongs to
 };
@@ -377,7 +377,7 @@ export const LoggedEmail = z.object({
 
 - Create schemas are the read schemas without `RecordMeta` fields (keeping `customFields` as `CustomFieldWrite`),
   with `links` required and non-empty, and with computed fields removed (`completedAt`).
-- `email` records are emails logged on the CRM timeline. Trailboss never sends email in version 1.
+- `email` records are emails logged on the CRM timeline. Gimble never sends email in version 1.
 - A vendor that limits links (for example one person and one organization per activity) returns
   `validation_failed` naming the extra link; the object's `maxLinks` capability says the limit.
 - `allDay` meetings store `startAt` at midnight UTC of the day and `endAt` at midnight UTC of the next day.
@@ -459,7 +459,7 @@ export const CustomFieldWrite = z.record(FieldKey, CustomFieldChange).readonly()
 
 - Core checks every entry against the definitions (architecture 6.2) before the connector sees it. On write,
   `enum` and `multi_enum` keys must be active options, and a field of type `unsupported` is refused with
-  `unsupported`: Trailboss does not write values it cannot check.
+  `unsupported`: Gimble does not write values it cannot check.
 - A field with `unifiedField` set is written through that unified field. Naming it in `customFields` returns
   `validation_failed`, so one value never arrives from two places.
 - One refused write lists an issue for every field that is wrong. Its code is `unsupported` when any of them has type
@@ -553,7 +553,7 @@ export const ErrorCode = z.enum([
   'timeout',
   'aborted',                  // the caller's abort signal fired, or the handle was closed
   'response_invalid',         // the CRM's response could not be understood
-  'internal',                 // a bug in Trailboss or a connector
+  'internal',                 // a bug in Gimble or a connector
 ]);
 
 export const CrmError = z.object({
@@ -695,6 +695,6 @@ export const SetupData = z.object({
 
 Custom objects, products, price books and deal line items, quotes, files and attachments, sending email, sequences
 and cadences, campaigns and marketing lists, tickets and cases, territories, teams and queues as owners, many to
-many links between contacts and companies, record merging through Trailboss, bulk and async export APIs, webhooks,
+many links between contacts and companies, record merging through Gimble, bulk and async export APIs, webhooks,
 and creating or changing field definitions. Each is a later design decision, made in this file before any code.
 The roadmap places the ones already planned.

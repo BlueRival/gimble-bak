@@ -1,4 +1,4 @@
-import { type ObjectCapabilities, ObjectType } from 'trailboss';
+import { type ObjectCapabilities, ObjectType } from 'gimble';
 import {
   type ConfiguredConnector,
   type Connector,
@@ -7,7 +7,7 @@ import {
   type ConnectorVersion,
   type JsonObject,
   unifiedFields,
-} from 'trailboss/connector';
+} from 'gimble/connector';
 
 /** One way in which a connector breaks the rules that every connector keeps. */
 export interface Fault {

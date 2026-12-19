@@ -3,7 +3,7 @@ name: gimble
 type: npm-package
 released: false
 categories: [crm, apis]
-mascot: longhorn-steer
+mascot: gibbon
 tag_line: gimble is a TypeScript library that unifies access to CRM providers, such as Salesforce and HubSpot.
 summary: One TypeScript interface for many CRM systems, such as Salesforce and HubSpot.
 repository: https://github.com/BlueRival/gimble

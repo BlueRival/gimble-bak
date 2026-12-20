@@ -1,3 +1,7 @@
+## 0.0.13 - 2026-12-20
+
+- Internal: the ASCII check no longer crashes on a checkout that holds a nested repository.
+
 ## 0.0.12 - 2026-12-20
 
 - Internal: type tests now hold wrong uses of the public API that the type check must refuse.

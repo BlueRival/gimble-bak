@@ -129,8 +129,9 @@ time, and the client works 100% with whatever part of the interface the new one 
 
 ### Dependencies
 
-- The approved dependency list is in `.agents/build-and-test.md`. Adding, replacing or upgrading across a major
-  version of any dependency needs the owner's approval first.
+- The dependency list is in `.agents/build-and-test.md`. A dependency that a requirement of the project needs is
+  added in the change that needs it, as a row in that list. Any other addition, a replacement, and an upgrade across
+  a major version need the owner's approval first.
 - Everything installs into the repo (`node_modules`). Nothing is installed globally.
 
 ### Generic, public, safe

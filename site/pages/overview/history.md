@@ -1,3 +1,7 @@
+## 0.0.33 - 2026-12-20
+
+- Property tests for every function that reads input from outside.
+
 ## 0.0.32 - 2026-12-20
 
 - npm test checks site/ against the bluerival.com folder format.

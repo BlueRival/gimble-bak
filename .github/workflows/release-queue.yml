@@ -287,7 +287,13 @@ jobs:
           # not caught up yet, not that the branch moved.
           seen=false
           while true; do
-            now="$(gh pr view "$PULL_REQUEST" --repo "$REPO" --json state,headRefOid --jq '.state + " " + .headRefOid')"
+            # A read that fails, or reads nothing, says nothing about the pull request: read again.
+            if ! now="$(gh pr view "$PULL_REQUEST" --repo "$REPO" --json state,headRefOid --jq '.state + " " + .headRefOid')" ||
+              [ -z "$now" ]; then
+              echo "Could not read the pull request. Reading it again."
+              sleep 10
+              continue
+            fi
             case "$now" in
               "MERGED "*)
                 echo "Merged."

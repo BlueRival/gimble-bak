@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.49 - 2026-12-20
+
+- HubSpot: the default OAuth scopes include `crm.objects.owners.read`, so users work on OAuth connections. An app that sets its own scopes passes them in the `scopes` option as before.
+
 ## 0.0.48 - 2026-12-20
 
 - HubSpot: notes. List, list by time of change, list deleted, get, create, update and delete. A note links to contacts, companies and deals, set when it is created.

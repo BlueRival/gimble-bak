@@ -1,3 +1,8 @@
+## 0.0.25 - 2026-12-20
+
+- `@gimble/testkit` exports `generate`, which makes seeded sample records for a connection from its capabilities and field definitions.
+- `gimble/connector` exports `optionalFields`.
+
 ## 0.0.24 - 2026-12-20
 
 - No change a user of the packages will notice: this changes how the project measures its own test speed.

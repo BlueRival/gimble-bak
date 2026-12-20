@@ -1,3 +1,7 @@
+## 0.0.4 - 2026-12-20
+
+- Internal: the CI time limit comes down by the median of the last 5 runs on main, and is now 3 minutes.
+
 ## 0.0.3 - 2026-12-20
 
 - Internal: every merge into main is a release, made by the release queue: version, change log, tag, npm and GitHub release.

@@ -1,10 +1,12 @@
-import { ObjectType, type Operation } from 'gimble';
+import { ObjectType } from 'gimble';
 import type { Connector, ConnectorVersion, JsonObject } from 'gimble/connector';
 import { checkConnector, connectorChecks, type Fault } from './connector-check.js';
+import { handlerOf } from './fixture-connector.js';
+import { fixtureFaults } from './fixture-checks.js';
 import type { Fixtures, VersionFixtures } from './fixtures.js';
 
 /** The name of one check of the contract suite. */
-export type CheckName = Fault['check'] | 'fixtures';
+export type CheckName = Fault['check'] | 'fixtures' | 'read' | 'errors';
 
 /** The result of one check, on the version and object it ran on when it ran on one. */
 export type CheckResult = {
@@ -24,16 +26,6 @@ export interface ContractInput {
   readonly fixtures: Fixtures;
 }
 
-const handlerOf: Readonly<Record<Operation, string>> = {
-  list: 'list',
-  get: 'get',
-  create: 'create',
-  update: 'update',
-  delete: 'delete',
-  search: 'search',
-  list_deleted: 'listDeleted',
-  convert: 'convert',
-};
 
 type Failure = Omit<Fault, 'check'>;
 
@@ -74,15 +66,28 @@ function results(check: CheckName, failures: readonly Failure[]): readonly Check
   return failures.map((failure) => ({ check, ...failure, passed: false }));
 }
 
+/** Checks 1 and 2 on the fixtures of every version the connector has. */
+async function runFaults(input: ContractInput, versions: Readonly<Record<string, ConnectorVersion>>) {
+  const { connector, options, fixtures } = input;
+  const runs = Object.entries(fixtures).filter(([version]) => Object.hasOwn(versions, version));
+  const found = await Promise.all(
+    runs.map(([version, given]) => fixtureFaults({ connector, options, version, fixtures: given })),
+  );
+  return found.flat();
+}
+
 /**
  * Runs the contract suite of `connector-contract.md` section 9 on a connector and its fixtures, and reports every
  * check. It calls no test framework: the connector's test asserts that the report has no failures.
  */
-export function runConnectorContract({ connector, options, fixtures }: ContractInput): Promise<ContractReport> {
+export async function runConnectorContract(input: ContractInput): Promise<ContractReport> {
+  const { connector, options, fixtures } = input;
   const faults = checkConnector(connector, options);
   const { versions } = connector.configure(options);
-  return Promise.resolve([
+  const ran = await runFaults(input, versions);
+  return [
     ...connectorChecks.flatMap((check) => results(check, faults.filter((fault) => fault.check === check))),
     ...results('fixtures', fixtureFailures(versions, fixtures)),
-  ]);
+    ...(['read', 'errors'] as const).flatMap((check) => results(check, ran.filter((fault) => fault.check === check))),
+  ];
 }

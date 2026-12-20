@@ -6,8 +6,10 @@ import {
   parseManifest,
   parseScope,
   publishTag,
+  releaseSection,
   sharedVersion,
   unpublishedPredecessor,
+  withRelease,
 } from './rules.mjs';
 
 describe('parseScope', () => {
@@ -126,5 +128,39 @@ describe('unpublishedPredecessor', () => {
   it('is undefined for the first version, and skips tags that are not X.Y.Z', () => {
     assert.equal(unpublishedPredecessor('1.0.0', ['1.0.0'], []), undefined);
     assert.equal(unpublishedPredecessor('4.1.13', ['4.1.12', '4.1.13-rc.1', '4.1.13'], ['4.1.12']), undefined);
+  });
+});
+
+describe('releaseSection', () => {
+  it('is the heading with version and day, a blank line, then one list item per entry', () => {
+    assert.equal(
+      releaseSection({ version: '1.3.0', date: '2026-01-02', entries: ['Added a.', 'Fixed b.'] }),
+      '## 1.3.0 - 2026-01-02\n\n- Added a.\n- Fixed b.',
+    );
+  });
+});
+
+describe('withRelease', () => {
+  const release = { version: '1.3.0', date: '2026-01-02', entries: ['Added a.'] };
+  const old = '## 1.2.0 - 2025-12-01\n\n- Old.\n';
+
+  it('makes a log of an empty text', () => {
+    assert.equal(withRelease('', release), '## 1.3.0 - 2026-01-02\n\n- Added a.\n');
+  });
+
+  it('puts the release under the intro and above the older releases', () => {
+    assert.equal(
+      withRelease(`# Change log\n\n${old}`, release),
+      `# Change log\n\n## 1.3.0 - 2026-01-02\n\n- Added a.\n\n${old}`,
+    );
+  });
+
+  it('replaces the newest release when it has the same version, so a second write changes nothing', () => {
+    const once = withRelease(`# Change log\n\n${old}`, release);
+    assert.equal(withRelease(once, release), once);
+    assert.equal(
+      withRelease(once, { ...release, entries: ['Changed.'] }),
+      `# Change log\n\n## 1.3.0 - 2026-01-02\n\n- Changed.\n\n${old}`,
+    );
   });
 });

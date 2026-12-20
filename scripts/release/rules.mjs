@@ -41,6 +41,35 @@ function parseVersion(text) {
   return parts;
 }
 
+// The heading of a release in a change log, with its version and its day.
+const RELEASE = /^## (\S+) - (\d{4}-\d{2}-\d{2})\s*$/u;
+
+/**
+ * A release as a change log shows it: its heading `## <version> - <yyyy-mm-dd>`, then its
+ * entries as a list.
+ */
+export function releaseSection({ version, date, entries }) {
+  return [`## ${version} - ${date}`, '', ...entries.map((each) => `- ${each}`)].join('\n');
+}
+
+/**
+ * A change log with `release` as its newest release: under what the text holds before its
+ * first release, and above the releases it has. A text whose newest release has the same
+ * version gets that release replaced, so writing a release twice changes nothing.
+ */
+export function withRelease(text, release) {
+  const lines = text.split('\n');
+  const starts = lines.flatMap((line, index) => (RELEASE.test(line) ? [index] : []));
+  const [first = lines.length, second = lines.length] = starts;
+  const same = RELEASE.exec(lines[first] ?? '')?.[1] === release.version;
+  const parts = [
+    lines.slice(0, first).join('\n').trim(),
+    releaseSection(release),
+    lines.slice(same ? second : first).join('\n').trim(),
+  ];
+  return `${parts.filter((part) => part !== '').join('\n\n')}\n`;
+}
+
 /** The version that follows `current` for a change of the given scope. */
 export function nextVersion(current, scope) {
   const [major, minor, revision] = parseVersion(current);

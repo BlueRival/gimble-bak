@@ -30,6 +30,7 @@ Development (root `devDependencies`):
 | `vitest`, `@vitest/coverage-v8` | Tests and coverage. |
 | `fast-check` | Property tests of every function that reads input from outside (checklist E11). |
 | `eslint`, `typescript-eslint` | Lint, including the rules in section 5. |
+| `prettier` | Formatting, checked by `npm run lint`. |
 | `@types/node` | Node types. |
 | `publint` | Checks package.json and exports of each built package. |
 | `@arethetypeswrong/cli` | Checks types resolve for ESM and CommonJS consumers. |
@@ -99,8 +100,15 @@ import with `.js` extensions.
 
 ## 5. Lint rules
 
-`npm run lint` runs ESLint with no warnings allowed, the type check of every package, and the ASCII check. Inline
-`eslint-disable` comments are switched off; an exception is a rule in `eslint.config.mjs`, with its reason beside it.
+`npm run lint` runs the Prettier check, ESLint with no warnings allowed, the type check of every package, and the ASCII
+check. `npm run format` rewrites every file to the Prettier style (`.prettierrc.json`: single quotes, 120 columns);
+recorded fixtures and `site/` are left as they are (`.prettierignore`). Inline `eslint-disable` comments are switched
+off; an exception is a rule in `eslint.config.mjs`, with its reason beside it.
+
+The standard names oxlint (checklist E7). gimble keeps ESLint: its own rules (`gimble/no-recursion`, the package
+boundary, the `unknown` allowlist) are written for ESLint, and ESLint meets what E7 asks for: type-aware rules, zero
+warnings, and no comment that switches a rule off. Tests alone may use `@ts-expect-error` with its reason, for the
+examples of wrong use that E9 asks for.
 
 `.githooks/pre-commit` runs `npm run lint` before each commit (checklist E13). `npm install` turns it on for the
 clone with its `prepare` script, which sets `core.hooksPath`; it needs no dependency. The formatter joins the hook

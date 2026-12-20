@@ -1,0 +1,4 @@
+packages/*/test/fixtures/
+site/
+dist/
+coverage/

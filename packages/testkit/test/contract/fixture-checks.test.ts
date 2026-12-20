@@ -4,7 +4,8 @@ import { describe, expect, test } from 'vitest';
 import { type CheckName, runConnectorContract } from '../../src/contract.js';
 import type { CallFixture, FixtureResponse, Fixtures, VersionFixtures } from '../../src/fixtures.js';
 import {
-  apiKeyConnector, company, getFixture as get, httpConnector, httpFixtures, listCompanies, setup, source,
+  apiKeyConnector, capabilities, company, getFixture as get, httpConnector, httpFixtures, listCompanies,
+  narrowingConnector, setup, source,
 } from '../http-connector.js';
 import { companies, failed } from '../mock-connector.js';
 
@@ -110,6 +111,24 @@ describe('checks read and errors', () => {
     expect(await faults(versionOf({ settings: refused }))).toEqual([
       ['read', 'Version "v1", v1/settings.json: reading them returned unavailable ("The CRM refused the request.").'],
     ]);
+  });
+
+  test('answer the requests of narrow from the capabilities fixture, and pass the capabilities it holds', async () => {
+    expect(await faults(versionOf({ capabilities }), narrowingConnector())).toEqual([]);
+  });
+
+  test('fail a capabilities fixture whose capabilities differ, whose read fails, or that is missing', async () => {
+    const file = 'Version "v1", v1/capabilities.json';
+    const reliable = { ...capabilities, responses: [{ status: 200, body: { modifiedSince: 'reliable' } }] };
+    expect(await faults(versionOf({ capabilities: reliable }), narrowingConnector())).toEqual([
+      ['read', `${file}: they differ from the fixture.`],
+    ]);
+    const refused = { ...capabilities, responses: [{ status: 500, body: {} }] };
+    expect((await faults(versionOf({ capabilities: refused }), narrowingConnector())).map(([, text]) => text))
+      .toContain(`${file}: reading them returned unavailable ("The CRM refused the request.").`);
+    expect((await faults(versionOf({}), narrowingConnector())).map(([, text]) => text)).toContain(
+      'Version "v1", company case "get": No fixture answers the requests for v1/capabilities.json.',
+    );
   });
 
   test('answer the requests of an API key check and of a token refresh from the setup fixture', async () => {

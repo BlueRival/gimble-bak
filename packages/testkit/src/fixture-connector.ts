@@ -4,6 +4,7 @@ import type {
   CallContext,
   Connector,
   ConnectorAuth,
+  ConnectorVersion,
   Credentials,
   ExchangeInput,
   Failure,
@@ -11,6 +12,7 @@ import type {
   HttpClient,
   HttpRequest,
   LeadHandler,
+  ObjectFeatures,
   ObjectHandlers,
 } from 'gimble/connector';
 import { fixtureHeader } from './fixture-network.js';
@@ -52,9 +54,21 @@ function fieldsOf(fields: FieldsHandler, version: string): FieldsHandler {
   };
 }
 
+/** The version with the requests of its field handlers and `narrow` marked with their fixture files. */
+function marked(given: ConnectorVersion, version: string): ConnectorVersion {
+  const { narrow } = given;
+  const file = `${version}/capabilities.json`;
+  return {
+    ...given,
+    fields: fieldsOf(given.fields, version),
+    ...(narrow && { narrow: (ctx: CallContext, features: ObjectFeatures) => narrow(within(ctx, file), features) }),
+  };
+}
+
 /**
- * The connector with every request of its sign-in, field definitions and settings marked with the fixture file of
- * `version` that answers it. Requests of object handlers are not marked: the call fixture that runs answers them.
+ * The connector with every request of its sign-in, field definitions, settings and `narrow` marked with the fixture
+ * file of `version` that answers it. Requests of object handlers are not marked: the call fixture that runs answers
+ * them.
  */
 export function fixtureConnector(connector: Connector, version: string): Connector {
   return {
@@ -65,7 +79,7 @@ export function fixtureConnector(connector: Connector, version: string): Connect
       const versions =
         given === undefined
           ? configured.versions
-          : { ...configured.versions, [version]: { ...given, fields: fieldsOf(given.fields, version) } };
+          : { ...configured.versions, [version]: marked(given, version) };
       return { ...configured, auth: signIn(configured.auth, `${version}/setup.json`), versions };
     },
   };

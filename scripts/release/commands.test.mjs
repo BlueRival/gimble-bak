@@ -97,3 +97,17 @@ describe('release-order', () => {
     });
   });
 });
+
+describe('admission', () => {
+  const approvals = JSON.stringify([{ login: 'ann', role: 'admin', commit: 'c2' }]);
+
+  it('runs as a command: prints the admin, and on bad input prints why and exits with 1', () => {
+    assert.deepEqual(run('admission.mjs', HERE, { HEAD: 'c2', BOT_NAME: 'bot', APPROVALS: approvals }), {
+      status: 0, stdout: 'ann\n', stderr: '',
+    });
+    assert.equal(run('admission.mjs', HERE, { HEAD: 'c1', BOT_NAME: 'bot', APPROVALS: approvals }).stdout, '');
+    const failed = run('admission.mjs', HERE, { HEAD: 'c2', BOT_NAME: 'bot', APPROVALS: 'nope' });
+    assert.equal(failed.status, 1);
+    assert.equal(failed.stdout, '');
+  });
+});

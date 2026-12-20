@@ -1,3 +1,7 @@
+## 0.0.37 - 2026-12-20
+
+- `gimble/connector` exports `parseJson` and `Parsed`, for reading a response body in a connector's classify.
+
 ## 0.0.36 - 2026-12-20
 
 - README badges for the security workflow and OpenSSF Scorecard.

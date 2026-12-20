@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.12 - 2026-12-20
+
+- Internal: type tests now hold wrong uses of the public API that the type check must refuse.
+
 ## 0.0.11 - 2026-12-20
 
 - Internal: the repository README says what gimble is and how to install it.

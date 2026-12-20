@@ -12,6 +12,7 @@ const Response = z.strictObject({
   headers: Headers.exactOptional(),
   body: z.json(),
 });
+export type FixtureResponse = z.infer<typeof Response>;
 
 const Exchange = {
   /** The vendor doc URL, or "sandbox YYYY-MM-DD". */

@@ -1,0 +1,42 @@
+import type { FixtureResponse } from './fixtures.js';
+import { mockFetch } from './mock-fetch.js';
+
+/** The request header that names the fixture file that answers the request. */
+export const fixtureHeader = 'x-gimble-testkit-fixture';
+
+/** The responses of each fixture file, by its path below the fixtures directory. */
+export type Routes = Readonly<Record<string, readonly FixtureResponse[]>>;
+
+export interface FixtureNetwork {
+  readonly fetch: typeof globalThis.fetch;
+  /** The fixture files that a request asked for and that do not exist, in the order they were asked for. */
+  readonly missing: () => readonly string[];
+  /** The number of requests sent so far. */
+  readonly sentCount: () => number;
+}
+
+function responseOf({ status, headers = {}, body }: FixtureResponse): Response {
+  if (typeof body === 'string') return new Response(body, { status, headers });
+  return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...headers } });
+}
+
+/**
+ * A network that answers each request from the fixture file its header names, or from `fallback` when it names none.
+ * Each file's responses go out in order, and the last one again after the end. A request for a file that has no
+ * responses is answered with status 500 and noted in `missing`.
+ */
+export function fixtureNetwork(routes: Routes, fallback: string): FixtureNetwork {
+  const used = new Map<string, number>();
+  const missing: string[] = [];
+  const network = mockFetch(({ headers }) => {
+    const file = headers.get(fixtureHeader) ?? fallback;
+    const responses = routes[file] ?? [];
+    const index = used.get(file) ?? 0;
+    used.set(file, index + 1);
+    const response = responses[Math.min(index, responses.length - 1)];
+    if (response !== undefined) return responseOf(response);
+    if (!missing.includes(file)) missing.push(file);
+    return new Response('No fixture answers this request.', { status: 500 });
+  });
+  return { fetch: network.fetch, missing: () => [...missing], sentCount: () => network.sent.length };
+}

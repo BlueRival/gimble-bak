@@ -114,6 +114,7 @@ describe('fieldGaps', () => {
   test('counts the changes of an update, and no field it clears', () => {
     const update = writes('update', { id: 'c-1', changes: { name: 'Example Ltd' }, options: { clear: ['phone'] } });
     expect(fieldGaps(nameAndPhone, [update], [record])).toEqual([unwritten('phone')]);
+    expect(fieldGaps(nameAndPhone, [writes('update', { id: 'c-1' })], [record])).toEqual([unwritten('name, phone')]);
   });
 
   test('counts no write from an error fixture or from the input of a call that writes nothing', () => {

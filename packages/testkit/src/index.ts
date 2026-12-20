@@ -17,3 +17,6 @@ export { generate } from './generate.js';
 export type { Generated, GenerateInput } from './generate.js';
 export type { WritableType } from './makers.js';
 export type { Profile, Refs } from './values.js';
+export { runLiveSuite } from './live-suite.js';
+export type { LiveInput, LiveReport } from './live-suite.js';
+export type { LiveProblem, LiveStep } from './live-run.js';

@@ -132,10 +132,10 @@ Layers:
    mock fetch and the fake clock. Examples: decimal conversion, custom field checks, search normalizers, cursor
    encoding, retry delay computation, limiter window math, refresh coordination with a mock `update`, each mapper with
    each fixture.
-2. Contract tests in `test/contract/`: core runtime with the testkit's fake connector; the testkit's checks and setup
-   loop on the real core runtime; the generator's 1000-seed sweep against the unified write schemas; each real
-   connector with `runConnectorContract` and its fixtures. A test that runs real pieces together, with no mock between
-   them, is a contract test.
+2. Contract tests in `test/contract/`: core runtime with the testkit's fake connector; the testkit's checks, setup
+   loop and live suite on the real core runtime; the generator's 1000-seed sweep against the unified write schemas;
+   each real connector with `runConnectorContract` and its fixtures. A test that runs real pieces together, with no
+   mock between them, is a contract test.
    Type tests in `test/types/` are compiled by `npm run lint`, never run: `model.ts` checks the inferred types of the
    model, and `api.ts` holds wrong uses of the public API. Each line of wrong use follows `@ts-expect-error <why>`, so
    the type check fails when a marked line compiles, and any other error fails it too.

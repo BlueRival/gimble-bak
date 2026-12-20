@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.17 - 2026-12-20
+
+- Each GitHub release carries the signed build provenance of the package, as a Sigstore bundle and as an in-toto statement.
+
 ## 0.0.16 - 2026-12-20
 
 - Internal: the release queue reads a pull request again when one read fails, so a network error no longer takes the pull request out of the queue.

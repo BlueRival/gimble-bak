@@ -1,0 +1,105 @@
+import { execFileSync } from 'node:child_process';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { historyFaults, linkFaults, siteFaults } from './site.mjs';
+
+const project = [
+  'schema: 2',
+  'name: demo',
+  'type: npm-package',
+  'released: true',
+  'categories: [crm]',
+  'mascot: gibbon',
+  'tag_line: A tag line.',
+  'summary: A summary.',
+  'repository: https://github.com/example/demo',
+  'license: MIT',
+  '',
+].join('\n');
+const overview = 'schema: 2\ntype: overview\n';
+const history = '## 1.0.1 - 2026-02-02\n\n- Fixed.\n\n## 1.0.0 - 2026-02-01\n';
+const folder = (changes = {}) =>
+  new Map(
+    Object.entries({
+      'project.yaml': project,
+      'pages/overview/page.yaml': overview,
+      'pages/overview/history.md': history,
+      ...changes,
+    }).filter(([, text]) => text !== undefined),
+  );
+
+describe('siteFaults', () => {
+  it('passes a folder that follows the format', () => {
+    expect(siteFaults(folder({ 'pages/overview/examples/1-use.md': '[Docs](/oss/demo)\n', 'public/a.svg': '' }))).toEqual([]);
+  });
+
+  it('refuses a file the format does not name, such as a stray file in a page folder', () => {
+    expect(siteFaults(folder({ 'pages/overview/notes.txt': '', 'README.md': '' }))).toEqual([
+      'pages/overview/notes.txt: the format names no such file. Move it into a public/ folder or remove it.',
+      'README.md: the format names no such file. Move it into a public/ folder or remove it.',
+    ]);
+  });
+
+  it('refuses a missing project.yaml and a page folder without page.yaml', () => {
+    expect(siteFaults(folder({ 'project.yaml': undefined }))).toEqual(['project.yaml: missing.']);
+    expect(siteFaults(folder({ 'pages/overview/page.yaml': undefined }))).toEqual(['pages/overview/page.yaml: missing. Every page folder needs one.']);
+  });
+
+  it('refuses a field the schema of project.yaml or page.yaml does not know', () => {
+    const faults = siteFaults(folder({ 'project.yaml': `${project}colour: red\n`, 'pages/overview/page.yaml': `${overview}label: Home\n` }));
+    expect(faults.join('\n')).toMatch(/project\.yaml:[\s\S]*colour/);
+    expect(faults.join('\n')).toMatch(/pages\/overview\/page\.yaml:[\s\S]*label/);
+  });
+
+  it('refuses a further page that project.yaml does not list, and a listed page that is missing', () => {
+    const page = 'schema: 2\ntype: content\nlabel: Guide\ntitle: Guide\ndescription: A guide.\nhero: { title: Guide, lead: How. }\n';
+    expect(siteFaults(folder({ 'pages/guide/page.yaml': page, 'pages/guide/page.md': '' }))).toEqual([
+      'pages/guide/: not listed in pages of project.yaml.',
+    ]);
+    expect(siteFaults(folder({ 'project.yaml': `${project}pages: [guide]\n` }))).toEqual([
+      'pages/guide/: listed in project.yaml, missing.',
+    ]);
+  });
+
+  it('refuses history.md in a project not released', () => {
+    expect(siteFaults(folder({ 'project.yaml': project.replace('released: true', 'released: false') }))).toEqual([
+      'pages/overview/history.md: a project not released has no history.md',
+    ]);
+  });
+
+  it('passes the folder site/ of this repository', () => {
+    const output = execFileSync('node', [path.join(import.meta.dirname, 'check-site.mjs')], { encoding: 'utf8' });
+    expect(output).toBe('');
+  });
+});
+
+describe('historyFaults', () => {
+  it('refuses a heading written another way, text before the first release, and no release at all', () => {
+    expect(historyFaults('Intro\n## 1.0.0 (2026-02-01)\n')).toEqual([
+      'text before the first release heading',
+      '"## 1.0.0 (2026-02-01)" is not written "## <version> - <yyyy-mm-dd>"',
+    ]);
+    expect(historyFaults('- nothing\n')).toEqual(['no release heading']);
+  });
+
+  it('refuses a day that is not on the calendar and a release later than the first', () => {
+    expect(historyFaults('## 1.0.1 - 2026-02-31\n## 1.0.0 - 2026-01-01\n')).toEqual([
+      '"## 1.0.1 - 2026-02-31": 2026-02-31 is not a day of the calendar',
+    ]);
+    expect(historyFaults('## 1.0.1 - 2026-02-01\n## 1.0.2 - 2026-03-01\n')).toEqual([
+      '"## 1.0.2 - 2026-03-01" is later than the first release',
+    ]);
+  });
+});
+
+describe('linkFaults', () => {
+  it('accepts a path on the website and an https address, and refuses the rest', () => {
+    expect(linkFaults('[a](/oss) [b](https://example.com "t") ![c](d.svg)')).toEqual([]);
+    expect(linkFaults('[a](#top) [b](guide) [c](http://x.test) [d](//x.test)')).toEqual([
+      'the link "#top" is neither a path that starts with / nor an https:// address',
+      'the link "guide" is neither a path that starts with / nor an https:// address',
+      'the link "http://x.test" is neither a path that starts with / nor an https:// address',
+      'the link "//x.test" is neither a path that starts with / nor an https:// address',
+    ]);
+  });
+});

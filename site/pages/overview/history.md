@@ -1,3 +1,7 @@
+## 0.0.51 - 2026-12-20
+
+- Release queue: the label `release` enters a pull request into the queue again; other labels no longer leave failed runs.
+
 ## 0.0.50 - 2026-12-20
 
 - HubSpot: a company, contact or note owned by a queue has no `ownerId`; its queue is in the read-only custom field `owner_queue`.

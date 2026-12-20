@@ -18,10 +18,13 @@ const firstErrorLine = (caught) => {
 };
 
 // The scratch directory is made here and removed at the end, so its path is checked to lie
-// inside the system temporary directory before anything is written or removed.
-const base = realpathSync(tmpdir());
+// inside a temporary directory at least two levels below the root before anything is written or
+// removed. It is outside the repository, so the installed tarballs cannot borrow the repository's
+// node_modules. GitHub Actions names a deep temporary directory in RUNNER_TEMP; elsewhere the
+// system's is used, and a TMPDIR deeper than /tmp can be given.
+const base = realpathSync(process.env.RUNNER_TEMP ?? tmpdir());
 if (base.split(path.sep).filter(Boolean).length < 2) {
-  throw new Error(`The temporary directory ${base} is too close to the root of the disk.`);
+  throw new Error(`The temporary directory ${base} is too close to the root of the disk. Set TMPDIR to a directory at least two levels deep.`);
 }
 const scratch = realpathSync(mkdtempSync(path.join(base, 'gimble-packed-')));
 if (!scratch.startsWith(`${base}${path.sep}`)) {

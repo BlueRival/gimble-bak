@@ -1,8 +1,9 @@
-import { FieldDefinition } from 'gimble';
+import { type FieldCapability, FieldDefinition } from 'gimble';
 import type { JsonObject } from 'gimble/connector';
 import { describe, expect, test } from 'vitest';
-import { coverageProblems } from '../../src/field-coverage.js';
+import { coverageProblems, fieldGaps } from '../../src/field-coverage.js';
 import { CallFixture } from '../../src/fixtures.js';
+import { features, field as capability } from '../mock-connector.js';
 
 const source = 'https://developer.example.com/docs';
 const field = (key: string, type: string, more: JsonObject = {}) => FieldDefinition.parse({
@@ -66,5 +67,59 @@ describe('coverageProblems', () => {
 
   test('counts no write whose custom fields do not fit', () => {
     expect(coverageProblems([tier], [tierRead, creates({ tier: 'gold' })])).toEqual([noWrite('text')]);
+  });
+});
+
+const listing = (fields: Readonly<Record<string, Partial<FieldCapability>>>) => {
+  const listed = Object.entries(fields).map(([key, more]) => [key, { ...capability(), ...more }]);
+  return { ...features({ fields: Object.fromEntries(listed) }), operations: [] };
+};
+const nameAndPhone = listing({ name: {}, phone: {} });
+const record = { id: 'c-1', name: 'Example Ltd', phone: '+1 555 0100', customFields: {} };
+const unread = (names: string) => `no call fixture returns ${names}, which capabilities() lists as readable.`;
+const unwritten = (names: string) =>
+  `no create or update fixture writes ${names}, which capabilities() lists as writable.`;
+
+describe('fieldGaps', () => {
+  test('finds nothing when the fixtures read and write every field capabilities() lists', () => {
+    const create = writes('create', { name: 'Example Ltd', phone: '+1 555 0100' });
+    expect(fieldGaps(nameAndPhone, [create], [record])).toEqual([]);
+  });
+
+  test('names each field no record holds and no write puts in, in the order capabilities() lists them', () => {
+    const fields = listing({ name: {}, phone: {}, website: {}, industry: {} });
+    const create = writes('create', { name: 'Example Ltd', website: 'https://example.com' });
+    expect(fieldGaps(fields, [create], [{ id: 'c-1', name: 'Example Ltd', website: 'https://example.com' }]))
+      .toEqual([unread('phone, industry'), unwritten('phone, industry')]);
+  });
+
+  test('asks for no read of a field that is not readable and no write of a field that is never writable', () => {
+    const fields = listing({ name: {}, score: { writable: 'never' }, secret: { readable: false } });
+    const create = writes('create', { name: 'Example Ltd', secret: 'x' });
+    expect(fieldGaps(fields, [create], [{ id: 'c-1', name: 'Example Ltd', score: 1 }])).toEqual([]);
+  });
+
+  test('counts a field written only on create or only on update as writable', () => {
+    const fields = listing({ name: { writable: 'create_only' }, phone: { writable: 'update_only' } });
+    expect(fieldGaps(fields, [], [record])).toEqual([unwritten('name, phone')]);
+  });
+
+  test('reads the records of a page, and the record a call returned', () => {
+    const page = { items: [{ id: 'c-1', name: 'Example Ltd' }, { id: 'c-2', phone: '+1 555 0100' }] };
+    const create = writes('create', { name: 'Example Ltd', phone: '+1 555 0100' });
+    expect(fieldGaps(nameAndPhone, [create], [page])).toEqual([]);
+    expect(fieldGaps(nameAndPhone, [create], [{ id: 'c-1', name: 'Example Ltd' }, null])).toEqual([unread('phone')]);
+  });
+
+  test('counts the changes of an update, and no field it clears', () => {
+    const update = writes('update', { id: 'c-1', changes: { name: 'Example Ltd' }, options: { clear: ['phone'] } });
+    expect(fieldGaps(nameAndPhone, [update], [record])).toEqual([unwritten('phone')]);
+  });
+
+  test('counts no write from an error fixture or from the input of a call that writes nothing', () => {
+    const create = writes('create', { name: 'Example Ltd', phone: '+1 555 0100' });
+    const failed = CallFixture.parse({ ...create, expect: { ok: false, code: 'validation_failed', retryable: false } });
+    const search = writes('search', { name: 'Example Ltd', phone: '+1 555 0100' });
+    expect(fieldGaps(nameAndPhone, [failed, search], [record])).toEqual([unwritten('name, phone')]);
   });
 });

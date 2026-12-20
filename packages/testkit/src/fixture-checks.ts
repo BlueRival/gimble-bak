@@ -1,11 +1,12 @@
 import { isDeepStrictEqual } from 'node:util';
-import { type Crm, type CrmError, ObjectType } from 'gimble';
+import { type Capabilities, type Crm, type CrmError, ObjectType } from 'gimble';
 import {
   type Connector,
   type ConnectorAuth,
   fail,
   type Failure,
   type JsonObject,
+  type JsonValue,
   type Outcome,
   type TenantSettings,
 } from 'gimble/connector';
@@ -21,7 +22,7 @@ import {
   told,
 } from './call-checks.js';
 import type { CaseRecord } from './agreement.js';
-import { coverageProblems } from './field-coverage.js';
+import { coverageProblems, fieldGaps } from './field-coverage.js';
 import { type ClientProblem, unlistedProblems, unusedOperations } from './generic-client.js';
 import type { CallFixture, VersionFixtures } from './fixtures.js';
 import { openCrm } from './open-crm.js';
@@ -172,8 +173,19 @@ export interface VersionResult {
   readonly records: readonly CaseRecord[];
 }
 
+/** What a call fixture returned, when it ended well, for the field coverage of check 9. */
+interface ReturnedValue {
+  readonly objectType: ObjectType;
+  readonly value: JsonValue;
+}
+
+/** How one call fixture ran: its faults, its record for check 11, and what it returned. */
+interface CallResult extends VersionResult {
+  readonly returned: readonly ReturnedValue[];
+}
+
 /** Runs a call fixture the way an application would, and checks how it ran. */
-async function callFaults(run: VersionRun, one: Case): Promise<VersionResult> {
+async function callFaults(run: VersionRun, one: Case): Promise<CallResult> {
   const { fixture } = one;
   const counter = refreshCounter(run.connector);
   const fallback = callPath(run.version, one);
@@ -183,12 +195,16 @@ async function callFaults(run: VersionRun, one: Case): Promise<VersionResult> {
     return { ended, sent: sent().filter(({ file }) => file === fallback), refreshes: counter.state.count - before };
   };
   const ran = await session(run, { connector: counter.connector, fallback, responses: fixture.responses, use });
-  if (!ran.ok) return { faults: [faultOf(run, one)(fixture.expect.ok ? 'read' : 'errors', ran.message)], records: [] };
+  if (!ran.ok) {
+    const fault = faultOf(run, one)(fixture.expect.ok ? 'read' : 'errors', ran.message);
+    return { faults: [fault], records: [], returned: [] };
+  }
   const { ended } = ran.value;
-  const record = typeof ended === 'string' || !ended.ok ? undefined : ended.record;
   const { objectType, name } = one;
-  const records = record === undefined ? [] : [{ objectType, name, record }];
-  return { faults: callProblems(run, one, ran.value), records };
+  const done = typeof ended === 'string' || !ended.ok ? undefined : ended;
+  const records = done?.record === undefined ? [] : [{ objectType, name, record: done.record }];
+  const returned = done === undefined ? [] : [{ objectType, value: done.value }];
+  return { faults: callProblems(run, one, ran.value), records, returned };
 }
 
 /** How walking every page ended, and how many requests it sent for the case. */
@@ -333,9 +349,26 @@ async function hostsFaults(run: VersionRun): Promise<readonly FixtureFault[]> {
   return [{ check: 'hosts', version, objectType: one.objectType, message: `${where(version, one)}: ${problem}` }];
 }
 
-/** The fixture checks on every fixture of one version. */
-/** Check 9: the generic client on a fresh connection, opened through the setup loop. */
-async function clientFaults(run: VersionRun): Promise<readonly FixtureFault[]> {
+/** Check 9: the fields `capabilities()` lists for each object that the call fixtures never read or write. */
+function fieldProblems(
+  { objects }: Capabilities,
+  { calls }: VersionFixtures,
+  returned: readonly ReturnedValue[],
+): readonly ClientProblem[] {
+  return ObjectType.options.flatMap((objectType) => {
+    const object = objects[objectType];
+    if (object === undefined) return [];
+    const values = returned.filter((one) => one.objectType === objectType).map(({ value }) => value);
+    const gaps = fieldGaps(object, Object.values(calls[objectType] ?? {}), values);
+    return gaps.map((message) => ({ objectType, message }));
+  });
+}
+
+/**
+ * Check 9: the generic client on a fresh connection, opened through the setup loop, and what `capabilities()` lists
+ * against `returned`, the values the call fixtures returned.
+ */
+async function clientFaults(run: VersionRun, returned: readonly ReturnedValue[]): Promise<readonly FixtureFault[]> {
   const { version } = run;
   const fallback = `${version}/client`;
   const use = async (crm: Crm, sent: () => readonly Sending[]): Promise<readonly ClientProblem[]> => {
@@ -344,7 +377,8 @@ async function clientFaults(run: VersionRun): Promise<readonly FixtureFault[]> {
     const unused = unusedOperations(listed.value, casesOf(run.fixtures).map(callOf)).map(({ objectType, operations }) =>
       ({ objectType, message: `no call fixture uses ${operations.join(', ')}, which capabilities() lists.` }));
     const sentToCalls = () => sent().filter(({ file }) => file === fallback).length;
-    return [...unused, ...(await unlistedProblems(listed.value, (call) => runCall(crm, call), sentToCalls))];
+    const fields = fieldProblems(listed.value, run.fixtures, returned);
+    return [...unused, ...fields, ...(await unlistedProblems(listed.value, (call) => runCall(crm, call), sentToCalls))];
   };
   const ran = await session(run, { connector: run.connector, fallback, responses: [{ status: 500, body: '' }], use });
   const problems = ran.ok ? ran.value : [{ message: ran.message }];
@@ -356,18 +390,20 @@ async function clientFaults(run: VersionRun): Promise<readonly FixtureFault[]> {
   }));
 }
 
+/** The fixture checks on every fixture of one version. Check 9 waits for the call fixtures, whose values it reads. */
 export async function fixtureFaults(run: VersionRun): Promise<VersionResult> {
-  const [calls, found] = await Promise.all([
-    Promise.all(casesOf(run.fixtures).map((one) => callFaults(run, one))),
+  const ranCalls = Promise.all(casesOf(run.fixtures).map((one) => callFaults(run, one)));
+  const [calls, client, found] = await Promise.all([
+    ranCalls,
+    ranCalls.then((ran) => clientFaults(run, ran.flatMap(({ returned }) => returned))),
     Promise.all([
       ...casesOf(run.fixtures).map((one) => pagesFaults(run, one)),
       ...ObjectType.options.map((objectType) => fieldsFaults(run, objectType)),
       settingsFaults(run),
       hostsFaults(run),
-      clientFaults(run),
     ]),
   ]);
   const coverage = ObjectType.options.flatMap((objectType) => coverageFaults(run, objectType));
-  const faults = [...calls.flatMap((call) => call.faults), ...found.flat(), ...coverage];
+  const faults = [...calls.flatMap((call) => call.faults), ...found.flat(), ...client, ...coverage];
   return { faults, records: calls.flatMap(({ records }) => records) };
 }

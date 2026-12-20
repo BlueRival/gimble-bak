@@ -401,10 +401,14 @@ describe('check client', () => {
     return report.filter((entry) => entry.check === 'client' && !entry.passed);
   };
 
-  test('fails an operation that capabilities() lists and no call fixture uses', async () => {
-    const message = 'Version "v1", company: no call fixture uses list, create, which capabilities() lists.';
+  test('fails an operation and a writable field that capabilities() lists and no call fixture uses', async () => {
+    const unused = 'Version "v1", company: no call fixture uses list, create, which capabilities() lists.';
+    const unwritten =
+      'Version "v1", company: no create or update fixture writes name, which capabilities() lists as writable.';
+    const fault = { check: 'client', version: 'v1', objectType: 'company', passed: false };
     expect(await clientFaults(versionOf({ calls: { company: { get: get([company]) } } }))).toEqual([
-      { check: 'client', version: 'v1', objectType: 'company', passed: false, message },
+      { ...fault, message: unused },
+      { ...fault, message: unwritten },
     ]);
   });
 

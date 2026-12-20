@@ -4,7 +4,7 @@ import { Credentials, SignedIn, TenantSettings } from 'gimble/connector';
 import type { CallFixture, FixtureResponse, Fixtures } from '../src/fixtures.js';
 import type { CallContext, Classifier, ConnectorVersion, FieldsContext, HttpRequest } from 'gimble/connector';
 import { z } from 'zod';
-import { apply, companyFeatures, mockConnector, mockVersion } from './mock-connector.js';
+import { apply, companyFeatures, field, mockConnector, mockVersion } from './mock-connector.js';
 
 const Token = z.strictObject({ access_token: z.string(), tenant: z.string() });
 const Vendor = z.strictObject({ id: z.string(), name: z.string() });
@@ -65,13 +65,18 @@ const read = async <T>({ http }: CallContext | FieldsContext, operation: string,
   return got.ok ? { ok: true as const, value: got.value.value } : got;
 };
 
+// What the connector reads of a company and what it writes: the name, plus the fields every company holds.
+const unwritable = { ...field(), writable: 'never' as const };
+const used = { name: field(), emails: unwritable, phones: unwritable, addresses: unwritable, status: unwritable };
+const unused = Object.keys(companyFeatures().fields).map((name) => [name, { ...unwritable, readable: false }]);
+
 /** What companies support with get, list and create only. */
 const readCreate = {
   modifiedSince: 'reliable' as const,
   searchFields: [],
   customFields: true,
   optimisticConcurrency: false,
-  fields: companyFeatures().fields,
+  fields: { ...Object.fromEntries(unused), ...used },
 };
 
 export function httpVersion(changes: Partial<ConnectorVersion> = {}): ConnectorVersion {

@@ -379,9 +379,11 @@ describe('checks pages, request, refresh and rate_limit', () => {
     };
     const linking = httpConnector({ objects: { company: { ...companies(), list: listLinked } } });
     const links = { status: 200, body: { links: [] } };
-    expect(await retryFaults(calls({ pages: list([page('c-1', 'p2'), links, page('c-2'), links]) }), linking)).toEqual(
-      [],
-    );
+    const fixtures = calls({
+      pages: list([page('c-1', 'p2'), links, page('c-2'), links]),
+      one: list([page('c-3'), links]),
+    });
+    expect(await retryFaults(fixtures, linking)).toEqual([]);
   });
 
   test('fail errors and pages when a request has no fixture to answer it', async () => {

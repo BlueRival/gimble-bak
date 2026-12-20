@@ -16,6 +16,16 @@ permissions:
 # release of every Node.js line that the Node.js project still maintains, with the oldest and the
 # newest of those on Linux arm64. The test-macos job runs the oldest on macOS arm64 and the newest
 # on macOS Intel, except on a draft pull request.
+#
+# Which variations are tested (checklist F6), decided 2026-12-20:
+# - Operating system and processor: every one F6 names for code that uses the file system, Linux x64
+#   and arm64, macOS arm64 and Intel. Core uses no file system, process, path or native code, but the
+#   testkit's loadFixtures walks a folder with readdir and builds paths from what it finds, and how a
+#   file system lists and names files differs between systems. FreeBSD and the Linux distributions
+#   are not tested: gimble is a library that runs inside an application and touches nothing else of
+#   the operating system.
+# - Browser: none. Gimble does not run in a browser.
+# - Node.js line: every maintained line (F5), above.
 # Runner labels: https://docs.github.com/en/actions/reference/runners/github-hosted-runners
 # Maintained lines: https://github.com/nodejs/Release (schedule.json)
 jobs:

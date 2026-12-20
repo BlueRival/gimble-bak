@@ -1,3 +1,7 @@
+## 0.0.16 - 2026-12-20
+
+- Internal: the release queue reads a pull request again when one read fails, so a network error no longer takes the pull request out of the queue.
+
 ## 0.0.15 - 2026-12-20
 
 - Internal: the release script test of a dependency update checks the commit and the change log it writes.

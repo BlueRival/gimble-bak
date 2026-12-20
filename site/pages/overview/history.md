@@ -1,3 +1,8 @@
+## 0.0.48 - 2026-12-20
+
+- HubSpot: notes. List, list by time of change, list deleted, get, create, update and delete. A note links to contacts, companies and deals, set when it is created.
+- HubSpot: the search rate limit (5 per second) now paces contact searches and the searches behind `modifiedSince` too.
+
 ## 0.0.47 - 2026-12-20
 
 - HubSpot: contacts read `companyId` from their primary company. It is read only.

@@ -14,4 +14,10 @@ The connector paces requests to the limits of a HubSpot marketplace app: 110 req
 connected account, and 5 per second for searches. A private app has lower limits, which depend on the account's plan.
 When you connect with a private app's access token, pass the limits of that plan in `limitsOverride`.
 
+## Changes since a time
+
+`list` with `modifiedSince` uses HubSpot's search, which lags a little behind writes. A record changed just before a
+list runs can be missing from it. When you sync in windows, start each window a few minutes before the end of the last
+one, and upsert by id: a record can come more than once.
+
 Home page: https://bluerival.com/oss/gimble/hubspot

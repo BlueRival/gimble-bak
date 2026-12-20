@@ -1,3 +1,7 @@
+## 0.0.41 - 2026-12-20
+
+- `@gimble/hubspot` searches companies by domain or name, and lists companies changed since a given time.
+
 ## 0.0.40 - 2026-12-20
 
 - `@gimble/hubspot` (not published yet): sign-in, field definitions, tenant settings and companies.

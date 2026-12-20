@@ -114,15 +114,21 @@ Rules that hold for every connector:
   - Requests ask for every property key of the object from the field cache, because the vendor returns only a default
     set otherwise.
 - Sync: no modified-since list parameter. `list` with `modifiedSince` uses search filtered on the last-modified
-  property, sorted ascending. Search returns at most 10,000 results per query, so the connector's cursor keeps the last
-  timestamp and id and starts a new query from that timestamp when the 10,000 mark is reached. Search lags behind
+  property (`GTE`, epoch milliseconds), sorted ascending, 200 per page. Search returns at most 10,000 results per query,
+  so the connector's cursor keeps the query's start time and the vendor's paging position, and before a page would pass
+  the 10,000 mark it starts a new query from the last record's time of change. Records changed at that instant come
+  again; the host upserts by id. If every record of a query changed at the same millisecond, the query cannot move on
+  and the vendor refuses the page past 10,000 (unsettled whether that can happen). Search lags behind
   writes, so `modifiedSince: best_effort`, with a README note that a host should overlap its windows by a few
   minutes. `list` without it uses the plain list endpoint, 100 per page.
 - Deletes: `archived=true` lists, filtered by `archivedAt` at or after `since` (`best_effort`; how long archived
   records stay listed is unsettled). `mergedInto` is unsettled.
-- Search: exact filters (`EQ`) on email (contacts also match additional emails), company `domain`, names. Phone search
-  uses the vendor's searchable phone property, which drops the country code, then core's exact filter.
-  `searchConsistency: eventual` everywhere.
+- Search: vendor filters narrow the results, then the connector keeps only exact matches. The vendor's string filters
+  ignore case, so its result can hold more than an exact match. Company `domain`: `IN` on the normalized domain with
+  and without `www.`, then the normalized domains compared. Names: `EQ` on the trimmed name, then the trimmed names
+  compared, case included. Email: `EQ` (contacts also match additional emails). Phone search uses the vendor's
+  searchable phone property, which drops the country code, then core's exact filter. 200 per page, the vendor's
+  maximum. `searchConsistency: eventual` everywhere.
 - Concurrency: `optimisticConcurrency: false`. Clearing a field sends an empty string.
 - Custom fields: Properties API. The key is the property's internal name. Enum values are written by internal value;
   multi-select values are joined with semicolons. Numbers travel as strings, which map straight to `Decimal`.
@@ -141,7 +147,8 @@ Rules that hold for every connector:
 - Unsettled: refresh token lifetime and rotation; PKCE; the won and lost markers of deal stages; deal currency
   property; how long archived records are listed; how merged ids are reported for `mergedInto`; the error for a
   duplicate email on create; the search delay in practice; the activity object scopes; the URL length limit when
-  every property is requested (fall back to batch read if it is too short); the private app tier limits by plan.
+  every property is requested (fall back to batch read if it is too short); the private app tier limits by plan;
+  whether `IN` on `domain` matches regardless of case, as the docs say string filters do.
 
 ## 3. Pipedrive (`pipedrive`)
 

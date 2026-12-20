@@ -31,6 +31,7 @@ follows `.agents/roadmap.md` milestone by milestone, in order.
 | `.agents/build-and-test.md` | Before changing packaging, build, lint, test setup, CI, dependencies, or the metrics. |
 | `.agents/roadmap.md` | Choosing the next piece of work, or deciding whether a milestone is done. |
 | `.agents/vendors/prior-art.md` | Considering reuse of an existing open-source project or spec. |
+| `.agents/procedures.md` | Adding a feature, fixing a bug, adding or dropping a Node.js line, or releasing. |
 
 ## Rules for every change
 

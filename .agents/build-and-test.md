@@ -224,8 +224,10 @@ Third-party actions pinned to a commit SHA. No secrets in CI; live tests do not 
 
 ## 9. Release
 
-Not before M12. Each package is versioned on its own with semantic versioning, starting at 0.1.0. A release is the
-owner's decision; publishing uses npm provenance from CI. The release tool is proposed in M12 for the owner's approval.
+Each package is versioned on its own with semantic versioning. A release is the owner's decision. `gimble` is
+published by `.github/workflows/release.yml` with npm trusted publishing, npm provenance and a GitHub build
+attestation; the steps are in `.agents/procedures.md`, section 4. The release queue (versions from change scopes,
+tags, change log, GitHub releases) is proposed in M12 for the owner's approval.
 
 ## 10. Documentation
 

@@ -8,7 +8,8 @@
   vitest supports, so every release `engines` allows can be tested. CI runs the build, the tests and the examples
   on the oldest allowed release and the latest release of each line on Linux x64, on the oldest allowed and the
   newest release on Linux arm64, and on the oldest allowed on macOS arm64 and the newest on macOS Intel. macOS has
-  one job per processor because GitHub runs at most 5 macOS jobs at once for the whole organization. A line is added when it is released and dropped at its end of life.
+  one job per processor because GitHub runs at most 5 macOS jobs at once for the whole organization, and a draft
+  pull request runs no macOS job. A line is added when it is released and dropped at its end of life.
 - `@types/node` follows the major version of the oldest supported line, so the compiler flags any Node feature
   newer than that line.
 - npm workspaces. One `package-lock.json` at the root.
@@ -228,7 +229,10 @@ GitHub Actions workflow (`.github/workflows/ci.yml`), on pull request and push t
   `npm run check:package`, `npm run metrics -- --other-machine`.
 - `test`: `npm ci`, `npm run build`, `npm test`, `npm run check:examples` on the Node.js releases and systems
   section 1 names.
-- `matrix` ("Test matrix"): passes only when every `test` job passed.
+- `test-macos`: the same steps on the macOS runners section 1 names. It does not run on a draft pull request;
+  marking the draft ready for review runs it.
+- `matrix` ("Test matrix"): passes only when every `test` and `test-macos` job passed. It fails on a draft, so a
+  draft never merges without the macOS jobs.
 - `time`: after the others, how long the run took (section 7).
 
 The rule set of `main` requires, by name: `check`, `Test matrix`, `Version`, `Pull request description`,

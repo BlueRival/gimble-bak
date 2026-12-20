@@ -11,8 +11,8 @@ permissions:
 # Gimble is worked on with the Node.js version .nvmrc names: the check job runs lint, the build,
 # the tests, the package checks and the metrics on that version only. The test job runs the build,
 # the tests and the examples on Linux x64 with the oldest release package.json allows and the latest
-# release of every Node.js line that the Node.js project still maintains, and with the oldest and the
-# newest of those on Linux arm64 and on macOS, arm64 and Intel.
+# release of every Node.js line that the Node.js project still maintains, with the oldest and the
+# newest of those on Linux arm64, and with the oldest on macOS arm64 and the newest on macOS Intel.
 # Runner labels: https://docs.github.com/en/actions/reference/runners/github-hosted-runners
 # Maintained lines: https://github.com/nodejs/Release (schedule.json)
 jobs:
@@ -45,14 +45,14 @@ jobs:
         # vitest supports.
         runner: [ubuntu-latest]
         node: ['22.12.0', 22, '24.0.0', 24, '26.0.0', 26]
-        # The other systems get the oldest allowed and the newest release: macOS runners are
-        # few, and the whole run has to stay within .github/test-time.json.
+        # Linux arm64 gets the oldest allowed and the newest release. macOS gets one job per
+        # processor, the oldest on arm64 and the newest on Intel: GitHub runs at most 5 macOS
+        # jobs at once for the whole organization, and the run from push to merge has to stay
+        # within .github/test-time.json.
         include:
           - { runner: ubuntu-24.04-arm, node: '22.12.0' }
           - { runner: ubuntu-24.04-arm, node: 26 }
           - { runner: macos-latest, node: '22.12.0' }
-          - { runner: macos-latest, node: 26 }
-          - { runner: macos-26-intel, node: '22.12.0' }
           - { runner: macos-26-intel, node: 26 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

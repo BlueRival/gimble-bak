@@ -6,8 +6,9 @@
   support every Node.js line the Node.js project still maintains (https://github.com/nodejs/Release): 22, 24 and
   26 on 2026-12-19. `engines` is `^22.12.0 || ^24.0.0 || >=26.0.0`: 22.12.0 is the oldest release of 22 that
   vitest supports, so every release `engines` allows can be tested. CI runs the build, the tests and the examples
-  on the oldest allowed release and the latest release of each line on Linux x64, and on the oldest allowed and
-  the newest release on Linux arm64 and macOS, arm64 and Intel. A line is added when it is released and dropped at its end of life.
+  on the oldest allowed release and the latest release of each line on Linux x64, on the oldest allowed and the
+  newest release on Linux arm64, and on the oldest allowed on macOS arm64 and the newest on macOS Intel. macOS has
+  one job per processor because GitHub runs at most 5 macOS jobs at once for the whole organization. A line is added when it is released and dropped at its end of life.
 - `@types/node` follows the major version of the oldest supported line, so the compiler flags any Node feature
   newer than that line.
 - npm workspaces. One `package-lock.json` at the root.

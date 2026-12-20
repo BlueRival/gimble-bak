@@ -461,10 +461,18 @@ Sandbox fixtures are scrubbed (see AGENTS.md). One call's fixture:
 
 ## 10. Live suite and test data generator
 
-`@gimble/testkit` also exports `runLiveSuite({ crm, seed })` and `generate`. A connector's `test/live/` file opens a
-`Crm` on a sandbox connection and calls `runLiveSuite` once. The live suite is the generic client of section 9 check 9,
-run against the real CRM instead of the mock fetch, with values from the generator. It takes no connector-specific
-argument.
+`@gimble/testkit` also exports `runLiveSuite({ crm, seed, profile?, clock?, log? })` and `generate`. A connector's
+`test/live/` file opens a `Crm` on a sandbox connection and calls `runLiveSuite` once. The live suite is the generic
+client of section 9 check 9, run against the real CRM instead of the mock fetch, with values from the generator. It
+takes no connector-specific argument.
+
+- `profile` is the generator profile, `plain` when absent.
+- `clock` paces the waits for eventual search and `listDeleted`; the system clock when absent. Unit tests of the suite
+  pass a mock clock.
+- `log` receives one line with the seed and run tag at the start, and one line per problem; `console.log` when absent.
+- It resolves to `{ passed, seed, tag, problems }`. Each problem names the object type, the step (`start`, `create`,
+  `update`, `search`, `list`, `delete`, `list_deleted`, `unsupported` or `cleanup`) and a message. Expected failures
+  of the CRM are problems, never throws.
 
 The generator:
 
@@ -498,16 +506,22 @@ What the live suite does, for each listed object and operation, in order:
 3. Find it by `search` on each listed search field. Where `searchConsistency` is `eventual`, it asks again until the
    record appears or a deadline passes; it waits for the record, not for a fixed time.
 4. Find it by `list`, walking pages.
-5. Delete it, check that `get` returns `not_found`, and, where listed, that `listDeleted` returns it.
-6. Call one operation the connection does not list, and check it returns `unsupported` without a request.
+5. After steps 1 to 4 ran for every object, delete the records, newest first, so a record is deleted before the records
+   it points at. After each delete, check that `get` returns `not_found`, and, where listed, that `listDeleted` returns
+   it, asking again until a deadline passes.
+6. Call one operation the connection does not list, and check it returns `unsupported`. That no request was sent is
+   checked by section 9 check 9 against the mock fetch; a live run cannot see the requests.
 
 Safety of the sandbox:
 
 - Every record the suite creates carries a run tag, `gimble-live-<seed>-<start time>`, in its name or subject. The
   suite only updates and deletes records it created in this run, by the ids it got back. It never changes a record it
   did not create.
-- At the end it deletes every record it created, also after a failure. At the start, where `search` by name is listed,
-  it deletes tagged records older than one day that a crashed run left behind.
+- At the end it deletes every record it created, also after a failure or a throw. A record it cannot delete because
+  `delete` is not listed is reported as a `cleanup` problem with its id.
+- At the start, for each object that lists `list` and `delete`, it walks the first 20 pages of `list` and deletes the
+  records whose run tag is older than one day, which a crashed run left behind. It uses `list`, not `search`, because
+  a search by a tag fragment is not a search field every CRM offers.
 
 Recording: a live run can save its responses as fixtures for section 9. The values are fictional by construction;
 ids that identify the tenant are still scrubbed.

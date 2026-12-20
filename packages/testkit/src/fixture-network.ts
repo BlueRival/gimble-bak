@@ -1,5 +1,5 @@
 import type { FixtureResponse } from './fixtures.js';
-import { mockFetch } from './mock-fetch.js';
+import { mockFetch, type Sent } from './mock-fetch.js';
 
 /** The request header that names the fixture file that answers the request. */
 export const fixtureHeader = 'x-gimble-testkit-fixture';
@@ -11,8 +11,8 @@ export interface FixtureNetwork {
   readonly fetch: typeof globalThis.fetch;
   /** The fixture files that a request asked for and that do not exist, in the order they were asked for. */
   readonly missing: () => readonly string[];
-  /** The number of requests sent so far. */
-  readonly sentCount: () => number;
+  /** The requests sent so far, in the order they were sent. */
+  readonly sent: () => readonly Sent[];
   /** True while a request has no response yet. */
   readonly busy: () => boolean;
 }
@@ -49,5 +49,5 @@ export function fixtureNetwork(routes: Routes, fallback: string): FixtureNetwork
       open -= 1;
     }
   };
-  return { fetch, missing: () => [...missing], sentCount: () => network.sent.length, busy: () => open > 0 };
+  return { fetch, missing: () => [...missing], sent: () => [...network.sent], busy: () => open > 0 };
 }

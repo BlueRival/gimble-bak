@@ -14,7 +14,7 @@ describe('fixtureNetwork', () => {
       answers.push([response.status, await response.text()]);
     }
     expect(answers).toEqual([[200, '{"a":1}'], [429, 'slow'], [429, 'slow']]);
-    expect(network.sentCount()).toBe(3);
+    expect(network.sent()).toHaveLength(3);
   });
 
   test('answers a request without the header from the fallback file, with JSON as its content type', async () => {

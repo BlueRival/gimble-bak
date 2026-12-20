@@ -4,6 +4,7 @@ name: Release
 # npm trusts this workflow file in this repository (npm trusted publishing), so no npm
 # token exists anywhere: the job proves who it is with a GitHub OIDC token.
 # Started by hand from main for now. The release queue replaces that later.
+# After a successful publish it asks bluerival.com to deploy, so the project pages show the new version.
 
 on:
   workflow_dispatch:
@@ -56,3 +57,32 @@ jobs:
       # npm adds its own provenance statement, because this is trusted publishing from a public repository.
       - name: Publish that package
         run: npm publish --tag latest ./gimble-*.tgz
+
+  # The release is on npm. Ask bluerival.com to deploy, so its pages show this version now and
+  # not at the next daily deploy. Only a signal is sent: the website reads site/ itself.
+  deploy-website:
+    name: Ask bluerival.com to deploy
+    needs: publish
+    # Only once publish succeeded. Keep this condition when the release queue adds jobs before
+    # publish: without it this job is skipped whenever any earlier job was skipped.
+    if: ${{ !cancelled() && needs.publish.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    # The release is done. A signal that fails must not fail it: the daily deploy catches up.
+    continue-on-error: true
+    permissions: {}
+    steps:
+      - name: Get the release bot's token for the website only
+        id: bot
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ vars.RELEASE_BOT_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_BOT_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          repositories: website
+          permission-contents: write
+      - name: Send the signal
+        env:
+          GH_TOKEN: ${{ steps.bot.outputs.token }}
+          WEBSITE: ${{ github.repository_owner }}/website
+        run: gh api --method POST "repos/$WEBSITE/dispatches" -f event_type=deploy

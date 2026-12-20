@@ -2,6 +2,7 @@ import { type Connector, UsageError } from 'gimble/connector';
 import { API_VERSION } from './api.js';
 import { authFor } from './auth.js';
 import { callFeatures, calls } from './call.js';
+import { emailFeatures, emails } from './email.js';
 import { meetingFeatures, meetings } from './meeting.js';
 import { companies, companyFeatures } from './company.js';
 import { contactFeatures, contacts } from './contact.js';
@@ -24,6 +25,7 @@ const version = {
     task: taskFeatures,
     call: callFeatures,
     meeting: meetingFeatures,
+    email: emailFeatures,
   },
   objects: {
     user: users,
@@ -33,6 +35,7 @@ const version = {
     task: tasks,
     call: calls,
     meeting: meetings,
+    email: emails,
   },
   fields,
 };

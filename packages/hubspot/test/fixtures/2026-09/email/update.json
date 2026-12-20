@@ -1,0 +1,119 @@
+{
+  "source": "https://developers.hubspot.com/docs/api-reference/latest/crm/activities/emails/guide",
+  "operation": "update",
+  "input": {
+    "id": "801",
+    "changes": {
+      "body": "Here is the new price list.",
+      "direction": "inbound"
+    },
+    "options": {
+      "clear": [
+        "bodyHtml"
+      ]
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "id": "801",
+        "properties": {
+          "hs_email_subject": "Pricing",
+          "hs_email_text": "Here is the new price list.",
+          "hubspot_owner_id": "77",
+          "hs_timestamp": "2026-02-10T17:00:00.000Z",
+          "hs_email_direction": "EMAIL",
+          "hs_email_status": "SENT",
+          "hs_email_headers": "{\"from\":{\"email\":\"rep@example.com\"},\"to\":[{\"email\":\"buyer@example.com\"}],\"cc\":[{\"email\":\"boss@example.com\"}],\"bcc\":[]}",
+          "hs_email_from_email": "rep@example.com",
+          "hs_email_to_email": "buyer@example.com",
+          "hs_createdate": "2026-01-02T03:04:05.000Z",
+          "hs_lastmodifieddate": "2026-03-01T00:00:00.000Z",
+          "hs_object_id": "801",
+          "region": "North"
+        },
+        "createdAt": "2026-01-02T03:04:05.000Z",
+        "updatedAt": "2026-03-01T00:00:00.000Z",
+        "archived": false
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "status": "COMPLETE",
+        "results": [
+          {
+            "from": {
+              "id": "801"
+            },
+            "to": [
+              {
+                "toObjectId": "601",
+                "associationTypes": [
+                  {
+                    "category": "HUBSPOT_DEFINED",
+                    "typeId": 198,
+                    "label": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "status": "COMPLETE",
+        "results": [
+          {
+            "from": {
+              "id": "801"
+            },
+            "to": [
+              {
+                "toObjectId": "701",
+                "associationTypes": [
+                  {
+                    "category": "HUBSPOT_DEFINED",
+                    "typeId": 186,
+                    "label": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "status": "COMPLETE",
+        "results": [],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  },
+  "request": {
+    "method": "PATCH",
+    "url": "https://api.hubapi.com/crm/objects/2026-09/emails/801",
+    "body": {
+      "properties": {
+        "hs_email_text": "Here is the new price list.",
+        "hs_email_direction": "INCOMING_EMAIL",
+        "hs_email_html": ""
+      }
+    }
+  }
+}

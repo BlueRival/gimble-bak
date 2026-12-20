@@ -1,0 +1,209 @@
+{
+  "source": "https://developers.hubspot.com/docs/api-reference/latest/crm/activities/emails/guide",
+  "operation": "list",
+  "input": {
+    "pageSize": 1
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "id": "801",
+            "properties": {
+              "hs_email_subject": "Pricing",
+              "hs_email_text": "Here is the price list.",
+              "hs_email_html": "<p>Here is the price list.</p>",
+              "hubspot_owner_id": "77",
+              "hs_timestamp": "2026-02-10T17:00:00.000Z",
+              "hs_email_direction": "EMAIL",
+              "hs_email_status": "SENT",
+              "hs_email_headers": "{\"from\":{\"email\":\"rep@example.com\"},\"to\":[{\"email\":\"buyer@example.com\"}],\"cc\":[{\"email\":\"boss@example.com\"}],\"bcc\":[]}",
+              "hs_email_from_email": "rep@example.com",
+              "hs_email_to_email": "buyer@example.com",
+              "hs_createdate": "2026-01-02T03:04:05.000Z",
+              "hs_lastmodifieddate": "2026-02-03T04:05:06.000Z",
+              "hs_object_id": "801",
+              "region": "North"
+            },
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "updatedAt": "2026-02-03T04:05:06.000Z",
+            "archived": false
+          }
+        ],
+        "paging": {
+          "next": {
+            "after": "802"
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "status": "COMPLETE",
+        "results": [
+          {
+            "from": {
+              "id": "801"
+            },
+            "to": [
+              {
+                "toObjectId": "601",
+                "associationTypes": [
+                  {
+                    "category": "HUBSPOT_DEFINED",
+                    "typeId": 198,
+                    "label": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "status": "COMPLETE",
+        "results": [
+          {
+            "from": {
+              "id": "801"
+            },
+            "to": [
+              {
+                "toObjectId": "701",
+                "associationTypes": [
+                  {
+                    "category": "HUBSPOT_DEFINED",
+                    "typeId": 186,
+                    "label": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "status": "COMPLETE",
+        "results": [],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "id": "802",
+            "properties": {
+              "hs_email_subject": "Pricing",
+              "hs_email_text": "Here is the price list.",
+              "hs_email_html": "<p>Here is the price list.</p>",
+              "hubspot_owner_id": "77",
+              "hs_timestamp": "2026-02-10T17:00:00.000Z",
+              "hs_email_direction": "EMAIL",
+              "hs_email_status": "SENT",
+              "hs_email_headers": "{\"from\":{\"email\":\"rep@example.com\"},\"to\":[{\"email\":\"buyer@example.com\"}],\"cc\":[{\"email\":\"boss@example.com\"}],\"bcc\":[]}",
+              "hs_email_from_email": "rep@example.com",
+              "hs_email_to_email": "buyer@example.com",
+              "hs_createdate": "2026-01-02T03:04:05.000Z",
+              "hs_lastmodifieddate": "2026-01-06T00:00:00.000Z",
+              "hs_object_id": "802",
+              "region": "North"
+            },
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "updatedAt": "2026-01-06T00:00:00.000Z",
+            "archived": false
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "status": "COMPLETE",
+        "results": [
+          {
+            "from": {
+              "id": "802"
+            },
+            "to": [
+              {
+                "toObjectId": "601",
+                "associationTypes": [
+                  {
+                    "category": "HUBSPOT_DEFINED",
+                    "typeId": 198,
+                    "label": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "status": "COMPLETE",
+        "results": [
+          {
+            "from": {
+              "id": "802"
+            },
+            "to": [
+              {
+                "toObjectId": "701",
+                "associationTypes": [
+                  {
+                    "category": "HUBSPOT_DEFINED",
+                    "typeId": 186,
+                    "label": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "status": "COMPLETE",
+        "results": [],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://api.hubapi.com/crm/objects/2026-09/emails",
+    "query": {
+      "limit": "1",
+      "properties": "hs_email_subject,hs_email_text,hs_email_html,hubspot_owner_id,hs_timestamp,hs_email_direction,hs_email_status,hs_email_headers,hs_email_from_email,hs_email_to_email,hs_createdate,hs_lastmodifieddate,hs_object_id,region"
+    }
+  }
+}

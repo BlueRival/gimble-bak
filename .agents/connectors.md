@@ -91,8 +91,8 @@ Rules that hold for every connector:
   - `api_key` for a private app's static token or a service key: the host connecting its own account.
     `verifyApiKey` calls the account details endpoint.
   - Default scopes: `oauth`, `crm.objects.companies.read`, `crm.objects.companies.write`, `crm.objects.owners.read`.
-    Each endpoint's reference lists the scopes it accepts, any one of them enough. The companies scopes are accepted
-    by the company, contact, note, task, call, meeting and association endpoints; the owners endpoints accept only
+    Each endpoint's reference lists the scopes it accepts, any one of them enough. The companies scopes are accepted by
+    the company, contact, note, task, call, meeting, email and association endpoints; the owners endpoints accept only
     the owners scope among those an app would hold. A new object adds its scope here only when none of these is
     accepted.
 - Tenancy: `one_per_grant`. `tenant.tenantId` is `portalId` from account details, read after every sign-in, so both
@@ -107,12 +107,12 @@ Rules that hold for every connector:
     default, because no maximum is stated. `name` is first and last name, else the email, else the id. Search: email
     only, on the owners `email` filter with the normalized address, then the normalized `email` compared. No changes
     since a time and no custom fields: owners have no properties.
-  - Queue owners: each object with `hubspot_owner_id` (company, contact, note, task, call, meeting) gets one more field
-    definition, key `owner_queue`, type `enum`, read only, not custom, with the account's active queues as options (key:
-    the owner id; label: first and last name joined, else the id). The field loader reads them from the owners list, all
-    pages, each time it loads the properties, so they are cached and refreshed with the definitions. A record whose
-    `hubspot_owner_id` is one of those options has no `ownerId`, and `customFields.owner_queue` holds the queue's id.
-    The field is never asked for as a property. An account with its own property named `owner_queue` gets no queue
+  - Queue owners: each object with `hubspot_owner_id` (company, contact, note, task, call, meeting, email) gets one more
+    field definition, key `owner_queue`, type `enum`, read only, not custom, with the account's active queues as options
+    (key: the owner id; label: first and last name joined, else the id). The field loader reads them from the owners
+    list, all pages, each time it loads the properties, so they are cached and refreshed with the definitions. A record
+    whose `hubspot_owner_id` is one of those options has no `ownerId`, and `customFields.owner_queue` holds the queue's
+    id. The field is never asked for as a property. An account with its own property named `owner_queue` gets no queue
     field, and its queues show as `ownerId`. A queue made after the definitions were loaded shows as `ownerId` until
     they are loaded again.
   - company: `companies`. `name` falls back to the domain, then the id, when the record has none.
@@ -135,12 +135,13 @@ Rules that hold for every connector:
   - deal: `deals`. `contactIds` and `companyId` from associations (primary company association for `companyId`).
   - pipeline: the Pipelines API for deals. Stage probability from `metadata.probability`; how won and lost are read is
     unsettled (below), and `outcome` depends on it.
-  - task, call, meeting, note, email: the five engagement objects, one to one. Links to records are associations
-    created with the record (the documented default association type ids per pair). A create sets the time of the
-    activity (`hs_timestamp`) to the handle's clock, except for a task, where it is the due time, a call, where it is
-    the call's `at`, and a meeting, where it is the start, and returns the links it sent without reading them back.
-    Links are read with one batch association read per linked object, all pages, in paths that use object type ids
-    (`0-1` contacts, `0-2` companies, `0-3` deals). No engagement has a search field, so none has `search`.
+  - task, call, meeting, note, email: the five engagement objects, one to one. Links to records are associations created
+    with the record (the documented default association type ids per pair). A create sets the time of the activity
+    (`hs_timestamp`) to the handle's clock, except for a task, where it is the due time, a call, where it is the call's
+    `at`, a meeting, where it is the start, and an email, where it is the email's `at`, and returns the links it sent
+    without reading them back. Links are read with one batch association read per linked object, all pages, in paths
+    that use object type ids (`0-1` contacts, `0-2` companies, `0-3` deals). No engagement has a search field, so none
+    has `search`.
   - note: `hs_note_body` is `body`; `subject` and `bodyHtml` are not declared, because whether the body comes back as
     HTML is unsettled. Links to contacts, companies and deals. Leads are not linked yet (`maxLinks` 0): reading them
     needs a scope only some plans have, and a missing scope would fail every note read.
@@ -172,6 +173,17 @@ Rules that hold for every connector:
     lets a write through only with those empty values. `hs_meeting_outcome` and the other meeting properties are custom
     fields of the account. `bodyHtml` is not declared, as for tasks. Links to contacts, companies and deals (type ids
     200, 188, 212); leads not yet.
+  - email: `emails` (`0-49`). `hs_email_subject` is `subject`, `hs_email_text` is `body`, `hs_email_html` is
+    `bodyHtml`, `hubspot_owner_id` is `ownerId`, `hs_timestamp` is `at` (required on create, not clearable).
+    `hs_email_direction` `EMAIL` is `outbound` and `INCOMING_EMAIL` is `inbound`; `FORWARDED_EMAIL` and any other value
+    are not read. `from`, `to` and `cc` are `create_only` and not clearable: the docs set them through the one
+    `hs_email_headers` value (`from`, `to`, `cc`, `bcc`, each address an object with `email`), which a write sends whole
+    when any of the three is given. `from` is read from `hs_email_from_email`. `to` and `cc` are unreadable: the docs do
+    not say how `hs_email_to_email` lists several recipients, and no property holds the copied recipients. The field
+    definitions name `hs_email_headers` as backing `from`, because core makes a field whose backing properties are all
+    read-only unwritable, and `from` is also read from the read-only `hs_email_from_email`; `hs_email_to_email` backs
+    no field and is a read-only custom field. `hs_email_status` and the other email properties are custom fields of
+    the account. Links to contacts, companies and deals (type ids 198, 186, 210); leads not yet.
   - Requests ask for every property key of the object from the field cache, because the vendor returns only a default
     set otherwise.
 - Sync: no modified-since list parameter. `list` with `modifiedSince` uses search filtered on the last-modified
@@ -208,18 +220,18 @@ Rules that hold for every connector:
 - Errors: `{ status, message, category, errors[] }`. `429` with `policyName` `DAILY` is `quota_exhausted`, otherwise
   `rate_limited`. `423 Locked` retries after 2 seconds. `477` (account moving data centers) is `unavailable` with its
   `Retry-After`. `403` with missing scopes is `permission_denied`.
-- Unsettled: refresh token lifetime and rotation; PKCE; the won and lost markers of deal stages; deal currency
-  property; how long archived records are listed; how merged ids are reported for `mergedInto`; the error for a
-  duplicate email on create; the search delay in practice; the scopes of calls, meetings and emails; the URL length limit when
-  every property is requested (fall back to batch read if it is too short); the private app tier limits by plan;
-  whether `IN` on `domain` matches regardless of case, as the docs say string filters do; the format of
-  `hs_additional_emails`; which contact property holds a birthday, if any; whether the owners `email` filter
-  ignores case; the largest `limit` the owners list accepts; whether the batch association read gives `toObjectId`
-  as text or as a number (the reference and the guide differ; both are accepted); whether a contact with no
-  companies comes back in `results` or in the `errors` of a `207`; whether a note, task, call or meeting body comes back
-  as HTML;
-  which property, if any, holds the time a task was completed; whether
-  reading a note's links to leads fails without the leads scope; which owner fields hold a queue's name.
+- Unsettled: refresh token lifetime and rotation; PKCE; the won and lost markers of deal stages; deal currency property;
+  how long archived records are listed; how merged ids are reported for `mergedInto`; the error for a duplicate email on
+  create; the search delay in practice; the scopes of calls, meetings and emails; the URL length limit when every
+  property is requested (fall back to batch read if it is too short); the private app tier limits by plan; whether `IN`
+  on `domain` matches regardless of case, as the docs say string filters do; the format of `hs_additional_emails`; which
+  contact property holds a birthday, if any; whether the owners `email` filter ignores case; the largest `limit` the
+  owners list accepts; whether the batch association read gives `toObjectId` as text or as a number (the reference and
+  the guide differ; both are accepted); whether a contact with no companies comes back in `results` or in the `errors`
+  of a `207`; whether a note, task, call or meeting body comes back as HTML; whether `hs_email_headers` without names is
+  accepted; how `hs_email_to_email` lists several recipients; which property, if any, holds the time a task was
+  completed; whether reading a note's links to leads fails without the leads scope; which owner fields hold a queue's
+  name.
 
 ## 3. Pipedrive (`pipedrive`)
 

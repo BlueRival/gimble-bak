@@ -18,7 +18,15 @@ export const manifest: ConnectorManifest = {
     {
       kind: 'rate',
       scope: 'tenant',
-      operations: ['company.search', 'contact.search', 'note.search', 'task.search', 'call.search', 'meeting.search'],
+      operations: [
+        'company.search',
+        'contact.search',
+        'note.search',
+        'task.search',
+        'call.search',
+        'meeting.search',
+        'email.search',
+      ],
       limit: 5,
       windowMs: 1000,
     },

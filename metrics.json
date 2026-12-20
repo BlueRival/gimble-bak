@@ -1,12 +1,12 @@
 {
   "@gimble/hubspot": {
     "linesPct": 100,
-    "branchesPct": 95.03,
-    "tests": 175,
+    "branchesPct": 95.15,
+    "tests": 182,
     "testMs": 273,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 651597
+    "unpackedBytes": 690070
   },
   "@gimble/testkit": {
     "linesPct": 100,

@@ -1,0 +1,20 @@
+// The shape of a batch read of associations, from:
+// https://developers.hubspot.com/docs/api-reference/latest/crm/associations/associate-records/batch/get-associations
+// https://developers.hubspot.com/docs/api-reference/latest/crm/associations/associate-records/guide
+import { z } from 'zod';
+
+/** The reference gives ids as text and the guide's example as numbers, so both are read as text. */
+const Id = z.union([z.string().min(1), z.number().int()]).transform(String);
+
+export const AssociationType = z.looseObject({ category: z.string(), typeId: z.number().int() });
+export type AssociationType = z.infer<typeof AssociationType>;
+
+/** One record's associations. `paging` is there only when more pages follow. */
+const Associated = z.looseObject({
+  from: z.looseObject({ id: Id }),
+  to: z.array(z.looseObject({ toObjectId: Id, associationTypes: z.array(AssociationType) })),
+  paging: z.looseObject({ next: z.looseObject({ after: z.string().min(1) }).optional() }).optional(),
+});
+
+/** The body of a 200 and of a 207. A 207 also lists errors, for records whose associations were not read. */
+export const AssociationBatch = z.looseObject({ results: z.array(Associated) });

@@ -17,3 +17,6 @@ export const objectsUrl = (object: string) => `${API_BASE}/crm/objects/${API_VER
 export const propertiesUrl = (object: string) => `${API_BASE}/crm/properties/${API_VERSION}/${object}`;
 /** The path of the owners, the people records are assigned to. */
 export const OWNERS_URL = `${API_BASE}/crm/owners/${API_VERSION}`;
+/** The path of the associations from one object to another, such as `contacts` to `companies`. */
+export const associationsUrl = (from: string, to: string) =>
+  `${API_BASE}/crm/associations/${API_VERSION}/${from}/${to}`;

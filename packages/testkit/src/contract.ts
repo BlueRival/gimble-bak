@@ -2,11 +2,11 @@ import { ObjectType } from 'gimble';
 import type { Connector, ConnectorVersion, JsonObject } from 'gimble/connector';
 import { checkConnector, connectorChecks, type Fault } from './connector-check.js';
 import { handlerOf } from './fixture-connector.js';
-import { fixtureFaults } from './fixture-checks.js';
+import { fixtureChecks, fixtureFaults } from './fixture-checks.js';
 import type { Fixtures, VersionFixtures } from './fixtures.js';
 
 /** The name of one check of the contract suite. */
-export type CheckName = Fault['check'] | 'fixtures' | 'read' | 'errors';
+export type CheckName = Fault['check'] | 'fixtures' | (typeof fixtureChecks)[number];
 
 /** The result of one check, on the version and object it ran on when it ran on one. */
 export type CheckResult = {
@@ -66,7 +66,7 @@ function results(check: CheckName, failures: readonly Failure[]): readonly Check
   return failures.map((failure) => ({ check, ...failure, passed: false }));
 }
 
-/** Checks 1 and 2 on the fixtures of every version the connector has. */
+/** The fixture checks on the fixtures of every version the connector has. */
 async function runFaults(input: ContractInput, versions: Readonly<Record<string, ConnectorVersion>>) {
   const { connector, options, fixtures } = input;
   const runs = Object.entries(fixtures).filter(([version]) => Object.hasOwn(versions, version));
@@ -88,6 +88,6 @@ export async function runConnectorContract(input: ContractInput): Promise<Contra
   return [
     ...connectorChecks.flatMap((check) => results(check, faults.filter((fault) => fault.check === check))),
     ...results('fixtures', fixtureFailures(versions, fixtures)),
-    ...(['read', 'errors'] as const).flatMap((check) => results(check, ran.filter((fault) => fault.check === check))),
+    ...fixtureChecks.flatMap((check) => results(check, ran.filter((fault) => fault.check === check))),
   ];
 }

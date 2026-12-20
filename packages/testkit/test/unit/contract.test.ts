@@ -1,5 +1,6 @@
 import { describe, expect, test } from 'vitest';
 import { runConnectorContract } from '../../src/contract.js';
+import { fixtureChecks } from '../../src/fixture-checks.js';
 import type { CallFixture, Fixtures } from '../../src/fixtures.js';
 import { httpConnector, httpFixtures } from '../http-connector.js';
 import { companies, connector, version } from '../mock-connector.js';
@@ -13,17 +14,17 @@ const call = (operation: CallFixture['operation']): CallFixture => ({
 const fixtures: Fixtures = { v1: { calls: { company: { get: call('get') } }, fields: {} } };
 const run = (target = connector(), given = fixtures) =>
   runConnectorContract({ connector: target, options: {}, fixtures: given });
-/** The failing entries, without those of checks read and errors, which their own tests cover. */
+/** The failing entries, without those of the checks that run fixtures, which their own tests cover. */
 const failures = async (target = connector(), given = fixtures) =>
   (await run(target, given)).flatMap((result) =>
-    result.passed || result.check === 'read' || result.check === 'errors' ? [] : [result]);
+    result.passed || fixtureChecks.some((check) => check === result.check) ? [] : [result]);
 
 describe('runConnectorContract', () => {
   test('passes every check of a connector that keeps every rule, one entry per check', async () => {
     const report = await run(httpConnector(), httpFixtures);
     expect(report.map(({ check }) => check)).toEqual([
       'manifest', 'versions', 'features', 'fields', 'deletion', 'search', 'grants', 'concurrency', 'fixtures',
-      'read', 'errors',
+      'read', 'errors', 'hosts', 'vendor_leak',
     ]);
     expect(report.every(({ passed }) => passed)).toBe(true);
   });

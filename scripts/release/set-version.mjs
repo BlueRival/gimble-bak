@@ -27,7 +27,7 @@ import { baseRefOf, botOf, git, gitSucceeds, identity } from './git.mjs';
 import { diskSource, gitSource, publishedPackages, publishedVersion, workspaceDependents } from './packages.mjs';
 import { runCommand } from './cli.mjs';
 import { rebuildBranch } from './rebuild-branch.mjs';
-import { highestVersion, nextVersion, parseScope, withRelease } from './rules.mjs';
+import { highestVersion, manifestWithVersion, nextVersion, parseScope, withRelease } from './rules.mjs';
 import { scratchFor } from './scratch.mjs';
 
 const USAGE = 'usage: set-version.mjs [--preview] <revision|minor|major>';
@@ -88,18 +88,22 @@ function readOr(path, missing) {
   }
 }
 
-// Writes the version into the published packages, moves every workspace dependency on them to
-// that version, then brings the lock file in line. npm owns the format of these files, so npm
-// writes them. `npm version` is not used: it resolves a dependent against its old range, which
-// a version below 0.1.0 never satisfies, and then reaches for the registry. --package-lock-only
-// and --offline keep npm from installing or downloading anything.
+// Writes the version into the published packages and moves every workspace dependency on them to
+// that version, in the package.json files, then has npm bring the lock file in line: npm owns the
+// format of the lock file. One npm process, because each costs most of a second to start.
+// `npm version` is not used: it resolves a dependent against its old range, which a version below
+// 0.1.0 never satisfies, and then reaches for the registry. --package-lock-only and --offline keep
+// npm from installing or downloading anything.
 function writeVersion(repo, packages, dependents, version) {
-  const run = (args) => execFileSync('npm', args, { cwd: repo, stdio: 'ignore' });
-  run(['pkg', 'set', `version=${version}`, ...packages.flatMap((item) => ['--workspace', item.name])]);
-  for (const item of dependents) {
-    run(['pkg', 'set', ...item.dependencies.map((dependency) => `${dependency}=^${version}`), '--workspace', item.name]);
+  const published = new Set(packages.map((item) => item.folder));
+  const folders = new Set([...published, ...dependents.map((item) => item.folder)]);
+  for (const folder of folders) {
+    const file = join(repo, folder, 'package.json');
+    const dependencies = dependents.find((item) => item.folder === folder)?.dependencies ?? [];
+    writeFileSync(file, manifestWithVersion(readFileSync(file, 'utf8'), version, { own: published.has(folder), dependencies }));
   }
-  run(['install', '--package-lock-only', '--offline', '--ignore-scripts', '--no-audit', '--no-fund']);
+  const npm = ['install', '--package-lock-only', '--offline', '--ignore-scripts', '--no-audit', '--no-fund'];
+  execFileSync('npm', npm, { cwd: repo, stdio: 'ignore' });
 }
 
 /**

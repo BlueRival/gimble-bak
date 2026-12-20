@@ -95,7 +95,7 @@ const DEPENDENCY_FIELDS = ['dependencies', 'devDependencies', 'peerDependencies'
 
 /**
  * The workspace packages, private ones included, that depend on one of `published`: the name and
- * folder of each, and the dependency keys (field.name, as `npm pkg set` takes them) to move.
+ * folder of each, and the dependency keys (field.name) to move.
  */
 export function workspaceDependents(source, published) {
   const names = new Set(published.map((item) => item.name));

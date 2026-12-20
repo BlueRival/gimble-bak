@@ -1,3 +1,7 @@
+## 0.0.23 - 2026-12-20
+
+- The connector contract report now has the checks `custom_fields`, `client` and `agreement`.
+
 ## 0.0.22 - 2026-12-20
 
 - The connector contract report now has the checks `pages`, `request`, `refresh` and `rate_limit`.

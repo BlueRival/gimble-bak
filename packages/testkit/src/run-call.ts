@@ -4,6 +4,7 @@ import {
   CompanyCreate,
   CompanyUpdate,
   ContactCreate,
+  CustomFields,
   ContactUpdate,
   type Crm,
   type CrmError,
@@ -32,8 +33,19 @@ import {
 import type { JsonObject } from 'gimble/connector';
 import { z } from 'zod';
 
-/** How a call ended. A string is a fault of the fixture's `input`. */
-export type Ended = { readonly ok: true } | { readonly ok: false; readonly error: CrmError } | string;
+/** What checks 7 and 11 compare of a record a call returned. */
+export interface Returned {
+  readonly id: string;
+  /** The record's property names and, after them, `customFields.<key>` for each custom field, each part sorted. */
+  readonly keys: readonly string[];
+  readonly customFields: z.infer<typeof CustomFields>;
+}
+
+/** How a call ended, with the record it returned when it returned one. A string is a fault of the fixture's `input`. */
+export type Ended =
+  | { readonly ok: true; readonly record?: Returned }
+  | { readonly ok: false; readonly error: CrmError }
+  | string;
 
 type Call = (input: JsonObject) => Promise<Ended>;
 // `all` walks every page of `list`.
@@ -47,8 +59,15 @@ const DeletedInput = z.strictObject({ since: z.string(), cursor: z.string().exac
 const ConvertInput = z.strictObject({ id: z.string(), input: LeadConvert });
 const AllQuery = ListQuery.unwrap().omit({ cursor: true });
 
+const UnifiedRecord = z.looseObject({ id: z.string(), customFields: CustomFields });
+
 function ended<T>(result: Result<T>): Ended {
-  return result.ok ? { ok: true } : { ok: false, error: result.error };
+  if (!result.ok) return { ok: false, error: result.error };
+  const parsed = UnifiedRecord.safeParse(result.value);
+  if (!parsed.success) return { ok: true };
+  const { id, customFields } = parsed.data;
+  const custom = Object.keys(customFields).map((key) => `customFields.${key}`);
+  return { ok: true, record: { id, keys: [...Object.keys(parsed.data).sort(), ...custom.sort()], customFields } };
 }
 
 async function walked<R>(items: AsyncIterable<Result<R>>): Promise<Result<null>> {
@@ -62,14 +81,36 @@ function parsed<T, V>(schema: z.ZodType<T>, input: JsonObject, run: (value: T) =
   return run(value.data).then(ended);
 }
 
-function objectCalls<R, C, U>(api: ObjectApi<R, C, U>, create: z.ZodType<C>, update: z.ZodType<U>): Calls {
-  const UpdateInput = z.strictObject({ id: z.string(), changes: update, options: UpdateOptions.exactOptional() });
+interface Inputs<C, U> {
+  readonly create: z.ZodType<C>;
+  readonly update: z.ZodType<{ readonly id: string; readonly changes: U; readonly options?: UpdateOptions }>;
+}
+
+// Built once: making a zod schema costs far more than parsing with it.
+function inputsOf<C, U>(create: z.ZodType<C>, update: z.ZodType<U>): Inputs<C, U> {
+  const options = UpdateOptions.exactOptional();
+  return { create, update: z.strictObject({ id: z.string(), changes: update, options }) };
+}
+const readOnly = inputsOf(z.never(), z.never());
+const inputs = {
+  company: inputsOf(CompanyCreate, CompanyUpdate),
+  contact: inputsOf(ContactCreate, ContactUpdate),
+  lead: inputsOf(LeadCreate, LeadUpdate),
+  deal: inputsOf(DealCreate, DealUpdate),
+  task: inputsOf(TaskCreate, TaskUpdate),
+  call: inputsOf(CallCreate, CallUpdate),
+  meeting: inputsOf(MeetingCreate, MeetingUpdate),
+  note: inputsOf(NoteCreate, NoteUpdate),
+  email: inputsOf(LoggedEmailCreate, LoggedEmailUpdate),
+};
+
+function objectCalls<R, C, U>(api: ObjectApi<R, C, U>, { create, update }: Inputs<C, U>): Calls {
   return {
     list: (input) => parsed(ListQuery, input, (query) => api.list(query)),
     all: (input) => parsed(AllQuery, input, (query) => walked(api.all(query))),
     get: (input) => parsed(ReadInput, input, ({ id, options }) => api.get(id, options)),
     create: (input) => parsed(create, input, (value) => api.create(value)),
-    update: (input) => parsed(UpdateInput, input, ({ id, changes, options }) => api.update(id, changes, options)),
+    update: (input) => parsed(update, input, ({ id, changes, options }) => api.update(id, changes, options)),
     delete: (input) => parsed(DeleteInput, input, ({ id, options }) => api.delete(id, options)),
     search: (input) => parsed(SearchQuery, input, (query) => api.search(query)),
     list_deleted: (input) => parsed(DeletedInput, input, (query) => api.listDeleted(query)),
@@ -79,20 +120,20 @@ function objectCalls<R, C, U>(api: ObjectApi<R, C, U>, create: z.ZodType<C>, upd
 function callsOf(crm: Crm): Readonly<Record<ObjectType, Calls>> {
   const { leads } = crm;
   return {
-    user: objectCalls(crm.users, z.never(), z.never()),
-    company: objectCalls(crm.companies, CompanyCreate, CompanyUpdate),
-    contact: objectCalls(crm.contacts, ContactCreate, ContactUpdate),
+    user: objectCalls(crm.users, readOnly),
+    company: objectCalls(crm.companies, inputs.company),
+    contact: objectCalls(crm.contacts, inputs.contact),
     lead: {
-      ...objectCalls(leads, LeadCreate, LeadUpdate),
+      ...objectCalls(leads, inputs.lead),
       convert: (input) => parsed(ConvertInput, input, ({ id, input: value }) => leads.convert(id, value)),
     },
-    deal: objectCalls(crm.deals, DealCreate, DealUpdate),
-    pipeline: objectCalls(crm.pipelines, z.never(), z.never()),
-    task: objectCalls(crm.tasks, TaskCreate, TaskUpdate),
-    call: objectCalls(crm.calls, CallCreate, CallUpdate),
-    meeting: objectCalls(crm.meetings, MeetingCreate, MeetingUpdate),
-    note: objectCalls(crm.notes, NoteCreate, NoteUpdate),
-    email: objectCalls(crm.emails, LoggedEmailCreate, LoggedEmailUpdate),
+    deal: objectCalls(crm.deals, inputs.deal),
+    pipeline: objectCalls(crm.pipelines, readOnly),
+    task: objectCalls(crm.tasks, inputs.task),
+    call: objectCalls(crm.calls, inputs.call),
+    meeting: objectCalls(crm.meetings, inputs.meeting),
+    note: objectCalls(crm.notes, inputs.note),
+    email: objectCalls(crm.emails, inputs.email),
   };
 }
 

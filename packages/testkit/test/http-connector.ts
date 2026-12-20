@@ -4,7 +4,7 @@ import { Credentials, SignedIn, TenantSettings } from 'gimble/connector';
 import type { CallFixture, FixtureResponse, Fixtures } from '../src/fixtures.js';
 import type { CallContext, Classifier, ConnectorVersion, FieldsContext, HttpRequest } from 'gimble/connector';
 import { z } from 'zod';
-import { apply, companies, companyFeatures, mockConnector, mockVersion } from './mock-connector.js';
+import { apply, companyFeatures, mockConnector, mockVersion } from './mock-connector.js';
 
 const Token = z.strictObject({ access_token: z.string(), tenant: z.string() });
 const Vendor = z.strictObject({ id: z.string(), name: z.string() });
@@ -65,14 +65,23 @@ const read = async <T>({ http }: CallContext | FieldsContext, operation: string,
   return got.ok ? { ok: true as const, value: got.value.value } : got;
 };
 
+/** What companies support with get, list and create only. */
+const readCreate = {
+  modifiedSince: 'reliable' as const,
+  searchFields: [],
+  customFields: true,
+  optimisticConcurrency: false,
+  fields: companyFeatures().fields,
+};
+
 export function httpVersion(changes: Partial<ConnectorVersion> = {}): ConnectorVersion {
   return mockVersion({
     fields: {
       list: (ctx, objectType) => read(ctx, `fields/${objectType}`, z.array(FieldDefinition)),
       settings: (ctx) => read(ctx, 'settings', TenantSettings),
     },
-    features: { company: companyFeatures() },
-    objects: { company: { ...companies(), get: getCompany, list: listCompanies, create: createCompany } },
+    features: { company: readCreate },
+    objects: { company: { get: getCompany, list: listCompanies, create: createCompany } },
     ...changes,
   });
 }
@@ -116,8 +125,17 @@ export const company: FixtureResponse = { status: 200, body: { id: 'c-1', name: 
 export const getFixture = (responses: readonly FixtureResponse[], expect: CallFixture['expect'] = { ok: true }) =>
   ({ source, operation: 'get', input: { id: 'c-1' }, responses, expect }) satisfies CallFixture;
 
-/** Fixtures that `httpConnector` meets: one version that signs in and gets a company. */
-export const httpFixtures: Fixtures = { v1: { calls: { company: { get: getFixture([company]) } }, fields: {}, setup } };
+/** The custom fields of companies that `httpConnector` reads: none. */
+export const noFields = { source, responses: [{ status: 200, body: [] }], definitions: [] };
+const listed = { status: 200, body: { items: [{ id: 'c-1', name: 'Example Ltd' }] } };
+const calls = {
+  get: getFixture([company]),
+  list: { source, operation: 'list', input: {}, responses: [listed], expect: { ok: true } },
+  create: { source, operation: 'create', input: { name: 'Example Ltd' }, responses: [company], expect: { ok: true } },
+} satisfies Record<string, CallFixture>;
+/** Fixtures that `httpConnector` meets: one version that signs in and uses each operation it lists on companies. */
+export const httpVersionFixtures = { calls: { company: calls }, fields: { company: noFields }, setup };
+export const httpFixtures: Fixtures = { v1: httpVersionFixtures };
 
 /** A connector that signs in with an API key, which it checks with one request. */
 export function apiKeyConnector() {

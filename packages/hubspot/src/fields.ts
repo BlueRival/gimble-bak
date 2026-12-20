@@ -7,6 +7,7 @@ import type { FieldDefinition, ObjectType } from 'gimble';
 import { fail, type FieldsContext, type FieldsHandler, type HttpRequest, type Outcome } from 'gimble/connector';
 import { ACCOUNT_URL, OWNERS_URL, propertiesUrl } from './api.js';
 import { classify } from './classify.js';
+import { callUnified } from './map/call.js';
 import { companyUnified } from './map/company.js';
 import { contactUnified } from './map/contact.js';
 import { noteUnified } from './map/note.js';
@@ -23,6 +24,7 @@ const objects: Partial<Record<ObjectType, { readonly name: string; readonly unif
   contact: { name: 'contacts', unified: contactUnified },
   note: { name: 'notes', unified: noteUnified },
   task: { name: 'tasks', unified: taskUnified },
+  call: { name: 'calls', unified: callUnified },
 };
 
 const read = (operation: string, url: string): HttpRequest => ({

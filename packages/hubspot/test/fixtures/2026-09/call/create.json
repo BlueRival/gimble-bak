@@ -1,0 +1,126 @@
+{
+  "source": "https://developers.hubspot.com/docs/api-reference/latest/crm/activities/calls/guide",
+  "operation": "create",
+  "input": {
+    "subject": "Discovery call",
+    "body": "Wants a demo.",
+    "ownerId": "77",
+    "customFields": {
+      "region": {
+        "type": "text",
+        "value": "North"
+      }
+    },
+    "links": [
+      {
+        "objectType": "contact",
+        "id": "601"
+      },
+      {
+        "objectType": "company",
+        "id": "701"
+      },
+      {
+        "objectType": "deal",
+        "id": "901"
+      }
+    ],
+    "at": "2026-02-10T17:00:00.000Z",
+    "direction": "outbound",
+    "durationSeconds": 125,
+    "outcome": "f240bbac-87c9-4f6e-bf70-924b57d47db7",
+    "phone": "+1 555 0199"
+  },
+  "responses": [
+    {
+      "status": 201,
+      "body": {
+        "id": "801",
+        "properties": {
+          "hs_call_title": "Discovery call",
+          "hs_call_body": "Wants a demo.",
+          "hubspot_owner_id": "77",
+          "hs_timestamp": "2026-02-10T17:00:00.000Z",
+          "hs_call_direction": "OUTBOUND",
+          "hs_call_duration": "125000",
+          "hs_call_disposition": "f240bbac-87c9-4f6e-bf70-924b57d47db7",
+          "hs_call_from_number": "+1 555 0100",
+          "hs_call_to_number": "+1 555 0199",
+          "hs_call_status": "COMPLETED",
+          "hs_createdate": "2026-01-02T03:04:05.000Z",
+          "hs_lastmodifieddate": "2026-02-03T04:05:06.000Z",
+          "hs_object_id": "801",
+          "region": "North"
+        },
+        "createdAt": "2026-01-02T03:04:05.000Z",
+        "updatedAt": "2026-02-03T04:05:06.000Z",
+        "archived": false
+      }
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "customFields": {
+      "hs_call_status": {
+        "type": "enum",
+        "value": "COMPLETED"
+      },
+      "region": {
+        "type": "text",
+        "value": "North"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "url": "https://api.hubapi.com/crm/objects/2026-09/calls",
+    "body": {
+      "properties": {
+        "hs_call_title": "Discovery call",
+        "hs_call_body": "Wants a demo.",
+        "hubspot_owner_id": "77",
+        "hs_timestamp": "2026-02-10T17:00:00.000Z",
+        "hs_call_direction": "OUTBOUND",
+        "hs_call_duration": "125000",
+        "hs_call_disposition": "f240bbac-87c9-4f6e-bf70-924b57d47db7",
+        "hs_call_to_number": "+1 555 0199",
+        "region": "North"
+      },
+      "associations": [
+        {
+          "to": {
+            "id": "601"
+          },
+          "types": [
+            {
+              "associationCategory": "HUBSPOT_DEFINED",
+              "associationTypeId": 194
+            }
+          ]
+        },
+        {
+          "to": {
+            "id": "701"
+          },
+          "types": [
+            {
+              "associationCategory": "HUBSPOT_DEFINED",
+              "associationTypeId": 182
+            }
+          ]
+        },
+        {
+          "to": {
+            "id": "901"
+          },
+          "types": [
+            {
+              "associationCategory": "HUBSPOT_DEFINED",
+              "associationTypeId": 206
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

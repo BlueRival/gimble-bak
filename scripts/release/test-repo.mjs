@@ -25,11 +25,10 @@ export function write(repo, file, text) {
   writeFileSync(join(repo, file), text);
 }
 
-/** Commits everything in the working tree. Returns the id of the commit. */
+/** Commits everything in the working tree. */
 export function commitAll(repo, message) {
   git(repo, ['add', '-A']);
   git(repo, ['commit', '-q', '--no-verify', '-m', message], AUTHOR);
-  return git(repo, ['rev-parse', 'HEAD']);
 }
 
 function buildRepo(versions) {

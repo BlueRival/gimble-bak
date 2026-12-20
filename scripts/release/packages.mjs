@@ -4,7 +4,7 @@
 
 import { readdirSync, readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { git } from './git.mjs';
+import { git, gitBlobs } from './git.mjs';
 import { parseManifest, sharedVersion } from './rules.mjs';
 
 const MAX_VERSION_LENGTH = 100;
@@ -31,23 +31,32 @@ export function diskSource(repo) {
   };
 }
 
-/** The files of `ref`, a branch or commit of `repo`. */
+// The package.json files are read here; no other file of a commit is.
+const MANIFEST = 'package.json';
+
+/**
+ * The files of `ref`, a branch or commit of `repo`. Reads the list of files with one git
+ * process and every package.json with a second one, so the cost does not grow with the number
+ * of packages.
+ */
 export function gitSource(repo, ref) {
+  // With -z each entry is "<mode> <type> <id>\t<path>", and a path is never quoted.
+  const entries = git(repo, ['ls-tree', '-r', '-z', ref])
+    .split('\0')
+    .filter((line) => line !== '')
+    .map((line) => {
+      const tab = line.indexOf('\t');
+      return { id: line.slice(0, tab).split(' ')[2], path: line.slice(tab + 1) };
+    });
+  const manifests = entries.filter((entry) => basename(entry.path) === MANIFEST);
+  const texts = gitBlobs(repo, manifests.map((entry) => entry.id));
+  const files = new Map(manifests.map((entry, index) => [entry.path, texts[index]]));
   return {
-    read: (path) => {
-      try {
-        return git(repo, ['show', `${ref}:${path}`]);
-      } catch {
-        return undefined;
-      }
-    },
+    read: (path) => files.get(path),
     folders: (path) => {
-      try {
-        const names = git(repo, ['ls-tree', '-d', '--name-only', ref, `${path}/`]);
-        return names === '' ? [] : names.split('\n').map((name) => basename(name));
-      } catch {
-        return [];
-      }
+      const inside = entries.filter((entry) => entry.path.startsWith(`${path}/`));
+      const names = inside.map((entry) => entry.path.slice(path.length + 1).split('/')).filter((parts) => parts.length > 1);
+      return [...new Set(names.map((parts) => parts[0]))];
     },
   };
 }

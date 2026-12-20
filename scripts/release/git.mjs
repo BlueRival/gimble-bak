@@ -18,6 +18,35 @@ export function git(repo, args, environment = {}) {
   }).trim();
 }
 
+/**
+ * The text of each blob in `ids`, in order, read with one git process. A failure throws with
+ * git's own message.
+ */
+export function gitBlobs(repo, ids) {
+  if (ids.length === 0) {
+    return [];
+  }
+  const out = execFileSync('git', ['cat-file', '--batch'], {
+    cwd: repo,
+    input: `${ids.join('\n')}\n`,
+    stdio: ['pipe', 'pipe', 'pipe'],
+  });
+  const texts = [];
+  let at = 0;
+  for (const id of ids) {
+    // Each answer is a header line "<id> <type> <size>", the content, and a newline.
+    const end = out.indexOf(0x0a, at);
+    const [, type, size] = out.toString('utf8', at, end).split(' ');
+    if (type !== 'blob') {
+      throw new Error(`git cat-file: ${id} is not a file`);
+    }
+    const length = Number(size);
+    texts.push(out.toString('utf8', end + 1, end + 1 + length));
+    at = end + 1 + length + 1;
+  }
+  return texts;
+}
+
 /** For a question git answers with its exit status. */
 export function gitSucceeds(repo, args) {
   try {

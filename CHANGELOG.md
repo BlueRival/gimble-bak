@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.30 - 2026-12-20
+
+- AGENTS.md: M4 is listed as done.
+
 ## 0.0.29 - 2026-12-20
 
 - CI: the F6 decision on operating systems, processors and browsers is written beside the test matrix.

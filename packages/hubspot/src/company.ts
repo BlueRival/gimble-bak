@@ -10,6 +10,7 @@ import type { Company, CompanyCreate, CompanyUpdate, ObjectCapabilities, SearchQ
 import { normalizeDomain, normalizeName } from 'gimble/connector';
 import { companyOf, companyProperties } from './map/company.js';
 import { objectHandler, type Matcher } from './object.js';
+import { readOnly, readWrite, unreadable } from './features.js';
 
 /** The HubSpot filter for a search, and the test each record it returns must pass to be an exact match. */
 function matcherOf({ field, value }: SearchQuery): Matcher {
@@ -37,9 +38,6 @@ export const companies = objectHandler<Company, CompanyCreate, CompanyUpdate>({
   matcherOf,
 });
 
-const readWrite = { readable: true, writable: 'always', requiredOnCreate: false, clearable: true } as const;
-const readOnly = { readable: true, writable: 'never', requiredOnCreate: false, clearable: false } as const;
-
 /** What companies support. */
 export const companyFeatures: Omit<ObjectCapabilities, 'operations'> = {
   modifiedSince: 'best_effort',
@@ -58,7 +56,7 @@ export const companyFeatures: Omit<ObjectCapabilities, 'operations'> = {
     annualRevenue: readWrite,
     parentCompanyId: readOnly,
     ownerId: readWrite,
-    emails: { ...readOnly, readable: false },
+    emails: unreadable,
     phones: { ...readWrite, clearable: false },
     addresses: { ...readWrite, clearable: false },
     status: readOnly,

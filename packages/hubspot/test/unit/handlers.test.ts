@@ -291,4 +291,9 @@ describe('fields', () => {
     const got = await fields.list(context(http), 'deal');
     expect([got.ok || got.error.code, sent]).toEqual(['unsupported', []]);
   });
+  it('has an empty field list for users, without asking HubSpot', async () => {
+    const { http, sent } = fakeHttp([]);
+    const got = await fields.list(context(http), 'user');
+    expect([got.ok && got.value, sent]).toEqual([[], []]);
+  });
 });

@@ -20,7 +20,8 @@ type ErrorBody = z.infer<typeof ErrorBody>;
 const LOCK_MS = 2000;
 const passingFaults = new Set([500, 502, 503, 504, 521, 523, 524]);
 
-const messages = {
+/** What the connector says for each kind of failure. */
+export const messages = {
   401: 'The CRM refused the credentials. Ask the user to sign in again.',
   403: 'The granted access does not allow this. Ask the user to grant the missing permission.',
   404: 'The CRM has no such record.',

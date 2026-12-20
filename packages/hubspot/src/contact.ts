@@ -6,6 +6,7 @@ import type { Contact, ContactCreate, ContactUpdate, ObjectCapabilities, SearchQ
 import { normalizeEmail } from 'gimble/connector';
 import { contactOf, contactProperties } from './map/contact.js';
 import { objectHandler, type Matcher } from './object.js';
+import { readOnly, readWrite, unreadable } from './features.js';
 
 /** The HubSpot filter for a search by email, and the test each record it returns must pass to be an exact match. */
 function matcherOf({ value }: SearchQuery): Matcher {
@@ -24,10 +25,6 @@ export const contacts = objectHandler<Contact, ContactCreate, ContactUpdate>({
   properties: contactProperties,
   matcherOf,
 });
-
-const readWrite = { readable: true, writable: 'always', requiredOnCreate: false, clearable: true } as const;
-const readOnly = { readable: true, writable: 'never', requiredOnCreate: false, clearable: false } as const;
-const unreadable = { ...readOnly, readable: false } as const;
 
 /** What contacts support. */
 export const contactFeatures: Omit<ObjectCapabilities, 'operations'> = {

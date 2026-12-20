@@ -1,6 +1,7 @@
 // Field definitions and tenant settings, written from:
 // https://developers.hubspot.com/docs/api-reference/latest/crm/properties/get-properties
 // https://developers.hubspot.com/docs/api-reference/latest/account/account-information/get-account-details
+// https://developers.hubspot.com/docs/api-reference/latest/crm/owners/guide (owners have no properties)
 import type { ObjectType } from 'gimble';
 import { fail, type FieldsHandler, type HttpRequest } from 'gimble/connector';
 import { ACCOUNT_URL, propertiesUrl } from './api.js';
@@ -27,6 +28,7 @@ const read = (operation: string, url: string): HttpRequest => ({
 
 export const fields: FieldsHandler = {
   list: async ({ http }, objectType) => {
+    if (objectType === 'user') return { ok: true, value: [] };
     const object = objects[objectType];
     if (object === undefined) return fail('unsupported', `This connection has no fields for ${objectType}.`);
     const got = await http.json(read('fields.list', propertiesUrl(object.name)), Properties, classify);

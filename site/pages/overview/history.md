@@ -1,3 +1,7 @@
+## 0.0.44 - 2026-12-20
+
+- HubSpot: list, get and search users by email address. Users are HubSpot owners; deactivated owners are archived users and queues are left out.
+
 ## 0.0.43 - 2026-12-20
 
 - HubSpot: contacts can be listed, listed by time of change, listed as deleted, read, created, updated, deleted and searched by email.

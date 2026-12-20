@@ -1,3 +1,7 @@
+## 0.0.6 - 2026-12-20
+
+- Internal: one required check stands for the whole test matrix.
+
 ## 0.0.5 - 2026-12-20
 
 - Internal: the release queue no longer drops a pull request when GitHub is slow to show the queue's push.

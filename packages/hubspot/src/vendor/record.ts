@@ -10,6 +10,7 @@ export const VendorRecord = z.looseObject({
   createdAt: z.string().optional(),
   updatedAt: z.string().optional(),
   archived: z.boolean().optional(),
+  archivedAt: z.string().optional(),
 });
 export type VendorRecord = z.infer<typeof VendorRecord>;
 

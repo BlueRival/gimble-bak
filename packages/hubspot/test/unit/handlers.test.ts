@@ -1,4 +1,4 @@
-import { CompanyCreate, CompanyUpdate, FieldDefinition, ListQuery, RemoteId, SearchQuery } from 'gimble';
+import { CompanyCreate, CompanyUpdate, FieldDefinition, Instant, ListQuery, RemoteId, SearchQuery } from 'gimble';
 import {
   type CallContext,
   Credentials,
@@ -54,10 +54,11 @@ const record = { id: '12', properties: { name: 'Example Ltd' }, createdAt: '2026
 const id = RemoteId.parse('12');
 
 function handlers() {
-  const { list, get, create, update, search } = companies;
+  const { list, get, create, update, search, listDeleted } = companies;
   if (list === undefined || get === undefined || create === undefined || update === undefined || search === undefined)
     throw new Error('missing');
-  return { list, get, create, update, search };
+  if (listDeleted === undefined) throw new Error('missing');
+  return { list, get, create, update, search, listDeleted };
 }
 
 const named = (name: string, domain?: string) => ({
@@ -211,6 +212,57 @@ describe('company list by time of change', () => {
     const { http, sent } = fakeHttp([]);
     const got = await handlers().list(context(http), ListQuery.parse({ modifiedSince: since, cursor: 'junk' }));
     expect([got.ok, sent]).toEqual([false, []]);
+  });
+});
+
+describe('deleted companies', () => {
+  const since = '2026-03-01T00:00:00.000Z';
+  const archived = (id: string, archivedAt?: string) => ({
+    id,
+    properties: {},
+    archived: true,
+    ...(archivedAt === undefined ? {} : { archivedAt }),
+  });
+
+  it('reads archived companies 100 at a time and keeps those deleted at or after the time asked for', async () => {
+    const results = [
+      archived('1', '2026-02-28T23:59:59.999Z'),
+      archived('2', since),
+      archived('3', '2026-03-02T10:00:00Z'),
+    ];
+    const { http, sent } = fakeHttp([{ results }]);
+    const got = await handlers().listDeleted(context(http), { since: Instant.parse(since) });
+    expect(sent[0]?.query).toEqual({ archived: 'true', limit: '100', properties: 'hs_object_id' });
+    expect(sent[0]?.operation).toBe('company.list_deleted');
+    expect(got).toEqual({
+      ok: true,
+      value: {
+        items: [
+          { id: '2', deletedAt: since },
+          { id: '3', deletedAt: '2026-03-02T10:00:00.000Z' },
+        ],
+      },
+    });
+  });
+
+  it('keeps a company whose time of deletion HubSpot does not give, without a time', async () => {
+    const { http } = fakeHttp([{ results: [archived('4'), archived('5', 'not a time')] }]);
+    const got = await handlers().listDeleted(context(http), { since: Instant.parse(since) });
+    expect(got).toEqual({ ok: true, value: { items: [{ id: '4' }, { id: '5' }] } });
+  });
+
+  it('continues from the cursor and returns the next one, even when no company on the page is kept', async () => {
+    const page = { results: [archived('1', '2026-01-01T00:00:00Z')], paging: { next: { after: '200' } } };
+    const { http, sent } = fakeHttp([page]);
+    const got = await handlers().listDeleted(context(http), { since: Instant.parse(since), cursor: '100' });
+    expect(sent[0]?.query).toMatchObject({ after: '100' });
+    expect(got).toEqual({ ok: true, value: { items: [], nextCursor: '200' } });
+  });
+
+  it('returns a page HubSpot answers with a body it cannot read as a failure', async () => {
+    const { http } = fakeHttp([{ unexpected: true }]);
+    const got = await handlers().listDeleted(context(http), { since: Instant.parse(since) });
+    expect(got).toMatchObject({ ok: false, error: { code: 'response_invalid' } });
   });
 });
 

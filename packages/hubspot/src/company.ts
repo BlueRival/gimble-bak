@@ -26,6 +26,7 @@ import {
 } from 'gimble/connector';
 import { objectsUrl } from './api.js';
 import { classify } from './classify.js';
+import { deletedPage } from './deleted.js';
 import { companyOf, companyProperties, type View } from './map/company.js';
 import { maxSearchPage, search, syncPage, type Filter } from './search.js';
 import { RecordPage, VendorRecord } from './vendor/record.js';
@@ -171,6 +172,7 @@ export const companies: ObjectHandler<Company, CompanyCreate, CompanyUpdate> = {
     const done = await ctx.http.text(target, classify);
     return done.ok ? { ok: true, value: undefined } : done;
   },
+  listDeleted: (ctx, query) => deletedPage(ctx, { url, operation: 'company.list_deleted' }, query),
 };
 
 const readWrite = { readable: true, writable: 'always', requiredOnCreate: false, clearable: true } as const;

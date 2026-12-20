@@ -121,8 +121,10 @@ Rules that hold for every connector:
   and the vendor refuses the page past 10,000 (unsettled whether that can happen). Search lags behind
   writes, so `modifiedSince: best_effort`, with a README note that a host should overlap its windows by a few
   minutes. `list` without it uses the plain list endpoint, 100 per page.
-- Deletes: `archived=true` lists, filtered by `archivedAt` at or after `since` (`best_effort`; how long archived
-  records stay listed is unsettled). `mergedInto` is unsettled.
+- Deletes: `archived=true` lists, filtered by `archivedAt` at or after `since`. The vendor has no filter on that time
+  and does not state the order, so `listDeleted` reads every archived record, 100 per page, and a page can be empty
+  with a next one. A record without a readable `archivedAt` is kept, without `deletedAt`. How long archived records
+  stay listed is unsettled, so `deletedWindowDays` is absent. `mergedInto` is unsettled.
 - Search: vendor filters narrow the results, then the connector keeps only exact matches. The vendor's string filters
   ignore case, so its result can hold more than an exact match. Company `domain`: `IN` on the normalized domain with
   and without `www.`, then the normalized domains compared. Names: `EQ` on the trimmed name, then the trimmed names

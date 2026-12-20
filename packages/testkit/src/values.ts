@@ -3,6 +3,7 @@ import {
   type FieldDefinition,
   Instant,
   LocalDate,
+  type ObjectCapabilities,
   type Pipeline,
   type RecordRef,
   type RemoteId,
@@ -33,6 +34,8 @@ export interface Context {
   readonly profile: Profile;
   /** The definition of the field, when the connection gives one. */
   readonly definition: FieldDefinition | undefined;
+  /** What the connection supports for the record type. */
+  readonly capabilities: ObjectCapabilities;
   readonly now: number;
   readonly refs: Refs;
   readonly tag: string;

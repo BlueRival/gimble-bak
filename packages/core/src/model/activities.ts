@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { CustomFieldWrite } from './fields.js';
-import { Instant, LocalDate, RemoteId } from './primitives.js';
+import { DueKind, Instant, LocalDate, RemoteId } from './primitives.js';
 import { recordMeta, RecordRef } from './shared.js';
 
 const activityDetails = {
@@ -27,8 +27,8 @@ const activityWrite = {
 
 /** When a task is due: a calendar date, or a moment, whichever the CRM keeps. */
 export const Due = z.discriminatedUnion('kind', [
-  z.strictObject({ kind: z.literal('date'), date: LocalDate }).readonly(),
-  z.strictObject({ kind: z.literal('instant'), at: Instant }).readonly(),
+  z.strictObject({ kind: z.literal(DueKind.enum.date), date: LocalDate }).readonly(),
+  z.strictObject({ kind: z.literal(DueKind.enum.instant), at: Instant }).readonly(),
 ]);
 export type Due = z.infer<typeof Due>;
 

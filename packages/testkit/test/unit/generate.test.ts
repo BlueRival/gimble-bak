@@ -20,6 +20,22 @@ describe('generate', () => {
     expect(Object.keys(made.update.changes)).toEqual(['name']);
   });
 
+  test('a task due is of a kind the connection lists, and of either kind when none are listed', () => {
+    const due = (dueKinds?: readonly ['date' | 'instant', ...('date' | 'instant')[]]) => {
+      const kinds = dueKinds === undefined ? {} : { dueKinds };
+      const capabilities = { ...features({ fields: { due: field() }, ...kinds }), operations: [] };
+      return new Set(
+        Array.from({ length: 20 }, (_, seed) => {
+          const made = generate(input('task', { seed, capabilities, fields: [] })).create['due'];
+          return typeof made === 'object' && made !== null && 'kind' in made ? made['kind'] : undefined;
+        }),
+      );
+    };
+    expect(due(['instant'])).toEqual(new Set(['instant']));
+    expect(due(['date'])).toEqual(new Set(['date']));
+    expect(due()).toEqual(new Set(['date', 'instant']));
+  });
+
   test('custom fields: only writable ones of the object, and none when the object has no custom fields', () => {
     const skipped = [
       definition({ key: 'ro_x', type: 'text', readOnly: true }),

@@ -82,6 +82,7 @@ function contextOf(input: GenerateInput, phase: Phase) {
     phase,
     profile: input.profile ?? 'plain',
     definition: slot.definition,
+    capabilities: input.capabilities,
     now: input.now,
     refs: input.refs ?? noRefs,
     tag: input.tag,

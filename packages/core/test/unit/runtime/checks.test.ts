@@ -90,6 +90,18 @@ describe('create', () => {
       refused('validation_failed', 'links.2', 'links.3'),
     );
   });
+
+  test('a due of a kind the connection does not list is invalid, and any kind passes when none are listed', () => {
+    const moment = features({ fields: { due: field() }, dueKinds: ['instant'] });
+    const date = { due: { kind: 'date', date: '2026-02-10' } } as const;
+    const instant = { due: { kind: 'instant', at: '2026-02-10T17:00:00Z' } } as const;
+    expect(checkCreate(moment, instant)).toBeUndefined();
+    expect(checkCreate(moment, date)).toMatchObject(refused('validation_failed', 'due'));
+    expect(checkUpdate(moment, { changes: date, options: {}, optional: new Set() })).toMatchObject(
+      refused('validation_failed', 'due'),
+    );
+    expect(checkCreate(features({ fields: { due: field() } }), date)).toBeUndefined();
+  });
 });
 
 describe('update', () => {

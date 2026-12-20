@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { FieldKey, Instant, RemoteId } from './primitives.js';
+import { DueKind, FieldKey, Instant, RemoteId } from './primitives.js';
 
 export const ObjectType = z.enum([
   'user',
@@ -92,6 +92,8 @@ export const ObjectCapabilities = z
     deletion: z.enum(['recoverable', 'permanent']).exactOptional(),
     /** How many days back `listDeleted` reaches. */
     deletedWindowDays: z.number().int().positive().exactOptional(),
+    /** Tasks only: the kinds of `due` a write may give. Absent: any kind. */
+    dueKinds: z.tuple([DueKind], DueKind).readonly().exactOptional(),
     /** Leads only: what `convert` requires. */
     convertRequires: z
       .array(z.enum(['deal.closeDate']))

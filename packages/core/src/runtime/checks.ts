@@ -1,5 +1,6 @@
 import { fail, type Failure } from '../contract/outcome.js';
 import { normalizeDomain, normalizeEmail, normalizeName, phoneDigits } from '../fields/normalize.js';
+import type { Due } from '../model/activities.js';
 import type { Issue } from '../model/errors.js';
 import type { ObjectCapabilities, ObjectType, Operation, SearchField, SearchQuery } from '../model/operations.js';
 import type { LeadConvert } from '../model/people.js';
@@ -14,6 +15,7 @@ type Refused = Failure | undefined;
 interface Write {
   readonly customFields?: object;
   readonly links?: readonly Pick<RecordRef, 'objectType'>[];
+  readonly due?: Pick<Due, 'kind'>;
 }
 
 interface Change {
@@ -67,6 +69,16 @@ function extraLinks({ maxLinks = {} }: Features, { links = [] }: Write): readonl
   });
 }
 
+function dueOfOtherKind({ dueKinds }: Features, { due }: Write): readonly Issue[] {
+  if (dueKinds === undefined || due === undefined || dueKinds.includes(due.kind)) return [];
+  return [{ path: 'due', message: `This connection keeps a task's due as one of: ${dueKinds.join(', ')}.` }];
+}
+
+/** What makes a write invalid for this connection, on create and on update alike. */
+function writeIssues(features: Features, input: Write): readonly Issue[] {
+  return [...extraLinks(features, input), ...dueOfOtherKind(features, input)];
+}
+
 export function checkOperation(capabilities: ObjectCapabilities | undefined, operation: Operation): Refused {
   return capabilities?.operations.includes(operation) === true ? undefined : unsupportedOperation;
 }
@@ -106,7 +118,7 @@ export function checkCreate(features: Features, input: Write): Refused {
     .filter(([name, { requiredOnCreate }]) => requiredOnCreate && !Object.hasOwn(input, name))
     .map(([path]) => ({ path, message: 'This connection needs this field to create a record.' }));
   return (
-    unsupported(unwritable(features, input, 'create')) ?? invalidIfAny([...missing, ...extraLinks(features, input)])
+    unsupported(unwritable(features, input, 'create')) ?? invalidIfAny([...missing, ...writeIssues(features, input)])
   );
 }
 
@@ -137,7 +149,7 @@ export function checkUpdate(features: Features, { changes, options, optional }: 
     ),
     ...expectedVersionIssues(features, options),
   ];
-  return unsupported(impossible) ?? invalidIfAny([...notOptional, ...alsoWritten, ...extraLinks(features, changes)]);
+  return unsupported(impossible) ?? invalidIfAny([...notOptional, ...alsoWritten, ...writeIssues(features, changes)]);
 }
 
 export function checkConvert({ convertRequires = [] }: Features, { deal }: LeadConvert): Refused {

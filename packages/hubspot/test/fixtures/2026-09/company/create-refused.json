@@ -1,0 +1,38 @@
+{
+  "source": "https://developers.hubspot.com/docs/api-reference/latest/crm/objects/companies/create-company",
+  "operation": "create",
+  "input": {
+    "name": "Example Ltd",
+    "customFields": {
+      "seats": {
+        "type": "number",
+        "value": "7"
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 400,
+      "body": {
+        "status": "error",
+        "message": "Property values were not valid",
+        "category": "VALIDATION_ERROR",
+        "errors": [
+          {
+            "message": "bad",
+            "context": {
+              "propertyName": [
+                "seats"
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "validation_failed",
+    "retryable": false
+  }
+}

@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.40 - 2026-12-20
+
+- `@gimble/hubspot` (not published yet): sign-in, field definitions, tenant settings and companies.
+
 ## 0.0.39 - 2026-12-20
 
 - `@gimble/testkit` exports `contractChecks`, the names of the contract checks in the order of the report.

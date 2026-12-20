@@ -1,0 +1,20 @@
+{
+  "source": "https://developers.hubspot.com/docs/api-reference/latest/crm/objects/companies/archive-company",
+  "operation": "delete",
+  "input": {
+    "id": "512"
+  },
+  "responses": [
+    {
+      "status": 204,
+      "body": ""
+    }
+  ],
+  "expect": {
+    "ok": true
+  },
+  "request": {
+    "method": "DELETE",
+    "url": "https://api.hubapi.com/crm/objects/2026-09/companies/512"
+  }
+}

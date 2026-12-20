@@ -1,0 +1,16 @@
+// Where the HubSpot API lives, from the HubSpot developer documentation:
+// https://developers.hubspot.com/docs/api-reference/latest/crm/objects/companies/guide
+// https://developers.hubspot.com/docs/api-reference/latest/authentication/manage-oauth-tokens
+
+/** The API version every path uses. */
+export const API_VERSION = '2026-09';
+export const API_BASE = 'https://api.hubapi.com';
+export const TOKEN_URL = `https://api.hubspot.com/oauth/${API_VERSION}/token`;
+export const REVOKE_URL = `${API_BASE}/oauth/${API_VERSION}/token/revoke`;
+export const AUTHORIZE_URL = 'https://app.hubspot.com/oauth/authorize';
+export const ACCOUNT_URL = `${API_BASE}/account-info/${API_VERSION}/details`;
+
+/** The path of the records of one object, such as `companies`. */
+export const objectsUrl = (object: string) => `${API_BASE}/crm/objects/${API_VERSION}/${object}`;
+/** The path of the property definitions of one object. */
+export const propertiesUrl = (object: string) => `${API_BASE}/crm/properties/${API_VERSION}/${object}`;

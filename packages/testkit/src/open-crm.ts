@@ -12,7 +12,10 @@ export interface OpenInput {
   readonly clock: Clock;
 }
 
-interface Failed { readonly ok: false; readonly message: string }
+interface Failed {
+  readonly ok: false;
+  readonly message: string;
+}
 export type Opened = { readonly ok: true; readonly crm: Crm } | Failed;
 
 const returnUrl = 'https://app.example.com/setup/done';

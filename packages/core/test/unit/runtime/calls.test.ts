@@ -75,7 +75,13 @@ describe('a call', () => {
       await crm.deals.listDeleted({ since: 'yesterday' }),
     ];
     expect(refused.map(paths)).toEqual([
-      ['id'], ['pageSize'], ['stageId'], ['id'], ['expectedVersion'], ['id'], ['since'],
+      ['id'],
+      ['pageSize'],
+      ['stageId'],
+      ['id'],
+      ['expectedVersion'],
+      ['id'],
+      ['since'],
     ]);
     expect(definitions).not.toHaveBeenCalled();
     expect(deals.get).not.toHaveBeenCalled();
@@ -93,7 +99,12 @@ describe('a call', () => {
       await crm.deals.update('d-1', { stageId: 's-9' }),
     ];
     expect(refused.map(paths)).toEqual([
-      ['customFields.color'], ['customFields.color'], ['fields.1'], ['fields.0'], ['pipelineId'], ['stageId'],
+      ['customFields.color'],
+      ['customFields.color'],
+      ['fields.1'],
+      ['fields.0'],
+      ['pipelineId'],
+      ['stageId'],
     ]);
     for (const mock of [deals.create, deals.update, deals.list, deals.get]) expect(mock).not.toHaveBeenCalled();
   });

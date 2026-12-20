@@ -6,17 +6,36 @@ import { CallFixture } from '../../src/fixtures.js';
 import { features, field as capability } from '../mock-connector.js';
 
 const source = 'https://developer.example.com/docs';
-const field = (key: string, type: string, more: JsonObject = {}) => FieldDefinition.parse({
-  objectType: 'company', key, label: key, type, custom: true, required: false, readOnly: false, ...more,
-});
+const field = (key: string, type: string, more: JsonObject = {}) =>
+  FieldDefinition.parse({
+    objectType: 'company',
+    key,
+    label: key,
+    type,
+    custom: true,
+    required: false,
+    readOnly: false,
+    ...more,
+  });
 const ok = { status: 200, body: {} };
-const reads = (customFields: JsonObject) => CallFixture.parse({
-  source, operation: 'get', input: { id: 'c-1' }, responses: [ok], expect: { ok: true, customFields },
-});
+const reads = (customFields: JsonObject) =>
+  CallFixture.parse({
+    source,
+    operation: 'get',
+    input: { id: 'c-1' },
+    responses: [ok],
+    expect: { ok: true, customFields },
+  });
 const request = { method: 'POST', url: 'https://api.example.com/companies' };
-const writes = (operation: string, input: JsonObject, withRequest = true) => CallFixture.parse({
-  source, operation, input, ...(withRequest && { request }), responses: [ok], expect: { ok: true },
-});
+const writes = (operation: string, input: JsonObject, withRequest = true) =>
+  CallFixture.parse({
+    source,
+    operation,
+    input,
+    ...(withRequest && { request }),
+    responses: [ok],
+    expect: { ok: true },
+  });
 const creates = (customFields: JsonObject, withRequest = true) =>
   writes('create', { name: 'Example Ltd', customFields }, withRequest);
 const tier = field('tier', 'text');
@@ -89,8 +108,10 @@ describe('fieldGaps', () => {
   test('names each field no record holds and no write puts in, in the order capabilities() lists them', () => {
     const fields = listing({ name: {}, phone: {}, website: {}, industry: {} });
     const create = writes('create', { name: 'Example Ltd', website: 'https://example.com' });
-    expect(fieldGaps(fields, [create], [{ id: 'c-1', name: 'Example Ltd', website: 'https://example.com' }]))
-      .toEqual([unread('phone, industry'), unwritten('phone, industry')]);
+    expect(fieldGaps(fields, [create], [{ id: 'c-1', name: 'Example Ltd', website: 'https://example.com' }])).toEqual([
+      unread('phone, industry'),
+      unwritten('phone, industry'),
+    ]);
   });
 
   test('asks for no read of a field that is not readable and no write of a field that is never writable', () => {
@@ -105,7 +126,12 @@ describe('fieldGaps', () => {
   });
 
   test('reads the records of a page, and the record a call returned', () => {
-    const page = { items: [{ id: 'c-1', name: 'Example Ltd' }, { id: 'c-2', phone: '+1 555 0100' }] };
+    const page = {
+      items: [
+        { id: 'c-1', name: 'Example Ltd' },
+        { id: 'c-2', phone: '+1 555 0100' },
+      ],
+    };
     const create = writes('create', { name: 'Example Ltd', phone: '+1 555 0100' });
     expect(fieldGaps(nameAndPhone, [create], [page])).toEqual([]);
     expect(fieldGaps(nameAndPhone, [create], [{ id: 'c-1', name: 'Example Ltd' }, null])).toEqual([unread('phone')]);

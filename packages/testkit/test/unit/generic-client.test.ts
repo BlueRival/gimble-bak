@@ -22,7 +22,11 @@ describe('unlistedCalls', () => {
   test('leaves out the operations that are listed', () => {
     const called = pairs(listing(['get', 'list']));
     expect(called.filter((pair) => pair.startsWith('company.'))).toEqual([
-      'company.create', 'company.update', 'company.delete', 'company.search', 'company.list_deleted',
+      'company.create',
+      'company.update',
+      'company.delete',
+      'company.search',
+      'company.list_deleted',
     ]);
   });
 
@@ -50,12 +54,21 @@ describe('unusedOperations', () => {
 describe('unlistedProblems', () => {
   const unsupported = { ok: false as const, error: error('unsupported') };
   const onlyCompanies = Capabilities.parse({
-    objects: Object.fromEntries(ObjectType.options.filter((type) => type !== 'company')
-      .map((type) => [type, { ...features(), operations: Operation.options }])),
+    objects: Object.fromEntries(
+      ObjectType.options
+        .filter((type) => type !== 'company')
+        .map((type) => [type, { ...features(), operations: Operation.options }]),
+    ),
   });
 
   test('passes calls that return unsupported and send no request', async () => {
-    expect(await unlistedProblems(none, async () => unsupported, () => 0)).toEqual([]);
+    expect(
+      await unlistedProblems(
+        none,
+        async () => unsupported,
+        () => 0,
+      ),
+    ).toEqual([]);
   });
 
   test('fails a request, a success, another error and an input that does not fit, on its object', async () => {

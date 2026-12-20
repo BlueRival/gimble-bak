@@ -86,13 +86,26 @@ describe('parseManifest', () => {
 
 describe('sharedVersion', () => {
   it('is the version that all packages hold', () => {
-    assert.equal(sharedVersion([{ name: 'a', version: '0.0.2' }, { name: 'b', version: '0.0.2' }]), '0.0.2');
+    assert.equal(
+      sharedVersion([
+        { name: 'a', version: '0.0.2' },
+        { name: 'b', version: '0.0.2' },
+      ]),
+      '0.0.2',
+    );
   });
 
   it('names each package and its version when they differ', () => {
-    assert.throws(() => sharedVersion([{ name: 'a', version: '0.0.2' }, { name: 'b', version: '0.0.3' }]), {
-      message: 'The published packages must all hold the same version:\n  a: 0.0.2\n  b: 0.0.3',
-    });
+    assert.throws(
+      () =>
+        sharedVersion([
+          { name: 'a', version: '0.0.2' },
+          { name: 'b', version: '0.0.3' },
+        ]),
+      {
+        message: 'The published packages must all hold the same version:\n  a: 0.0.2\n  b: 0.0.3',
+      },
+    );
   });
 
   it('refuses a list without a package', () => {
@@ -117,7 +130,10 @@ describe('publishTag', () => {
 
 describe('unpublishedPredecessor', () => {
   it('is undefined when the version below this one is on npm', () => {
-    assert.equal(unpublishedPredecessor('4.1.13', ['4.1.11', '4.1.12', '4.1.13', '4.1.14'], ['4.1.11', '4.1.12']), undefined);
+    assert.equal(
+      unpublishedPredecessor('4.1.13', ['4.1.11', '4.1.12', '4.1.13', '4.1.14'], ['4.1.11', '4.1.12']),
+      undefined,
+    );
   });
 
   it('is the version below this one when it has a tag but is not on npm yet', () => {
@@ -167,7 +183,8 @@ describe('withRelease', () => {
 });
 
 describe('manifestWithVersion', () => {
-  const text = '{\n    "name": "@sample/kit",\n    "version": "0.0.1",\n    "dependencies": {\n        "@sample/core": "^0.0.2",\n        "other": "1.0.0"\n    }\n}\n';
+  const text =
+    '{\n    "name": "@sample/kit",\n    "version": "0.0.1",\n    "dependencies": {\n        "@sample/core": "^0.0.2",\n        "other": "1.0.0"\n    }\n}\n';
 
   it('sets the version and leaves every other field, its order and the indentation as they were', () => {
     const next = manifestWithVersion(text, '0.0.3', { own: true, dependencies: [] });
@@ -176,12 +193,18 @@ describe('manifestWithVersion', () => {
 
   it('moves each named dependency to the version, a scoped name included, and nothing else', () => {
     const next = manifestWithVersion(text, '0.0.3', { own: false, dependencies: ['dependencies.@sample/core'] });
-    assert.deepEqual(JSON.parse(next), { ...JSON.parse(text), dependencies: { '@sample/core': '^0.0.3', other: '1.0.0' } });
+    assert.deepEqual(JSON.parse(next), {
+      ...JSON.parse(text),
+      dependencies: { '@sample/core': '^0.0.3', other: '1.0.0' },
+    });
     assert.equal(JSON.parse(next).version, '0.0.1');
   });
 
   it('keeps a file with tabs and no final newline that way', () => {
     const tabbed = '{\n\t"name": "x",\n\t"version": "1.0.0"\n}';
-    assert.equal(manifestWithVersion(tabbed, '1.1.0', { own: true, dependencies: [] }), '{\n\t"name": "x",\n\t"version": "1.1.0"\n}');
+    assert.equal(
+      manifestWithVersion(tabbed, '1.1.0', { own: true, dependencies: [] }),
+      '{\n\t"name": "x",\n\t"version": "1.1.0"\n}',
+    );
   });
 });

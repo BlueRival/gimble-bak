@@ -6,7 +6,7 @@ import type { Profile } from './values.js';
 // What every step of the live suite shares: the run, the problems it reports, and the walk over pages.
 
 export type LiveStep =
-  | 'start' | 'create' | 'update' | 'search' | 'list' | 'delete' | 'list_deleted' | 'unsupported' | 'cleanup';
+  'start' | 'create' | 'update' | 'search' | 'list' | 'delete' | 'list_deleted' | 'unsupported' | 'cleanup';
 
 /** One thing the CRM did that a correct connector does not do. */
 export interface LiveProblem {
@@ -27,14 +27,24 @@ export interface Run {
   readonly created: RecordRef[];
 }
 
-interface Identified { readonly id: string }
+interface Identified {
+  readonly id: string;
+}
 /** The calls of any object, seen only as records with an id. */
 export type AnyApi = ObjectApi<Identified, never, never>;
 
 export function apiOf(crm: Crm, objectType: ObjectType): AnyApi {
   const apis: Readonly<Record<ObjectType, AnyApi>> = {
-    user: crm.users, company: crm.companies, contact: crm.contacts, lead: crm.leads, deal: crm.deals,
-    pipeline: crm.pipelines, task: crm.tasks, call: crm.calls, meeting: crm.meetings, note: crm.notes,
+    user: crm.users,
+    company: crm.companies,
+    contact: crm.contacts,
+    lead: crm.leads,
+    deal: crm.deals,
+    pipeline: crm.pipelines,
+    task: crm.tasks,
+    call: crm.calls,
+    meeting: crm.meetings,
+    note: crm.notes,
     email: crm.emails,
   };
   return apis[objectType];
@@ -52,8 +62,11 @@ export function checked(ended: Ended): Checked {
   return record === undefined ? { ok: true, value } : { ok: true, value, id: record.id };
 }
 
-export const problem = (objectType: ObjectType, step: LiveStep, message: string): LiveProblem =>
-  ({ objectType, step, message });
+export const problem = (objectType: ObjectType, step: LiveStep, message: string): LiveProblem => ({
+  objectType,
+  step,
+  message,
+});
 
 /** Asks for one page; `cursor` is absent for the first. */
 export type NextPage = (cursor?: string) => Promise<Result<Page<Identified>>>;
@@ -78,7 +91,10 @@ export async function walkPages(
 }
 
 /** Whether a page holds the record. */
-export const holds = (id: string) => (items: readonly Identified[]): boolean => items.some((item) => item.id === id);
+export const holds =
+  (id: string) =>
+  (items: readonly Identified[]): boolean =>
+    items.some((item) => item.id === id);
 
 /** The cursor as a query part: none for the first page. */
 export const at = (cursor: string | undefined) => (cursor === undefined ? {} : { cursor });

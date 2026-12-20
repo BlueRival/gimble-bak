@@ -51,7 +51,12 @@ describe('setVersion', () => {
 
     assert.deepEqual(result, { version: '1.3.0', committed: true });
     assert.deepEqual(versionsIn(repo), {
-      core: '1.3.0', extra: '1.3.0', kit: '0.0.1', lockCore: '1.3.0', lockExtra: '1.3.0', lockKit: '0.0.1',
+      core: '1.3.0',
+      extra: '1.3.0',
+      kit: '0.0.1',
+      lockCore: '1.3.0',
+      lockExtra: '1.3.0',
+      lockKit: '0.0.1',
     });
     assert.equal(
       git(repo, ['log', '-1', '--format=%an <%ae>|%s|%(trailers:key=Version-Commit)']),
@@ -70,17 +75,30 @@ describe('setVersion', () => {
   it('moves a workspace dependency on a published package to the new version, private packages too', () => {
     const zero = makeRepo({ 'sample-core': '0.0.2' });
     const kit = json(zero, 'packages/kit/package.json');
-    write(zero, 'packages/kit/package.json', `${JSON.stringify({ ...kit, dependencies: { 'sample-core': '^0.0.2' } }, null, 2)}\n`);
+    write(
+      zero,
+      'packages/kit/package.json',
+      `${JSON.stringify({ ...kit, dependencies: { 'sample-core': '^0.0.2' } }, null, 2)}\n`,
+    );
     const lock = json(zero, 'package-lock.json');
     const lockKit = { ...lock.packages['packages/kit'], dependencies: { 'sample-core': '^0.0.2' } };
-    write(zero, 'package-lock.json', `${JSON.stringify({ ...lock, packages: { ...lock.packages, 'packages/kit': lockKit } }, null, 2)}\n`);
+    write(
+      zero,
+      'package-lock.json',
+      `${JSON.stringify({ ...lock, packages: { ...lock.packages, 'packages/kit': lockKit } }, null, 2)}\n`,
+    );
     commitAll(zero, 'Kit uses core');
     branch(zero);
 
-    assert.deepEqual(setVersion({ repo: zero, baseRef: 'main', scope: 'revision', bot: BOT, entries: ENTRIES, today: TODAY }), { version: '0.0.3', committed: true });
+    assert.deepEqual(
+      setVersion({ repo: zero, baseRef: 'main', scope: 'revision', bot: BOT, entries: ENTRIES, today: TODAY }),
+      { version: '0.0.3', committed: true },
+    );
     assert.deepEqual(json(zero, 'packages/kit/package.json').dependencies, { 'sample-core': '^0.0.3' });
     assert.equal(json(zero, 'packages/kit/package.json').version, '0.0.1');
-    assert.deepEqual(json(zero, 'package-lock.json').packages['packages/kit'].dependencies, { 'sample-core': '^0.0.3' });
+    assert.deepEqual(json(zero, 'package-lock.json').packages['packages/kit'].dependencies, {
+      'sample-core': '^0.0.3',
+    });
     assert.equal(
       git(zero, ['show', '--name-only', '--format=', 'HEAD']),
       'CHANGELOG.md\npackage-lock.json\npackages/core/package.json\npackages/kit/package.json\nsite/pages/overview/history.md',
@@ -149,7 +167,8 @@ function writeWithoutNpm(repo, packages, dependents, version) {
 
 describe('set-version command line', () => {
   let repo = '';
-  const run = (args, environment = { ...env, BODY }) => main(args, environment, { repo, now: NOW, write: writeWithoutNpm });
+  const run = (args, environment = { ...env, BODY }) =>
+    main(args, environment, { repo, now: NOW, write: writeWithoutNpm });
 
   beforeEach(() => {
     repo = makeRepo({ 'sample-core': '1.2.3' });
@@ -229,7 +248,9 @@ describe('set-version command line, refusing its input', () => {
     ['without a scope', []],
     ['with --preview and no scope', ['--preview']],
   ])('refuses a command line %s, and says how it is used', (_what, args) => {
-    assert.throws(() => main(args, withBody, call), { message: 'usage: set-version.mjs [--preview] <revision|minor|major>' });
+    assert.throws(() => main(args, withBody, call), {
+      message: 'usage: set-version.mjs [--preview] <revision|minor|major>',
+    });
   });
 
   it.each([[['patch']], [['--preview', 'patch']]])('refuses the unknown scope of %j', (args) => {

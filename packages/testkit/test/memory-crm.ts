@@ -1,7 +1,16 @@
 /** An in-memory CRM with companies, contacts and users, opened through the real core, with faults to switch on. */
 import {
-  Company, type CompanyCreate, type CompanyUpdate, Contact, type Crm, type FieldCapability, type JsonObject, type Page,
-  DeletedRecord, Pipeline, User,
+  Company,
+  type CompanyCreate,
+  type CompanyUpdate,
+  Contact,
+  type Crm,
+  type FieldCapability,
+  type JsonObject,
+  type Page,
+  DeletedRecord,
+  Pipeline,
+  User,
 } from 'gimble';
 import { type CallContext, type ObjectHandler, SignedIn } from 'gimble/connector';
 import { openCrm } from '../src/open-crm.js';
@@ -87,7 +96,11 @@ function memory<R>(schema: Parser<R>, store: Store, contact: boolean) {
       : { ok: true as const, value: schema.parse(record) };
   };
   const handler = {
-    list: async () => page(own().map((record) => schema.parse(record)), store),
+    list: async () =>
+      page(
+        own().map((record) => schema.parse(record)),
+        store,
+      ),
     get: async (_ctx: CallContext, id: string) => read(id),
     create: async (_ctx: CallContext, input: object) => {
       const id = `r-${String(records.size + deleted.size + 1)}`;
@@ -127,8 +140,12 @@ function memory<R>(schema: Parser<R>, store: Store, contact: boolean) {
   };
 }
 
-const writable = (requiredOnCreate = false, clearable = true): FieldCapability =>
-  ({ readable: true, writable: 'always', requiredOnCreate, clearable });
+const writable = (requiredOnCreate = false, clearable = true): FieldCapability => ({
+  readable: true,
+  writable: 'always',
+  requiredOnCreate,
+  clearable,
+});
 
 function fieldsOf(names: readonly string[], required: string): Record<string, FieldCapability> {
   return Object.fromEntries(names.map((name) => [name, name === required ? writable(true, false) : writable()]));
@@ -138,7 +155,10 @@ const companyFields = fieldsOf(['name', 'domain', 'website', 'description', 'emp
 const contactFields = fieldsOf(['firstName', 'lastName', 'title', 'companyId', 'emails', 'phones'], 'lastName');
 
 const pipeline = Pipeline.parse({
-  id: 'p-1', name: 'Sales', isDefault: true, status: 'active',
+  id: 'p-1',
+  name: 'Sales',
+  isDefault: true,
+  status: 'active',
   stages: [{ id: 's-1', name: 'New', order: 0, outcome: 'open', status: 'active' }],
 });
 const user = User.parse({ id: 'u-1', name: 'Ada Example', status: 'active', customFields: {} });
@@ -162,7 +182,11 @@ function versionOf(store: Store) {
     features: {
       company: features({ fields: companyFields, customFields: false, searchFields: companySearch, ...consistency }),
       contact: features({
-        fields: contactFields, customFields: false, searchFields, modifiedSince: 'none', ...consistency,
+        fields: contactFields,
+        customFields: false,
+        searchFields,
+        modifiedSince: 'none',
+        ...consistency,
       }),
       user: features({ fields: {}, customFields: false }),
       pipeline: features({ fields: {}, customFields: false }),
@@ -184,8 +208,12 @@ export async function memoryCrm(faults: Faults = {}, records: Records = new Map(
     versions: { v1: versionOf(store) },
   });
   const opened = await openCrm({
-    connector, options: {}, version: 'v1', setup: { source: 'test', responses: [] },
-    fetch: () => Promise.reject(new Error('No request is expected.')), clock: replayClock(() => false),
+    connector,
+    options: {},
+    version: 'v1',
+    setup: { source: 'test', responses: [] },
+    fetch: () => Promise.reject(new Error('No request is expected.')),
+    clock: replayClock(() => false),
   });
   if (!opened.ok) throw new Error(opened.message);
   return opened.crm;

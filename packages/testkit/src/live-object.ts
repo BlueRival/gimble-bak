@@ -3,7 +3,16 @@ import type { JsonObject, JsonValue } from 'gimble/connector';
 import { generate, type Generated } from './generate.js';
 import { afterUpdate, comparable, differences, isList, isObject, stillHeld } from './live-compare.js';
 import {
-  apiOf, at, checked, holds, type LiveProblem, type LiveStep, problem, type Run, untilFound, walkPages,
+  apiOf,
+  at,
+  checked,
+  holds,
+  type LiveProblem,
+  type LiveStep,
+  problem,
+  type Run,
+  untilFound,
+  walkPages,
 } from './live-run.js';
 import type { WritableType } from './makers.js';
 import { runCall } from './run-call.js';
@@ -90,9 +99,8 @@ async function searched(run: Run, { objectType, capabilities, id }: Held, writte
 async function listed(run: Run, { objectType, capabilities, id }: Held): Promise<LiveProblem[]> {
   if (!capabilities.operations.includes('list')) return [];
   const api = apiOf(run.crm, objectType);
-  const since = capabilities.modifiedSince === 'reliable'
-    ? { modifiedSince: new Date(run.start - minuteMs).toISOString() }
-    : {};
+  const since =
+    capabilities.modifiedSince === 'reliable' ? { modifiedSince: new Date(run.start - minuteMs).toISOString() } : {};
   const find = () => walkPages((cursor) => api.list({ ...since, ...at(cursor) }), holds(id), maxPages);
   const found = await untilFound(run, capabilities.searchConsistency === 'eventual', find);
   return found === true ? [] : [problem(objectType, 'list', found || `List did not give ${id}.`)];
@@ -121,6 +129,6 @@ export async function exercise(run: Run, target: Target, refs: Refs): Promise<Li
   const after = target.capabilities.operations.includes('update')
     ? await updated(run, held, generated)
     : { written: generated.create, problems: [] };
-  const found = [...await searched(run, held, after.written), ...await listed(run, held)];
+  const found = [...(await searched(run, held, after.written)), ...(await listed(run, held))];
   return [...problems, ...after.problems, ...found];
 }

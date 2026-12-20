@@ -158,7 +158,12 @@ describe('retries', () => {
 
     expect(await result).toMatchObject({ ok: false, error: { code: 'rate_limited', retryable: true } });
     expect(sent).toHaveLength(4);
-    expect(requests.map(({ attempt, status }) => [attempt, status])).toEqual([[1, 429], [2, 429], [3, 429], [4, 429]]);
+    expect(requests.map(({ attempt, status }) => [attempt, status])).toEqual([
+      [1, 429],
+      [2, 429],
+      [3, 429],
+      [4, 429],
+    ]);
     expect(diagnostics).toMatchObject([{ reference: 'reference-1', vendorStatus: 429, vendorCode: 'E429' }]);
   });
 

@@ -18,23 +18,23 @@
 
 Runtime (published packages):
 
-| Package | Used by | Why |
-|---|---|---|
+| Package  | Used by                                                       | Why                             |
+| -------- | ------------------------------------------------------------- | ------------------------------- |
 | `zod` ^4 | core and testkit (dependency), connectors (peer through core) | Schemas and runtime validation. |
 
 Development (root `devDependencies`):
 
-| Package | Why |
-|---|---|
-| `typescript` | Compiler. |
-| `vitest`, `@vitest/coverage-v8` | Tests and coverage. |
-| `fast-check` | Property tests of every function that reads input from outside (checklist E11). |
-| `eslint`, `typescript-eslint` | Lint, including the rules in section 5. |
-| `prettier` | Formatting, checked by `npm run lint`. |
-| `@types/node` | Node types. |
-| `publint` | Checks package.json and exports of each built package. |
-| `@arethetypeswrong/cli` | Checks types resolve for ESM and CommonJS consumers. |
-| `yaml`, `zod` | `scripts/site.mjs` checks `site/` against the website's folder format, with the YAML parser and schema library the website itself uses. |
+| Package                         | Why                                                                                                                                     |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `typescript`                    | Compiler.                                                                                                                               |
+| `vitest`, `@vitest/coverage-v8` | Tests and coverage.                                                                                                                     |
+| `fast-check`                    | Property tests of every function that reads input from outside (checklist E11).                                                         |
+| `eslint`, `typescript-eslint`   | Lint, including the rules in section 5.                                                                                                 |
+| `prettier`                      | Formatting, checked by `npm run lint`.                                                                                                  |
+| `@types/node`                   | Node types.                                                                                                                             |
+| `publint`                       | Checks package.json and exports of each built package.                                                                                  |
+| `@arethetypeswrong/cli`         | Checks types resolve for ESM and CommonJS consumers.                                                                                    |
+| `yaml`, `zod`                   | `scripts/site.mjs` checks `site/` against the website's folder format, with the YAML parser and schema library the website itself uses. |
 
 A dependency that a requirement of the project needs may be added in the change that needs it, as a row in this
 table, when it installs into the repo only. Any other addition, a replacement, and an upgrade across a major version

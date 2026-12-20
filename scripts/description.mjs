@@ -30,7 +30,9 @@ const readScope = (lines) => {
     return trimmed === '' ? [] : [trimmed];
   });
   if (values.length === 0) {
-    throw new Error('change_scope: missing. Add one line: "change_scope: revision", "change_scope: minor" or "change_scope: major".');
+    throw new Error(
+      'change_scope: missing. Add one line: "change_scope: revision", "change_scope: minor" or "change_scope: major".',
+    );
   }
   if (values.length > 1) {
     throw new Error(`change_scope: given ${String(values.length)} times. Give it once.`);

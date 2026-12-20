@@ -62,7 +62,13 @@ function originsOf(connectorId: string, connectionId: string | undefined): (vers
 }
 
 function grantFor(settings: SessionSettings, ownOrigin: Origin): Grant {
-  const { env, manifest: { allowedHosts }, configured: { auth }, data, update } = settings;
+  const {
+    env,
+    manifest: { allowedHosts },
+    configured: { auth },
+    data,
+    update,
+  } = settings;
   const refresh = auth.refresh?.bind(auth);
   return createGrant({
     clock: env.clock,
@@ -78,7 +84,12 @@ function grantFor(settings: SessionSettings, ownOrigin: Origin): Grant {
 type Quotas = Map<QuotaReading['rule'], QuotaReading>;
 
 function accessFor(settings: SessionSettings, grant: Grant, quotas: Quotas): Access {
-  const { configured: { auth }, data, limiter, manifest } = settings;
+  const {
+    configured: { auth },
+    data,
+    limiter,
+    manifest,
+  } = settings;
   const rules = data.limitsOverride ?? manifest.limits;
   return {
     current: () => grant.current(),

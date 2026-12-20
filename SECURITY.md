@@ -19,7 +19,7 @@ version, the version of Node.js, what goes wrong, and, if you can, the steps to 
 
 Gimble is an early preview. Every package is on version 0.x.
 
-| Version | Security fixes |
-| ------- | -------------- |
-| The latest 0.x release of each package | Yes. |
-| Older 0.x releases | No. Upgrade to the latest. |
+| Version                                | Security fixes             |
+| -------------------------------------- | -------------------------- |
+| The latest 0.x release of each package | Yes.                       |
+| Older 0.x releases                     | No. Upgrade to the latest. |

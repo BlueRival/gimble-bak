@@ -30,7 +30,9 @@ const folder = (changes = {}) =>
 
 describe('siteFaults', () => {
   it('passes a folder that follows the format', () => {
-    expect(siteFaults(folder({ 'pages/overview/examples/1-use.md': '[Docs](/oss/demo)\n', 'public/a.svg': '' }))).toEqual([]);
+    expect(
+      siteFaults(folder({ 'pages/overview/examples/1-use.md': '[Docs](/oss/demo)\n', 'public/a.svg': '' })),
+    ).toEqual([]);
   });
 
   it('refuses a file the format does not name, such as a stray file in a page folder', () => {
@@ -42,17 +44,22 @@ describe('siteFaults', () => {
 
   it('refuses a missing project.yaml and a page folder without page.yaml', () => {
     expect(siteFaults(folder({ 'project.yaml': undefined }))).toEqual(['project.yaml: missing.']);
-    expect(siteFaults(folder({ 'pages/overview/page.yaml': undefined }))).toEqual(['pages/overview/page.yaml: missing. Every page folder needs one.']);
+    expect(siteFaults(folder({ 'pages/overview/page.yaml': undefined }))).toEqual([
+      'pages/overview/page.yaml: missing. Every page folder needs one.',
+    ]);
   });
 
   it('refuses a field the schema of project.yaml or page.yaml does not know', () => {
-    const faults = siteFaults(folder({ 'project.yaml': `${project}colour: red\n`, 'pages/overview/page.yaml': `${overview}label: Home\n` }));
+    const faults = siteFaults(
+      folder({ 'project.yaml': `${project}colour: red\n`, 'pages/overview/page.yaml': `${overview}label: Home\n` }),
+    );
     expect(faults.join('\n')).toMatch(/project\.yaml:[\s\S]*colour/);
     expect(faults.join('\n')).toMatch(/pages\/overview\/page\.yaml:[\s\S]*label/);
   });
 
   it('refuses a further page that project.yaml does not list, and a listed page that is missing', () => {
-    const page = 'schema: 2\ntype: content\nlabel: Guide\ntitle: Guide\ndescription: A guide.\nhero: { title: Guide, lead: How. }\n';
+    const page =
+      'schema: 2\ntype: content\nlabel: Guide\ntitle: Guide\ndescription: A guide.\nhero: { title: Guide, lead: How. }\n';
     expect(siteFaults(folder({ 'pages/guide/page.yaml': page, 'pages/guide/page.md': '' }))).toEqual([
       'pages/guide/: not listed in pages of project.yaml.',
     ]);

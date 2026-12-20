@@ -79,8 +79,16 @@ describe('a Crm', () => {
 
   it('sends the calls of each object to the handler of that object', async () => {
     const types = [
-      ['user', 'users'], ['company', 'companies'], ['contact', 'contacts'], ['lead', 'leads'], ['deal', 'deals'],
-      ['pipeline', 'pipelines'], ['task', 'tasks'], ['call', 'calls'], ['meeting', 'meetings'], ['note', 'notes'],
+      ['user', 'users'],
+      ['company', 'companies'],
+      ['contact', 'contacts'],
+      ['lead', 'leads'],
+      ['deal', 'deals'],
+      ['pipeline', 'pipelines'],
+      ['task', 'tasks'],
+      ['call', 'calls'],
+      ['meeting', 'meetings'],
+      ['note', 'notes'],
       ['email', 'emails'],
     ] as const;
     const called: string[] = [];

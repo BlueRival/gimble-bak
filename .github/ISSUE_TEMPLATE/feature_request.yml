@@ -1,6 +1,6 @@
 name: Feature request
 description: Something Gimble does not do yet, such as a CRM, a record type or a field.
-title: "Feature: "
+title: 'Feature: '
 type: Feature
 body:
   - type: textarea

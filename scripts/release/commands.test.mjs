@@ -46,7 +46,9 @@ describe('publish-tag', () => {
 
   it('runs as a command: prints the tag, and on a failure prints why and exits with 1', () => {
     assert.deepEqual(run('publish-tag.mjs', repo, { VERSION: '4.1.13', LATEST: '4.1.12' }), {
-      status: 0, stdout: 'latest\n', stderr: '',
+      status: 0,
+      stdout: 'latest\n',
+      stderr: '',
     });
     const failed = run('publish-tag.mjs', repo, { VERSION: '4.1.12' });
     assert.equal(failed.status, 1);
@@ -93,7 +95,9 @@ describe('release-order', () => {
 
   it('runs as a command: prints nothing and exits with 0 when the order holds', () => {
     assert.deepEqual(run('release-order.mjs', repo, { VERSION: '4.1.13', TAGS: tags, PUBLISHED: '["4.1.12"]' }), {
-      status: 0, stdout: '', stderr: '',
+      status: 0,
+      stdout: '',
+      stderr: '',
     });
   });
 });
@@ -103,7 +107,9 @@ describe('admission', () => {
 
   it('runs as a command: prints the admin, and on bad input prints why and exits with 1', () => {
     assert.deepEqual(run('admission.mjs', HERE, { HEAD: 'c2', BOT_NAME: 'bot', APPROVALS: approvals }), {
-      status: 0, stdout: 'ann\n', stderr: '',
+      status: 0,
+      stdout: 'ann\n',
+      stderr: '',
     });
     assert.equal(run('admission.mjs', HERE, { HEAD: 'c1', BOT_NAME: 'bot', APPROVALS: approvals }).stdout, '');
     const failed = run('admission.mjs', HERE, { HEAD: 'c2', BOT_NAME: 'bot', APPROVALS: 'nope' });

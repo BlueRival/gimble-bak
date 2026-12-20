@@ -140,7 +140,10 @@ export interface ConnectorAuth {
 }
 
 export type ReadOptions = Pick<ListQuery, 'fields'>;
-export interface DeletedQuery { readonly since: Instant; readonly cursor?: string }
+export interface DeletedQuery {
+  readonly since: Instant;
+  readonly cursor?: string;
+}
 
 /**
  * The operations of one object. A method that is absent is not supported. `nextCursor` is any text that lets the
@@ -165,9 +168,7 @@ export interface LeadHandler extends ObjectHandler<Lead, LeadCreate, LeadUpdate>
 }
 
 export type ObjectHandlers = {
-  readonly [K in ObjectType]?: K extends 'lead'
-    ? LeadHandler
-    : ObjectHandler<RecordOf<K>, CreateOf<K>, UpdateOf<K>>;
+  readonly [K in ObjectType]?: K extends 'lead' ? LeadHandler : ObjectHandler<RecordOf<K>, CreateOf<K>, UpdateOf<K>>;
 };
 
 export interface FieldsHandler {

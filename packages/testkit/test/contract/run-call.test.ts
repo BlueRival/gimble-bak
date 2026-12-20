@@ -10,10 +10,12 @@ import { apply, companyFeatures, failed, features, mockConnector, mockVersion } 
 /** What each handler received, without its context. */
 type Arg = string | object;
 const received: (readonly Arg[])[] = [];
-const record = (operation: string) => async (_ctx: CallContext, ...args: readonly Arg[]) => {
-  received.push([operation, ...args]);
-  return failed();
-};
+const record =
+  (operation: string) =>
+  async (_ctx: CallContext, ...args: readonly Arg[]) => {
+    received.push([operation, ...args]);
+    return failed();
+  };
 const handler = {
   list: record('list'),
   get: record('get'),
@@ -45,8 +47,12 @@ const connector = mockConnector({
 let crm: Crm;
 beforeAll(async () => {
   const opened = await openCrm({
-    connector, options: {}, version: 'v1', setup: { source: 'test', responses: [] },
-    fetch: () => Promise.reject(new Error('No request is expected.')), clock: replayClock(() => false),
+    connector,
+    options: {},
+    version: 'v1',
+    setup: { source: 'test', responses: [] },
+    fetch: () => Promise.reject(new Error('No request is expected.')),
+    clock: replayClock(() => false),
   });
   if (!opened.ok) throw new Error(opened.message);
   crm = opened.crm;
@@ -66,12 +72,16 @@ const cases: readonly Case[] = [
   { objectType: 'company', operation: 'get', input: { id: 'c-1' }, got: ['get', 'c-1', {}] },
   { objectType: 'company', operation: 'create', input: changes, got: ['create', changes] },
   {
-    objectType: 'company', operation: 'update', input: { id: 'c-1', changes },
+    objectType: 'company',
+    operation: 'update',
+    input: { id: 'c-1', changes },
     got: ['update', 'c-1', { changes, options: {} }],
   },
   { objectType: 'company', operation: 'delete', input: { id: 'c-1' }, got: ['delete', 'c-1', {}] },
   {
-    objectType: 'company', operation: 'search', input: { field: 'name', value: 'Ex' },
+    objectType: 'company',
+    operation: 'search',
+    input: { field: 'name', value: 'Ex' },
     got: ['search', { field: 'name', value: 'Ex' }],
   },
   { objectType: 'company', operation: 'list_deleted', input: { since }, got: ['listDeleted', { since }] },

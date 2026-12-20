@@ -3,8 +3,11 @@
 import { rerunDecision } from './rerun.mjs';
 
 const isJob = (job) =>
-  typeof job === 'object' && job !== null && typeof job.name === 'string' &&
-  Array.isArray(job.annotations) && job.annotations.every((message) => typeof message === 'string');
+  typeof job === 'object' &&
+  job !== null &&
+  typeof job.name === 'string' &&
+  Array.isArray(job.annotations) &&
+  job.annotations.every((message) => typeof message === 'string');
 
 try {
   const jobs = JSON.parse(process.env['JOBS'] ?? '');

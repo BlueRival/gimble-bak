@@ -29,7 +29,10 @@ class ManualClock implements FakeClock {
 
   readonly sleep = (ms: number, signal?: AbortSignal): Promise<void> =>
     new Promise((resolve) => {
-      if (signal?.aborted === true) { resolve(); return; }
+      if (signal?.aborted === true) {
+        resolve();
+        return;
+      }
       const wake = (): void => {
         this.#sleepers = this.#sleepers.filter((other) => other !== sleeper);
         signal?.removeEventListener('abort', wake);
@@ -44,7 +47,11 @@ class ManualClock implements FakeClock {
   readonly advance = (ms: number): void => {
     this.#now += ms;
     const due = this.#sleepers.filter(({ at }) => at <= this.#now);
-    due.toSorted((a, b) => a.at - b.at).forEach(({ wake }) => { wake(); });
+    due
+      .toSorted((a, b) => a.at - b.at)
+      .forEach(({ wake }) => {
+        wake();
+      });
   };
 
   readonly whenSleeping = (ms: number): Promise<void> =>
@@ -55,7 +62,11 @@ class ManualClock implements FakeClock {
 
   #notifyWatchers(): void {
     const sleeping = (ms: number): boolean => this.#sleepers.some((sleeper) => sleeper.ms === ms);
-    this.#watchers.filter(({ ms }) => sleeping(ms)).forEach(({ notify }) => { notify(); });
+    this.#watchers
+      .filter(({ ms }) => sleeping(ms))
+      .forEach(({ notify }) => {
+        notify();
+      });
     this.#watchers = this.#watchers.filter(({ ms }) => !sleeping(ms));
   }
 }

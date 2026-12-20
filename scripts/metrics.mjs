@@ -17,7 +17,10 @@ const run = (command, args) =>
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
 
 function workspaces() {
-  return JSON.parse(run('npm', ['query', '.workspace'])).map(({ name, location }) => ({ name, dir: path.join(root, location) }));
+  return JSON.parse(run('npm', ['query', '.workspace'])).map(({ name, location }) => ({
+    name,
+    dir: path.join(root, location),
+  }));
 }
 
 function lintReport() {
@@ -44,21 +47,33 @@ function sourceLists(packages) {
   const sources = {};
   for (const { name, dir } of packages) {
     const files = readdirSync(path.join(dir, 'src'), { recursive: true }).map((file) => file.split(path.sep).join('/'));
-    sources[name] = files.filter((file) => file.endsWith('.ts') && !file.endsWith('.d.ts')).map((file) => file.slice(0, -3));
+    sources[name] = files
+      .filter((file) => file.endsWith('.ts') && !file.endsWith('.d.ts'))
+      .map((file) => file.slice(0, -3));
   }
   return sources;
 }
 
 function table(rows) {
   const lines = rows.map(({ name, metric, bar, actual, pass }) =>
-    [name, metric, String(bar), String(actual), pass ? 'pass' : 'FAIL'].join(' | '));
+    [name, metric, String(bar), String(actual), pass ? 'pass' : 'FAIL'].join(' | '),
+  );
   return ['package | metric | bar | actual | result', ...lines].join('\n');
 }
 
 mkdirSync(out, { recursive: true });
 const testsFile = path.join(out, 'tests.json');
-run('npx', ['vitest', 'run', '--coverage', '--coverage.reportsDirectory', out, '--reporter', 'json',
-  '--outputFile', testsFile]);
+run('npx', [
+  'vitest',
+  'run',
+  '--coverage',
+  '--coverage.reportsDirectory',
+  out,
+  '--reporter',
+  'json',
+  '--outputFile',
+  testsFile,
+]);
 const packages = workspaces();
 run('npm', ['run', 'build']);
 const measured = measure({

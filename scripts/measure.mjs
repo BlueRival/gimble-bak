@@ -20,10 +20,16 @@ export const metrics = [
 // The floors of the coding standard: a unit test tests one piece with mocks; a contract test, in `test/contract/`,
 // wires real pieces together and may take longer.
 const floors = [
-  { metric: 'unitTestsPerSecond', min: 100, of: ({ tests, testMs, contractTests = 0, contractTestMs = 0 }) =>
-    [tests - contractTests, testMs - contractTestMs] },
-  { metric: 'contractTestsPerSecond', min: 10, of: ({ contractTests = 0, contractTestMs = 0 }) =>
-    [contractTests, contractTestMs] },
+  {
+    metric: 'unitTestsPerSecond',
+    min: 100,
+    of: ({ tests, testMs, contractTests = 0, contractTestMs = 0 }) => [tests - contractTests, testMs - contractTestMs],
+  },
+  {
+    metric: 'contractTestsPerSecond',
+    min: 10,
+    of: ({ contractTests = 0, contractTestMs = 0 }) => [contractTests, contractTestMs],
+  },
 ];
 const contractDir = `${path.sep}test${path.sep}contract${path.sep}`;
 const maxTotalTestMs = 120_000;

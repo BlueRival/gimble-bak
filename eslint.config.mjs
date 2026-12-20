@@ -15,9 +15,15 @@ const noUnknown = {
   message: 'unknown is allowed only where vendor bytes are parsed and in catch variables. Parse with a schema.',
 };
 const edgeOnlySyntax = [
-  { selector: "CallExpression[callee.object.name='Date'][callee.property.name='now']", message: 'Use the injected clock.' },
+  {
+    selector: "CallExpression[callee.object.name='Date'][callee.property.name='now']",
+    message: 'Use the injected clock.',
+  },
   { selector: "NewExpression[callee.name='Date'][arguments.length=0]", message: 'Use the injected clock.' },
-  { selector: "CallExpression[callee.object.name='Math'][callee.property.name='random']", message: 'Use the injected random source.' },
+  {
+    selector: "CallExpression[callee.object.name='Math'][callee.property.name='random']",
+    message: 'Use the injected random source.',
+  },
 ];
 const edgeOnlyGlobals = [
   { name: 'process', message: 'The library reads no environment. Take the value as an argument.' },
@@ -74,9 +80,7 @@ export default tseslint.config(
       'no-restricted-imports': [
         'error',
         {
-          patterns: [
-            deepImport,
-          ],
+          patterns: [deepImport],
         },
       ],
     },
@@ -87,10 +91,7 @@ export default tseslint.config(
       'no-restricted-imports': [
         'error',
         {
-          patterns: [
-            deepImport,
-            { group: ['@gimble/*'], message: 'Core never imports a connector.' },
-          ],
+          patterns: [deepImport, { group: ['@gimble/*'], message: 'Core never imports a connector.' }],
         },
       ],
     },

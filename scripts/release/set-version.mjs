@@ -61,9 +61,10 @@ const MAX_BODY_LENGTH = 100_000;
 // The files a new version changes: the package.json of each published package and of each
 // workspace package that depends on one, the lock file, and the two change logs.
 const filesOf = (packages, dependents) =>
-  [...new Set([...packages, ...dependents].map((item) => `${item.folder}/package.json`))]
-    .toSorted()
-    .concat('package-lock.json', CHANGE_LOGS.map((each) => each.file));
+  [...new Set([...packages, ...dependents].map((item) => `${item.folder}/package.json`))].toSorted().concat(
+    'package-lock.json',
+    CHANGE_LOGS.map((each) => each.file),
+  );
 
 // Writes the release into both change logs, as their newest release. A change log the branch
 // does not have yet is started.
@@ -100,7 +101,10 @@ function writeVersion(repo, packages, dependents, version) {
   for (const folder of folders) {
     const file = join(repo, folder, 'package.json');
     const dependencies = dependents.find((item) => item.folder === folder)?.dependencies ?? [];
-    writeFileSync(file, manifestWithVersion(readFileSync(file, 'utf8'), version, { own: published.has(folder), dependencies }));
+    writeFileSync(
+      file,
+      manifestWithVersion(readFileSync(file, 'utf8'), version, { own: published.has(folder), dependencies }),
+    );
   }
   const npm = ['install', '--package-lock-only', '--offline', '--ignore-scripts', '--no-audit', '--no-fund'];
   execFileSync('npm', npm, { cwd: repo, stdio: 'ignore' });
@@ -199,4 +203,8 @@ export function main(args, environment, { repo, now, write = writeVersion }) {
   return rebuildAndSet({ repo, baseRef, scope, bot, entries, today, write }, scratchFor(environment));
 }
 
-runCommand(import.meta.url, () => main(process.argv.slice(2), process.env, { repo: process.cwd(), now: new Date() }), 'set-version: ');
+runCommand(
+  import.meta.url,
+  () => main(process.argv.slice(2), process.env, { repo: process.cwd(), now: new Date() }),
+  'set-version: ',
+);

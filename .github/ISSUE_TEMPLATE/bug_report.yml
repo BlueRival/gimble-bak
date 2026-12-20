@@ -1,6 +1,6 @@
 name: Bug report
 description: Something in Gimble does not work as documented.
-title: "Bug: "
+title: 'Bug: '
 type: Bug
 body:
   - type: markdown

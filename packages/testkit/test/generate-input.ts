@@ -5,7 +5,6 @@ import type { GenerateInput } from '../src/generate.js';
 import type { WritableType } from '../src/makers.js';
 import { features, field } from './mock-connector.js';
 
-
 const id = (text: string) => RemoteId.parse(text);
 export const refs = {
   users: [id('u1'), id('u2')],
@@ -92,4 +91,3 @@ export function input(objectType: WritableType, changes: Partial<GenerateInput> 
     ...changes,
   };
 }
-

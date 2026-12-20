@@ -107,8 +107,9 @@ describe('limits of a field', () => {
   });
 
   test('a record read from the CRM is not refused for a limit', () => {
-    expect(onRead({ name: { type: 'text', value: 'abcd' }, count: { type: 'number', value: '1.5' } }, definitions))
-      .toEqual([]);
+    expect(
+      onRead({ name: { type: 'text', value: 'abcd' }, count: { type: 'number', value: '1.5' } }, definitions),
+    ).toEqual([]);
   });
 });
 

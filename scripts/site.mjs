@@ -22,9 +22,26 @@ const pageName = z
   .refine((name) => !['overview', '_assets'].includes(name), 'overview and _assets are never a further page');
 const httpsAddress = z.url({ protocol: /^https$/ });
 const categories = [
-  'access', 'accounting', 'ai', 'apis', 'backup', 'caching', 'command-line', 'configuration', 'crm', 'data',
-  'databases', 'design-systems', 'file-systems', 'location', 'logging', 'messaging', 'networking', 'releases',
-  'running-apps', 'testing',
+  'access',
+  'accounting',
+  'ai',
+  'apis',
+  'backup',
+  'caching',
+  'command-line',
+  'configuration',
+  'crm',
+  'data',
+  'databases',
+  'design-systems',
+  'file-systems',
+  'location',
+  'logging',
+  'messaging',
+  'networking',
+  'releases',
+  'running-apps',
+  'testing',
 ];
 
 const projectFields = {
@@ -50,16 +67,26 @@ const npmPackage = z.strictObject({
   package: line.optional(),
   install_with: z.array(line).min(1).optional(),
 });
-const osPackage = z.strictObject({ ...projectFields, type: z.literal('os-package'), package_repository: httpsAddress.optional() });
+const osPackage = z.strictObject({
+  ...projectFields,
+  type: z.literal('os-package'),
+  package_repository: httpsAddress.optional(),
+});
 const projectSchema = z.discriminatedUnion('type', [npmPackage, osPackage]);
 
 const hero = z.strictObject({
   title: line,
   lead: line,
   said: line.optional(),
-  actions: z.array(z.strictObject({ text: line, href, primary: z.boolean().optional() })).min(1).optional(),
+  actions: z
+    .array(z.strictObject({ text: line, href, primary: z.boolean().optional() }))
+    .min(1)
+    .optional(),
   after: line.optional(),
-  contents: z.array(z.strictObject({ id: line, label: line.optional(), step: z.boolean().optional() })).min(1).optional(),
+  contents: z
+    .array(z.strictObject({ id: line, label: line.optional(), step: z.boolean().optional() }))
+    .min(1)
+    .optional(),
 });
 const further = { schema: z.literal(2), label: line, title: line, description: line, hero, ...loads };
 const overviewSchema = z.strictObject({
@@ -74,7 +101,12 @@ const furtherSchema = z.discriminatedUnion('type', [
   z.strictObject({ ...further, type: z.literal('content') }),
   z.strictObject({ ...further, type: z.literal('install') }),
   z.strictObject({ ...further, type: z.literal('compare') }),
-  z.strictObject({ ...further, type: z.literal('changelog'), columns: z.array(line).min(1), notes: z.array(line).optional() }),
+  z.strictObject({
+    ...further,
+    type: z.literal('changelog'),
+    columns: z.array(line).min(1),
+    notes: z.array(line).optional(),
+  }),
 ]);
 
 const parseOrUndefined = (text) => {
@@ -181,7 +213,9 @@ const markdownFaults = (files, released) =>
 
 const listedPages = (text) => {
   const found = projectSchema.safeParse(parseOrUndefined(text));
-  return found.success ? { pages: found.data.pages ?? [], released: found.data.released } : { pages: [], released: false };
+  return found.success
+    ? { pages: found.data.pages ?? [], released: found.data.released }
+    : { pages: [], released: false };
 };
 
 /**
@@ -195,8 +229,13 @@ export const siteFaults = (files) => {
   const { pages, released } = projectProblems.length === 0 ? listedPages(project) : { pages: [], released: false };
   const paths = [...files.keys()];
   const folders = pageFolders(paths);
-  const missing = pages.filter((page) => !folders.includes(page)).map((page) => `pages/${page}/: listed in project.yaml, missing.`);
-  const noOverview = folders.length > 0 && !folders.includes('overview') ? ['pages/: a project without pages/overview/ has no other page.'] : [];
+  const missing = pages
+    .filter((page) => !folders.includes(page))
+    .map((page) => `pages/${page}/: listed in project.yaml, missing.`);
+  const noOverview =
+    folders.length > 0 && !folders.includes('overview')
+      ? ['pages/: a project without pages/overview/ has no other page.']
+      : [];
   return [
     ...projectProblems,
     ...unknownFiles(files),

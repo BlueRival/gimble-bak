@@ -12,7 +12,9 @@ describe('entryPoints', () => {
   });
 
   it('treats a plain string export as loadable both ways', () => {
-    expect(entryPoints('@gimble/x', './dist/index.js')).toEqual([{ specifier: '@gimble/x', import: true, require: true }]);
+    expect(entryPoints('@gimble/x', './dist/index.js')).toEqual([
+      { specifier: '@gimble/x', import: true, require: true },
+    ]);
   });
 
   it('fails on a package without exports, because every published package declares them', () => {
@@ -20,8 +22,9 @@ describe('entryPoints', () => {
   });
 
   it('skips the package.json subpath and patterns, which are not modules to load', () => {
-    expect(entryPoints('gimble', { '.': both, './package.json': './package.json', './x/*': './dist/x/*.js' }))
-      .toEqual([{ specifier: 'gimble', import: true, require: true }]);
+    expect(entryPoints('gimble', { '.': both, './package.json': './package.json', './x/*': './dist/x/*.js' })).toEqual([
+      { specifier: 'gimble', import: true, require: true },
+    ]);
   });
 });
 
@@ -31,7 +34,9 @@ describe('exportDifference', () => {
   });
 
   it('names what only one side exports', () => {
-    expect(exportDifference(['connect', 'startSetup'], ['connect', 'close']))
-      .toEqual(['startSetup: import only', 'close: require only']);
+    expect(exportDifference(['connect', 'startSetup'], ['connect', 'close'])).toEqual([
+      'startSetup: import only',
+      'close: require only',
+    ]);
   });
 });

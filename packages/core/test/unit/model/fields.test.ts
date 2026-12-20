@@ -45,7 +45,11 @@ describe('FieldDefinition', () => {
 
   test('takes a length only on text types and decimals only on number types', () => {
     expect(['text', 'textarea', 'email', 'phone', 'url'].map((type) => accepts(type, { maxLength: 80 }))).toEqual([
-      true, true, true, true, true,
+      true,
+      true,
+      true,
+      true,
+      true,
     ]);
     expect(['number', 'percent', 'money'].map((type) => accepts(type, { decimals: 2 }))).toEqual([true, true, true]);
     expect([accepts('number', { maxLength: 80 }), accepts('text', { decimals: 2 })]).toEqual([false, false]);

@@ -2,6 +2,7 @@
 
 Fact gathering only. Retrieved 2026-12-13.
 Source abbreviations (all under https://developer.salesforce.com/docs/ unless noted; page text fetched via the docs content endpoint, release shown in docs: "Summer '26 (API version 67.0)", doc version 262.0):
+
 - REST = atlas.en-us.api_rest.meta/api_rest/<page>.htm (REST API Developer Guide)
 - OBJ = atlas.en-us.object_reference.meta/object_reference/<page>.htm (Object Reference)
 - LIM = atlas.en-us.salesforce_app_limits_cheatsheet.meta/salesforce_app_limits_cheatsheet/<page>.htm (Developer Limits and Allocations Quick Reference)
@@ -144,6 +145,7 @@ Source: LIM salesforce_app_limits_platform_api.htm, unless noted.
 ## 8. Errors
 
 Source: REST errorcodes.htm.
+
 - Shape: JSON array of objects: [{"fields":["Id"],"message":"Account ID: id value of incorrect type: 001900K0001pPuOAAU","errorCode":"MALFORMED_ID"}] and [{"message":"The requested resource does not exist","errorCode":"NOT_FOUND"}]. Body "usually" contains HTTP code, message, and the field or object. Extended error codes: see Core Data Types in the SOAP API guide (NOT READ).
 - Status codes: 200 OK (GET, HEAD, some PATCH); 201 Created (POST); 204 No Content (DELETE, some PATCH); 300 external ID matches more than one record (body lists matches); 304 not modified (If-Modified-Since); 400 bad request; 401 expired/invalid token; 403 refused/permissions, or REQUEST_LIMIT_EXCEEDED; 404 not found (check URI and sharing); 405 method not allowed; 409 conflict with resource state; 410 retired resource/API version; 412 precondition failed (for example If-Unmodified-Since); 414 URI over 16,384 bytes; 415 unsupported media type; 420 Salesforce Edge has no routing info for host; 428 request not conditional (add If-Match etc.); 431 headers too long; 500 internal error; 502 edge cannot reach instance; 503 server unavailable or overloaded.
 - Named error codes seen across docs: MALFORMED_ID, NOT_FOUND, MALFORMED_QUERY, REQUEST_LIMIT_EXCEEDED, QUERY_TIMEOUT, API_DISABLED_FOR_ORG, EXCEEDED_ID_LIMIT, NUMBER_OUTSIDE_VALID_RANGE, QUERY_TOO_COMPLICATED.
@@ -180,6 +182,7 @@ Source: REST errorcodes.htm.
 Common: every object page lists "Supported Calls" in SOAP names; REST maps create = POST /sobjects/{Obj}, retrieve = GET /sobjects/{Obj}/{id}, update = PATCH, delete = DELETE, query via /query, getDeleted/getUpdated via /deleted and /updated, upsert via external ID PATCH, undelete and merge via SOAP (REST merge/undelete mapping: NOT STATED in pages read). Standard fields (Id, CreatedDate, LastModifiedDate, SystemModstamp, IsDeleted, CreatedById) are not listed in the object pages as fetched (they are system fields); getUpdated doc confirms SystemModstamp and LastModifiedDate exist. Source for all rows: OBJ sforce_api_objects_<object>.htm (https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/sforce_api_objects_<object>.htm).
 
 ### a. Users and owners (and teams)
+
 - User: endpoint /sobjects/User. Calls: create, describeLayout, describeSObjects, getDeleted, getUpdated, query, retrieve, search, update, upsert. No delete, no merge.
 - Fields: Username (string, required, idLookup, "in the form of an email address"), Email (email, idLookup), FirstName, LastName, IsActive (boolean; "has access to log in"), ProfileId (reference, required), UserRoleId (reference), ManagerId (reference), UserType (picklist), TimeZoneSidKey (picklist, restricted).
 - Owner: every record has OwnerId (reference to User; on Task/Event also to Group queues/calendars; Lead owner can be a Group (queue); Lead OwnerId "polymorphic").
@@ -187,17 +190,20 @@ Common: every object page lists "Supported Calls" in SOAP names; REST maps creat
 - Deleting users: not supported (no delete call); deactivate via IsActive.
 
 ### b. Companies / accounts: Account
+
 - Endpoint /sobjects/Account. Calls: create, delete, describeLayout, describeSObjects, getDeleted, getUpdated, merge, query, retrieve, search, undelete, update, upsert.
 - Fields: Name (string 255, required), OwnerId (reference User, defaulted to API user), ParentId (reference Account, self lookup), Type (picklist), Industry (picklist), AnnualRevenue (currency), NumberOfEmployees (int), Website (url), Phone (phone), Billing* / Shipping* address fields (string; BillingAddress compound read-only), MasterRecordId (reference), IsPersonAccount (boolean, only with Person Accounts), CurrencyIsoCode (multicurrency orgs).
 - Person Accounts: an Account with a Person Account record type is both account and contact ("Name ... concatenation of the FirstName, MiddleName ..."). Lead with null Company converts to a person account when person accounts are enabled (OBJ lead Company).
 - Merge: up to 3 records per merge request including master, 200 merge requests per SOAP call; external ID fields cannot be used with merge. Source: LIM (SOAP table).
 
 ### c. Contacts: Contact
+
 - Endpoint /sobjects/Contact. Calls: create, delete, describeLayout, describeSObjects, getDeleted, getUpdated, merge, query, retrieve, search, undelete, update, upsert.
 - Fields: AccountId (reference Account; the primary account), FirstName (40), LastName (80, required), Email (email, idLookup), Phone, Title, Department, OwnerId (reference), ReportsToId (reference Contact), HasOptedOutOfEmail (boolean), IsDeleted, MasterRecordId, mailing address fields.
 - Created or updated also by convertLead.
 
 ### d. Leads: Lead (separate object)
+
 - Endpoint /sobjects/Lead. Calls: create, delete, describeLayout, describeSObjects, getDeleted, getUpdated, merge, query, retrieve, search, undelete, update, upsert.
 - Fields: FirstName, LastName (required), Company (required), Email (email, idLookup), Status (picklist; values defined in the LeadStatus object), LeadSource, Rating, OwnerId (polymorphic User/Group), IsConverted (boolean), ConvertedAccountId, ConvertedContactId, ConvertedOpportunityId (references), ConvertedDate (date), MasterRecordId.
 - LeadStatus object: calls describeSObjects, query, retrieve. Fields: ApiName, MasterLabel, IsConverted, IsDefault, SortOrder.
@@ -205,6 +211,7 @@ Common: every object page lists "Supported Calls" in SOAP names; REST maps creat
 - Assignment rules apply on create/update (AssignmentRuleHeader assignmentRuleId or useDefaultRule).
 
 ### e. Deals: Opportunity, pipelines and stages
+
 - Endpoint /sobjects/Opportunity. Calls: create, delete, describeLayout, describeSObjects, getDeleted, getUpdated, query, retrieve, search, undelete, update, upsert. NO merge.
 - Fields: Name (string 120, required, idLookup), AccountId (reference), StageName (picklist, required), CloseDate (date, required), Amount (currency; "For opportunities with products, the amount is the sum of the related products ... Any attempt to update this field, if the record has products, will be ignored."), Probability (percent; "implied, but not directly controlled, by the StageName field"; can be overridden), ForecastCategory (restricted picklist, implied by stage), IsClosed (boolean, read only, derived from StageName), IsWon (boolean, read only, derived from StageName), ExpectedRevenue (currency, read only = Amount x Probability), OwnerId (reference User), Pricebook2Id (reference), CurrencyIsoCode (multicurrency), Type, LeadSource, NextStep (255), RecordTypeId, ContactId (read only, derived from primary contact role).
 - Stages: object OpportunityStage (calls: describeSObjects, query, retrieve only). Fields: ApiName, MasterLabel, IsActive, IsClosed, IsWon, ForecastCategory, SortOrder, DefaultProbability (percent). "Multiple opportunity stage values can represent a closed opportunity." Query it to read stages and default probabilities.
@@ -213,6 +220,7 @@ Common: every object page lists "Supported Calls" in SOAP names; REST maps creat
 - Other: OpportunityCompetitor, Partner objects exist.
 
 ### f. Activities
+
 - Task: /sobjects/Task. Calls: create, delete, describeLayout, describeSObjects, getDeleted, getUpdated, query, retrieve, search, undelete, update, upsert. Fields: Subject (combobox 255), Status (picklist, required, default "Not Started"), Priority (picklist, required, default "Normal"), ActivityDate (date, due date, UTC midnight), WhoId (reference, polymorphic: Contact or Lead), WhatId (reference, polymorphic: Account, Opportunity, Campaign, Case, custom objects), OwnerId (User or queue Group), TaskSubtype (picklist, not updatable: for example Task, Email, Call), CallType (Inbound, Internal, Outbound), IsClosed (derived from Status), Description (textarea), CompletedDateTime (dateTime, read only).
 - Event (meetings): /sobjects/Event. Same calls as Task. Fields: Subject, StartDateTime, EndDateTime (dateTime, UTC), DurationInMinutes (int), IsAllDayEvent (boolean), IsRecurrence (boolean), EventSubtype (picklist, not updatable), WhoId (polymorphic Contact/Lead), WhatId (polymorphic), OwnerId (User or public calendar). Event WhoIds multiple allowed (EventWhoIds JunctionIdList).
 - Calls: recorded as Task with TaskSubtype/CallType (no separate Call object in pages read).
@@ -221,6 +229,7 @@ Common: every object page lists "Supported Calls" in SOAP names; REST maps creat
 - Link to records: WhoId (person) and WhatId (non-person) on Task and Event; RelatedToId on EmailMessage; ParentId on Note and Attachment; ContentDocumentLink for Files. Archived tasks and events are returned by QueryAll.
 
 ### g. Products, price books, line items
+
 - Product2: /sobjects/Product2. Calls: create, delete, describeLayout, describeSObjects, getDeleted, getUpdated, query, retrieve, search, undelete, update, upsert. Fields: Name (required, idLookup), ProductCode, IsActive, Family (picklist).
 - Pricebook2: /sobjects/Pricebook2. Same calls plus search/undelete. Fields: Name (required; read-only for the standard price book), IsActive, IsStandard ("Every org has one standard price book").
 - PricebookEntry: /sobjects/PricebookEntry. Calls: create, delete, describeLayout, describeSObjects, getDeleted, getUpdated, query, retrieve, update, upsert. Fields: Pricebook2Id (required, not changeable after create), Product2Id (required), UnitPrice (currency, only when UseStandardPrice false), IsActive, UseStandardPrice (boolean). "you can never delete PricebookEntry records, your client application can set [IsActive] false" (OBJ pricebookentry; the Calls list shows delete, the Usage text says deletion is not possible: quote as stated, conflict noted).
@@ -228,6 +237,7 @@ Common: every object page lists "Supported Calls" in SOAP names; REST maps creat
 - Quotes: Opportunity "can also sync this object with a child Quote" (OBJ opportunity); Quote not read.
 
 ### h. Associations and relationships
+
 - Contact to account: Contact.AccountId lookup (one primary account). Additional accounts: AccountContactRelation (REST: /sobjects/AccountContactRelation; calls create, delete, describeLayout, describeSObjects, getDeleted, getUpdated, query, retrieve, update, upsert; fields AccountId, ContactId (cannot be modified on update), IsDirect (boolean, true for the contact's primary account), Roles (multipicklist), IsActive, StartDate/EndDate). Available API 37.0+. This makes contact-account many to many. Supports person accounts.
 - Opportunity to account: Opportunity.AccountId (single lookup).
 - Opportunity to contacts: OpportunityContactRole (calls create, delete, describeLayout, describeSObjects, getDeleted, getUpdated, query ...). Fields: ContactId (required), OpportunityId (required, not updatable), Role (picklist), IsPrimary (boolean; "Each Opportunity has only one primary contact"). Many to many via this junction. Opportunity.ContactId is read only and derived from the primary role.
@@ -237,6 +247,7 @@ Common: every object page lists "Supported Calls" in SOAP names; REST maps creat
 - Traversal in REST: /sobjects/{Obj}/{id}/{relationship}; in SOQL: child-to-parent dot paths (max 5 levels) and parent-to-child subqueries (max 20 per query, 5 levels in API 58.0+). Source: REST resources_sobject_relationships.htm; LIM soslsoql.
 
 ### i. Files and attachments
+
 - Files (current): ContentVersion (create, describeLayout, describeSObjects, query, retrieve, search, update, upsert; no delete). Fields: Title (idLookup), PathOnClient (include extension), VersionData (base64, up to 2 GB documents per ContentSize note: "for documents smaller than 2 GB"; in API 66.0+ use ContentSizeLong), ContentDocumentId, FileExtension. ContentDocument (delete, query, retrieve, search, undelete, update). ContentDocumentLink (create, delete, query, retrieve, update, upsert): ContentDocumentId, LinkedEntityId (reference to record, user, group or library), ShareType (picklist), Visibility (AllUsers etc.).
 - Attachment (classic): /sobjects/Attachment. Calls: create, delete, describeSObjects, getDeleted, getUpdated, query, retrieve, search, undelete, update, upsert. Fields: Name (255), Body (base64, required), BodyLength, ParentId (required; Account, Contact, Lead, Opportunity etc.), ContentType. "The create call restricts these files to a maximum size of 25 MB."
 - Blob download: sObject Blob Get /sobjects/{Obj}/{id}/{blobField} (REST resources_sobject_blob_retrieve.htm); insert/update blob via multipart (dome_sobject_insert_update_blob.htm, not opened). Max REST multipart upload size for files over 25 MB uses ContentVersion: NOT STATED IN pages read.
@@ -260,6 +271,7 @@ Common: every object page lists "Supported Calls" in SOAP names; REST maps creat
 ## 13. Official SDKs
 
 Salesforce publishes the guides above; client-library information read from GitHub API and npm (public metadata) on 2026-12-13:
+
 - jsforce (JavaScript/TypeScript, Node.js and browser): https://github.com/jsforce/jsforce, MIT, latest release 3.13.4 published 2026-11-22, repo pushed 2026-12-08, not archived. Owner is the community org "jsforce", NOT a Salesforce-owned org; its official status is NOT STATED IN DOCS read here (the REST guide does not mention it).
 - @salesforce/core (forcedotcom/sfdx-core, TypeScript, library behind the Salesforce CLI): https://github.com/forcedotcom/sfdx-core, Apache-2.0, release 9.8.0 published 2026-12-11. It is a CLI/org tooling library; API client features in it were not reviewed.
 - Salesforce CLI (sf): https://github.com/salesforcecli/cli, Apache-2.0, release 2.163.1 published 2026-12-11.

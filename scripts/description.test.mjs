@@ -32,12 +32,15 @@ describe('checkDescription', () => {
   });
 
   it('fails when the change log has no entry, comments not counted', () => {
-    expect(() => checkDescription(body('change_scope: revision', '<!-- - an example -->'))).toThrow('Change log: empty');
+    expect(() => checkDescription(body('change_scope: revision', '<!-- - an example -->'))).toThrow(
+      'Change log: empty',
+    );
   });
 
   it('accepts an Internal: entry for a change with nothing for users', () => {
-    expect(checkDescription(body('change_scope: revision', '- Internal: faster tests.')).changeLog)
-      .toEqual(['Internal: faster tests.']);
+    expect(checkDescription(body('change_scope: revision', '- Internal: faster tests.')).changeLog).toEqual([
+      'Internal: faster tests.',
+    ]);
   });
 
   it('reads Windows line ends', () => {
@@ -45,7 +48,9 @@ describe('checkDescription', () => {
   });
 
   it('gives a dependency update without the fields a revision with an Internal: entry', () => {
-    expect(checkDescription('Bumps zod.', { dependencyUpdate: true }))
-      .toEqual({ scope: 'revision', changeLog: ['Internal: dependency update.'] });
+    expect(checkDescription('Bumps zod.', { dependencyUpdate: true })).toEqual({
+      scope: 'revision',
+      changeLog: ['Internal: dependency update.'],
+    });
   });
 });

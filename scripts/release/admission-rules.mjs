@@ -8,7 +8,6 @@
  * write, read or none), and the commit it was given on. `bot` is the login of the release bot.
  */
 export function admittedBy(approvals, head, bot) {
-  return approvals.find(
-    (approval) => approval.role === 'admin' && approval.login !== bot && approval.commit === head,
-  )?.login;
+  return approvals.find((approval) => approval.role === 'admin' && approval.login !== bot && approval.commit === head)
+    ?.login;
 }

@@ -21,12 +21,10 @@ function setUp(changes: Partial<ConnectorVersion> = {}) {
   const { signal } = new AbortController();
   const { tenant, credentials } = oauthConnection();
   const http = createHttpClient({ env, origin, allowedHosts: [], signal });
-  const open = vi.fn(
-    async (): Promise<Outcome<FieldsContext>> => ({
-      ok: true,
-      value: { tenant, credentials, http, clock, logger: env.logger, signal },
-    }),
-  );
+  const open = vi.fn(async (): Promise<Outcome<FieldsContext>> => ({
+    ok: true,
+    value: { tenant, credentials, http, clock, logger: env.logger, signal },
+  }));
   const facts = createFacts({ env, origin, ttlMs, version: mockVersion(changes), open });
   return { clock, open, facts };
 }

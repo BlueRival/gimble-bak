@@ -66,7 +66,9 @@ describe('generate', () => {
         clear: made.update.clear.every((name) => optional.includes(name)),
         nonEmpty: Object.keys(made.update.changes).length + made.update.clear.length > 0,
       };
-      const failed = Object.entries(checks).filter(([, passed]) => !passed).map(([name]) => name);
+      const failed = Object.entries(checks)
+        .filter(([, passed]) => !passed)
+        .map(([name]) => name);
       if (failed.length > 0) problems.push(`seed ${String(seed)} ${objectType}: ${failed.join(', ')}`);
     }
     expect(problems).toEqual([]);

@@ -3,8 +3,7 @@ import type { z } from 'zod';
 import type { Issue } from '../model/errors.js';
 
 export type Parsed<T> =
-  | { readonly ok: true; readonly value: T }
-  | { readonly ok: false; readonly issues: readonly Issue[] };
+  { readonly ok: true; readonly value: T } | { readonly ok: false; readonly issues: readonly Issue[] };
 
 const notJson: Parsed<never> = { ok: false, issues: [{ path: '', message: 'This is not valid JSON.' }] };
 

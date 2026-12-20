@@ -35,12 +35,12 @@ describe('names of people', () => {
 });
 
 describe('primary entries', () => {
-  test.each([
-    { emails: [workEmail, workEmail] },
-    { phones: [workPhone, workPhone] },
-  ])('a list has at most one', (change) => {
-    expect(messages(ContactUpdate.safeParse(change))).toEqual(['Mark at most one entry as primary.']);
-  });
+  test.each([{ emails: [workEmail, workEmail] }, { phones: [workPhone, workPhone] }])(
+    'a list has at most one',
+    (change) => {
+      expect(messages(ContactUpdate.safeParse(change))).toEqual(['Mark at most one entry as primary.']);
+    },
+  );
 
   test('a list may have one, or none', () => {
     const other = { ...workEmail, primary: false };

@@ -27,7 +27,6 @@ export interface ContractInput {
   readonly fixtures: Fixtures;
 }
 
-
 type Failure = Omit<Fault, 'check'>;
 
 interface ObjectFixtures {
@@ -91,8 +90,18 @@ export async function runConnectorContract(input: ContractInput): Promise<Contra
   const { versions } = connector.configure(options);
   const ran = await runFaults(input, versions);
   return [
-    ...connectorChecks.flatMap((check) => results(check, faults.filter((fault) => fault.check === check))),
+    ...connectorChecks.flatMap((check) =>
+      results(
+        check,
+        faults.filter((fault) => fault.check === check),
+      ),
+    ),
     ...results('fixtures', fixtureFailures(versions, fixtures)),
-    ...fixtureChecks.flatMap((check) => results(check, ran.filter((fault) => fault.check === check))),
+    ...fixtureChecks.flatMap((check) =>
+      results(
+        check,
+        ran.filter((fault) => fault.check === check),
+      ),
+    ),
   ];
 }

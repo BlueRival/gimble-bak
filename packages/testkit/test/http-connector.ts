@@ -1,6 +1,11 @@
 /** A mock connector that signs in and reads companies over HTTP, for the checks that run fixtures. */
 import {
-  type Capabilities, Company, type CompanyCreate, type ErrorCode, FieldDefinition, type ListQuery,
+  type Capabilities,
+  Company,
+  type CompanyCreate,
+  type ErrorCode,
+  FieldDefinition,
+  type ListQuery,
 } from 'gimble';
 import { Credentials, SignedIn, TenantSettings } from 'gimble/connector';
 import type { CallFixture, FixtureResponse, Fixtures } from '../src/fixtures.js';
@@ -26,7 +31,11 @@ export const classify: Classifier = ({ status, headers }) => {
 };
 
 const request = (operation: string, url: string): HttpRequest => ({
-  method: 'GET', url, operation, retrySafe: true, auth: 'grant',
+  method: 'GET',
+  url,
+  operation,
+  retrySafe: true,
+  auth: 'grant',
 });
 
 async function getCompany({ http }: CallContext, id: string) {

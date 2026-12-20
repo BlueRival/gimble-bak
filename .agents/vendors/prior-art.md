@@ -1,47 +1,49 @@
 # CRM prior art (facts only). Gathered 2026-12-13.
+
 Legend: "NOT READ" = I did not read it (page 404, redirect, truncated, or not fetched). "NOT STATED IN DOCS" = page read, fact absent.
 GitHub data: api.github.com (curl; gh for releases/latest after curl rate limit). Downloads: api.npmjs.org.
 
 ## PART A. Unified CRM APIs and libraries
 
 A1 Merge (CRM) - https://docs.merge.dev/crm/overview/ - hosted service. License n/a. Language n/a (SDKs not read).
- CRMs covered: NOT READ (list page https://docs.merge.dev/integrations/crm/supported-fields gave no list). Objects: NOT READ (overview mentions contacts, deals, leads).
- Custom fields: Field Mapping (integration-wide or per linked account); needs Remote Data enabled; Professional and Enterprise plans (https://docs.merge.dev/supplemental-data/field-mappings/overview/).
- Incremental: `modified_after` timestamp param. Webhooks: recommended alongside polling; details NOT READ.
+CRMs covered: NOT READ (list page https://docs.merge.dev/integrations/crm/supported-fields gave no list). Objects: NOT READ (overview mentions contacts, deals, leads).
+Custom fields: Field Mapping (integration-wide or per linked account); needs Remote Data enabled; Professional and Enterprise plans (https://docs.merge.dev/supplemental-data/field-mappings/overview/).
+Incremental: `modified_after` timestamp param. Webhooks: recommended alongside polling; details NOT READ.
 
 A2 Unified.to - https://docs.unified.to/crm/overview - hosted service. Language n/a.
- CRMs: Salesforce, HubSpot, Pipedrive, Zoho CRM, Microsoft Dynamics, Close, Copper, "many others"; self-hosted EspoCRM, eWay-CRM, Lime CRM; HighLevel.
- Objects: companies, contacts, deals, events, leads, pipelines. Custom fields: NOT READ (guide URL 404).
- Incremental: NOT READ. Page says every request goes live to the source, no caching. Webhooks: page says "Built-in webhook support for real-time CRM data updates"; mechanism NOT READ.
+CRMs: Salesforce, HubSpot, Pipedrive, Zoho CRM, Microsoft Dynamics, Close, Copper, "many others"; self-hosted EspoCRM, eWay-CRM, Lime CRM; HighLevel.
+Objects: companies, contacts, deals, events, leads, pipelines. Custom fields: NOT READ (guide URL 404).
+Incremental: NOT READ. Page says every request goes live to the source, no caching. Webhooks: page says "Built-in webhook support for real-time CRM data updates"; mechanism NOT READ.
 
 A3 Apideck CRM - https://developers.apideck.com/apis/crm/reference - hosted service.
- Objects: companies, contacts, opportunities, leads, pipelines, lists (and members), notes, users, activities, custom object schemas and custom objects.
- CRM list: NOT READ. Custom fields: only custom objects/schemas confirmed on this page; custom-fields guide URL 404. updated_since and webhooks: NOT READ.
+Objects: companies, contacts, opportunities, leads, pipelines, lists (and members), notes, users, activities, custom object schemas and custom objects.
+CRM list: NOT READ. Custom fields: only custom objects/schemas confirmed on this page; custom-fields guide URL 404. updated_since and webhooks: NOT READ.
 
 A4 Nango - https://github.com/NangoHQ/nango - open-source self-hostable server (also hosted). License: GitHub reports NOASSERTION (custom license file; not read). Language: TypeScript.
- Last release v0.72.8 on 2026-12-08; last push 2026-12-13; 13449 stars; not archived.
- Prebuilt unified CRM API, objects, custom fields, sync and webhook mechanics: NOT READ (docs URL https://nango.dev/docs/guides/primitives/unified-apis returned 404).
+Last release v0.72.8 on 2026-12-08; last push 2026-12-13; 13449 stars; not archived.
+Prebuilt unified CRM API, objects, custom fields, sync and webhook mechanics: NOT READ (docs URL https://nango.dev/docs/guides/primitives/unified-apis returned 404).
 
 A5 Revert - https://github.com/revertinc/revert - open-source self-hosted server (docker-compose). License AGPL-3.0. Language TypeScript.
- Last release v1.7.1 on 2024-05-13; last push 2025-04-07; 1016 stars; not archived.
- CRMs (README): Salesforce, HubSpot, Zoho CRM, Pipedrive, Close CRM; Zendesk Sell and MS 365 unchecked (roadmap).
- Objects, custom fields, webhooks/sync: NOT STATED IN README (full docs NOT READ).
+Last release v1.7.1 on 2024-05-13; last push 2025-04-07; 1016 stars; not archived.
+CRMs (README): Salesforce, HubSpot, Zoho CRM, Pipedrive, Close CRM; Zendesk Sell and MS 365 unchecked (roadmap).
+Objects, custom fields, webhooks/sync: NOT STATED IN README (full docs NOT READ).
 
 A6 Paragon - https://docs.useparagon.com/ - hosted service. Language n/a. Repo useparagon/paragon-sdk: 404 on GitHub (no public repo found at that name).
- Landing page names ActionKit (webhook triggers and CRUD tools) and Managed Sync (data pipelines). Unified CRM objects, CRMs, custom fields: NOT STATED IN DOCS on landing page; Managed Sync pages NOT READ.
+Landing page names ActionKit (webhook triggers and CRUD tools) and Managed Sync (data pipelines). Unified CRM objects, CRMs, custom fields: NOT STATED IN DOCS on landing page; Managed Sync pages NOT READ.
 
 A7 Integration.app (now Membrane) - https://docs.integration.app/ redirects to https://docs.getmembrane.com/ - hosted service.
- Universal layer (e.g. a "Create Contact" action working with any CRM). Custom fields: supported at Connection layer ("Custom field mapping for a particular HubSpot account"). Webhooks: events for new/updated/deleted records "via webhooks or polling". Unified objects list and incremental sync: NOT STATED IN DOCS on page read.
+Universal layer (e.g. a "Create Contact" action working with any CRM). Custom fields: supported at Connection layer ("Custom field mapping for a particular HubSpot account"). Webhooks: events for new/updated/deleted records "via webhooks or polling". Unified objects list and incremental sync: NOT STATED IN DOCS on page read.
 
 A8 hotglue - https://docs.hotglue.com/ - hosted service plus open-source Singer-based connectors. Repo hotgluexyz/gluestick: MIT, Python, release v3.0.22 on 2026-11-03, last push 2026-11-30, 40 stars. Repo hotgluexyz/tap-hubspot: AGPL-3.0, last push 2026-10-30.
- Landing page: CRM connectors incl. Salesforce, HubSpot; "snapshots" for stateful integrations. Unified CRM API, objects, custom fields, webhooks: NOT STATED IN DOCS on page read.
+Landing page: CRM connectors incl. Salesforce, HubSpot; "snapshots" for stateful integrations. Unified CRM API, objects, custom fields, webhooks: NOT STATED IN DOCS on page read.
 
 A9 Kombo - https://docs.kombo.dev/ - hosted service. No CRM product: categories listed are HRIS, Payroll (closed beta), LMS, ATS, ATS-Assessment.
 
 A10 Vessel - docs.vessel.land does not resolve (DNS ENOTFOUND). Status, CRMs, objects, sync: NOT READ.
- npm package @vesselapi/nodesdk: "Unified CRM API" SDK, last publish 2023-12-19, 275 downloads last week (2026-12-06..12). Source: npm registry.
+npm package @vesselapi/nodesdk: "Unified CRM API" SDK, last publish 2023-12-19, 275 downloads last week (2026-12-06..12). Source: npm registry.
 
 ### npm search results (queries "unified crm", "crm api salesforce hubspot", plus one more). Most hits are unrelated ("unified" = markdown tooling). Relevant, up to 10:
+
 N1 @vesselapi/nodesdk - Vessel API Node SDK, unified CRM API - 275 weekly - last publish 2023-12-19
 N2 @hubspot/api-client - official HubSpot Node client - 2,866,785 weekly - 2026-11-02 (single CRM)
 N3 @hubspot/sdk - official TypeScript HubSpot library - weekly NOT READ - 2026-10-15 (single CRM)
@@ -53,6 +55,7 @@ N8 hubspot-mcp-server - HubSpot CRM MCP server - weekly NOT READ - 2026-05-12 (s
 Finding: only N1 and N7 appear to be multi-CRM wrappers; N7 scope not read. No multi-CRM open-source npm library surfaced in these searches.
 
 ## PART B. Candidate CRMs
+
 Format: API | auth | free dev/sandbox | deals/pipelines | lead object | custom fields via API | modified-since filter | rate limits | source
 
 B1 Close - REST (yes) | API key (HTTP Basic) and OAuth 2.0 | free dev/sandbox: NOT STATED IN DOCS | Opportunities: yes (resource page exists) | Leads: yes (core object) | yes (Lead, Opportunity, Contact, Shared custom field resources) | date_updated filter: NOT STATED IN DOCS (Advanced Filtering page lists fields, field list NOT READ) | per endpoint group; per-org limit is 3x per-key limit; 429 with `rate_reset`; numbers NOT STATED on page read | https://developer.close.com/ , /api/overview/rate-limits.md , /llms.txt

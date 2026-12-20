@@ -77,9 +77,7 @@ export function fixtureConnector(connector: Connector, version: string): Connect
       const configured = connector.configure(options);
       const given = configured.versions[version];
       const versions =
-        given === undefined
-          ? configured.versions
-          : { ...configured.versions, [version]: marked(given, version) };
+        given === undefined ? configured.versions : { ...configured.versions, [version]: marked(given, version) };
       return { ...configured, auth: signIn(configured.auth, `${version}/setup.json`), versions };
     },
   };

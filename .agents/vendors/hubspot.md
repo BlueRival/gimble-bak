@@ -36,12 +36,14 @@ Source abbreviations: D = https://developers.hubspot.com/docs/ ; R = https://dev
 ## 3. Authentication
 
 Three credential kinds for CRM calls, all sent as `Authorization: Bearer <token>` (D .../authentication/overview.md):
+
 1. OAuth access token (app installed by many accounts).
 2. Static auth access token of an app with `distribution: private` and `auth.type: static` ("used for installing in a single account at a time", found in "app settings").
 3. Service key (token looks like `pat-na1-...`), "configured with specific scopes", "managed or rotated". Legacy "private app access token" is the older equivalent (D apps/legacy-apps/private-apps/overview.md; page not read).
-Also: developer API key (`hapikey` query param, only for app-level features) and client credentials tokens (only for the webhooks journal).
+   Also: developer API key (`hapikey` query param, only for app-level features) and client credentials tokens (only for the webhooks journal).
 
 OAuth 2.0 authorization code flow (D apps/developer-platform/build-apps/authentication/oauth/working-with-oauth.md; R authentication/manage-oauth-tokens.md):
+
 - Authorize URL: `https://app.hubspot.com/oauth/authorize?client_id=...&scope=...&redirect_uri=...` (optional `optional_scope`, `state`). Account-pinned form: `https://app.hubspot.com/oauth/{accountId}/authorize?...`.
 - Redirect: `?code=...`; error redirect `?error=error_code&error_description=...`. `redirect_uri` "must use https in production" (http allowed for localhost); "IP addresses are not supported".
 - Token URL (2026-09): `POST https://api.hubspot.com/oauth/2026-09/token`, content-type `application/x-www-form-urlencoded`, all params in body (the older v1/v3 took query params). Legacy: `/oauth/v3/token`.
@@ -79,6 +81,7 @@ OAuth 2.0 authorization code flow (D apps/developer-platform/build-apps/authenti
 ## 5. Rate limits and concurrency
 
 All from D developer-tooling/platform/usage-guidelines.md unless noted.
+
 - Marketplace-distributed OAuth apps (legacy public apps, and platform apps on 2025.2 and 2026.03 with OAuth and marketplace distribution): "each HubSpot account that installs your app is limited to 110 requests every 10 seconds" (excludes CRM Search API per the page; remaining sentence of that page paragraph is cut in my read). API limit increase add-on does not raise it. NODE README says "Apps using OAuth are only subject to a limit of 100 requests every 10 seconds" (discrepancy with 110).
 - Privately distributed apps (legacy private apps; platform apps with `distribution: private`): burst limit is per app, daily limit is shared per account:
   - Free and Starter: 100 per 10 seconds per app; 250,000 per day per account.
@@ -122,6 +125,7 @@ All from D developer-tooling/platform/usage-guidelines.md unless noted.
 ## 7. Webhooks and change events
 
 Two systems. Source: R webhooks/guide.md, R webhooks-journal/guide.md and sub-guides, D .../authentication/request-validation.md, D api-reference/error-handling.md.
+
 - A. Classic webhooks (app level, "Any account that installs your app ... will be subscribed"): subscriptions at `/app-webhooks/2026-09/{appId}/subscriptions`; settings (`targetUrl`, `maxConcurrentRequests` "greater than five"). Cached up to five minutes. Up to 1,000 subscriptions per app.
   - CRM event types: `contact.creation`, `.deletion`, `.merge`, `.restore`, `.privacyDeletion`, `.propertyChange`, `.associationChange`; same set for `company.*`, `deal.*` (merge and restore listed), also ticket, line item, product, conversation. Scope required: `crm.objects.<object>.read`.
   - `associationChange` fires two events (both directions).
@@ -177,21 +181,26 @@ Common record shape (spec `SimplePublicObject`): `id` (string), `properties` (ma
 Standard operations per CRM object (path prefix `/crm/objects/2026-09/{object}`): list `GET`, get `GET /{id}`, create `POST`, update `PATCH /{id}`, delete `DELETE /{id}` (to recycle bin), batch `POST /batch/{read|create|update|archive}`, search `POST /search`, merge `POST /merge` where documented.
 
 ### a. Users and owners (and teams)
+
 - Owners (read-only): `GET /crm/owners/2026-09`, `GET /crm/owners/2026-09/{ownerId}`, `?archived=true` for deactivated users. Fields: `id` (owner id, used to assign records via `hubspot_owner_id`), `userId` (different, "will result in an error if it is used to assign ownership"; null when archived, then `userIdIncludingInactive`), email, names, `createdAt`, `updatedAt`, `archived`, `teams[{id,name,primary}]`. Scope `crm.objects.owners.read`. "The owners API endpoints are read-only." Source: R crm/owners/guide.md.
 - Teams: appear only as `teams` inside owner records; a separate teams endpoint was not read.
 - Users object `0-115`: `GET /crm/objects/2026-09/users`, `/{userId}`, `POST /batch/read`, `POST /search`; update allowed (scope `crm.objects.users.write`); properties include `hs_working_hours`, `hs_availability_status`, `hs_standard_time_zone`, `hs_job_title`, `hs_additional_phone`, calendar flags. "Users cannot be associated with other objects". User `id` here differs from user provisioning API id. Source: R crm/objects/users/guide.md.
 
 ### b. Companies
+
 - Object `0-2`. Endpoints: `/crm/objects/2026-09/companies` (list, create), `/{id}`, `/batch/*`, `/search`, `POST /merge`. Create "at least one of ... `name` or `domain`"; `domain` is the primary unique identifier. Key properties named in docs: `name`, `domain`, `lifecyclestage` (internal names), `createdate`, `hs_lastmodifieddate`, `hs_object_id`, `hubspot_owner_id`, `annualrevenue`. Parent/child company association types 14 and 13, company to company 450. Full property table: NOT READ (tool). Source: R crm/objects/companies/guide.md.
 
 ### c. Contacts
+
 - Object `0-1`. Same endpoint set plus `POST /batch/upsert`, `POST /gdpr-delete`, `POST /merge`. Create needs at least one of `email`, `firstname`, `lastname`. Key properties: `email`, `firstname`, `lastname`, `lifecyclestage` (`subscriber, lead, marketingqualifiedlead, evangelist, salesqualifiedlead, opportunity, customer`; custom stages by internal name), `phone`, `mobilephone`, `jobtitle`, `address, city, state, country, zip`, `hs_timezone`, `hs_additional_emails`, `hubspot_owner_id`, `createdate`, `lastmodifieddate`, `hs_object_id`, `hs_lead_status`. Source: R crm/objects/contacts/guide.md, merge-contacts.md. Merge extra: error 414 "Cannot have more than 250 identities on a profile".
 
 ### d. Leads
+
 - Leads are a separate object `0-136` (not a contact status). Contacts also have `lifecyclestage` and `hs_lead_status`. Endpoints `/crm/objects/2026-09/leads` (list, get, create, update, delete, batch, search, merge). Create requires `hs_lead_name` and an association to an existing contact; owner "should only be assigned to a user with a seat". Properties: `hs_lead_name`, `hs_lead_type`, `hs_lead_label` (status, editable list). Scopes `crm.objects.leads.read|write`, Sales Hub Professional or Enterprise. Leads have pipelines (up to 30 stages). Association types: contact to lead 609, company to lead 611, deal to lead 1038. Source: R crm/objects/leads/guide.md, scopes.md, pipelines guide.
 - Lead conversion endpoint or procedure: NOT STATED IN DOCS (checked leads guide; searched for "convert").
 
 ### e. Deals, pipelines, stages
+
 - Deal object `0-3`. Endpoints `/crm/objects/2026-09/deals`, `/{id}`, batch, `/search`, `POST /merge`. Create should include `dealname`, `dealstage`, and `pipeline` if multiple (default pipeline otherwise). Other property names in docs: `amount`, `closedate`, `hubspot_owner_id`. "You must use the internal ID of a deal stage or pipeline". Associations: deal to contact 3, deal to company 341, primary company 5, deal to line item 19, deal to deal 451. Source: R crm/objects/deals/guide.md, search-the-crm.md.
 - Pipelines API (R crm/pipelines/guide.md): `GET /crm/pipelines/2026-09/{objectType}` (e.g. `0-3`), `/{pipelineId}`, `/{pipelineId}/stages`, `/stages/{stageId}`; create `POST`, replace `PUT`, update `PATCH`, delete `DELETE`. Pipeline: `id`, `label`, `displayOrder`, `stages[]`, `archived`, `createdAt`, `updatedAt`. Stage: `id`, `label`, `displayOrder`, `metadata` (map string to string), `archived`, `writePermissions`, timestamps. Stage ids are internal (`stageId`).
 - Probability and won/lost: for deals `metadata.probability` is required, value "between `0.0` (Closed Lost) and `1.0` (Closed Won)". Tickets use `metadata.ticketState` `OPEN` or `CLOSED`. A separate boolean won/lost metadata key or deal property (e.g. `hs_is_closed_won`) is NOT READ (tool; object definition tables).
@@ -201,6 +210,7 @@ Standard operations per CRM object (path prefix `/crm/objects/2026-09/{object}`)
 - Forecasts, deal splits, goals exist as separate objects (`deal_split`, `forecasts`, `goals` scopes `crm.objects.goals.read`).
 
 ### f. Activities
+
 - Separate objects, all generic CRM objects with search: calls `0-48`, emails `0-49`, meetings `0-47`, notes `0-46`, tasks `0-27`, communications `0-18` (SMS, WhatsApp, LinkedIn), postal mail `0-116`. Paths `/crm/objects/2026-09/{notes|tasks|calls|meetings|emails}`. Each: list, get, create, update (`PATCH`), delete, batch, search. Source: R crm/activities/*/guide.md.
 - Common: `hs_timestamp` (required; Unix ms or UTC; for tasks the due date), `hubspot_owner_id`, `hs_attachment_ids` (semicolon list of file ids).
 - Notes: `hs_note_body` (max 65,536 chars). Tasks: `hs_task_subject`, `hs_task_body`, `hs_task_status` (`COMPLETED`, `NOT_STARTED`), `hs_task_priority` (`LOW, MEDIUM, HIGH`), `hs_task_type` (`EMAIL, CALL, TODO`), `hs_task_reminders` (ms). Task series and subtasks endpoints exist.
@@ -211,10 +221,12 @@ Standard operations per CRM object (path prefix `/crm/objects/2026-09/{object}`)
 - Association fetch: use `associations=contact` on get/list or Associations API.
 
 ### g. Products, line items
+
 - Products `0-7`: `/crm/objects/2026-09/products` (list, get, create, update, delete, batch, search, merge). "Products can't be associated with other objects". Properties: `name`, `description`, `price`, tiered pricing `hs_pricing_model` (`volume`, `graduated`, `stairstep`), `hs_tier_ranges`, `hs_tier_prices` (JSON strings), recurring billing `recurringbillingfrequency`, `hs_recurring_billing_period`. There is no price book object in the pages read: price books NOT STATED IN DOCS (in the 2026-09 object index "Price Books" and "Price Book Items" appear as objects with batch endpoints, `/crm/objects/2026-09/price_books` style path not read: NOT READ).
 - Line items `0-8`: `/crm/objects/2026-09/line_items` (CRUD, batch, search, merge). Create with `hs_product_id` to base on a product, else standalone (`name`, `quantity`, `price`). `hs_tax_rate_group_id`. "Line items belong to one single parent object": associate one set per deal or quote. Deal to line item type 19. `recurringbillingfrequency` values `weekly, biweekly, monthly, quarterly, per_six_months, annually, per_two_years ... per_five_years`; `hs_recurring_billing_period` ISO 8601 duration. Source: R crm/objects/products/guide.md, line-items/guide.md.
 
 ### h. Associations
+
 - Many to many, with optional labels, between any objects, including same object pairs (contact to contact, company to company). Source: R crm/associations/associate-records/guide.md.
 - v4-style endpoints (2026-09): unlabeled `PUT /crm/objects/2026-09/{fromObjectType}/{fromObjectId}/associations/default/{toObjectType}/{toObjectId}`; labeled `PUT /crm/objects/2026-09/{objectType}/{objectId}/associations/{toObjectType}/{toObjectId}` with body array of `{associationCategory, associationTypeId}`; read `GET /crm/objects/2026-09/{from}/{id}/associations/{to}`; remove all `DELETE` same path; batch `POST /crm/associations/2026-09/{from}/{to}/batch/{associate/default|create|read|archive|labels/archive}`; labels `GET|POST|PUT /crm/associations/2026-09/{from}/{to}/labels`.
 - Categories: `HUBSPOT_DEFINED`, `USER_DEFINED`. Direction matters: each direction has its own `typeId`. Unlabeled associations return `label: null`. "You can create up to 10 association labels between each object pairing". Paired labels use `inverseLabel`. Association limits per type are configurable (`/crm/associations/2026-09/.../limits`). Updating labels: "To replace the existing label, only include the new label"; to append include both.
@@ -224,6 +236,7 @@ Standard operations per CRM object (path prefix `/crm/objects/2026-09/{object}`)
 - Associations on create: `associations` array on POST of any object.
 
 ### i. Files and attachments
+
 - Files API (R files/guide.md): `POST https://api.hubapi.com/files/2026-09/files` (multipart `file`, `options` JSON with required `access`, e.g. `"PRIVATE"`, optional `ttl`), `POST files/2026-09/files/import-from-url/async` with status task endpoint, download `GET /v3/files/{fileId}/download` (sensitive files need scope `FILE_MANAGER_SENSITIVE_ACCESS`; 429 on download rate limit). Size and type limits are in a knowledge base page (not read).
 - Attach to a record: put the file id in `hs_attachment_ids` of a note, call, email or meeting, then associate that engagement to records. A direct "attachments on contact" object: NOT STATED IN DOCS.
 - Scopes for the Files API: NOT READ (tool; accordion stripped).

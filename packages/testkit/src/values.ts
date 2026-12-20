@@ -79,7 +79,9 @@ function fill(ctx: Context, max: number): string {
     parts.push(next);
     length += 1 + Array.from(next).length;
   }
-  return `${Array.from(parts.join(' ')).slice(0, max - 1).join('')}x`;
+  return `${Array.from(parts.join(' '))
+    .slice(0, max - 1)
+    .join('')}x`;
 }
 
 /** Text of one of three lengths: a few words, a sentence, or the most the field holds. */

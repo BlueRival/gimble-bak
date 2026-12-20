@@ -38,8 +38,16 @@ function buildRepo(versions) {
   // the copies and removals of the folder. Turned off, it never starts.
   git(repo, ['config', 'maintenance.auto', 'false']);
   const packages = { ...versions, 'sample-kit': { version: '0.0.1', private: true } };
-  const lock = { name: 'sample-root', lockfileVersion: 3, packages: { '': { name: 'sample-root', workspaces: ['packages/*'] } } };
-  write(repo, 'package.json', `${JSON.stringify({ name: 'sample-root', private: true, workspaces: ['packages/*'] }, null, 2)}\n`);
+  const lock = {
+    name: 'sample-root',
+    lockfileVersion: 3,
+    packages: { '': { name: 'sample-root', workspaces: ['packages/*'] } },
+  };
+  write(
+    repo,
+    'package.json',
+    `${JSON.stringify({ name: 'sample-root', private: true, workspaces: ['packages/*'] }, null, 2)}\n`,
+  );
   for (const [name, entry] of Object.entries(packages)) {
     const { version, private: isPrivate } = typeof entry === 'string' ? { version: entry } : entry;
     const folder = `packages/${name.replace('sample-', '')}`;

@@ -39,11 +39,11 @@ async function findContact(crm: Crm, id: string): Promise<Contact | undefined> {
 
 ## Packages
 
-| Package | What it is |
-| --- | --- |
-| `gimble` | Everything that is the same for every CRM: the unified types, `connect`, and the runtime. |
-| `@gimble/testkit` | Mocks and the contract suite for writing and testing a connector. Not on npm yet. |
-| `@gimble/<crm>` | One connector per CRM. None published yet. |
+| Package           | What it is                                                                                |
+| ----------------- | ----------------------------------------------------------------------------------------- |
+| `gimble`          | Everything that is the same for every CRM: the unified types, `connect`, and the runtime. |
+| `@gimble/testkit` | Mocks and the contract suite for writing and testing a connector. Not on npm yet.         |
+| `@gimble/<crm>`   | One connector per CRM. None published yet.                                                |
 
 ## Contributing
 

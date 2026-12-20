@@ -32,6 +32,7 @@ Development (root `devDependencies`):
 | `@types/node` | Node types. |
 | `publint` | Checks package.json and exports of each built package. |
 | `@arethetypeswrong/cli` | Checks types resolve for ESM and CommonJS consumers. |
+| `yaml`, `zod` | `scripts/site.mjs` checks `site/` against the website's folder format, with the YAML parser and schema library the website itself uses. |
 
 Each of these is installed only after the project owner approves it by name. Nothing else is added without the same
 approval. No mock HTTP library: tests use the testkit's

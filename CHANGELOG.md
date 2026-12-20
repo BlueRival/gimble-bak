@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.54 - 2026-12-20
+
+- Added: the HubSpot connector reads and writes calls.
+
 ## 0.0.53 - 2026-12-20
 
 - Capabilities: tasks list the kinds of `due` a write may give (`dueKinds`), and core refuses other kinds.

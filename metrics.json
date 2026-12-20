@@ -1,21 +1,30 @@
 {
+  "@gimble/hubspot": {
+    "linesPct": 100,
+    "branchesPct": 90.91,
+    "tests": 53,
+    "testMs": 119,
+    "lintProblems": 0,
+    "strayFiles": 0,
+    "unpackedBytes": 235211
+  },
   "@gimble/testkit": {
     "linesPct": 100,
     "branchesPct": 100,
-    "tests": 165,
-    "testMs": 727,
+    "tests": 166,
+    "testMs": 788,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 736973
+    "unpackedBytes": 740634
   },
   "gimble": {
     "linesPct": 99.39,
-    "branchesPct": 95.41,
-    "tests": 325,
-    "testMs": 247,
+    "branchesPct": 95.54,
+    "tests": 341,
+    "testMs": 446,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 1707971
+    "unpackedBytes": 1710891
   },
   "repository": {
     "vulnerabilities": 0,

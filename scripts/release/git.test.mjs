@@ -28,3 +28,19 @@ describe('gitBlobs', () => {
     assert.throws(() => gitBlobs(repo, ['0000000000000000000000000000000000000000']), /is not a file|missing/);
   });
 });
+
+describe('test repositories', () => {
+  let repo = '';
+
+  afterEach(() => {
+    removeRepo(repo);
+  });
+
+  // Git runs its upkeep after a commit in a process of its own. That process writes into .git while
+  // a test copies or removes the folder, and the copy or the removal fails now and then.
+  it('turn off the upkeep git runs after a commit', () => {
+    repo = makeRepo({ 'sample-core': '1.0.0' });
+
+    assert.equal(git(repo, ['config', '--local', 'maintenance.auto']), 'false');
+  });
+});

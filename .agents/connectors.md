@@ -103,7 +103,13 @@ Rules that hold for every connector:
     properties); a write with more is `validation_failed`, an empty list empties them, and a written address replaces
     all seven properties. `status` is always `active`; archived companies are not listed. Revenue in a currency other
     than the account's is `validation_failed`.
-  - contact: `contacts`; `companyId` is the primary company association.
+  - contact: `contacts`. `name` is the first and last name, else the email, else the id; it is read only. One email
+    (`email`, kind `other`); `hs_additional_emails` is not read, because its format is not documented. Phones: `phone`
+    is `work` and primary, `mobilephone` is `mobile`, `fax` is `fax`; a written list sets all three and empties the
+    kinds it leaves out, and a second number of one kind, or another kind, is `validation_failed`. One address
+    (`address`, `city`, `state`, `zip`, `country`), as for companies. `companyId` is meant to be the primary company
+    association; it is declared not readable until that read is built (#127). `birthday` is not readable until the
+    property that holds it is confirmed (unsettled, below).
   - lead: `leads`, a separate object. Create needs an association to a contact: `LeadCreate` without one returns
     `validation_failed` from the connector. `convert` is not declared (no documented conversion).
   - deal: `deals`. `contactIds` and `companyId` from associations (primary company association for `companyId`).
@@ -128,7 +134,8 @@ Rules that hold for every connector:
 - Search: vendor filters narrow the results, then the connector keeps only exact matches. The vendor's string filters
   ignore case, so its result can hold more than an exact match. Company `domain`: `IN` on the normalized domain with
   and without `www.`, then the normalized domains compared. Names: `EQ` on the trimmed name, then the trimmed names
-  compared, case included. Email: `EQ` (contacts also match additional emails). Phone search uses the vendor's
+  compared, case included. Contact email: `EQ` on the normalized address, then the normalized `email` property compared, so a contact found
+  only through an additional email is left out. Phone search uses the vendor's
   searchable phone property, which drops the country code, then core's exact filter. 200 per page, the vendor's
   maximum. `searchConsistency: eventual` everywhere.
 - Concurrency: `optimisticConcurrency: false`. Clearing a field sends an empty string.
@@ -150,7 +157,8 @@ Rules that hold for every connector:
   property; how long archived records are listed; how merged ids are reported for `mergedInto`; the error for a
   duplicate email on create; the search delay in practice; the activity object scopes; the URL length limit when
   every property is requested (fall back to batch read if it is too short); the private app tier limits by plan;
-  whether `IN` on `domain` matches regardless of case, as the docs say string filters do.
+  whether `IN` on `domain` matches regardless of case, as the docs say string filters do; the format of
+  `hs_additional_emails`; which contact property holds a birthday, if any.
 
 ## 3. Pipedrive (`pipedrive`)
 

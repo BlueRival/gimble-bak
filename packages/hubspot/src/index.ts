@@ -2,6 +2,7 @@ import { type Connector, UsageError } from 'gimble/connector';
 import { API_VERSION } from './api.js';
 import { authFor } from './auth.js';
 import { companies, companyFeatures } from './company.js';
+import { contactFeatures, contacts } from './contact.js';
 import { fields } from './fields.js';
 import { manifest } from './manifest.js';
 import { Options } from './options.js';
@@ -9,7 +10,11 @@ import { setupFor } from './setup.js';
 
 export { Options } from './options.js';
 
-const version = { features: { company: companyFeatures }, objects: { company: companies }, fields };
+const version = {
+  features: { company: companyFeatures, contact: contactFeatures },
+  objects: { company: companies, contact: contacts },
+  fields,
+};
 
 /** The HubSpot connector. Its options are `Options`. */
 export const hubspot: Connector = {

@@ -6,6 +6,7 @@ import { fail, type FieldsHandler, type HttpRequest } from 'gimble/connector';
 import { ACCOUNT_URL, propertiesUrl } from './api.js';
 import { classify } from './classify.js';
 import { companyUnified } from './map/company.js';
+import { contactUnified } from './map/contact.js';
 import { definitionOf, type UnifiedProperties, settingsOf } from './map/fields.js';
 import { Account } from './vendor/auth.js';
 import { Properties } from './vendor/property.js';
@@ -13,6 +14,7 @@ import { Properties } from './vendor/property.js';
 /** The HubSpot object behind each unified object this connector reads, with the properties behind unified fields. */
 const objects: Partial<Record<ObjectType, { readonly name: string; readonly unified: UnifiedProperties }>> = {
   company: { name: 'companies', unified: companyUnified },
+  contact: { name: 'contacts', unified: contactUnified },
 };
 
 const read = (operation: string, url: string): HttpRequest => ({

@@ -10,7 +10,6 @@ import { RecordPage, type VendorRecord } from './vendor/record.js';
 export const maxSearchPage = 200;
 /** HubSpot answers 400 to a page that reaches past this many results of one search. */
 const maxResults = 10_000;
-const modifiedProperty = 'hs_lastmodifieddate';
 
 export type Filter =
   | { readonly propertyName: string; readonly operator: 'EQ' | 'GTE'; readonly value: string }
@@ -23,7 +22,8 @@ export interface Search {
   readonly properties: readonly string[];
   readonly limit: number;
   readonly after?: string;
-  readonly oldestChangeFirst?: boolean;
+  /** The property to sort the results by, smallest value first. */
+  readonly ascendingBy?: string;
 }
 
 export interface Found {
@@ -33,10 +33,10 @@ export interface Found {
 
 /** Sends one search to `url` and returns its records and where the next page starts. */
 export async function search(ctx: CallContext, query: Search): Promise<Outcome<Found>> {
-  const { url, operation, filter, properties, limit, after, oldestChangeFirst } = query;
+  const { url, operation, filter, properties, limit, after, ascendingBy } = query;
   const body = {
     filterGroups: [{ filters: [filter] }],
-    ...(oldestChangeFirst === true ? { sorts: [{ propertyName: modifiedProperty, direction: 'ASCENDING' }] } : {}),
+    ...(ascendingBy === undefined ? {} : { sorts: [{ propertyName: ascendingBy, direction: 'ASCENDING' }] }),
     properties,
     limit,
     ...(after === undefined ? {} : { after }),
@@ -61,6 +61,8 @@ type Position = z.infer<typeof Position>;
 export interface Sync {
   readonly url: string;
   readonly operation: string;
+  /** The property that holds the time of the last change. */
+  readonly modifiedProperty: string;
   readonly properties: readonly string[];
   readonly limit: number;
 }
@@ -91,8 +93,9 @@ export async function syncPage(
   const position = positionOf(where.modifiedSince, where.cursor);
   if (!position.ok) return position;
   const { since, after } = position.value;
+  const { modifiedProperty, ...rest } = sync;
   const filter = { propertyName: modifiedProperty, operator: 'GTE', value: since } as const;
-  const query = { ...sync, filter, oldestChangeFirst: true, ...(after === undefined ? {} : { after }) };
+  const query = { ...rest, filter, ascendingBy: modifiedProperty, ...(after === undefined ? {} : { after }) };
   const found = await search(ctx, query);
   if (!found.ok) return found;
   const next = nextPosition(position.value, found.value, sync.limit);

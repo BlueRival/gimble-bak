@@ -14,6 +14,13 @@ The connector paces requests to the limits of a HubSpot marketplace app: 110 req
 connected account, and 5 per second for searches. A private app has lower limits, which depend on the account's plan.
 When you connect with a private app's access token, pass the limits of that plan in `limitsOverride`.
 
+## Objects
+
+- Companies and contacts: list, list by time of change, list deleted, get, create, update, delete and search.
+- Company search: by name or domain. Contact search: by email address.
+- A contact has one email address, up to three phone numbers (work, mobile and fax, one each) and one address.
+  A contact's company and birthday are not read yet.
+
 ## Changes since a time
 
 `list` with `modifiedSince` uses HubSpot's search, which lags a little behind writes. A record changed just before a

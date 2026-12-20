@@ -1,0 +1,58 @@
+{
+  "source": "https://developers.hubspot.com/docs/api-reference/latest/crm/objects/contacts/update-contact",
+  "operation": "update",
+  "input": {
+    "id": "601",
+    "changes": {
+      "title": "Lead engineer"
+    },
+    "options": {
+      "clear": [
+        "ownerId"
+      ]
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "id": "601",
+        "properties": {
+          "firstname": "Ada",
+          "lastname": "Example",
+          "jobtitle": "Lead engineer",
+          "hubspot_owner_id": null,
+          "email": "ada@example.com",
+          "phone": "+1 555 0100",
+          "mobilephone": "+1 555 0101",
+          "fax": "+1 555 0102",
+          "address": "1 Main Street",
+          "city": "Springfield",
+          "state": "OR",
+          "zip": "97477",
+          "country": "United States",
+          "createdate": "2026-01-02T03:04:05.000Z",
+          "lastmodifieddate": "2026-02-03T04:05:06.000Z",
+          "hs_object_id": "601",
+          "vip": "true"
+        },
+        "createdAt": "2026-01-02T03:04:05.000Z",
+        "updatedAt": "2026-03-01T00:00:00.000Z",
+        "archived": false
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  },
+  "request": {
+    "method": "PATCH",
+    "url": "https://api.hubapi.com/crm/objects/2026-09/contacts/601",
+    "body": {
+      "properties": {
+        "hubspot_owner_id": "",
+        "jobtitle": "Lead engineer"
+      }
+    }
+  }
+}

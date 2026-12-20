@@ -1,0 +1,89 @@
+{
+  "source": "https://developers.hubspot.com/docs/api-reference/latest/crm/search-the-crm",
+  "operation": "list",
+  "input": {
+    "modifiedSince": "2026-02-01T00:00:00.000Z",
+    "pageSize": 50
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "total": 1,
+        "results": [
+          {
+            "id": "601",
+            "properties": {
+              "firstname": "Ada",
+              "lastname": "Example",
+              "jobtitle": "Engineer",
+              "hubspot_owner_id": "77",
+              "email": "ada@example.com",
+              "phone": "+1 555 0100",
+              "mobilephone": "+1 555 0101",
+              "fax": "+1 555 0102",
+              "address": "1 Main Street",
+              "city": "Springfield",
+              "state": "OR",
+              "zip": "97477",
+              "country": "United States",
+              "createdate": "2026-01-02T03:04:05.000Z",
+              "lastmodifieddate": "2026-02-03T04:05:06.000Z",
+              "hs_object_id": "601",
+              "vip": "true"
+            },
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "updatedAt": "2026-02-03T04:05:06.000Z",
+            "archived": false
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  },
+  "request": {
+    "method": "POST",
+    "url": "https://api.hubapi.com/crm/objects/2026-09/contacts/search",
+    "body": {
+      "filterGroups": [
+        {
+          "filters": [
+            {
+              "propertyName": "lastmodifieddate",
+              "operator": "GTE",
+              "value": "1769904000000"
+            }
+          ]
+        }
+      ],
+      "sorts": [
+        {
+          "propertyName": "lastmodifieddate",
+          "direction": "ASCENDING"
+        }
+      ],
+      "properties": [
+        "firstname",
+        "lastname",
+        "jobtitle",
+        "hubspot_owner_id",
+        "email",
+        "phone",
+        "mobilephone",
+        "fax",
+        "address",
+        "city",
+        "state",
+        "zip",
+        "country",
+        "createdate",
+        "lastmodifieddate",
+        "hs_object_id",
+        "vip"
+      ],
+      "limit": 50
+    }
+  }
+}

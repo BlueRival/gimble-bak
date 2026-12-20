@@ -83,6 +83,11 @@ describe('companyOf', () => {
     expect(company.addresses).toEqual([{ kind: 'other', line1: '1 Main St', city: 'Springfield', countryCode: 'US' }]);
   });
 
+  it('reads an address that has no country code', () => {
+    const company = companyOf(record({ name: 'A', city: 'Springfield', country: 'Nowhere' }), view);
+    expect(company.addresses).toEqual([{ kind: 'other', city: 'Springfield', country: 'Nowhere' }]);
+  });
+
   it('has no phone or address when the properties are empty', () => {
     const company = companyOf(record({ name: 'A', phone: '', city: null }), view);
     expect(company.phones).toEqual([]);

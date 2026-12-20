@@ -1,0 +1,76 @@
+{
+  "source": "https://developers.hubspot.com/docs/api-reference/latest/crm/objects/contacts/get-contacts",
+  "operation": "list",
+  "input": {
+    "pageSize": 1
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "id": "601",
+            "properties": {
+              "firstname": "Ada",
+              "lastname": "Example",
+              "jobtitle": "Engineer",
+              "hubspot_owner_id": "77",
+              "email": "ada@example.com",
+              "phone": "+1 555 0100",
+              "mobilephone": "+1 555 0101",
+              "fax": "+1 555 0102",
+              "address": "1 Main Street",
+              "city": "Springfield",
+              "state": "OR",
+              "zip": "97477",
+              "country": "United States",
+              "createdate": "2026-01-02T03:04:05.000Z",
+              "lastmodifieddate": "2026-02-03T04:05:06.000Z",
+              "hs_object_id": "601",
+              "vip": "true"
+            },
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "updatedAt": "2026-02-03T04:05:06.000Z",
+            "archived": false
+          }
+        ],
+        "paging": {
+          "next": {
+            "after": "602"
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "id": "602",
+            "properties": {
+              "firstname": "Grace",
+              "hs_object_id": "602",
+              "createdate": "2026-01-05T00:00:00.000Z",
+              "lastmodifieddate": "2026-01-06T00:00:00.000Z"
+            },
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "updatedAt": "2026-01-06T00:00:00.000Z",
+            "archived": false
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://api.hubapi.com/crm/objects/2026-09/contacts",
+    "query": {
+      "limit": "1",
+      "properties": "firstname,lastname,jobtitle,hubspot_owner_id,email,phone,mobilephone,fax,address,city,state,zip,country,createdate,lastmodifieddate,hs_object_id,vip"
+    }
+  }
+}

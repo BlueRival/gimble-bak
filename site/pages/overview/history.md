@@ -1,3 +1,7 @@
+## 0.0.34 - 2026-12-20
+
+- A pre-commit hook runs lint before each commit; \`npm install\` turns it on.
+
 ## 0.0.33 - 2026-12-20
 
 - Property tests for every function that reads input from outside.

@@ -4,9 +4,9 @@
 
 - Development, the build, lint and the metrics run on Node.js 26, which `.nvmrc` names. The published packages
   support every Node.js line the Node.js project still maintains (https://github.com/nodejs/Release): 22, 24 and
-  26 on 2026-12-19. `engines` is `>=22.12.0`, the oldest version vitest supports, so the oldest allowed version
-  is the one CI tests. CI runs the build, the tests and the examples on 22.12.0 and on each maintained line, on
-  Linux and macOS, x64 and arm64. A line is added when it is released and dropped at its end of life.
+  26 on 2026-12-19. `engines` is `^22.12.0 || ^24.0.0 || >=26.0.0`: 22.12.0 is the oldest release of 22 that
+  vitest supports, so every release `engines` allows can be tested. CI runs the build, the tests and the examples
+  on the oldest allowed release and the latest release of each line, on Linux and macOS, x64 and arm64. A line is added when it is released and dropped at its end of life.
 - `@types/node` follows the major version of the oldest supported line, so the compiler flags any Node feature
   newer than that line.
 - npm workspaces. One `package-lock.json` at the root.

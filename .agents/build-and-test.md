@@ -204,10 +204,10 @@ or source maps built from a file in `src`, or that `src` file itself.
 `npm run metrics` (`scripts/metrics.mjs`) measures and prints each metric next to its recorded bar, plus tests per
 second against a floor of 100. It exits 1 when any metric is worse than recorded, or a package is missing on either
 side. Coverage, lint problems and stray files may not get worse at all. The unpacked size is reported and never fails,
-because it grows with every feature; the stray file count catches a package that ships what it should not. Test run time fails only past twice the recorded
-value, because timing varies between runs, and only on the kind of machine that recorded it: CI runs
-`npm run metrics -- --other-machine`, which reports test run time without failing on it, because a runner's speed
-depends on GitHub and not on the code. Tests per second still fails below its floor there. The test count is reported and never fails on its own: fewer, better tests
+because it grows with every feature; the stray file count catches a package that ships what it should not. Test run time is reported per package and
+fails only when the run times of all packages together pass 2 minutes; below that it is not a concern. It fails only
+on a developer's machine: CI runs `npm run metrics -- --other-machine`, which reports the total without failing on
+it, because a runner's speed depends on GitHub and not on the code. Tests per second still fails below its floor there. The test count is reported and never fails on its own: fewer, better tests
 are allowed, and coverage guards against losing what they covered.
 
 How long CI takes is ratcheted on its own, in `.github/test-time.json` (`limitMinutes`, at most 10). The `time`

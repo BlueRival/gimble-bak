@@ -1,5 +1,6 @@
 import { ObjectType } from 'gimble';
 import type { Connector, ConnectorVersion, JsonObject } from 'gimble/connector';
+import { agreementFaults } from './agreement.js';
 import { checkConnector, connectorChecks, type Fault } from './connector-check.js';
 import { handlerOf } from './fixture-connector.js';
 import { fixtureChecks, fixtureFaults } from './fixture-checks.js';
@@ -71,9 +72,13 @@ async function runFaults(input: ContractInput, versions: Readonly<Record<string,
   const { connector, options, fixtures } = input;
   const runs = Object.entries(fixtures).filter(([version]) => Object.hasOwn(versions, version));
   const found = await Promise.all(
-    runs.map(([version, given]) => fixtureFaults({ connector, options, version, fixtures: given })),
+    runs.map(async ([version, given]) => ({
+      version,
+      ...(await fixtureFaults({ connector, options, version, fixtures: given })),
+    })),
   );
-  return found.flat();
+  const agreement = agreementFaults(found).map((fault) => ({ check: 'agreement' as const, ...fault }));
+  return [...found.flatMap(({ faults }) => faults), ...agreement];
 }
 
 /**

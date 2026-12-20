@@ -45,9 +45,10 @@ export function requestProblem({ request }: CallFixture, { sent: [first] }: Call
 export function customFieldsProblem({ expect }: CallFixture, { ended }: CallRun): string | undefined {
   if (!expect.ok || expect.customFields === undefined || typeof ended === 'string' || !ended.ok) return undefined;
   const want = JSON.stringify(expect.customFields);
-  if (ended.customFields === undefined) return `its custom fields should be ${want} and it returned no record.`;
-  if (isDeepStrictEqual(ended.customFields, expect.customFields)) return undefined;
-  return `its custom fields should be ${want} and were ${JSON.stringify(ended.customFields)}.`;
+  if (ended.record === undefined) return `its custom fields should be ${want} and it returned no record.`;
+  const { customFields } = ended.record;
+  if (isDeepStrictEqual(customFields, expect.customFields)) return undefined;
+  return `its custom fields should be ${want} and were ${JSON.stringify(customFields)}.`;
 }
 
 const counted = (count: number, one: string, many: string) => `${String(count)} ${count === 1 ? one : many}`;

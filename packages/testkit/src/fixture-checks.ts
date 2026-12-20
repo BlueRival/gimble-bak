@@ -19,6 +19,7 @@ import {
   refreshProblem,
   requestProblem,
 } from './call-checks.js';
+import type { CaseRecord } from './agreement.js';
 import { coverageProblems } from './field-coverage.js';
 import type { CallFixture, VersionFixtures } from './fixtures.js';
 import { openCrm } from './open-crm.js';
@@ -27,7 +28,7 @@ import { type Ended, runAll, runCall } from './run-call.js';
 
 /** The checks that run the fixtures, in the order of the report. */
 export const fixtureChecks = [
-  'read', 'errors', 'pages', 'request', 'refresh', 'rate_limit', 'custom_fields', 'hosts', 'vendor_leak',
+  'read', 'errors', 'pages', 'request', 'refresh', 'rate_limit', 'custom_fields', 'hosts', 'vendor_leak', 'agreement',
 ] as const;
 type FixtureCheck = (typeof fixtureChecks)[number];
 
@@ -163,8 +164,14 @@ function callProblems(run: VersionRun, one: Case, done: CallRun): readonly Fixtu
   return found.flatMap(([check, problem]) => (problem === undefined ? [] : [fault(check, problem)]));
 }
 
+/** What the fixtures of a version showed: the faults, and the records the call fixtures returned, for check 11. */
+export interface VersionResult {
+  readonly faults: readonly FixtureFault[];
+  readonly records: readonly CaseRecord[];
+}
+
 /** Runs a call fixture the way an application would, and checks how it ran. */
-async function callFaults(run: VersionRun, one: Case): Promise<readonly FixtureFault[]> {
+async function callFaults(run: VersionRun, one: Case): Promise<VersionResult> {
   const { fixture } = one;
   const counter = refreshCounter(run.connector);
   const fallback = callPath(run.version, one);
@@ -174,8 +181,12 @@ async function callFaults(run: VersionRun, one: Case): Promise<readonly FixtureF
     return { ended, sent: sent().filter(({ file }) => file === fallback), refreshes: counter.state.count - before };
   };
   const ran = await session(run, { connector: counter.connector, fallback, responses: fixture.responses, use });
-  if (ran.ok) return callProblems(run, one, ran.value);
-  return [faultOf(run, one)(fixture.expect.ok ? 'read' : 'errors', ran.message)];
+  if (!ran.ok) return { faults: [faultOf(run, one)(fixture.expect.ok ? 'read' : 'errors', ran.message)], records: [] };
+  const { ended } = ran.value;
+  const record = typeof ended === 'string' || !ended.ok ? undefined : ended.record;
+  const { objectType, name } = one;
+  const records = record === undefined ? [] : [{ objectType, name, record }];
+  return { faults: callProblems(run, one, ran.value), records };
 }
 
 /** How walking every page ended, and how many requests it sent for the case. */
@@ -321,13 +332,17 @@ async function hostsFaults(run: VersionRun): Promise<readonly FixtureFault[]> {
 }
 
 /** The fixture checks on every fixture of one version. */
-export async function fixtureFaults(run: VersionRun): Promise<readonly FixtureFault[]> {
-  const found = await Promise.all([
-    ...casesOf(run.fixtures).map((one) => callFaults(run, one)),
-    ...casesOf(run.fixtures).map((one) => pagesFaults(run, one)),
-    ...ObjectType.options.map((objectType) => fieldsFaults(run, objectType)),
-    settingsFaults(run),
-    hostsFaults(run),
+export async function fixtureFaults(run: VersionRun): Promise<VersionResult> {
+  const [calls, found] = await Promise.all([
+    Promise.all(casesOf(run.fixtures).map((one) => callFaults(run, one))),
+    Promise.all([
+      ...casesOf(run.fixtures).map((one) => pagesFaults(run, one)),
+      ...ObjectType.options.map((objectType) => fieldsFaults(run, objectType)),
+      settingsFaults(run),
+      hostsFaults(run),
+    ]),
   ]);
-  return [...found.flat(), ...ObjectType.options.flatMap((objectType) => coverageFaults(run, objectType))];
+  const coverage = ObjectType.options.flatMap((objectType) => coverageFaults(run, objectType));
+  const faults = [...calls.flatMap((call) => call.faults), ...found.flat(), ...coverage];
+  return { faults, records: calls.flatMap(({ records }) => records) };
 }

@@ -1,8 +1,9 @@
+import type { Connector } from 'gimble/connector';
 import { describe, expect, test } from 'vitest';
 import { runConnectorContract } from '../../src/contract.js';
 import { fixtureChecks } from '../../src/fixture-checks.js';
 import type { CallFixture, Fixtures } from '../../src/fixtures.js';
-import { httpConnector, httpFixtures } from '../http-connector.js';
+import { company, getFixture, httpConnector, httpFixtures, setup } from '../http-connector.js';
 import { companies, connector, version } from '../mock-connector.js';
 
 const call = (operation: CallFixture['operation']): CallFixture => ({
@@ -25,6 +26,7 @@ describe('runConnectorContract', () => {
     expect(report.map(({ check }) => check)).toEqual([
       'manifest', 'versions', 'features', 'fields', 'deletion', 'search', 'grants', 'concurrency', 'fixtures',
       'read', 'errors', 'pages', 'request', 'refresh', 'rate_limit', 'custom_fields', 'hosts', 'vendor_leak',
+      'agreement',
     ]);
     expect(report.every(({ passed }) => passed)).toBe(true);
   });
@@ -62,6 +64,27 @@ describe('runConnectorContract', () => {
       'Version "v1", company: the case "find" calls search, which has no handler.',
       'Version "v1", contact: there are fixtures but no handlers.',
       'Version "v1", deal: there are fixtures but no handlers.',
+    ]);
+  });
+
+  test('reports a case whose record differs between two versions', async () => {
+    const base = httpConnector();
+    const twice: Connector = {
+      ...base,
+      configure: (options) => {
+        const configured = base.configure(options);
+        return { ...configured, versions: { ...configured.versions, v2: configured.versions['v1'] ?? version() } };
+      },
+    };
+    const other = { ...company, body: { id: 'c-2', name: 'Example Ltd' } };
+    const report = await run(twice, {
+      v1: { calls: { company: { get: getFixture([company]) } }, fields: {}, setup },
+      v2: { calls: { company: { get: getFixture([other]) } }, fields: {}, setup },
+    });
+    const message =
+      'Version "v2", company case "get": its record\'s id should be "c-1", as in version "v1", and was "c-2".';
+    expect(report.filter(({ passed }) => !passed)).toEqual([
+      { check: 'agreement', version: 'v2', objectType: 'company', passed: false, message },
     ]);
   });
 });

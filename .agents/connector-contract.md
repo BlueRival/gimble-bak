@@ -405,6 +405,9 @@ How the suite runs a call fixture, the way an application would:
   reads the settings through the context core gave it and then stops the call; it passes when they are exactly the
   fixture's `settings`. Check 2 passes when the call returns its fixture's `code` and `retryable`.
 - A call fixture whose `input` does not fit its operation fails the check that ran it.
+- Check 11 takes "the same record" to be the case of the same object and name in each version's fixtures. It compares
+  the record each such call returns with the record of the first version that has the case: the id, and the field keys,
+  with each custom field counted as `customFields.<key>`.
 - Check 7 compares, for each call fixture whose `expect` gives `customFields`, the custom fields of the record the call
   returns; a call that returns no record fails. For each object with a fields fixture, it also fails when no call
   fixture returns a custom field of each type its custom definitions have (`unsupported` aside), and when no `create` or

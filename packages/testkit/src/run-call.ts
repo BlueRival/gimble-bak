@@ -33,9 +33,17 @@ import {
 import type { JsonObject } from 'gimble/connector';
 import { z } from 'zod';
 
-/** How a call ended, with the custom fields of the record it returned. A string is a fault of the fixture's `input`. */
+/** What checks 7 and 11 compare of a record a call returned. */
+export interface Returned {
+  readonly id: string;
+  /** The record's property names and, after them, `customFields.<key>` for each custom field, each part sorted. */
+  readonly keys: readonly string[];
+  readonly customFields: z.infer<typeof CustomFields>;
+}
+
+/** How a call ended, with the record it returned when it returned one. A string is a fault of the fixture's `input`. */
 export type Ended =
-  | { readonly ok: true; readonly customFields?: z.infer<typeof CustomFields> }
+  | { readonly ok: true; readonly record?: Returned }
   | { readonly ok: false; readonly error: CrmError }
   | string;
 
@@ -51,12 +59,15 @@ const DeletedInput = z.strictObject({ since: z.string(), cursor: z.string().exac
 const ConvertInput = z.strictObject({ id: z.string(), input: LeadConvert });
 const AllQuery = ListQuery.unwrap().omit({ cursor: true });
 
-const Returned = z.object({ customFields: CustomFields });
+const UnifiedRecord = z.looseObject({ id: z.string(), customFields: CustomFields });
 
 function ended<T>(result: Result<T>): Ended {
   if (!result.ok) return { ok: false, error: result.error };
-  const record = Returned.safeParse(result.value);
-  return record.success ? { ok: true, customFields: record.data.customFields } : { ok: true };
+  const parsed = UnifiedRecord.safeParse(result.value);
+  if (!parsed.success) return { ok: true };
+  const { id, customFields } = parsed.data;
+  const custom = Object.keys(customFields).map((key) => `customFields.${key}`);
+  return { ok: true, record: { id, keys: [...Object.keys(parsed.data).sort(), ...custom.sort()], customFields } };
 }
 
 async function walked<R>(items: AsyncIterable<Result<R>>): Promise<Result<null>> {

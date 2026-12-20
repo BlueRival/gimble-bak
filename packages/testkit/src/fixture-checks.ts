@@ -230,11 +230,15 @@ interface Walk {
   readonly sent: number;
 }
 
-/** Walks every page of a list call fixture, answered by `responses`. */
-async function walk(run: VersionRun, one: Case, responses: CallFixture['responses']): Promise<Walk> {
+/** Runs a list call fixture with `go`, answered by `responses`: every page with `runAll`, the first with `runCall`. */
+async function walk(
+  run: VersionRun,
+  one: Case,
+  { responses, go }: { readonly responses: CallFixture['responses']; readonly go: typeof runCall },
+): Promise<Walk> {
   const fallback = callPath(run.version, one);
   const use = async (crm: Crm, sent: () => readonly Sending[]) => ({
-    ended: await runAll(crm, callOf(one)),
+    ended: await go(crm, callOf(one)),
     sent: sent().filter(({ file }) => file === fallback).length,
   });
   const ran = await session(run, { connector: run.connector, fallback, responses, use });
@@ -245,22 +249,23 @@ async function walk(run: VersionRun, one: Case, responses: CallFixture['response
 const stopped = { ok: false, code: 'internal', retryable: false } as const;
 
 /**
- * Check 3 for a list call fixture with two pages or more: walking all pages sends one request per page and succeeds,
- * and walking pages that give the first page's cursor again ends with `internal`.
+ * Check 3 for a list call fixture with two responses or more: walking all pages sends one request per response and
+ * succeeds, and walking pages that give the first page's cursor again ends with `internal`. The first page is answered
+ * by as many responses as it takes requests, so a connector may send more than one request for a page.
  */
 async function pagesFaults(run: VersionRun, one: Case): Promise<readonly FixtureFault[]> {
   const { operation, responses } = one.fixture;
-  const [first] = responses;
-  if (operation !== 'list' || responses.length < 2 || first === undefined) return [];
+  if (operation !== 'list' || responses.length < 2) return [];
   const fault = faultOf(run, one);
-  const all = await walk(run, one, responses);
+  const all = await walk(run, one, { responses, go: runAll });
   const failed = wrongEnd({ ok: true }, all.ended);
   if (failed !== undefined) return [fault('pages', `walking all pages: ${failed}`)];
   const pages = String(responses.length);
   if (all.sent !== responses.length) {
     return [fault('pages', `walking all pages should send ${pages} requests and sent ${String(all.sent)}.`)];
   }
-  const repeated = wrongEnd(stopped, (await walk(run, one, [first, first])).ended);
+  const first = responses.slice(0, (await walk(run, one, { responses, go: runCall })).sent);
+  const repeated = wrongEnd(stopped, (await walk(run, one, { responses: [...first, ...first], go: runAll })).ended);
   return repeated === undefined ? [] : [fault('pages', `walking pages whose cursor repeats: ${repeated}`)];
 }
 

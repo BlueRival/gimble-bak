@@ -1,3 +1,7 @@
+## 0.0.45 - 2026-12-20
+
+- Testkit: the repeated cursor part of the pages check works for connectors that send more than one request per page.
+
 ## 0.0.44 - 2026-12-20
 
 - HubSpot: list, get and search users by email address. Users are HubSpot owners; deactivated owners are archived users and queues are left out.

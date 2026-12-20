@@ -16,8 +16,8 @@ of which spec file to read for which work.
 
 ## Status
 
-The scaffold (M0), the unified model (M1), the custom field checks (M2) and the core runtime (M3) are done. Work
-follows `.agents/roadmap.md` milestone by milestone, in order.
+The scaffold (M0), the unified model (M1), the custom field checks (M2), the core runtime (M3) and the testkit with
+its fake connector (M4) are done. Work follows `.agents/roadmap.md` milestone by milestone, in order.
 
 ## Manifest: read before acting
 

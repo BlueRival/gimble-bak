@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.47 - 2026-12-20
+
+- HubSpot: contacts read `companyId` from their primary company. It is read only.
+
 ## 0.0.46 - 2026-12-20
 
 - Testkit: the pages check no longer fails a one page list that a connector reads with more than one request.

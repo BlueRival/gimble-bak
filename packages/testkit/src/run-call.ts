@@ -30,7 +30,7 @@ import {
   TaskUpdate,
   UpdateOptions,
 } from 'gimble';
-import type { JsonObject } from 'gimble/connector';
+import type { JsonObject, JsonValue } from 'gimble/connector';
 import { z } from 'zod';
 
 /** What checks 7 and 11 compare of a record a call returned. */
@@ -41,9 +41,12 @@ export interface Returned {
   readonly customFields: z.infer<typeof CustomFields>;
 }
 
-/** How a call ended, with the record it returned when it returned one. A string is a fault of the fixture's `input`. */
+/**
+ * How a call ended: what it returned, as JSON (null for nothing), and the record when it returned one. A string is a
+ * fault of the fixture's `input`.
+ */
 export type Ended =
-  | { readonly ok: true; readonly record?: Returned }
+  | { readonly ok: true; readonly value: JsonValue; readonly record?: Returned }
   | { readonly ok: false; readonly error: CrmError }
   | string;
 
@@ -63,11 +66,14 @@ const UnifiedRecord = z.looseObject({ id: z.string(), customFields: CustomFields
 
 function ended<T>(result: Result<T>): Ended {
   if (!result.ok) return { ok: false, error: result.error };
+  const json = z.json().safeParse(result.value);
+  const value = json.success ? json.data : null;
   const parsed = UnifiedRecord.safeParse(result.value);
-  if (!parsed.success) return { ok: true };
+  if (!parsed.success) return { ok: true, value };
   const { id, customFields } = parsed.data;
   const custom = Object.keys(customFields).map((key) => `customFields.${key}`);
-  return { ok: true, record: { id, keys: [...Object.keys(parsed.data).sort(), ...custom.sort()], customFields } };
+  const record = { id, keys: [...Object.keys(parsed.data).sort(), ...custom.sort()], customFields };
+  return { ok: true, value, record };
 }
 
 async function walked<R>(items: AsyncIterable<Result<R>>): Promise<Result<null>> {

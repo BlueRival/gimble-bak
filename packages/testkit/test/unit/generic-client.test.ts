@@ -60,7 +60,7 @@ describe('unlistedProblems', () => {
 
   test('fails a request, a success, another error and an input that does not fit, on its object', async () => {
     const ended: Readonly<Record<string, Ended>> = {
-      get: { ok: true },
+      get: { ok: true, value: null },
       list: { ok: false, error: error('not_found') },
       search: 'its input does not fit.',
     };

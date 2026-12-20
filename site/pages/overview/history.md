@@ -1,3 +1,7 @@
+## 0.0.32 - 2026-12-20
+
+- npm test checks site/ against the bluerival.com folder format.
+
 ## 0.0.31 - 2026-12-20
 
 - CI tests on Linux x64 only: no code depends on the operating system or processor.

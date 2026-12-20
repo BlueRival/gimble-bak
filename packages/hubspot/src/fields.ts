@@ -8,6 +8,7 @@ import { fail, type FieldsContext, type FieldsHandler, type HttpRequest, type Ou
 import { ACCOUNT_URL, OWNERS_URL, propertiesUrl } from './api.js';
 import { classify } from './classify.js';
 import { callUnified } from './map/call.js';
+import { emailUnified } from './map/email.js';
 import { meetingUnified } from './map/meeting.js';
 import { companyUnified } from './map/company.js';
 import { contactUnified } from './map/contact.js';
@@ -27,6 +28,7 @@ const objects: Partial<Record<ObjectType, { readonly name: string; readonly unif
   task: { name: 'tasks', unified: taskUnified },
   call: { name: 'calls', unified: callUnified },
   meeting: { name: 'meetings', unified: meetingUnified },
+  email: { name: 'emails', unified: emailUnified },
 };
 
 const read = (operation: string, url: string): HttpRequest => ({

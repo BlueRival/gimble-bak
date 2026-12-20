@@ -1,0 +1,442 @@
+{
+  "source": "https://developers.hubspot.com/docs/api-reference/latest/crm/properties/get-properties",
+  "request": {
+    "method": "GET",
+    "url": "https://api.hubapi.com/crm/properties/2026-09/emails"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "name": "hs_email_subject",
+            "label": "Email subject",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "hs_email_text",
+            "label": "Email text",
+            "type": "string",
+            "fieldType": "textarea",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "hs_email_html",
+            "label": "Email HTML",
+            "type": "string",
+            "fieldType": "html",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "hubspot_owner_id",
+            "label": "Activity assigned to",
+            "type": "enumeration",
+            "fieldType": "select",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "referencedObjectType": "OWNER"
+          },
+          {
+            "name": "hs_timestamp",
+            "label": "Activity date",
+            "type": "datetime",
+            "fieldType": "date",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "hs_email_direction",
+            "label": "Email direction",
+            "type": "enumeration",
+            "fieldType": "select",
+            "description": "",
+            "options": [
+              {
+                "label": "Email",
+                "value": "EMAIL",
+                "hidden": false,
+                "displayOrder": 0
+              },
+              {
+                "label": "Incoming email",
+                "value": "INCOMING_EMAIL",
+                "hidden": false,
+                "displayOrder": 1
+              },
+              {
+                "label": "Forwarded email",
+                "value": "FORWARDED_EMAIL",
+                "hidden": false,
+                "displayOrder": 2
+              }
+            ],
+            "hubspotDefined": true
+          },
+          {
+            "name": "hs_email_status",
+            "label": "Email send status",
+            "type": "enumeration",
+            "fieldType": "select",
+            "description": "",
+            "options": [
+              {
+                "label": "Bounced",
+                "value": "BOUNCED",
+                "hidden": false,
+                "displayOrder": 0
+              },
+              {
+                "label": "Failed",
+                "value": "FAILED",
+                "hidden": false,
+                "displayOrder": 1
+              },
+              {
+                "label": "Scheduled",
+                "value": "SCHEDULED",
+                "hidden": false,
+                "displayOrder": 2
+              },
+              {
+                "label": "Sending",
+                "value": "SENDING",
+                "hidden": false,
+                "displayOrder": 3
+              },
+              {
+                "label": "Sent",
+                "value": "SENT",
+                "hidden": false,
+                "displayOrder": 4
+              }
+            ],
+            "hubspotDefined": true
+          },
+          {
+            "name": "hs_email_headers",
+            "label": "Email headers",
+            "type": "string",
+            "fieldType": "textarea",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "hs_email_from_email",
+            "label": "From",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "modificationMetadata": {
+              "readOnlyValue": true
+            }
+          },
+          {
+            "name": "hs_email_to_email",
+            "label": "Recipient email address",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "modificationMetadata": {
+              "readOnlyValue": true
+            }
+          },
+          {
+            "name": "hs_createdate",
+            "label": "Create date",
+            "type": "datetime",
+            "fieldType": "date",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "modificationMetadata": {
+              "readOnlyValue": true
+            }
+          },
+          {
+            "name": "hs_lastmodifieddate",
+            "label": "Last modified date",
+            "type": "datetime",
+            "fieldType": "date",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "modificationMetadata": {
+              "readOnlyValue": true
+            }
+          },
+          {
+            "name": "hs_object_id",
+            "label": "Record ID",
+            "type": "number",
+            "fieldType": "number",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "modificationMetadata": {
+              "readOnlyValue": true
+            }
+          },
+          {
+            "name": "region",
+            "label": "Region",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": false
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "id": "501",
+            "type": "PERSON",
+            "email": "ada@example.com",
+            "firstName": "Ada",
+            "lastName": "Example",
+            "userId": 601,
+            "archived": false,
+            "createdAt": "2026-01-02T00:00:00Z",
+            "updatedAt": "2026-01-02T00:00:00Z"
+          },
+          {
+            "id": "502",
+            "type": "QUEUE",
+            "firstName": "Inbound",
+            "lastName": "queue",
+            "archived": false,
+            "createdAt": "2026-01-02T00:00:00Z",
+            "updatedAt": "2026-01-02T00:00:00Z"
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "objectType": "email",
+      "key": "hs_email_subject",
+      "label": "Email subject",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "subject",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "email",
+      "key": "hs_email_text",
+      "label": "Email text",
+      "type": "textarea",
+      "custom": false,
+      "unifiedField": "body",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "email",
+      "key": "hs_email_html",
+      "label": "Email HTML",
+      "type": "textarea",
+      "custom": false,
+      "unifiedField": "bodyHtml",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "email",
+      "key": "hubspot_owner_id",
+      "label": "Activity assigned to",
+      "type": "user",
+      "custom": false,
+      "unifiedField": "ownerId",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "email",
+      "key": "hs_timestamp",
+      "label": "Activity date",
+      "type": "datetime",
+      "custom": false,
+      "unifiedField": "at",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "email",
+      "key": "hs_email_direction",
+      "label": "Email direction",
+      "type": "enum",
+      "custom": false,
+      "unifiedField": "direction",
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "EMAIL",
+          "label": "Email",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "INCOMING_EMAIL",
+          "label": "Incoming email",
+          "active": true,
+          "order": 1
+        },
+        {
+          "key": "FORWARDED_EMAIL",
+          "label": "Forwarded email",
+          "active": true,
+          "order": 2
+        }
+      ]
+    },
+    {
+      "objectType": "email",
+      "key": "hs_email_status",
+      "label": "Email send status",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "BOUNCED",
+          "label": "Bounced",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "FAILED",
+          "label": "Failed",
+          "active": true,
+          "order": 1
+        },
+        {
+          "key": "SCHEDULED",
+          "label": "Scheduled",
+          "active": true,
+          "order": 2
+        },
+        {
+          "key": "SENDING",
+          "label": "Sending",
+          "active": true,
+          "order": 3
+        },
+        {
+          "key": "SENT",
+          "label": "Sent",
+          "active": true,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "objectType": "email",
+      "key": "hs_email_headers",
+      "label": "Email headers",
+      "type": "textarea",
+      "custom": false,
+      "unifiedField": "from",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "email",
+      "key": "hs_email_from_email",
+      "label": "From",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "from",
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "email",
+      "key": "hs_email_to_email",
+      "label": "Recipient email address",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "email",
+      "key": "hs_createdate",
+      "label": "Create date",
+      "type": "datetime",
+      "custom": false,
+      "unifiedField": "createdAt",
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "email",
+      "key": "hs_lastmodifieddate",
+      "label": "Last modified date",
+      "type": "datetime",
+      "custom": false,
+      "unifiedField": "updatedAt",
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "email",
+      "key": "hs_object_id",
+      "label": "Record ID",
+      "type": "number",
+      "custom": false,
+      "unifiedField": "id",
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "email",
+      "key": "region",
+      "label": "Region",
+      "type": "text",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "email",
+      "key": "owner_queue",
+      "label": "Owner queue",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "options": [
+        {
+          "key": "502",
+          "label": "Inbound queue",
+          "active": true
+        }
+      ]
+    }
+  ]
+}

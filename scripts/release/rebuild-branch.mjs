@@ -5,10 +5,19 @@
 import { committer, git, gitSucceeds } from './git.mjs';
 import { scratchFor } from './scratch.mjs';
 
-const isVersionCommit = (repo, commit) =>
-  git(repo, ['log', '-1', '--format=%(trailers:key=Version-Commit,valueonly)', commit]) === 'true';
-
-const list = (text) => (text === '' ? [] : text.split('\n'));
+// The commits of a range, oldest first, in one git call: each one's id, whether it is a merge, and
+// whether it is a version commit (its Version-Commit trailer is exactly "true").
+function commitsOf(repo, range) {
+  const format = '%H%x1f%P%x1f%(trailers:key=Version-Commit,valueonly,separator=%x2c)%x1e';
+  return git(repo, ['log', '--reverse', `--format=${format}`, range])
+    .split('\x1e')
+    .map((record) => record.trim())
+    .filter((record) => record !== '')
+    .map((record) => {
+      const [id = '', parents = '', trailer = ''] = record.split('\x1f');
+      return { id, isMerge: parents.includes(' '), isVersion: trailer.trim() === 'true' };
+    });
+}
 
 // Applies each commit in the working tree, keeping its author, date and message. Returns the
 // number of commits made, or the subject of the commit that did not apply.
@@ -40,9 +49,12 @@ function rebuildInTree({ repo, branch, bot, old, base, picks, scratch }) {
     git(repo, ['update-ref', `refs/heads/${branch}`, git(tree, ['rev-parse', 'HEAD']), old]);
     return { status: 'rebuilt', commits: result.made };
   } finally {
-    gitSucceeds(repo, ['worktree', 'remove', '--force', tree]);
+    // When git removed the working tree, it has nothing left to prune.
+    const removed = gitSucceeds(repo, ['worktree', 'remove', '--force', tree]);
     scratch.remove(tree);
-    git(repo, ['worktree', 'prune']);
+    if (!removed) {
+      git(repo, ['worktree', 'prune']);
+    }
   }
 }
 
@@ -56,12 +68,12 @@ export function rebuildBranch({ repo, branch, onto, bot, scratch = scratchFor(pr
   const old = git(repo, ['rev-parse', '--verify', `refs/heads/${branch}^{commit}`]);
   const base = git(repo, ['rev-parse', '--verify', `${onto}^{commit}`]);
   const range = `${base}..${old}`;
-  const commits = list(git(repo, ['rev-list', '--reverse', range]));
-  const picks = commits.filter((commit) => !isVersionCommit(repo, commit));
+  const commits = commitsOf(repo, range);
+  const picks = commits.filter((commit) => !commit.isVersion).map((commit) => commit.id);
   if (picks.length === commits.length && git(repo, ['merge-base', base, old]) === base) {
     return { status: 'up to date' };
   }
-  if (git(repo, ['rev-list', '--merges', range]) !== '') {
+  if (commits.some((commit) => commit.isMerge)) {
     return { status: 'needs hands', reason: 'the branch has merge commits' };
   }
   return rebuildInTree({ repo, branch, bot, old, base, picks, scratch });

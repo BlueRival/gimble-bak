@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LIMIT_FILE, parseJobs, parseLimit, ratchetReport, testTime } from './test-time.mjs';
+import { LIMIT_FILE, median, parseJobs, parseLimit, parseRecent, ratchetReport, testTime } from './test-time.mjs';
 
 const job = (name, createdAt, startedAt, completedAt) => ({ name, createdAt, startedAt, completedAt });
 
@@ -19,25 +19,50 @@ describe('testTime', () => {
 
 describe('ratchetReport', () => {
   const took = (seconds) => ({ wallSeconds: seconds, runnerSeconds: seconds, longest: { name: 'x', seconds } });
+  const fiveRuns = [250, 900, 240, 230, 260];
 
   it('warns when the tests took longer than the limit', () => {
-    expect(ratchetReport(took(601), 10)).toEqual({
+    expect(ratchetReport(took(601), 10, fiveRuns)).toEqual({
       level: 'warning',
       text: `The tests took 10.0 minutes, over the limit of 10 minutes in ${LIMIT_FILE}.`,
     });
   });
 
-  it('says how far the limit can come down when the tests took a whole minute less', () => {
-    expect(ratchetReport(took(250), 10).text).toBe(
-      `The tests took 4.2 minutes. The limit in ${LIMIT_FILE} can come down from 10 to 5 minutes.`,
+  it('says how far the limit can come down when the median of the last 5 runs on main took a whole minute less', () => {
+    expect(ratchetReport(took(560), 10, fiveRuns)).toEqual({
+      level: 'notice',
+      text: `The tests took 9.3 minutes. The median of the last 5 runs on main is 4.2 minutes, so the limit in ${LIMIT_FILE} can come down from 10 to 5 minutes.`,
+    });
+  });
+
+  it('never lowers the limit from one fast run', () => {
+    expect(ratchetReport(took(60), 10, [560, 570, 580, 590, 60]).text).toBe(
+      `The tests took 1.0 minutes, within the limit of 10 minutes in ${LIMIT_FILE}.`,
     );
   });
 
-  it('only reports the time when it is within a minute of the limit', () => {
-    expect(ratchetReport(took(560), 10)).toEqual({
-      level: 'notice',
-      text: `The tests took 9.3 minutes, within the limit of 10 minutes in ${LIMIT_FILE}.`,
-    });
+  it('never lowers the limit from fewer than 5 runs on main', () => {
+    expect(ratchetReport(took(60), 10, [60, 60, 60, 60]).text).toBe(
+      `The tests took 1.0 minutes, within the limit of 10 minutes in ${LIMIT_FILE}.`,
+    );
+  });
+});
+
+describe('median', () => {
+  it('takes the middle value of an odd count and the mean of the two middle values of an even count', () => {
+    expect([median([3, 1, 2]), median([4, 1, 3, 2])]).toEqual([2, 2.5]);
+  });
+});
+
+describe('parseRecent', () => {
+  const apiJob = (completedAt) => ({ name: 'test', created_at: '2026-01-01T00:00:00Z', started_at: '2026-01-01T00:00:00Z', completed_at: completedAt });
+
+  it('measures each recent run from its jobs', () => {
+    expect(parseRecent([[apiJob('2026-01-01T00:02:00Z')], [apiJob('2026-01-01T00:03:00Z')]])).toEqual([120, 180]);
+  });
+
+  it('fails on anything that is not a list of runs', () => {
+    expect(() => parseRecent({ runs: [] })).toThrow('The GitHub API did not return a list of runs.');
   });
 });
 

@@ -99,4 +99,22 @@ jobs:
           fi
           JOBS="$(printf '%s' "$FOUND" | jq -sc .)"
           export JOBS
+          # The last 5 successful runs on main lower the limit by their median. Without them the run is
+          # still measured, and the limit stays where it is.
+          RECENT='[]'
+          if IDS="$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=5" \
+            --jq '.workflow_runs[].id')"; then
+            RUNS='[]'
+            for id in $IDS; do
+              if ! RUN_JOBS="$(gh api "repos/$REPO/actions/runs/$id/jobs" --paginate \
+                --jq '.jobs[] | {name, created_at, started_at, completed_at}' | jq -sc .)"; then
+                RUNS=''
+                break
+              fi
+              RUNS="$(jq -c --argjson run "$RUN_JOBS" '. + [$run]' <<< "$RUNS")"
+            done
+            RECENT="${RUNS:-[]}"
+          fi
+          [ "$RECENT" != '[]' ] || echo "::warning::The recent runs on main were not read: the limit cannot come down in this run."
+          export RECENT
           node scripts/report-test-time.mjs

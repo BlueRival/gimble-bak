@@ -1,3 +1,7 @@
+## 0.0.10 - 2026-12-20
+
+- Internal: the bluerival.com page of gimble gets its overview text.
+
 ## 0.0.9 - 2026-12-20
 
 - Internal: draft pull requests run CI on Linux only.

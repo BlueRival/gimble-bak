@@ -6,8 +6,11 @@ import { handlerOf } from './fixture-connector.js';
 import { fixtureChecks, fixtureFaults } from './fixture-checks.js';
 import type { Fixtures, VersionFixtures } from './fixtures.js';
 
+/** The name of every check of the contract suite, in the order of the report. */
+export const contractChecks = [...connectorChecks, 'fixtures', ...fixtureChecks] as const;
+
 /** The name of one check of the contract suite. */
-export type CheckName = Fault['check'] | 'fixtures' | (typeof fixtureChecks)[number];
+export type CheckName = (typeof contractChecks)[number];
 
 /** The result of one check, on the version and object it ran on when it ran on one. */
 export type CheckResult = {

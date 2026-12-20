@@ -102,10 +102,24 @@ const everyDefinition = [...customDefinitions, ...otherTypes];
 const forType = (definitions: readonly FieldDefinition[], objectType: WritableType) =>
   definitions.map((each) => ({ ...each, objectType }));
 
+/** Every unified field writable, built once per object: the 1000-seed test would otherwise rebuild it per seed. */
+const writableAll = (objectType: WritableType) => ({ ...features({ fields: everyField(objectType) }), operations: [] });
+const allWritable: Readonly<Record<WritableType, ReturnType<typeof writableAll>>> = {
+  company: writableAll('company'),
+  contact: writableAll('contact'),
+  lead: writableAll('lead'),
+  deal: writableAll('deal'),
+  task: writableAll('task'),
+  call: writableAll('call'),
+  meeting: writableAll('meeting'),
+  note: writableAll('note'),
+  email: writableAll('email'),
+};
+
 function input(objectType: WritableType, changes: Partial<GenerateInput> = {}): GenerateInput {
   return {
     objectType,
-    capabilities: { ...features({ fields: everyField(objectType) }), operations: [] },
+    capabilities: allWritable[objectType],
     fields: customDefinitions.map((each) => ({ ...each, objectType })),
     seed: 7,
     now: Date.UTC(2026, 5, 1, 12, 30, 15, 250),

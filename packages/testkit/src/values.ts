@@ -54,6 +54,8 @@ export function lengthOf({ definition }: Context): number {
 
 /** At most `max` characters, counted in code points, with no space at the end. */
 export function fit(text: string, max: number): string {
+  // A string never has more code points than UTF-16 units, so a short one needs no splitting.
+  if (text.length <= max) return text.trimEnd();
   return Array.from(text).slice(0, max).join('').trimEnd();
 }
 
@@ -69,9 +71,15 @@ export function sentence({ random, profile }: Context): string {
 
 /** Exactly `max` characters, ending in a letter. */
 function fill(ctx: Context, max: number): string {
-  const characters = Array.from(sentence(ctx));
-  while (characters.length < max) characters.push(' ', ...Array.from(sentence(ctx)));
-  return `${characters.slice(0, max - 1).join('')}x`;
+  const first = sentence(ctx);
+  const parts = [first];
+  let length = Array.from(first).length;
+  while (length < max) {
+    const next = sentence(ctx);
+    parts.push(next);
+    length += 1 + Array.from(next).length;
+  }
+  return `${Array.from(parts.join(' ')).slice(0, max - 1).join('')}x`;
 }
 
 /** Text of one of three lengths: a few words, a sentence, or the most the field holds. */

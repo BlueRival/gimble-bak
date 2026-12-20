@@ -85,3 +85,7 @@ export type Money = z.infer<typeof Money>;
 /** `archived` means hidden or deactivated in the CRM, but not deleted. */
 export const RecordStatus = z.enum(['active', 'archived']);
 export type RecordStatus = z.infer<typeof RecordStatus>;
+
+/** The kinds of task due: a calendar date, or a moment. */
+export const DueKind = z.enum(['date', 'instant']);
+export type DueKind = z.infer<typeof DueKind>;

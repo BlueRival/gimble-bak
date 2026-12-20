@@ -143,8 +143,8 @@ Rules that hold for every connector:
     HTML is unsettled. Links to contacts, companies and deals. Leads are not linked yet (`maxLinks` 0): reading them
     needs a scope only some plans have, and a missing scope would fail every note read.
   - task: `tasks` (`0-27`). `hs_task_subject` is `subject`, `hs_task_body` is `body`, `hubspot_owner_id` is
-    `ownerId`. `hs_timestamp` is `due`, always an `instant`: HubSpot keeps a moment, so a `date` due is
-    `validation_failed` on `due`, and `due` is required on create because `hs_timestamp` is. `hs_task_status` is
+    `ownerId`. `hs_timestamp` is `due`, always an `instant`: HubSpot keeps a moment, so `dueKinds` is `instant`
+    and core refuses a `date` due, and `due` is required on create because `hs_timestamp` is. `hs_task_status` is
     `taskStatus`, its options read from the property; `done` is true when the status is `COMPLETED`. A write that
     names `taskStatus` sends it, and is `validation_failed` when `done` disagrees with it; one that names only `done`
     sends `COMPLETED` or `NOT_STARTED`. `hs_task_priority` `LOW`, `MEDIUM`, `HIGH` are `low`, `normal`, `high`; any

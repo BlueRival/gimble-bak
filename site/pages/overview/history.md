@@ -1,3 +1,9 @@
+## 0.0.53 - 2026-12-20
+
+- Capabilities: tasks list the kinds of `due` a write may give (`dueKinds`), and core refuses other kinds.
+- HubSpot: tasks accept a `due` moment only, and say so in their capabilities.
+- Testkit: generated tasks use a kind of `due` the connection accepts.
+
 ## 0.0.52 - 2026-12-20
 
 - HubSpot: read and write tasks, with due time, status, priority, owner, custom fields and links to contacts, companies and deals.

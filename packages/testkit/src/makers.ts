@@ -1,4 +1,5 @@
-import type { Address, EmailAddress, MeetingAttendee, ObjectType, PhoneNumber, RecordRef, RemoteId } from 'gimble';
+import { DueKind } from 'gimble';
+import type { Address, Due, EmailAddress, MeetingAttendee, ObjectType, PhoneNumber, RecordRef, RemoteId } from 'gimble';
 import type { CreateOf } from 'gimble/connector';
 import {
   activeKeys,
@@ -108,6 +109,14 @@ function stage(ctx: Context): RemoteId | undefined {
   return maybe(ctx.random, stages)?.id;
 }
 
+const everyDueKind: readonly [DueKind, ...DueKind[]] = [DueKind.enum.date, DueKind.enum.instant];
+
+/** A due of a kind the connection accepts. */
+function due(ctx: Context): Due {
+  const kind = ctx.random.pick(ctx.capabilities.dueKinds ?? everyDueKind);
+  return kind === 'date' ? { kind, date: localDate(ctx) } : { kind, at: instant(ctx) };
+}
+
 const meetingStart = (ctx: Context) => instantMs(ctx, ctx.shared('meeting'));
 
 const attendees = (ctx: Context): readonly MeetingAttendee[] => [
@@ -161,7 +170,7 @@ export const makers: MakerTable = {
   },
   task: {
     ...activity,
-    due: (ctx) => ({ kind: 'date', date: localDate(ctx) }),
+    due,
     done: flip,
     priority: (ctx) => ctx.random.pick(['low', 'normal', 'high'] as const),
     taskStatus: vocabulary,

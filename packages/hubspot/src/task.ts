@@ -25,7 +25,7 @@ export const tasks: ObjectHandler<Task, TaskCreate, TaskUpdate> = objectHandler<
 
 /**
  * What tasks support. A task links only to contacts, companies and deals, and only when it is created. Its due time is
- * required. Done is read from the status, so it is never empty.
+ * required, and is a moment, never a date. Done is read from the status, so it is never empty.
  */
 export const taskFeatures: Omit<ObjectCapabilities, 'operations'> = {
   modifiedSince: 'best_effort',
@@ -33,6 +33,7 @@ export const taskFeatures: Omit<ObjectCapabilities, 'operations'> = {
   customFields: true,
   optimisticConcurrency: false,
   deletion: 'recoverable',
+  dueKinds: ['instant'],
   maxLinks: { user: 0, lead: 0, pipeline: 0, task: 0, call: 0, meeting: 0, note: 0, email: 0 },
   fields: {
     subject: readWrite,

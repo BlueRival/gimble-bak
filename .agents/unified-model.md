@@ -413,6 +413,8 @@ const ActivityBase = {
   links: z.array(RecordRef).readonly(), // the company, contacts, lead and deal it belongs to
 };
 
+export const DueKind = z.enum(['date', 'instant']);
+
 export const Due = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('date'), date: LocalDate }), // vendor keeps a date only
   z.object({ kind: z.literal('instant'), at: Instant }), // vendor keeps a moment
@@ -662,6 +664,7 @@ export const ObjectCapabilities = z
     maxLinks: z.partialRecord(ObjectType, z.number().int().nonnegative()).readonly().optional(),
     deletion: z.enum(['recoverable', 'permanent']).optional(), // present when `delete` is supported
     deletedWindowDays: z.number().int().positive().optional(), // how far back listDeleted reaches
+    dueKinds: z.tuple([DueKind], DueKind).readonly().optional(), // tasks only: the kinds of due a write may give
     convertRequires: z
       .array(z.enum(['deal.closeDate']))
       .readonly()
@@ -681,6 +684,9 @@ export const Capabilities = z
 - After `delete` succeeds, `get` returns `not_found` and `list` leaves the record out, on every connector. `deletion`
   says whether a person can still restore it in the CRM. `listDeleted` reports both kinds.
 - `search` on `user` supports `email` only.
+- `dueKinds` lists the kinds of `due` a task write may give, because a CRM keeps either a date or a moment. Core
+  refuses a write whose `due` is of another kind with `validation_failed` on `due`, before the connector is called.
+  Absent means any kind.
 
 ## 9. Errors and results
 

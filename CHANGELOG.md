@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.38 - 2026-12-20
+
+- testkit: a fixture response with status 204, 205 or 304 is sent with no body.
+
 ## 0.0.37 - 2026-12-20
 
 - `gimble/connector` exports `parseJson` and `Parsed`, for reading a response body in a connector's classify.

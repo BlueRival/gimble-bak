@@ -96,7 +96,12 @@ Rules that hold for every connector:
 - allowedHosts: `api.hubapi.com`, `api.hubspot.com`. `apiBase` is `https://api.hubapi.com`.
 - Objects:
   - user: owners (`/crm/owners/2026-09`), read only. `User.id` is the owner id, because records reference owners by
-    owner id (`hubspot_owner_id`), not by user id. Deactivated owners come from `archived=true`.
+    owner id (`hubspot_owner_id`), not by user id. Deactivated owners come from `archived=true`: `list` with
+    `includeArchived` reads them after the active owners, and `get` looks there when no active owner has the id.
+    Queue owners are left out, so a page can hold fewer users than asked for. Pages are at most 100, the documented
+    default, because no maximum is stated. `name` is first and last name, else the email, else the id. Search: email
+    only, on the owners `email` filter with the normalized address, then the normalized `email` compared. No changes
+    since a time and no custom fields: owners have no properties.
   - company: `companies`. `name` falls back to the domain, then the id, when the record has none.
     `parentCompanyId` (`hs_parent_company_id`) is read only; setting it is an association, left for later. `emails`
     is not readable: a company has no email property. One phone (`phone`) and one address (the seven address
@@ -158,7 +163,8 @@ Rules that hold for every connector:
   duplicate email on create; the search delay in practice; the activity object scopes; the URL length limit when
   every property is requested (fall back to batch read if it is too short); the private app tier limits by plan;
   whether `IN` on `domain` matches regardless of case, as the docs say string filters do; the format of
-  `hs_additional_emails`; which contact property holds a birthday, if any.
+  `hs_additional_emails`; which contact property holds a birthday, if any; whether the owners `email` filter
+  ignores case; the largest `limit` the owners list accepts.
 
 ## 3. Pipedrive (`pipedrive`)
 

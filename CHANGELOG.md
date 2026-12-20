@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.19 - 2026-12-20
+
+- `@gimble/testkit` exports `loadFixtures` and `runConnectorContract`, which checks a connector and its fixtures and reports each check.
+
 ## 0.0.18 - 2026-12-20
 
 - Field definitions can carry `maxLength` and `decimals`, and a custom field write past either limit returns `validation_failed`.

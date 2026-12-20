@@ -369,12 +369,23 @@ against the mock fetch:
     message from that fixture.
 11. Versions agree: the same record, given as a fixture in each version's format, has the same id and field keys.
 
-`runConnectorContract` returns a promise of a report: one entry per check, each with its name, the version and object
-it ran on, and whether it passed with a message saying what failed. It does not call a test framework itself, so the
-testkit depends on none. A connector's test asserts that the report has no failures, in whatever framework it uses.
+`runConnectorContract` returns a promise of a report. It does not call a test framework itself, so the testkit depends
+on none. A connector's test asserts that the report has no failures, in whatever framework it uses. Each entry:
 
-Fixture layout per connector: `test/fixtures/<version>/<object>/<case>.json` for one call, and
-`test/fixtures/<version>/fields/<object>.json` for the object's field definitions. Every fixture names its source.
+```ts
+{ check: CheckName; version?: string; objectType?: ObjectType } & ({ passed: true } | { passed: false; message: string })
+```
+
+- A check with no fault gives one passing entry. A check with faults gives one failing entry per fault, with the version
+  and object of the fault when it has them.
+- The check names are those of section 8 (`manifest`, `versions`, `features`, `fields`, `deletion`, `search`, `grants`,
+  `concurrency`), then `fixtures`, then one name for each numbered check above as it is built.
+- `fixtures` fails for a fixture version the connector does not have, for fixtures of an object that has no handlers in
+  that version, and for a call fixture whose operation has no handler.
+
+Fixture layout per connector: `test/fixtures/<version>/<object>/<case>.json` for one call,
+`test/fixtures/<version>/fields/<object>.json` for the object's field definitions, and
+`test/fixtures/<version>/settings.json` for the tenant settings. Every fixture names its source.
 Sandbox fixtures are scrubbed (see AGENTS.md). One call's fixture:
 
 ```ts
@@ -393,9 +404,14 @@ Sandbox fixtures are scrubbed (see AGENTS.md). One call's fixture:
 ```
 
 - `responses` are sent in order, one per request: one entry for most cases, two for the two-page list of check 3.
+- A fields file has `source`, `request?` and `responses` as above, and `definitions`: the `FieldDefinition` list the
+  connector must return for those responses. A settings file has the same three, and `settings`: the expected
+  `TenantSettings`.
 - The same `<case>` name under two versions is the same record in each version's format (check 11).
-- `loadFixtures(directory)` reads the tree into one value and checks each file with a zod schema, naming the file of
-  every fault. `runConnectorContract` takes that value and never reads files itself.
+- `loadFixtures(directory)` reads the tree into one value, `{ [version]: { calls, fields, settings? } }`, and checks
+  each file with a zod schema. A file outside the layout, a file that is not JSON, and a file that fails its schema are
+  faults; if there is any, it throws a `UsageError` that lists every fault with its file and the place in the file.
+  `runConnectorContract` takes that value and never reads files itself.
 
 ## 10. Live suite and test data generator
 

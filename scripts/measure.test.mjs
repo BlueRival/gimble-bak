@@ -65,16 +65,20 @@ describe('compare', () => {
     expect(rows.filter(({ pass }) => !pass).map(({ metric }) => metric)).toEqual(['linesPct']);
   });
 
-  it('allows the test run time to double before it fails, because timing varies between runs', () => {
-    const slower = (testMs) => compare(recorded, { gimble: { ...recorded.gimble, testMs } });
-    expect(slower(10).every(({ pass }) => pass)).toBe(true);
-    expect(slower(11).find(({ metric }) => metric === 'testMs')?.pass).toBe(false);
+  it('fails the test run time only when all packages together take more than 2 minutes', () => {
+    const timed = (one, other) => compare(
+      { gimble: recorded.gimble, other: recorded.gimble },
+      { gimble: { ...recorded.gimble, tests: 9000, testMs: one }, other: { ...recorded.gimble, tests: 9000, testMs: other } },
+    );
+    expect(timed(60_000, 60_000).every(({ pass }) => pass)).toBe(true);
+    expect(timed(60_000, 60_001).filter(({ pass }) => !pass)).toEqual([
+      { name: 'all packages', metric: 'testMs', bar: 120_000, actual: 120_001, pass: false },
+    ]);
   });
 
   it('reports the test run time without failing on it when the bars were recorded on another machine', () => {
-    const slower = { gimble: { ...recorded.gimble, testMs: 25 } };
-    const rows = compare(recorded, slower, { otherMachine: true });
-    expect(rows.find(({ metric }) => metric === 'testMs')).toMatchObject({ pass: true, actual: 25 });
+    const slower = { gimble: { ...recorded.gimble, tests: 20_000, testMs: 130_000 } };
+    expect(compare(recorded, slower, { otherMachine: true }).every(({ pass }) => pass)).toBe(true);
     const slow = { gimble: { ...recorded.gimble, tests: 3, testMs: 31 } };
     const floor = compare(recorded, slow, { otherMachine: true }).find(({ metric }) => metric === 'testsPerSecond');
     expect(floor).toMatchObject({ pass: false });

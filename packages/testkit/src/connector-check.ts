@@ -11,9 +11,24 @@ import {
 
 /** One way in which a connector breaks the rules that every connector keeps. */
 export interface Fault {
-  readonly check: 'manifest' | 'versions' | 'features' | 'fields' | 'deletion' | 'search' | 'grants' | 'concurrency';
+  readonly check: (typeof connectorChecks)[number];
   readonly message: string;
+  /** The version and object the fault is in, when it is in one. */
+  readonly version?: string;
+  readonly objectType?: ObjectType;
 }
+
+/** The checks `checkConnector` makes, in the order of `connector-contract.md` section 8. */
+export const connectorChecks = [
+  'manifest',
+  'versions',
+  'features',
+  'fields',
+  'deletion',
+  'search',
+  'grants',
+  'concurrency',
+] as const;
 
 type Features = Omit<ObjectCapabilities, 'operations'>;
 type Handler = Readonly<Partial<Record<'update' | 'delete' | 'search', object>>>;
@@ -99,6 +114,8 @@ function versionObjectFaults(name: string, { objects, features }: ConnectorVersi
     objectFaults(objectType, objects[objectType], features[objectType]).map(({ check, problem }) => ({
       check,
       message: `Version "${name}", ${objectType}: ${problem}`,
+      version: name,
+      objectType,
     })),
   );
 }

@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.29 - 2026-12-20
+
+- CI: the F6 decision on operating systems, processors and browsers is written beside the test matrix.
+
 ## 0.0.28 - 2026-12-20
 
 - A version whose `narrow` sends requests is now answered from `<version>/capabilities.json`, and check read fails when `capabilities()` differs from that fixture.

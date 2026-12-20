@@ -1,3 +1,7 @@
+## 0.0.14 - 2026-12-20
+
+- Internal: the repository metrics (open vulnerabilities, Scorecard score, release time) are recorded and ratcheted.
+
 ## 0.0.13 - 2026-12-20
 
 - Internal: the ASCII check no longer crashes on a checkout that holds a nested repository.

@@ -1,3 +1,9 @@
+## 0.0.43 - 2026-12-20
+
+- HubSpot: contacts can be listed, listed by time of change, listed as deleted, read, created, updated, deleted and searched by email.
+- HubSpot: a contact has one email address, up to three phone numbers (work, mobile and fax) and one address. Its company (#127) and birthday are not read yet.
+- HubSpot: a company address that has no valid country code is now returned; before, the address was dropped.
+
 ## 0.0.42 - 2026-12-20
 
 - `@gimble/hubspot` lists companies deleted since a given time.

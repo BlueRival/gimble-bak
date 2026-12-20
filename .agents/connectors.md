@@ -112,8 +112,10 @@ Rules that hold for every connector:
     (`email`, kind `other`); `hs_additional_emails` is not read, because its format is not documented. Phones: `phone`
     is `work` and primary, `mobilephone` is `mobile`, `fax` is `fax`; a written list sets all three and empties the
     kinds it leaves out, and a second number of one kind, or another kind, is `validation_failed`. One address
-    (`address`, `city`, `state`, `zip`, `country`), as for companies. `companyId` is meant to be the primary company
-    association; it is declared not readable until that read is built (#127). `birthday` is not readable until the
+    (`address`, `city`, `state`, `zip`, `country`), as for companies. `companyId` is the primary company association
+    (category `HUBSPOT_DEFINED`, type 1), read only, from one batch association read per page (v4 `batch/read`,
+    `contacts` to `companies`); a contact with no primary company has none. Create does not read it, so a create that
+    worked is never reported as failed. `birthday` is not readable until the
     property that holds it is confirmed (unsettled, below).
   - lead: `leads`, a separate object. Create needs an association to a contact: `LeadCreate` without one returns
     `validation_failed` from the connector. `convert` is not declared (no documented conversion).
@@ -164,7 +166,9 @@ Rules that hold for every connector:
   every property is requested (fall back to batch read if it is too short); the private app tier limits by plan;
   whether `IN` on `domain` matches regardless of case, as the docs say string filters do; the format of
   `hs_additional_emails`; which contact property holds a birthday, if any; whether the owners `email` filter
-  ignores case; the largest `limit` the owners list accepts.
+  ignores case; the largest `limit` the owners list accepts; whether the batch association read gives `toObjectId`
+  as text or as a number (the reference and the guide differ; both are accepted); whether a contact with no
+  companies comes back in `results` or in the `errors` of a `207`.
 
 ## 3. Pipedrive (`pipedrive`)
 

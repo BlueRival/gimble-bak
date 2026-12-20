@@ -1,4 +1,13 @@
-import type { AuthContext, HttpClient, HttpRequest } from 'gimble/connector';
+import {
+  type AuthContext,
+  type CallContext,
+  Credentials,
+  type FieldCache,
+  type HttpClient,
+  type HttpRequest,
+  TenantSettings,
+  TenantSummary,
+} from 'gimble/connector';
 import { fakeClock } from '@gimble/testkit';
 
 /** An HTTP client that answers each request with the next body in `bodies`, and keeps the requests. */
@@ -27,4 +36,19 @@ const logger = { debug: ignore, info: ignore, warn: ignore, error: ignore };
 /** An auth context around `http`, with the clock at 2026-01-01T00:00:00Z. */
 export function authContext(http: HttpClient): AuthContext {
   return { http, clock: fakeClock(), logger, signal: new AbortController().signal };
+}
+
+const noFields: FieldCache = {
+  definitions: async () => ({ ok: true, value: [] }),
+  settings: async () => ({ ok: true, value: TenantSettings.parse({}) }),
+};
+
+/** A call context around `http`, for tenant 7 with an API key, with `fields` as the field cache. */
+export function callContext(http: HttpClient, fields: FieldCache = noFields): CallContext {
+  return {
+    ...authContext(http),
+    tenant: TenantSummary.parse({ tenantId: '7', attributes: {} }),
+    credentials: Credentials.parse({ kind: 'api_key', apiKey: 'key-1', attributes: {} }),
+    fields,
+  };
 }

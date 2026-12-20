@@ -21,7 +21,7 @@ When you connect with a private app's access token, pass the limits of that plan
   users. Queues are left out, so a page can hold fewer users than asked for.
 - Company search: by name or domain. Contact search: by email address.
 - A contact has one email address, up to three phone numbers (work, mobile and fax, one each) and one address.
-  A contact's company and birthday are not read yet.
+  A contact's company is its primary company, read only. A contact's birthday is not read yet.
 
 ## Changes since a time
 

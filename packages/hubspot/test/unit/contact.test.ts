@@ -54,6 +54,10 @@ describe('contactOf', () => {
     });
   });
 
+  it('sets companyId to the linked primary company', () => {
+    expect(contactOf(record({ firstname: 'Ada' }), view, { companyId: '6' }).companyId).toBe('6');
+  });
+
   it('falls back to the email, then the id, when there is no name', () => {
     expect(contactOf(record({ email: 'ada@example.com' }), view).name).toBe('ada@example.com');
     expect(contactOf(record({ firstname: ' ' }), view).name).toBe('31');

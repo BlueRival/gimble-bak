@@ -11,6 +11,7 @@ import type { CallContext, HttpRequest, ObjectHandler, Outcome } from 'gimble/co
 import { objectsUrl } from './api.js';
 import { classify } from './classify.js';
 import { deletedPage } from './deleted.js';
+import type { Linked, Links } from './links.js';
 import type { Sent, View } from './map/record.js';
 import { maxSearchPage, search, syncPage, type Filter } from './search.js';
 import { RecordPage, VendorRecord } from './vendor/record.js';
@@ -32,7 +33,9 @@ export interface ObjectSpec<R, U> {
   readonly path: string;
   /** The property that holds the time of the last change. */
   readonly modifiedProperty: string;
-  readonly read: (record: VendorRecord, view: View) => R;
+  /** Reads what the records link to, such as a contact's primary company. Absent for an object that reads no links. */
+  readonly links?: (ctx: CallContext, ids: readonly string[]) => Promise<Outcome<Links>>;
+  readonly read: (record: VendorRecord, view: View, linked: Linked) => R;
   readonly properties: (changes: U, view: View, clear: readonly string[]) => Outcome<Sent>;
   readonly matcherOf: (query: SearchQuery) => Matcher;
 }
@@ -73,13 +76,41 @@ function request(target: { readonly objectType: ObjectType }, name: string, url:
   return { method: 'GET', url, operation: operation(target, name), retrySafe: true, auth: 'grant' };
 }
 
-function pageOf<R, U>({ read }: Target<R, U>, records: Page<VendorRecord>, view: View): Page<R> {
-  return { ...records, items: records.items.map((record) => read(record, view)) };
+const unlinked: Links = new Map();
+
+async function linksOf<R, U>({ ctx, target }: At<R, U>, records: readonly VendorRecord[]): Promise<Outcome<Links>> {
+  if (target.links === undefined || records.length === 0) return { ok: true, value: unlinked };
+  return target.links(
+    ctx,
+    records.map(({ id }) => id),
+  );
 }
 
-async function send<R, U>({ ctx, target }: At<R, U>, sent: HttpRequest, view: View): Promise<Outcome<R>> {
+const readWith =
+  <R, U>({ read }: Target<R, U>, view: View, links: Links) =>
+  (record: VendorRecord) =>
+    read(record, view, links.get(record.id) ?? {});
+
+async function pageOf<R, U>(at: At<R, U>, records: Page<VendorRecord>, view: View): Promise<Outcome<Page<R>>> {
+  const links = await linksOf(at, records.items);
+  if (!links.ok) return links;
+  return { ok: true, value: { ...records, items: records.items.map(readWith(at.target, view, links.value)) } };
+}
+
+async function readOne<R, U>(at: At<R, U>, record: VendorRecord, view: View): Promise<Outcome<R>> {
+  const links = await linksOf(at, [record]);
+  return links.ok ? { ok: true, value: readWith(at.target, view, links.value)(record) } : links;
+}
+
+/** A record and the view it is read with. */
+interface Fetched {
+  readonly record: VendorRecord;
+  readonly view: View;
+}
+
+async function fetchRecord<R, U>({ ctx }: At<R, U>, sent: HttpRequest, view: View): Promise<Outcome<Fetched>> {
   const got = await ctx.http.json(sent, VendorRecord, classify);
-  return got.ok ? { ok: true, value: target.read(got.value.value, view) } : got;
+  return got.ok ? { ok: true, value: { record: got.value.value, view } } : got;
 }
 
 interface Write<U> {
@@ -88,13 +119,13 @@ interface Write<U> {
   readonly clear: readonly string[];
 }
 
-/** Sends the properties of a create or an update, and maps the record HubSpot returns. */
-async function write<R, U>(at: At<R, U>, { sent, changes, clear }: Write<U>): Promise<Outcome<R>> {
+/** Sends the properties of a create or an update, and returns the record HubSpot returns. */
+async function write<R, U>(at: At<R, U>, { sent, changes, clear }: Write<U>): Promise<Outcome<Fetched>> {
   const view = await viewOf(at);
   if (!view.ok) return view;
   const properties = at.target.properties(changes, view.value, clear);
   if (!properties.ok) return properties;
-  return send(at, { ...sent, body: { kind: 'json', value: { properties: properties.value } } }, view.value);
+  return fetchRecord(at, { ...sent, body: { kind: 'json', value: { properties: properties.value } } }, view.value);
 }
 
 async function listPage<R, U>({ ctx, target }: At<R, U>, view: View, query: ListQuery) {
@@ -128,7 +159,7 @@ async function list<R, U>(at: At<R, U>, query: ListQuery): Promise<Outcome<Page<
   const got = await (modifiedSince === undefined
     ? listPage(at, view.value, query)
     : changedPage(at, view.value, { ...query, modifiedSince }));
-  return got.ok ? { ok: true, value: pageOf(at.target, got.value, view.value) } : got;
+  return got.ok ? pageOf(at, got.value, view.value) : got;
 }
 
 async function find<R, U>(at: At<R, U>, query: SearchQuery): Promise<Outcome<Page<R>>> {
@@ -147,14 +178,31 @@ async function find<R, U>(at: At<R, U>, query: SearchQuery): Promise<Outcome<Pag
   });
   if (!found.ok) return found;
   const items = found.value.results.filter(matches);
-  return { ok: true, value: pageOf(target, { items, ...nextOf(found.value.after) }, view.value) };
+  return pageOf(at, { items, ...nextOf(found.value.after) }, view.value);
 }
 
 async function get<R, U>(at: At<R, U>, id: string, fields: readonly FieldKey[] | undefined): Promise<Outcome<R>> {
   const view = await viewOf(at);
   if (!view.ok) return view;
   const query = { properties: propertyNames(view.value, fields).join(',') };
-  return send(at, { ...request(at.target, 'get', recordUrl(at.target, id)), query }, view.value);
+  const got = await fetchRecord(at, { ...request(at.target, 'get', recordUrl(at.target, id)), query }, view.value);
+  return got.ok ? readOne(at, got.value.record, got.value.view) : got;
+}
+
+/**
+ * Creates a record. Its links are not read: Gimble sends none, and a failed read after the record exists would report
+ * a create that happened as failed, inviting a retry that makes a second record.
+ */
+async function create<R, U>(at: At<R, U>, changes: U): Promise<Outcome<R>> {
+  const sent: HttpRequest = { ...request(at.target, 'create', at.target.url), method: 'POST', retrySafe: false };
+  const got = await write(at, { sent, changes, clear: [] });
+  return got.ok ? { ok: true, value: at.target.read(got.value.record, got.value.view, {}) } : got;
+}
+
+async function update<R, U>(at: At<R, U>, id: string, edit: Omit<Write<U>, 'sent'>): Promise<Outcome<R>> {
+  const sent: HttpRequest = { ...request(at.target, 'update', recordUrl(at.target, id)), method: 'PATCH' };
+  const got = await write(at, { sent, ...edit });
+  return got.ok ? readOne(at, got.value.record, got.value.view) : got;
 }
 
 async function remove<R, U>({ ctx, target }: At<R, U>, id: string): Promise<Outcome<void>> {
@@ -171,14 +219,8 @@ export function objectHandler<R, C extends U, U>(spec: ObjectSpec<R, U>): Object
     list: (ctx, query) => list(at(ctx), query),
     search: (ctx, query) => find(at(ctx), query),
     get: (ctx, id, { fields }) => get(at(ctx), id, fields),
-    create: (ctx, changes) => {
-      const sent: HttpRequest = { ...request(target, 'create', url), method: 'POST', retrySafe: false };
-      return write(at(ctx), { sent, changes, clear: [] });
-    },
-    update: (ctx, id, { changes, options }) => {
-      const sent: HttpRequest = { ...request(target, 'update', recordUrl(target, id)), method: 'PATCH' };
-      return write(at(ctx), { sent, changes, clear: options.clear ?? [] });
-    },
+    create: (ctx, changes) => create(at(ctx), changes),
+    update: (ctx, id, { changes, options }) => update(at(ctx), id, { changes, clear: options.clear ?? [] }),
     delete: (ctx, id) => remove(at(ctx), id),
     listDeleted: (ctx, query) => deletedPage(ctx, { url, operation: operation(target, 'list_deleted') }, query),
   };

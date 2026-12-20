@@ -67,6 +67,24 @@ jobs:
       - run: npm test
       - run: npm run check:examples
 
+  # The rule set of main requires this one check for the whole matrix, so adding or dropping a
+  # Node.js line changes only the matrix. It runs after a cancel too: a skipped required check
+  # would count as passed.
+  matrix:
+    name: Test matrix
+    needs: test
+    if: ${{ always() }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Every test job passed
+        env:
+          RESULT: ${{ needs.test.result }}
+        run: |
+          if [ "$RESULT" != success ]; then
+            echo "::error::The test jobs ended with: $RESULT."
+            exit 1
+          fi
+
   # The test time ratchet (F3): how long this run took against the limit in .github/test-time.json,
   # in the run's summary. Over the limit is a warning, never a failure.
   time:

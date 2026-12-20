@@ -2,8 +2,15 @@
 
 ## 1. Toolchain
 
-- Node.js 26 or newer (`"engines": { "node": ">=26" }`). `.nvmrc` names 26. `@types/node` follows the same major
-  version, so the compiler flags any Node feature newer than the oldest supported version.
+- Development, the build, lint and the metrics run on Node.js 26, which `.nvmrc` names. The published packages
+  support every Node.js line the Node.js project still maintains (https://github.com/nodejs/Release): 22, 24 and
+  26 on 2026-12-19. `engines` is `^22.12.0 || ^24.0.0 || >=26.0.0`: 22.12.0 is the oldest release of 22 that
+  vitest supports, so every release `engines` allows can be tested. CI runs the build, the tests and the examples
+  on the oldest allowed release and the latest release of each line on Linux x64, on the oldest allowed and the
+  newest release on Linux arm64, and on the oldest allowed on macOS arm64 and the newest on macOS Intel. macOS has
+  one job per processor because GitHub runs at most 5 macOS jobs at once for the whole organization. A line is added when it is released and dropped at its end of life.
+- `@types/node` follows the major version of the oldest supported line, so the compiler flags any Node feature
+  newer than that line.
 - npm workspaces. One `package-lock.json` at the root.
 - TypeScript, compiled by `tsc` only. No bundler.
 
@@ -199,9 +206,14 @@ package as measured. Improving a metric updates the file in the same commit.
 
 ## 8. CI
 
-GitHub Actions workflow (`.github/workflows/ci.yml`): on pull request and push to main, Node 26, `npm ci`,
-`npm run lint`, `npm run build`, `npm test`, `npm run check:package`, `npm run metrics`. Third-party actions pinned
-to a commit SHA. No secrets in CI; live tests do not run there.
+GitHub Actions workflow (`.github/workflows/ci.yml`), on pull request and push to main:
+
+- `check`: on the Node version `.nvmrc` names, `npm ci`, `npm run lint`, `npm run build`, `npm test`,
+  `npm run check:package`, `npm run metrics -- --other-machine`.
+- `test`: `npm ci`, `npm run build`, `npm test`, `npm run check:examples` on the Node.js releases and systems
+  section 1 names.
+
+Third-party actions pinned to a commit SHA. No secrets in CI; live tests do not run there.
 
 ## 9. Release
 

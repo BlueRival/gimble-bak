@@ -8,6 +8,13 @@ on:
 permissions:
   contents: read
 
+# Gimble is worked on with the Node.js version .nvmrc names: the check job runs lint, the build,
+# the tests, the package checks and the metrics on that version only. The test job runs the build,
+# the tests and the examples on Linux x64 with the oldest release package.json allows and the latest
+# release of every Node.js line that the Node.js project still maintains, with the oldest and the
+# newest of those on Linux arm64, and with the oldest on macOS arm64 and the newest on macOS Intel.
+# Runner labels: https://docs.github.com/en/actions/reference/runners/github-hosted-runners
+# Maintained lines: https://github.com/nodejs/Release (schedule.json)
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -26,3 +33,36 @@ jobs:
       - run: npm run check:package
       # The bars in metrics.json were recorded on another machine, so test time is reported here, not checked.
       - run: npm run metrics -- --other-machine
+
+  test:
+    name: Test (${{ matrix.runner }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        # Every version on Linux x64: the oldest release of each line that engines in
+        # package.json allows, then the latest. 22.12.0 is also the oldest release of 22 that
+        # vitest supports.
+        runner: [ubuntu-latest]
+        node: ['22.12.0', 22, '24.0.0', 24, '26.0.0', 26]
+        # Linux arm64 gets the oldest allowed and the newest release. macOS gets one job per
+        # processor, the oldest on arm64 and the newest on Intel: GitHub runs at most 5 macOS
+        # jobs at once for the whole organization, and the run from push to merge has to stay
+        # within .github/test-time.json.
+        include:
+          - { runner: ubuntu-24.04-arm, node: '22.12.0' }
+          - { runner: ubuntu-24.04-arm, node: 26 }
+          - { runner: macos-latest, node: '22.12.0' }
+          - { runner: macos-26-intel, node: 26 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: npm run check:examples

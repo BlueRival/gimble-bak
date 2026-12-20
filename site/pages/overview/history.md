@@ -1,3 +1,7 @@
+## 0.0.31 - 2026-12-20
+
+- CI tests on Linux x64 only: no code depends on the operating system or processor.
+
 ## 0.0.30 - 2026-12-20
 
 - AGENTS.md: M4 is listed as done.

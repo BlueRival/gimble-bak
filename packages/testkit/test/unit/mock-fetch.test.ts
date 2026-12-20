@@ -15,10 +15,20 @@ describe('mockFetch', () => {
     await expect(network.fetch('https://api.example.com/')).rejects.toThrow('connection reset');
   });
 
-  it('never answers a never reply until the request is aborted', async () => {
+  it('rejects a never reply whose request was aborted before it was answered', async () => {
     const network = mockFetch(() => 'never');
     const controller = new AbortController();
     const pending = network.fetch('https://api.example.com/', { signal: controller.signal });
+    controller.abort();
+    await expect(pending).rejects.toThrow('aborted');
+  });
+
+  it('rejects a never reply when the request is aborted while it waits', async () => {
+    const network = mockFetch(() => 'never');
+    const controller = new AbortController();
+    const pending = network.fetch('https://api.example.com/', { signal: controller.signal });
+    // The mock runs in memory: once the event loop turns, the request is waiting for its abort.
+    await new Promise(setImmediate);
     controller.abort();
     await expect(pending).rejects.toThrow('aborted');
   });

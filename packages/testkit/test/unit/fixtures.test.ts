@@ -24,12 +24,14 @@ function faultsOf(files: Readonly<Record<string, string | object>>): string {
 }
 
 describe('fixturesOf', () => {
-  test('gathers calls, field definitions and settings of every version into one value', () => {
+  test('gathers calls, field definitions, settings and setup of every version into one value', () => {
+    const setup = { source, inputs: { domain: 'example' }, account: 't-2', responses: [response] };
     const result = fixturesOf({
       'v1/contact/get.json': JSON.stringify(call),
       'v1/contact/missing.json': JSON.stringify(failure),
       'v1/fields/contact.json': JSON.stringify({ source, responses: [response], definitions: [definition] }),
       'v1/settings.json': JSON.stringify({ source, responses: [response], settings: { defaultCurrency: 'USD' } }),
+      'v1/setup.json': JSON.stringify(setup),
       'v2/contact/get.json': JSON.stringify(call),
     });
     const fields = { source, responses: [response], definitions: [definition] };
@@ -37,7 +39,7 @@ describe('fixturesOf', () => {
     expect(result).toEqual({
       ok: true,
       fixtures: {
-        v1: { calls: { contact: { get: call, missing: failure } }, fields: { contact: fields }, settings },
+        v1: { calls: { contact: { get: call, missing: failure } }, fields: { contact: fields }, settings, setup },
         v2: { calls: { contact: { get: call } }, fields: {} },
       },
     });
@@ -69,8 +71,11 @@ describe('fixturesOf', () => {
     const faults = faultsOf({
       'v1/contact/missing.json': { ...failure, expect: { ok: false } },
       'v1/contact/get.json': { ...call, responses: [] },
+      'v1/setup.json': { source, callbackParams: { code: 1 }, responses: [response] },
     });
-    expect(faults).toMatch(/get\.json at "responses"[\s\S]*missing\.json at "expect\.code"/u);
+    expect(faults).toMatch(
+      /get\.json at "responses"[\s\S]*missing\.json at "expect\.code"[\s\S]*setup\.json at "callbackParams\.code"/u,
+    );
   });
 });
 

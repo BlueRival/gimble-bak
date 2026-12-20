@@ -171,9 +171,10 @@ describe('company list by time of change', () => {
   const sinceMs = String(Date.parse(since));
   const changed = (at: string) => ({ id: '12', properties: { name: 'A' }, updatedAt: at });
 
-  it('searches from that instant, oldest change first', async () => {
+  it('searches from that instant, oldest change first, under the search rate limit', async () => {
     const { http, sent } = fakeHttp([{ results: [] }]);
     const got = await handlers().list(context(http), ListQuery.parse({ modifiedSince: since, pageSize: 1000 }));
+    expect(sent[0]?.operation).toBe('company.search');
     expect(sent[0]?.body).toEqual({
       kind: 'json',
       value: {

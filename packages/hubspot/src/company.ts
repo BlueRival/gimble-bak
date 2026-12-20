@@ -99,7 +99,8 @@ async function listPage(ctx: CallContext, view: View, { cursor, pageSize, fields
 
 async function changedPage(ctx: CallContext, view: View, query: ListQuery & { readonly modifiedSince: string }) {
   const limit = Math.min(query.pageSize ?? maxSearchPage, maxSearchPage);
-  const sync = { url: searchUrl, operation: 'company.list', properties: propertyNames(view, query.fields), limit };
+  // A search request, so it counts against the search rate limit.
+  const sync = { url: searchUrl, operation: 'company.search', properties: propertyNames(view, query.fields), limit };
   return syncPage(ctx, sync, query);
 }
 

@@ -20,7 +20,7 @@
 // repository root and the private packages are never versioned.
 
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { checkDescription } from '../description.mjs';
 import { baseRefOf, botOf, git, gitSucceeds, identity } from './git.mjs';
@@ -71,7 +71,20 @@ function writeChangeLogs(repo, release) {
   for (const { file, start } of CHANGE_LOGS) {
     const path = join(repo, file);
     mkdirSync(dirname(path), { recursive: true });
-    writeFileSync(path, withRelease(existsSync(path) ? readFileSync(path, 'utf8') : start, release));
+    writeFileSync(path, withRelease(readOr(path, start), release));
+  }
+}
+
+// The text of the file at `path`, or `missing` when there is no such file. One read, with no
+// check before it, so the file cannot change between the check and the read.
+function readOr(path, missing) {
+  try {
+    return readFileSync(path, 'utf8');
+  } catch (error) {
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') {
+      return missing;
+    }
+    throw error;
   }
 }
 

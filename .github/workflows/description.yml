@@ -1,7 +1,9 @@
 name: Description
 
 # Every pull request description gives its change scope and its change log, as the template
-# asks. See .github/PULL_REQUEST_TEMPLATE.md.
+# asks. See .github/PULL_REQUEST_TEMPLATE.md. An admin's approval then puts the pull request in
+# the release queue (release-queue.yml), which sets the version and merges, one pull request at
+# a time.
 on:
   pull_request:
     types: [opened, edited, reopened, synchronize, ready_for_review]
@@ -23,7 +25,27 @@ jobs:
           package-manager-cache: false
       # The check needs no package, so nothing is installed and no package script runs.
       - name: Check change_scope and the change log
+        id: read
         env:
           BODY: ${{ github.event.pull_request.body }}
           DEPENDENCY_UPDATE: ${{ github.event.pull_request.user.login == 'dependabot[bot]' }}
-        run: node scripts/check-description.mjs
+        run: |
+          described="$(node scripts/check-description.mjs)"
+          echo "$described"
+          echo "scope=$(sed -n 's/^change_scope: //p' <<< "$described")" >> "$GITHUB_OUTPUT"
+      # The version counts from the package versions and the release tags of the target
+      # branch, so the tags come with it.
+      - name: Target branch
+        env:
+          BASE_REPO: ${{ github.server_url }}/${{ github.repository }}
+          BASE_BRANCH: ${{ github.event.pull_request.base.ref }}
+        run: git fetch -q --tags "$BASE_REPO" "+refs/heads/$BASE_BRANCH:refs/remotes/target/$BASE_BRANCH"
+      # Shows the version the pull request would get if it were merged now. The release queue
+      # sets that version at its turn.
+      - name: The version a merge now would get
+        env:
+          BODY: ${{ github.event.pull_request.body }}
+          DEPENDENCY_UPDATE: ${{ github.event.pull_request.user.login == 'dependabot[bot]' }}
+          BASE_REF: target/${{ github.event.pull_request.base.ref }}
+          SCOPE: ${{ steps.read.outputs.scope }}
+        run: node scripts/release/set-version.mjs --preview "$SCOPE"

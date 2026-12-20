@@ -82,7 +82,7 @@ starts. A milestone with an unsettled specific is reported as partly done, namin
 
 ## M12. Release 0.1.0
 
-- Do: READMEs, generated capability table, release tool proposal, publish of 0.1.0 (owner).
+- Do: READMEs, generated capability table, publish of 0.1.0 (owner). The release queue (`.agents/build-and-test.md`, section 9) makes the release.
 - Done when: the owner has published, and a fresh project installs and runs each example from npm.
 
 ## Later, each designed in the spec before code

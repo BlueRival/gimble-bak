@@ -66,16 +66,18 @@ To drop a line, when it reaches its end of life:
 
 ## 4. Release
 
-A release is the owner's decision. Today only `gimble` is published by workflow; the release queue (issue #21)
-replaces these steps.
+Every merge into `main` is a release (`.agents/build-and-test.md`, section 9). Nobody raises a version by hand.
 
-1. In a pull request, raise `version` in `packages/core/package.json`, following the change scopes merged since
-   the last release. If `@gimble/testkit` depends on the new version, raise its range in the same pull request.
-2. After the merge, run the `Release` workflow from `main` (Actions, Release, Run workflow). It checks that the
-   version is not on npm yet, runs lint, tests and package checks, packs `gimble`, stores the build provenance,
-   and publishes with npm trusted publishing. No npm token exists anywhere.
-3. Check the result:
+1. Open the pull request with its change scope and change log filled in. The check `Pull request description`
+   shows the version a merge now would get.
+2. An admin approves the head commit. For a pull request an admin opened, which GitHub does not let its author
+   approve, the admin runs the queue by hand: `gh workflow run release-queue.yml -f pull_request=<number>`.
+   A push after the approval needs a new approval.
+3. The queue adds the version commit, waits for the required checks and merges. The merge is tagged and the
+   `Release` workflow publishes it.
+4. Check the result:
    - `npm view gimble@<version> version` prints the version. npm can take a few minutes to show it.
    - `npm pack gimble@<version>`, then `gh attestation verify gimble-<version>.tgz --repo BlueRival/gimble`
-     passes and names `.github/workflows/release.yml` on `main` as the signer.
-4. Comment the evidence on the issue the release closes.
+     passes and names `.github/workflows/release.yml` as the signer.
+   - The GitHub release `v<version>` lists the change log entries.
+5. A release whose run failed is run again by hand for its tag: `gh workflow run release.yml -f tag=v<version>`.

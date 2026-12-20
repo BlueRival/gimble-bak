@@ -134,6 +134,9 @@ Layers:
    each fixture.
 2. Contract tests in `test/contract/`: core runtime with the testkit's fake connector; each real connector with
    `runConnectorContract` and its fixtures.
+   Type tests in `test/types/` are compiled by `npm run lint`, never run: `model.ts` checks the inferred types of the
+   model, and `api.ts` holds wrong uses of the public API. Each line of wrong use follows `@ts-expect-error <why>`, so
+   the type check fails when a marked line compiles, and any other error fails it too.
 3. Package tests: `npm run check:package` runs publint and Are The Types Wrong on each built package, then
    `npm run check:maps` (every source a packed source map names is a file in the same package, so debuggers and
    editors that follow a map find the TypeScript source), then `npm run check:packed`: each published package is

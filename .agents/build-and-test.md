@@ -133,8 +133,9 @@ Layers:
    encoding, retry delay computation, limiter window math, refresh coordination with a mock `update`, each mapper with
    each fixture.
 2. Contract tests in `test/contract/`: core runtime with the testkit's fake connector; the testkit's checks and setup
-   loop on the real core runtime; each real connector with `runConnectorContract` and its fixtures. A test that runs
-   real pieces together, with no mock between them, is a contract test.
+   loop on the real core runtime; the generator's 1000-seed sweep against the unified write schemas; each real
+   connector with `runConnectorContract` and its fixtures. A test that runs real pieces together, with no mock between
+   them, is a contract test.
    Type tests in `test/types/` are compiled by `npm run lint`, never run: `model.ts` checks the inferred types of the
    model, and `api.ts` holds wrong uses of the public API. Each line of wrong use follows `@ts-expect-error <why>`, so
    the type check fails when a marked line compiles, and any other error fails it too.
@@ -191,7 +192,9 @@ Required cases for the host check: an exact host, a `*.` suffix match, the bare 
 a look-alike host (`api.example.com.evil.test`), `http:`, and a URL with user info.
 
 Speed: the whole `npm test` stays under 10 seconds on a laptop; any single test over 100 ms is a defect. No real
-timers, network or file system writes in unit tests.
+timers, network or file system writes in unit tests. Test files share their modules (`isolate: false` in
+`vitest.config.mts`), so each worker builds the schemas once in place of once per file. That is safe because the library
+keeps no module state and no test mocks a module or replaces a global; a test that must do either changes this first.
 
 Coverage: thresholds in `vitest.config.mts` start at 90 percent lines and branches for core and testkit and ratchet up.
 Connectors start at 85 percent.

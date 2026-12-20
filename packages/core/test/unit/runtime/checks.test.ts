@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { Company } from '../../../src/model/people.js';
+import { optionalFields } from '../../../src/contract/objects.js';
 import {
   checkConvert,
   checkCreate,
@@ -9,7 +9,6 @@ import {
   checkOperation,
   checkSearch,
   checkUpdate,
-  optionalNames,
 } from '../../../src/runtime/checks.js';
 import { features, field } from '../../samples/features.js';
 
@@ -94,7 +93,7 @@ describe('create', () => {
 });
 
 describe('update', () => {
-  const optional = optionalNames(Company);
+  const optional = new Set(optionalFields('company'));
   const all = features({
     fields: {
       name: field({ clearable: false }),

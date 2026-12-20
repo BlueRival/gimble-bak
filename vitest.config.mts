@@ -7,6 +7,7 @@ export default defineConfig({
   test: {
     include: ['packages/*/test/{unit,contract}/**/*.test.ts', 'eslint-rules/**/*.test.mjs', 'scripts/**/*.test.mjs'],
     environment: 'node',
+    isolate: false,
     coverage: {
       provider: 'v8',
       reporter: ['text', 'json-summary'],

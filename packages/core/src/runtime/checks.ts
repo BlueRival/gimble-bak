@@ -1,3 +1,4 @@
+import { z } from 'zod';
 import { fail, type Failure } from '../contract/outcome.js';
 import { normalizeDomain, normalizeEmail, normalizeName, phoneDigits } from '../fields/normalize.js';
 import type { Due } from '../model/activities.js';
@@ -52,11 +53,20 @@ function expectedVersionIssues({ optimisticConcurrency }: Features, options: Del
   return [{ path: 'expectedVersion', message: 'This connection cannot compare versions of this record type.' }];
 }
 
-/** The fields given that cannot be written this way. Custom fields are checked against their own definitions. */
+/** False, or an empty list: what a field the connection cannot hold may still be given as, since a schema needs it. */
+const EmptyValue = z.union([z.literal(false), z.array(z.never()).max(0)]);
+
+/**
+ * The fields given that cannot be written this way, leaving out those given at their empty value. Custom fields are
+ * checked against their own definitions.
+ */
 function unwritable({ fields }: Features, input: Write, by: 'create' | 'update'): readonly Issue[] {
-  return Object.keys(input)
-    .filter((name) => name !== 'customFields' && !isWritable(fields[name], by))
-    .map((path) => ({ path, message: `This connection cannot ${by} a record with this field.` }));
+  return Object.entries(input)
+    .filter(
+      ([name, value]) =>
+        name !== 'customFields' && !isWritable(fields[name], by) && !EmptyValue.safeParse(value).success,
+    )
+    .map(([path]) => ({ path, message: `This connection cannot ${by} a record with this field.` }));
 }
 
 function extraLinks({ maxLinks = {} }: Features, { links = [] }: Write): readonly Issue[] {

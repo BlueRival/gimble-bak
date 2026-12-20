@@ -250,8 +250,9 @@ const stopped = { ok: false, code: 'internal', retryable: false } as const;
 
 /**
  * Check 3 for a list call fixture with two responses or more: walking all pages sends one request per response and
- * succeeds, and walking pages that give the first page's cursor again ends with `internal`. The first page is answered
- * by as many responses as it takes requests, so a connector may send more than one request for a page.
+ * succeeds, and, when there are two pages or more, walking pages that give the first page's cursor again ends with
+ * `internal`. A connector may send more than one request for a page: the first page is answered by as many responses
+ * as it takes requests.
  */
 async function pagesFaults(run: VersionRun, one: Case): Promise<readonly FixtureFault[]> {
   const { operation, responses } = one.fixture;
@@ -265,6 +266,7 @@ async function pagesFaults(run: VersionRun, one: Case): Promise<readonly Fixture
     return [fault('pages', `walking all pages should send ${pages} requests and sent ${String(all.sent)}.`)];
   }
   const first = responses.slice(0, (await walk(run, one, { responses, go: runCall })).sent);
+  if (first.length === responses.length) return [];
   const repeated = wrongEnd(stopped, (await walk(run, one, { responses: [...first, ...first], go: runAll })).ended);
   return repeated === undefined ? [] : [fault('pages', `walking pages whose cursor repeats: ${repeated}`)];
 }

@@ -13,6 +13,8 @@ export interface FixtureNetwork {
   readonly missing: () => readonly string[];
   /** The number of requests sent so far. */
   readonly sentCount: () => number;
+  /** True while a request has no response yet. */
+  readonly busy: () => boolean;
 }
 
 function responseOf({ status, headers = {}, body }: FixtureResponse): Response {
@@ -38,5 +40,14 @@ export function fixtureNetwork(routes: Routes, fallback: string): FixtureNetwork
     if (!missing.includes(file)) missing.push(file);
     return new Response('No fixture answers this request.', { status: 500 });
   });
-  return { fetch: network.fetch, missing: () => [...missing], sentCount: () => network.sent.length };
+  let open = 0;
+  const fetch: typeof globalThis.fetch = async (input, init) => {
+    open += 1;
+    try {
+      return await network.fetch(input, init);
+    } finally {
+      open -= 1;
+    }
+  };
+  return { fetch, missing: () => [...missing], sentCount: () => network.sent.length, busy: () => open > 0 };
 }

@@ -1,8 +1,9 @@
 // Git repositories for the tests of the release scripts: an npm workspace with published
 // packages and a private one, in a scratch folder.
 
-import { writeFileSync, mkdirSync } from 'node:fs';
+import { cpSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
+import { afterAll } from 'vitest';
 import { git } from './git.mjs';
 import { scratchFor } from './scratch.mjs';
 
@@ -31,15 +32,9 @@ export function commitAll(repo, message) {
   return git(repo, ['rev-parse', 'HEAD']);
 }
 
-/**
- * A new repository with one commit on main: an npm workspace with the published packages
- * `versions` names (package name to version) and one private package at 0.0.1.
- */
-export function makeRepo(versions) {
+function buildRepo(versions) {
   const repo = scratch.make();
   git(repo, ['init', '-q', '-b', 'main']);
-  // Git's automatic upkeep after each commit only costs time in a repository this small.
-  git(repo, ['config', 'maintenance.auto', 'false']);
   const packages = { ...versions, 'sample-kit': { version: '0.0.1', private: true } };
   const lock = { name: 'sample-root', lockfileVersion: 3, packages: { '': { name: 'sample-root', workspaces: ['packages/*'] } } };
   write(repo, 'package.json', `${JSON.stringify({ name: 'sample-root', private: true, workspaces: ['packages/*'] }, null, 2)}\n`);
@@ -55,6 +50,32 @@ export function makeRepo(versions) {
   commitAll(repo, 'Start');
   return repo;
 }
+
+// One template per distinct `versions`, built once per process with git. Callers get copies.
+const templates = new Map();
+
+/**
+ * A new repository with one commit on main: an npm workspace with the published packages
+ * `versions` names (package name to version) and one private package at 0.0.1. It is a copy
+ * of a template that is built once per process, so it costs no git process.
+ */
+export function makeRepo(versions) {
+  const key = JSON.stringify(versions);
+  if (!templates.has(key)) {
+    templates.set(key, buildRepo(versions));
+  }
+  const repo = scratch.make();
+  cpSync(templates.get(key), repo, { recursive: true, preserveTimestamps: true });
+  return repo;
+}
+
+// The templates of a test file are removed, through scratch.remove, when the file is done.
+afterAll(() => {
+  for (const template of templates.values()) {
+    scratch.remove(template);
+  }
+  templates.clear();
+});
 
 /** Removes a repository that makeRepo made. */
 export function removeRepo(repo) {

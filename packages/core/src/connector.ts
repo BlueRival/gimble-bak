@@ -11,3 +11,5 @@ export { Attributes, Credentials, SignedIn, TenantSummary } from './model/connec
 export { decodeCursor, encodeCursor } from './runtime/cursor.js';
 /** The clock Gimble uses when none is passed in: the system time and real timers. */
 export { systemClock } from './runtime/environment.js';
+/** Parses JSON text, such as an error body in `classify`, through a schema of the vendor's shape. */
+export { type Parsed, parseJson } from './runtime/parse.js';

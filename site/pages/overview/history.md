@@ -1,3 +1,7 @@
+## 0.0.57 - 2026-12-20
+
+- HubSpot: read and write logged emails (`email`).
+
 ## 0.0.56 - 2026-12-20
 
 - HubSpot connector: meetings, with list, list by time of change, list deleted, get, create, update and delete, and links to contacts, companies and deals.

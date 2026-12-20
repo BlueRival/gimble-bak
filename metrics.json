@@ -2,20 +2,20 @@
   "@gimble/testkit": {
     "linesPct": 100,
     "branchesPct": 100,
-    "tests": 123,
-    "testMs": 795,
+    "tests": 155,
+    "testMs": 873,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 557264
+    "unpackedBytes": 700639
   },
   "gimble": {
     "linesPct": 99.39,
     "branchesPct": 95.15,
     "tests": 325,
-    "testMs": 348,
+    "testMs": 231,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 1706891
+    "unpackedBytes": 1707971
   },
   "repository": {
     "vulnerabilities": 0,

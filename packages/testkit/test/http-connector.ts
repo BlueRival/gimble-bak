@@ -1,6 +1,6 @@
 /** A mock connector that signs in and reads companies over HTTP, for the checks that run fixtures. */
 import { Company, FieldDefinition } from 'gimble';
-import { SignedIn, TenantSettings } from 'gimble/connector';
+import { Credentials, SignedIn, TenantSettings } from 'gimble/connector';
 import type { CallFixture, FixtureResponse, Fixtures } from '../src/fixtures.js';
 import type { CallContext, Classifier, ConnectorVersion, FieldsContext, HttpRequest } from 'gimble/connector';
 import { z } from 'zod';
@@ -61,7 +61,13 @@ export function httpConnector(changes: Partial<ConnectorVersion> = {}) {
         const tenants = [{ tenantId: tenant, name: 'Example Ltd', attributes: {} }];
         return { ok: true, value: SignedIn.parse({ credentials, tenants }) };
       },
-      refresh: async () => ({ ok: false, error: { code: 'auth_required', message: 'Not used.', retryable: false } }),
+      refresh: async ({ http }) => {
+        const token = request('token', 'https://api.example.com/token');
+        const got = await http.json({ ...token, method: 'POST', auth: 'none' }, Token, classify);
+        if (!got.ok) return got;
+        const credentials = { kind: 'oauth', accessToken: got.value.value.access_token, attributes: {} };
+        return { ok: true, value: Credentials.parse(credentials) };
+      },
     },
     versions: { v1: httpVersion(changes) },
   });
@@ -82,3 +88,21 @@ export const getFixture = (responses: readonly FixtureResponse[], expect: CallFi
 
 /** Fixtures that `httpConnector` meets: one version that signs in and gets a company. */
 export const httpFixtures: Fixtures = { v1: { calls: { company: { get: getFixture([company]) } }, fields: {}, setup } };
+
+/** A connector that signs in with an API key, which it checks with one request. */
+export function apiKeyConnector() {
+  return mockConnector({
+    manifest: { grantTypes: ['api_key'] },
+    setup: { inputs: () => [], plan: () => ({ ok: true, value: { kind: 'api_key', apiKey: 'k-1', attributes: {} } }) },
+    auth: {
+      apply,
+      verifyApiKey: async ({ http }) => {
+        const checked = await http.text({ ...request('me', 'https://api.example.com/me'), auth: 'none' }, classify);
+        if (!checked.ok) return checked;
+        const credentials = { kind: 'api_key', apiKey: 'k-1', attributes: {} };
+        return { ok: true, value: SignedIn.parse({ credentials, tenants: [{ tenantId: 't-1', attributes: {} }] }) };
+      },
+    },
+    versions: { v1: httpVersion() },
+  });
+}

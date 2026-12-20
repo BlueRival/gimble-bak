@@ -1,9 +1,12 @@
 import { FieldDefinition } from 'gimble';
-import type { Connector } from 'gimble/connector';
+import { type CallContext, type Connector, SignedIn } from 'gimble/connector';
 import { describe, expect, test } from 'vitest';
 import { runConnectorContract } from '../../src/contract.js';
 import type { Fixtures, VersionFixtures } from '../../src/fixtures.js';
-import { company, getFixture as get, httpConnector, httpFixtures, source } from '../http-connector.js';
+import {
+  apiKeyConnector, company, getFixture as get, httpConnector, httpFixtures, setup, source,
+} from '../http-connector.js';
+import { companies, failed } from '../mock-connector.js';
 
 const gone = { ok: false, code: 'not_found', retryable: false } as const;
 const tierJson = {
@@ -74,6 +77,14 @@ describe('checks read and errors', () => {
     expect(await faults({ v1: { calls: { company: { get: get([company]) } }, fields: {} } })).toEqual([
       ['read', 'Version "v1", company case "get": No fixture answers the requests for v1/setup.json.'],
     ]);
+    const definitions = async ({ fields }: CallContext) => {
+      const read = await fields.definitions('company');
+      return read.ok ? failed() : read;
+    };
+    const reader = httpConnector({ objects: { company: { ...companies(), get: definitions } } });
+    expect((await faults(httpFixtures, reader)).map(([, text]) => text)).toEqual([
+      'Version "v1", company case "get": No fixture answers the requests for v1/fields/company.json.',
+    ]);
   });
 
   test('fail a call fixture whose input does not fit its operation', async () => {
@@ -89,11 +100,48 @@ describe('checks read and errors', () => {
     ]);
   });
 
-  test('read the settings through the first call fixture, and fail settings that differ', async () => {
+  test('read the settings through the first call fixture, and fail settings that differ or fail', async () => {
     const settings = { source, responses: [{ status: 200, body: {} }], settings: { timeZone: 'UTC' } };
     expect(await faults(versionOf({ settings }))).toEqual([
       ['read', 'Version "v1", v1/settings.json: they differ from the fixture.'],
     ]);
+    const refused = { ...settings, responses: [{ status: 500, body: {} }] };
+    expect(await faults(versionOf({ settings: refused }))).toEqual([
+      ['read', 'Version "v1", v1/settings.json: reading them returned unavailable ("The CRM refused the request.").'],
+    ]);
+  });
+
+  test('answer the requests of an API key check and of a token refresh from the setup fixture', async () => {
+    const keyed = { ...setup, responses: [{ status: 200, body: {} }] };
+    expect(await faults(versionOf({ setup: keyed }), apiKeyConnector())).toEqual([]);
+    let refreshes = 0;
+    const base = httpConnector();
+    const expiring: Connector = {
+      ...base,
+      configure: (options) => {
+        const configured = base.configure(options);
+        const { exchange, refresh } = configured.auth;
+        if (exchange === undefined || refresh === undefined) throw new Error('The mock signs in with OAuth.');
+        return {
+          ...configured,
+          auth: {
+            ...configured.auth,
+            exchange: async (ctx, input) => {
+              const signed = await exchange(ctx, input);
+              if (!signed.ok) return signed;
+              const credentials = { ...signed.value.credentials, accessTokenExpiresAt: '2025-01-01T00:00:00Z' };
+              return { ok: true, value: SignedIn.parse({ ...signed.value, credentials }) };
+            },
+            refresh: (ctx, credentials) => {
+              refreshes += 1;
+              return refresh(ctx, credentials);
+            },
+          },
+        };
+      },
+    };
+    expect(await faults(httpFixtures, expiring)).toEqual([]);
+    expect(refreshes).toBe(1);
   });
 
   test('fail settings with no call fixture to run on, or whose call never reaches its handler', async () => {

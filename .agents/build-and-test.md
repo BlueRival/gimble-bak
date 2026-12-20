@@ -135,7 +135,11 @@ Layers:
    `runConnectorContract` and its fixtures.
 3. Package tests: `npm run check:package` runs publint and Are The Types Wrong on each built package, then
    `npm run check:maps` (every source a packed source map names is a file in the same package, so debuggers and
-   editors that follow a map find the TypeScript source), then `npm run check:examples`: the three `examples/` projects import the built packages through their published entry
+   editors that follow a map find the TypeScript source), then `npm run check:packed`: each published package is
+   packed as npm would publish it, the tarballs are installed into a new empty project, and every entry point in
+   `exports` must load with `import` and with `require` and give the same export names both ways. Which files a
+   tarball holds is checked by the `strayFiles` metric. Then `npm run check:examples`: the three `examples/`
+   projects import the built packages through their published entry
    points (strict TypeScript compile with library checks on, `node` ESM run, `node` CommonJS run).
 4. Live tests (`test/live/`, `npm run test:live`): opt-in, against vendor sandboxes, need env vars named in each
    connector's README. Each calls the testkit's `runLiveSuite` (`connector-contract.md` section 10). They settle

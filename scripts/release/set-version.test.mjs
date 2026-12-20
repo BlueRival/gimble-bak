@@ -59,6 +59,28 @@ describe('setVersion', () => {
     );
     assert.equal(git(repo, ['status', '--porcelain']), '');
   });
+
+  it('moves a workspace dependency on a published package to the new version, private packages too', () => {
+    const zero = makeRepo({ 'sample-core': '0.0.2' });
+    const kit = json(zero, 'packages/kit/package.json');
+    write(zero, 'packages/kit/package.json', `${JSON.stringify({ ...kit, dependencies: { 'sample-core': '^0.0.2' } }, null, 2)}\n`);
+    const lock = json(zero, 'package-lock.json');
+    const lockKit = { ...lock.packages['packages/kit'], dependencies: { 'sample-core': '^0.0.2' } };
+    write(zero, 'package-lock.json', `${JSON.stringify({ ...lock, packages: { ...lock.packages, 'packages/kit': lockKit } }, null, 2)}\n`);
+    commitAll(zero, 'Kit uses core');
+    branch(zero);
+
+    assert.deepEqual(setVersion({ repo: zero, baseRef: 'main', scope: 'revision', bot: BOT }), { version: '0.0.3', committed: true });
+    assert.deepEqual(json(zero, 'packages/kit/package.json').dependencies, { 'sample-core': '^0.0.3' });
+    assert.equal(json(zero, 'packages/kit/package.json').version, '0.0.1');
+    assert.deepEqual(json(zero, 'package-lock.json').packages['packages/kit'].dependencies, { 'sample-core': '^0.0.3' });
+    assert.equal(
+      git(zero, ['show', '--name-only', '--format=', 'HEAD']),
+      'package-lock.json\npackages/core/package.json\npackages/kit/package.json',
+    );
+    assert.equal(git(zero, ['status', '--porcelain']), '');
+    removeRepo(zero);
+  });
 });
 
 describe('wantedVersion', () => {

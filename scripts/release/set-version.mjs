@@ -8,12 +8,13 @@
 // BASE_REF names the target branch as this clone knows it. Run inside the repository.
 //
 // All published packages (the workspace packages that are not private) hold one version. It is
-// written into each of their package.json files and into package-lock.json, by npm. The
+// written into each of their package.json files and into package-lock.json, by npm. A workspace
+// package that depends on a published package, private or not, gets the range ^<version>. The
 // repository root and the private packages are never versioned.
 
 import { execFileSync } from 'node:child_process';
 import { baseRefOf, botOf, git, gitSucceeds, identity } from './git.mjs';
-import { diskSource, gitSource, publishedPackages, publishedVersion } from './packages.mjs';
+import { diskSource, gitSource, publishedPackages, publishedVersion, workspaceDependents } from './packages.mjs';
 import { runCommand } from './cli.mjs';
 import { highestVersion, nextVersion, parseScope } from './rules.mjs';
 
@@ -34,15 +35,24 @@ export function wantedVersion(repo, baseRef, scope) {
   return nextVersion(baseVersion(repo, baseRef), scope);
 }
 
-// The files npm changes: the package.json of each published package, and the lock file.
-const filesOf = (packages) => [...packages.map((item) => `${item.folder}/package.json`), 'package-lock.json'];
+// The files a new version changes: the package.json of each published package and of each
+// workspace package that depends on one, and the lock file.
+const filesOf = (packages, dependents) => [
+  ...new Set([...packages, ...dependents].map((item) => `${item.folder}/package.json`)),
+].toSorted().concat('package-lock.json');
 
-// Writes the version into the published packages and the lock file. npm owns their format, so
-// npm writes them. --package-lock-only keeps npm from installing anything.
-function writeVersion(repo, packages, version) {
-  const names = packages.flatMap((item) => ['--workspace', item.name]);
-  const options = ['--no-git-tag-version', '--allow-same-version', '--ignore-scripts', '--package-lock-only'];
-  execFileSync('npm', ['version', version, ...names, ...options], { cwd: repo, stdio: 'ignore' });
+// Writes the version into the published packages, moves every workspace dependency on them to
+// that version, then brings the lock file in line. npm owns the format of these files, so npm
+// writes them. `npm version` is not used: it resolves a dependent against its old range, which
+// a version below 0.1.0 never satisfies, and then reaches for the registry. --package-lock-only
+// and --offline keep npm from installing or downloading anything.
+function writeVersion(repo, packages, dependents, version) {
+  const run = (args) => execFileSync('npm', args, { cwd: repo, stdio: 'ignore' });
+  run(['pkg', 'set', `version=${version}`, ...packages.flatMap((item) => ['--workspace', item.name])]);
+  for (const item of dependents) {
+    run(['pkg', 'set', ...item.dependencies.map((dependency) => `${dependency}=^${version}`), '--workspace', item.name]);
+  }
+  run(['install', '--package-lock-only', '--offline', '--ignore-scripts', '--no-audit', '--no-fund']);
 }
 
 /**
@@ -51,9 +61,11 @@ function writeVersion(repo, packages, version) {
  */
 export function setVersion({ repo, baseRef, scope, bot }) {
   const version = wantedVersion(repo, baseRef, scope);
-  const packages = publishedPackages(diskSource(repo));
-  const files = filesOf(packages);
-  writeVersion(repo, packages, version);
+  const source = diskSource(repo);
+  const packages = publishedPackages(source);
+  const dependents = workspaceDependents(source, packages);
+  const files = filesOf(packages, dependents);
+  writeVersion(repo, packages, dependents, version);
   git(repo, ['add', ...files]);
   if (gitSucceeds(repo, ['diff', '--cached', '--quiet', '--', ...files])) {
     return { version, committed: false };

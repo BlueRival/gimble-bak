@@ -82,6 +82,28 @@ export function publishedPackages(source) {
   });
 }
 
+const DEPENDENCY_FIELDS = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'];
+
+/**
+ * The workspace packages, private ones included, that depend on one of `published`: the name and
+ * folder of each, and the dependency keys (field.name, as `npm pkg set` takes them) to move.
+ */
+export function workspaceDependents(source, published) {
+  const names = new Set(published.map((item) => item.name));
+  return workspaceFolders(source).flatMap((folder) => {
+    const text = source.read(`${folder}/package.json`);
+    if (text === undefined) {
+      return [];
+    }
+    const file = JSON.parse(text);
+    const dependencies = DEPENDENCY_FIELDS.flatMap((field) => {
+      const list = file[field];
+      return list !== null && typeof list === 'object' ? Object.keys(list).filter((name) => names.has(name)).map((name) => `${field}.${name}`) : [];
+    });
+    return dependencies.length === 0 ? [] : [{ name: parseManifest(text).name, folder, dependencies }];
+  });
+}
+
 /** The one version that all published packages hold in `source`. */
 export function publishedVersion(source) {
   return sharedVersion(publishedPackages(source));

@@ -1,5 +1,13 @@
 import { ListQuery, RemoteId, SearchQuery } from 'gimble';
-import { type CallContext, Credentials, fail, type HttpClient, TenantSettings, TenantSummary } from 'gimble/connector';
+import {
+  type CallContext,
+  Credentials,
+  fail,
+  type HttpClient,
+  type HttpRequest,
+  TenantSettings,
+  TenantSummary,
+} from 'gimble/connector';
 import { describe, expect, it } from 'vitest';
 import { userOf } from '../../src/map/user.js';
 import { users } from '../../src/user.js';
@@ -45,6 +53,16 @@ function notFoundFirst(body: object) {
       ? (sent.push(request), fail('not_found', 'The CRM has no such record.'))
       : http.json(request, schema, classify);
   return { http: { ...http, json }, sent };
+}
+
+/** An HTTP client that refuses every request for lack of permission. */
+function refusing() {
+  const sent: HttpRequest[] = [];
+  const json: HttpClient['json'] = async (request) => {
+    sent.push(request);
+    return fail('permission_denied', 'The granted access does not allow this.');
+  };
+  return { http: { ...fakeHttp([]).http, json }, sent };
 }
 
 describe('userOf', () => {
@@ -138,5 +156,33 @@ describe('user search', () => {
     const got = await handlers().search(context(http), query);
     expect(sent[0]).toMatchObject({ url: ownersUrl, query: { email: 'ada@example.com', limit: '100' } });
     expect(got.ok && got.value.items.map(({ id }) => id)).toEqual(['41']);
+  });
+
+  it('goes on from a cursor and refuses a cursor it did not make', async () => {
+    const { http, sent } = fakeHttp([{ results: [], paging: { next: { after: '50' } } }, { results: [] }]);
+    const query = { field: 'email', value: 'ada@example.com' };
+    const first = await handlers().search(context(http), SearchQuery.parse(query));
+    const cursor = first.ok ? first.value.nextCursor : undefined;
+    const second = await handlers().search(
+      context(http),
+      SearchQuery.parse({ ...query, ...(cursor ? { cursor } : {}) }),
+    );
+    expect(sent[1]?.query).toMatchObject({ after: '50' });
+    expect(second.ok && second.value.nextCursor).toBeUndefined();
+    const bad = await handlers().search(context(http), SearchQuery.parse({ ...query, cursor: 'not-ours' }));
+    expect([bad.ok, sent.length]).toEqual([false, 2]);
+  });
+});
+
+describe('a refusal from HubSpot', () => {
+  it('comes back as it is, and get does not go on to the deactivated owners', async () => {
+    const { http, sent } = refusing();
+    const results = [
+      await handlers().list(context(http), ListQuery.parse({})),
+      await handlers().get(context(http), RemoteId.parse('41'), {}),
+      await handlers().search(context(http), SearchQuery.parse({ field: 'email', value: 'ada@example.com' })),
+    ];
+    expect(results.map((got) => got.ok || got.error.code)).toEqual(Array(3).fill('permission_denied'));
+    expect(sent).toHaveLength(3);
   });
 });

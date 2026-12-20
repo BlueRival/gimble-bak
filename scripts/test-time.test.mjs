@@ -55,7 +55,12 @@ describe('median', () => {
 });
 
 describe('parseRecent', () => {
-  const apiJob = (completedAt) => ({ name: 'test', created_at: '2026-01-01T00:00:00Z', started_at: '2026-01-01T00:00:00Z', completed_at: completedAt });
+  const apiJob = (completedAt) => ({
+    name: 'test',
+    created_at: '2026-01-01T00:00:00Z',
+    started_at: '2026-01-01T00:00:00Z',
+    completed_at: completedAt,
+  });
 
   it('measures each recent run from its jobs', () => {
     expect(parseRecent([[apiJob('2026-01-01T00:02:00Z')], [apiJob('2026-01-01T00:03:00Z')]])).toEqual([120, 180]);
@@ -69,15 +74,21 @@ describe('parseRecent', () => {
 describe('parseJobs', () => {
   it('keeps the completed jobs with their times, from what the GitHub API returned', () => {
     const jobs = parseJobs([
-      { name: 'check', created_at: '2026-01-01T00:00:00Z', started_at: '2026-01-01T00:00:01Z', completed_at: '2026-01-01T00:00:02Z' },
+      {
+        name: 'check',
+        created_at: '2026-01-01T00:00:00Z',
+        started_at: '2026-01-01T00:00:01Z',
+        completed_at: '2026-01-01T00:00:02Z',
+      },
       { name: 'time', created_at: '2026-01-01T00:00:00Z', started_at: '2026-01-01T00:00:01Z', completed_at: null },
     ]);
     expect(jobs).toEqual([job('check', '2026-01-01T00:00:00Z', '2026-01-01T00:00:01Z', '2026-01-01T00:00:02Z')]);
   });
 
   it('fails on a job without a valid time, so a wrong number is never reported', () => {
-    expect(() => parseJobs([{ name: 'check', created_at: 'yesterday', started_at: null, completed_at: '2026-01-01T00:00:02Z' }]))
-      .toThrow('The job "check" has no valid created_at.');
+    expect(() =>
+      parseJobs([{ name: 'check', created_at: 'yesterday', started_at: null, completed_at: '2026-01-01T00:00:02Z' }]),
+    ).toThrow('The job "check" has no valid created_at.');
   });
 
   it('fails on anything that is not a list of jobs', () => {
@@ -91,6 +102,8 @@ describe('parseLimit', () => {
   });
 
   it('fails on a limit that is not a whole number of minutes from 1 to 600', () => {
-    expect(() => parseLimit({ limitMinutes: 0 })).toThrow(`${LIMIT_FILE} needs limitMinutes, a whole number from 1 to 600.`);
+    expect(() => parseLimit({ limitMinutes: 0 })).toThrow(
+      `${LIMIT_FILE} needs limitMinutes, a whole number from 1 to 600.`,
+    );
   });
 });

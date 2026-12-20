@@ -18,14 +18,32 @@ const run = (target = connector(), given = fixtures) =>
 /** The failing entries, without those of the checks that run fixtures, which their own tests cover. */
 const failures = async (target = connector(), given = fixtures) =>
   (await run(target, given)).flatMap((result) =>
-    result.passed || fixtureChecks.some((check) => check === result.check) ? [] : [result]);
+    result.passed || fixtureChecks.some((check) => check === result.check) ? [] : [result],
+  );
 
 describe('runConnectorContract', () => {
   test('passes every check of a connector that keeps every rule, one entry per check', async () => {
     const report = await run(httpConnector(), httpFixtures);
     expect(report.map(({ check }) => check)).toEqual([
-      'manifest', 'versions', 'features', 'fields', 'deletion', 'search', 'grants', 'concurrency', 'fixtures',
-      'read', 'errors', 'pages', 'request', 'refresh', 'rate_limit', 'custom_fields', 'hosts', 'client', 'vendor_leak',
+      'manifest',
+      'versions',
+      'features',
+      'fields',
+      'deletion',
+      'search',
+      'grants',
+      'concurrency',
+      'fixtures',
+      'read',
+      'errors',
+      'pages',
+      'request',
+      'refresh',
+      'rate_limit',
+      'custom_fields',
+      'hosts',
+      'client',
+      'vendor_leak',
       'agreement',
     ]);
     expect(report.every(({ passed }) => passed)).toBe(true);

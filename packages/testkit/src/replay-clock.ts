@@ -19,7 +19,10 @@ class ReplayClock implements Clock {
 
   readonly sleep = (ms: number, signal?: AbortSignal): Promise<void> =>
     new Promise((resolve) => {
-      if (signal?.aborted === true) { resolve(); return; }
+      if (signal?.aborted === true) {
+        resolve();
+        return;
+      }
       const wake = (): void => {
         this.#sleepers = this.#sleepers.filter((other) => other !== sleeper);
         signal?.removeEventListener('abort', wake);
@@ -35,12 +38,17 @@ class ReplayClock implements Clock {
   #plan(): void {
     if (this.#planned) return;
     this.#planned = true;
-    setImmediate(() => { this.#settle(); });
+    setImmediate(() => {
+      this.#settle();
+    });
   }
 
   #settle(): void {
     this.#planned = false;
-    if (this.#busy()) { this.#plan(); return; }
+    if (this.#busy()) {
+      this.#plan();
+      return;
+    }
     const [first] = this.#sleepers.toSorted((a, b) => a.at - b.at);
     if (first === undefined) return;
     this.#now = Math.max(this.#now, first.at);

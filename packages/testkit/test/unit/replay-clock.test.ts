@@ -13,7 +13,12 @@ describe('replayClock', () => {
   test('wakes sleepers earliest first, whatever order they started in', async () => {
     const clock = replayClock(() => false);
     const woke: number[] = [];
-    await Promise.all([3000, 1000, 2000].map(async (ms) => { await clock.sleep(ms); woke.push(clock.now() - start); }));
+    await Promise.all(
+      [3000, 1000, 2000].map(async (ms) => {
+        await clock.sleep(ms);
+        woke.push(clock.now() - start);
+      }),
+    );
     expect(woke).toEqual([1000, 2000, 3000]);
   });
 
@@ -23,7 +28,10 @@ describe('replayClock', () => {
     const stop = new AbortController();
     const timeout = clock.sleep(30_000, stop.signal).then(() => (stop.signal.aborted ? 'answered' : 'timed out'));
     const request = (async () => {
-      for (let turn = 0; turn < 5; turn += 1) await new Promise((next) => { setImmediate(next); });
+      for (let turn = 0; turn < 5; turn += 1)
+        await new Promise((next) => {
+          setImmediate(next);
+        });
       open = false;
       stop.abort();
     })();

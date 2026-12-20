@@ -27,8 +27,18 @@ const files = (...paths) => paths.map((p) => ({ path: p }));
 const packs = {
   gimble: {
     unpackedSize: 5000,
-    files: files('package.json', 'README.md', 'LICENSE', 'dist/cjs/package.json', 'dist/esm/a.js', 'dist/esm/a.js.map',
-      'dist/esm/a.d.ts', 'dist/esm/a.d.ts.map', 'dist/cjs/sub/b.js', 'dist/cjs/sub/b.d.ts'),
+    files: files(
+      'package.json',
+      'README.md',
+      'LICENSE',
+      'dist/cjs/package.json',
+      'dist/esm/a.js',
+      'dist/esm/a.js.map',
+      'dist/esm/a.d.ts',
+      'dist/esm/a.d.ts.map',
+      'dist/cjs/sub/b.js',
+      'dist/cjs/sub/b.d.ts',
+    ),
   },
 };
 const sources = { gimble: ['a', 'sub/b'] };
@@ -57,7 +67,9 @@ describe('measure', () => {
   });
 
   it('expects the sources that the source maps point at', () => {
-    const withSources = { gimble: { ...packs.gimble, files: [...packs.gimble.files, ...files('src/a.ts', 'src/sub/b.ts')] } };
+    const withSources = {
+      gimble: { ...packs.gimble, files: [...packs.gimble.files, ...files('src/a.ts', 'src/sub/b.ts')] },
+    };
     expect(measure({ packages, coverage, tests, lint, packs: withSources, sources }).gimble?.strayFiles).toBe(0);
   });
 });
@@ -70,10 +82,14 @@ describe('compare', () => {
   });
 
   it('fails the test run time only when all packages together take more than 2 minutes', () => {
-    const timed = (one, other) => compare(
-      { gimble: recorded.gimble, other: recorded.gimble },
-      { gimble: { ...recorded.gimble, tests: 9000, testMs: one }, other: { ...recorded.gimble, tests: 9000, testMs: other } },
-    );
+    const timed = (one, other) =>
+      compare(
+        { gimble: recorded.gimble, other: recorded.gimble },
+        {
+          gimble: { ...recorded.gimble, tests: 9000, testMs: one },
+          other: { ...recorded.gimble, tests: 9000, testMs: other },
+        },
+      );
     expect(timed(60_000, 60_000).every(({ pass }) => pass)).toBe(true);
     expect(timed(60_000, 60_001).filter(({ pass }) => !pass)).toEqual([
       { name: 'all packages', metric: 'testMs', bar: 120_000, actual: 120_001, pass: false },
@@ -88,9 +104,10 @@ describe('compare', () => {
     expect(floor).toMatchObject({ pass: false });
   });
 
-  const floors = (measured) => compare(recorded, { gimble: { ...recorded.gimble, ...measured } })
-    .filter(({ metric }) => metric.endsWith('TestsPerSecond'))
-    .map(({ metric, bar, actual, pass }) => [metric, bar, actual, pass]);
+  const floors = (measured) =>
+    compare(recorded, { gimble: { ...recorded.gimble, ...measured } })
+      .filter(({ metric }) => metric.endsWith('TestsPerSecond'))
+      .map(({ metric, bar, actual, pass }) => [metric, bar, actual, pass]);
 
   it('holds unit tests to 100 tests per second and contract tests to 10, each on its own', () => {
     expect(floors({ tests: 13, testMs: 1080, contractTests: 3, contractTestMs: 300 })).toEqual([

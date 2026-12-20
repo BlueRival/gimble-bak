@@ -13,7 +13,6 @@ describe('generate', () => {
     expect(generate(input('deal', { seed: 8 }))).not.toEqual(generate(input('deal')));
   });
 
-
   test('writes only the fields the connection lists as writable in each phase', () => {
     const fields = { name: field(), website: { ...field(), writable: 'create_only' as const } };
     const made = generate(input('company', { capabilities: { ...features({ fields }), operations: [] }, fields: [] }));

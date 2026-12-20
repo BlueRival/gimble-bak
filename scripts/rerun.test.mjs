@@ -6,12 +6,17 @@ const own = (name) => ({ name, annotations: ['Process completed with exit code 1
 
 describe('rerunDecision', () => {
   it('reruns when every failed job lost its runner', () => {
-    expect(rerunDecision([lost('check'), lost('audit')], 1))
-      .toEqual({ rerun: true, reason: 'GitHub found no runner for: check, audit' });
+    expect(rerunDecision([lost('check'), lost('audit')], 1)).toEqual({
+      rerun: true,
+      reason: 'GitHub found no runner for: check, audit',
+    });
   });
 
   it('stops when any job failed on its own', () => {
-    expect(rerunDecision([lost('check'), own('audit')], 1)).toEqual({ rerun: false, reason: 'audit failed on its own' });
+    expect(rerunDecision([lost('check'), own('audit')], 1)).toEqual({
+      rerun: false,
+      reason: 'audit failed on its own',
+    });
   });
 
   it('stops when a job has no annotation at all', () => {
@@ -24,8 +29,10 @@ describe('rerunDecision', () => {
 
   it('stops after the last attempt', () => {
     expect(rerunDecision([lost('check')], MAX_ATTEMPTS - 1).rerun).toBe(true);
-    expect(rerunDecision([lost('check')], MAX_ATTEMPTS))
-      .toEqual({ rerun: false, reason: `the run has had ${String(MAX_ATTEMPTS)} attempts` });
+    expect(rerunDecision([lost('check')], MAX_ATTEMPTS)).toEqual({
+      rerun: false,
+      reason: `the run has had ${String(MAX_ATTEMPTS)} attempts`,
+    });
   });
 
   it('matches the annotation only at its start', () => {

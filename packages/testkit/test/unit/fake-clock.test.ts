@@ -22,7 +22,9 @@ describe('fakeClock', () => {
   it('keeps a sleeper waiting until its whole time has passed', async () => {
     const clock = fakeClock();
     let awake = false;
-    const sleeping = clock.sleep(100).then(() => { awake = true; });
+    const sleeping = clock.sleep(100).then(() => {
+      awake = true;
+    });
     clock.advance(99);
     await Promise.resolve();
     expect(awake).toBe(false);

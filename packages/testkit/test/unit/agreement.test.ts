@@ -2,11 +2,17 @@ import { describe, expect, test } from 'vitest';
 import { agreementFaults, type CaseRecord } from '../../src/agreement.js';
 
 const record = (id: string, keys: readonly string[]) => ({ id, keys, customFields: {} });
-const get = (id: string, keys: readonly string[] = ['id', 'name']): CaseRecord =>
-  ({ objectType: 'company', name: 'get', record: record(id, keys) });
+const get = (id: string, keys: readonly string[] = ['id', 'name']): CaseRecord => ({
+  objectType: 'company',
+  name: 'get',
+  record: record(id, keys),
+});
 
 const pair = (first: readonly CaseRecord[], second: readonly CaseRecord[]) =>
-  agreementFaults([{ version: 'v1', records: first }, { version: 'v2', records: second }]);
+  agreementFaults([
+    { version: 'v1', records: first },
+    { version: 'v2', records: second },
+  ]);
 
 describe('agreementFaults', () => {
   test('finds nothing when every version gives the same id and keys', () => {
@@ -61,5 +67,4 @@ describe('agreementFaults', () => {
     const list: CaseRecord = { objectType: 'company', name: 'list', record: record('c-5', ['id']) };
     expect(pair([get('c-1')], [contact, list])).toEqual([]);
   });
-
 });

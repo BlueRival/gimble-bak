@@ -72,8 +72,10 @@ describe('afterUpdate', () => {
   });
 
   test('keeps a record without custom fields without them', () => {
-    expect(afterUpdate({ name: 'A' }, { changes: { name: 'B' }, clear: [] }))
-      .toEqual({ expected: { name: 'B' }, cleared: [] });
+    expect(afterUpdate({ name: 'A' }, { changes: { name: 'B' }, clear: [] })).toEqual({
+      expected: { name: 'B' },
+      cleared: [],
+    });
   });
 });
 

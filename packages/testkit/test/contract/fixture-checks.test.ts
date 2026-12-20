@@ -4,14 +4,28 @@ import { describe, expect, test } from 'vitest';
 import { type CheckName, runConnectorContract } from '../../src/contract.js';
 import type { CallFixture, FixtureResponse, Fixtures, VersionFixtures } from '../../src/fixtures.js';
 import {
-  apiKeyConnector, capabilities, company, getFixture as get, httpConnector, httpFixtures, listCompanies,
-  narrowingConnector, setup, source,
+  apiKeyConnector,
+  capabilities,
+  company,
+  getFixture as get,
+  httpConnector,
+  httpFixtures,
+  listCompanies,
+  narrowingConnector,
+  setup,
+  source,
 } from '../http-connector.js';
 import { companies, failed } from '../mock-connector.js';
 
 const gone = { ok: false, code: 'not_found', retryable: false } as const;
 const tierJson = {
-  objectType: 'company', key: 'tier', label: 'Tier', type: 'text', custom: true, required: false, readOnly: false,
+  objectType: 'company',
+  key: 'tier',
+  label: 'Tier',
+  type: 'text',
+  custom: true,
+  required: false,
+  readOnly: false,
 };
 const tier = FieldDefinition.parse(tierJson);
 
@@ -90,8 +104,9 @@ describe('checks read and errors', () => {
   });
 
   test('fail a call fixture whose input does not fit its operation', async () => {
-    const [message] = (await faults(versionOf({ calls: { company: { get: { ...get([company]), input: {} } } } })))
-      .map(([, text]) => text);
+    const [message] = (await faults(versionOf({ calls: { company: { get: { ...get([company]), input: {} } } } }))).map(
+      ([, text]) => text,
+    );
     expect(message).toMatch(/^Version "v1", company case "get": its input does not fit the operation: .*id/s);
   });
 
@@ -124,8 +139,9 @@ describe('checks read and errors', () => {
       ['read', `${file}: they differ from the fixture.`],
     ]);
     const refused = { ...capabilities, responses: [{ status: 500, body: {} }] };
-    expect((await faults(versionOf({ capabilities: refused }), narrowingConnector())).map(([, text]) => text))
-      .toContain(`${file}: reading them returned unavailable ("The CRM refused the request.").`);
+    expect(
+      (await faults(versionOf({ capabilities: refused }), narrowingConnector())).map(([, text]) => text),
+    ).toContain(`${file}: reading them returned unavailable ("The CRM refused the request.").`);
     expect((await faults(versionOf({}), narrowingConnector())).map(([, text]) => text)).toContain(
       'Version "v1", company case "get": No fixture answers the requests for v1/capabilities.json.',
     );
@@ -199,9 +215,9 @@ const telling = (say: (body: string) => Readonly<{ message: string; issues?: rea
 /** The failing entries of `checks`, as check and message. */
 async function faultsIn(checks: readonly CheckName[], fixtures: Fixtures, connector: Connector) {
   const report = await runConnectorContract({ connector, options: {}, fixtures });
-  return report.flatMap((entry) => (
-    checks.includes(entry.check) && !entry.passed ? [[entry.check, entry.message]] : []
-  ));
+  return report.flatMap((entry) =>
+    checks.includes(entry.check) && !entry.passed ? [[entry.check, entry.message]] : [],
+  );
 }
 
 const laterFaults = (fixtures: Fixtures, connector: Connector) =>
@@ -239,12 +255,20 @@ describe('checks hosts and vendor_leak', () => {
   });
 
   test('fail vendor_leak for an error message with the connector name or a piece of a response', async () => {
-    expect(await laterFaults(goneCase(), telling(() => ({ message: 'Acme CRM could not find it.' })))).toEqual([
+    expect(
+      await laterFaults(
+        goneCase(),
+        telling(() => ({ message: 'Acme CRM could not find it.' })),
+      ),
+    ).toEqual([
       ['vendor_leak', 'Version "v1", company case "gone": the error contains the connector\'s name "Acme CRM".'],
     ]);
-    expect(await laterFaults(goneCase(), telling((body) => ({ message: `The CRM said ${body}` })))).toEqual([
-      ['vendor_leak', `${gonePlace} the error contains "{"error"" from a response of the fixture.`],
-    ]);
+    expect(
+      await laterFaults(
+        goneCase(),
+        telling((body) => ({ message: `The CRM said ${body}` })),
+      ),
+    ).toEqual([['vendor_leak', `${gonePlace} the error contains "{"error"" from a response of the fixture.`]]);
   });
 
   test('fail vendor_leak for an issue that repeats a response, also in a text body', async () => {
@@ -260,19 +284,27 @@ describe('checks hosts and vendor_leak', () => {
 async function hastyGet({ http }: CallContext) {
   const request = { method: 'GET', url: 'https://api.example.com/companies/c-1', operation: 'company.get' } as const;
   const got = await http.text({ ...request, retrySafe: true, auth: 'grant' }, ({ status }) =>
-    status === 429 ? { kind: 'retry', reason: 'rate_limited', afterMs: 2000 } : { kind: 'ok' });
+    status === 429 ? { kind: 'retry', reason: 'rate_limited', afterMs: 2000 } : { kind: 'ok' },
+  );
   return got.ok ? failed() : got;
 }
 
 const retryChecks = ['pages', 'request', 'refresh', 'rate_limit'] as const;
-const page = (id: string, next?: string): FixtureResponse =>
-  ({ status: 200, body: { items: [{ id, name: 'Example Ltd' }], ...(next === undefined ? {} : { next }) } });
+const page = (id: string, next?: string): FixtureResponse => ({
+  status: 200,
+  body: { items: [{ id, name: 'Example Ltd' }], ...(next === undefined ? {} : { next }) },
+});
 const list = (responses: readonly FixtureResponse[], request?: CallFixture['request']) =>
   ({ source, operation: 'list', input: {}, responses, ...(request && { request }), expect: { ok: true } }) as const;
-const made = (body: FixtureResponse['body'], method = 'POST') => ({
-  source, operation: 'create', input: { name: 'Example Ltd' }, responses: [company], expect: { ok: true },
-  request: { method, url: 'https://api.example.com/companies', body },
-}) as const;
+const made = (body: FixtureResponse['body'], method = 'POST') =>
+  ({
+    source,
+    operation: 'create',
+    input: { name: 'Example Ltd' },
+    responses: [company],
+    expect: { ok: true },
+    request: { method, url: 'https://api.example.com/companies', body },
+  }) as const;
 const refused = get([{ status: 401, body: {} }], { ok: false, code: 'auth_required', retryable: false });
 const limitedTo = { ok: false, code: 'rate_limited', retryable: true } as const;
 const limited = (after: string) => get([{ status: 429, headers: { 'Retry-After': after }, body: {} }], limitedTo);
@@ -337,8 +369,8 @@ describe('checks pages, request, refresh and rate_limit', () => {
     const pages = { ...list([page('c-1', 'p2'), page('c-2')]), expect: limitedTo };
     const unsigned = { v1: { calls: { company: { pages } }, fields: {} } };
     const lacking = 'Version "v1", company case "pages": No fixture answers the requests for v1/setup.json.';
-    const walking = 'Version "v1", company case "pages": walking all pages: No fixture answers the requests for ' +
-      'v1/setup.json.';
+    const walking =
+      'Version "v1", company case "pages": walking all pages: No fixture answers the requests for ' + 'v1/setup.json.';
     expect(await faultsIn(['errors', 'pages'], unsigned, httpConnector())).toEqual([
       ['errors', lacking],
       ['pages', walking],

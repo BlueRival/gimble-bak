@@ -24,7 +24,9 @@ const firstErrorLine = (caught) => {
 // system's is used, and a TMPDIR deeper than /tmp can be given.
 const base = realpathSync(process.env.RUNNER_TEMP ?? tmpdir());
 if (base.split(path.sep).filter(Boolean).length < 2) {
-  throw new Error(`The temporary directory ${base} is too close to the root of the disk. Set TMPDIR to a directory at least two levels deep.`);
+  throw new Error(
+    `The temporary directory ${base} is too close to the root of the disk. Set TMPDIR to a directory at least two levels deep.`,
+  );
 }
 const scratch = realpathSync(mkdtempSync(path.join(base, 'gimble-packed-')));
 if (!scratch.startsWith(`${base}${path.sep}`)) {
@@ -44,8 +46,9 @@ console.log(JSON.stringify(result));
 let failures = 0;
 try {
   const root = process.cwd();
-  const workspaces = JSON.parse(run('npm', ['query', '.workspace'], root))
-    .filter((workspace) => workspace.private !== true);
+  const workspaces = JSON.parse(run('npm', ['query', '.workspace'], root)).filter(
+    (workspace) => workspace.private !== true,
+  );
   const tarballs = path.join(scratch, 'tarballs');
   const project = path.join(scratch, 'project');
   mkdirSync(tarballs);
@@ -59,14 +62,17 @@ try {
   run('npm', ['install', '--no-audit', '--no-fund', '--no-package-lock', ...packed], project);
 
   for (const workspace of workspaces) {
-    const manifest = JSON.parse(readFileSync(path.join(project, 'node_modules', workspace.name, 'package.json'), 'utf8'));
+    const manifest = JSON.parse(
+      readFileSync(path.join(project, 'node_modules', workspace.name, 'package.json'), 'utf8'),
+    );
     const entries = entryPoints(manifest.name, manifest.exports);
     const failuresBefore = failures;
     for (const entry of entries) {
       try {
         const args = ['load.mjs', entry.specifier, String(entry.import), String(entry.require)];
         const names = JSON.parse(run('node', args, project, 'pipe'));
-        const difference = names.import !== null && names.require !== null ? exportDifference(names.import, names.require) : [];
+        const difference =
+          names.import !== null && names.require !== null ? exportDifference(names.import, names.require) : [];
         for (const line of difference) {
           console.error(`${entry.specifier}: ${line}.`);
           failures += 1;

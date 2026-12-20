@@ -54,9 +54,12 @@ describe('removing a folder that is not a scratch folder', () => {
     const target = pathOf(folder);
     const base = dirname(folder);
 
-    assert.throws(() => {
-      scratch.remove(target);
-    }, { message: `Refusing to remove ${base}: only a folder directly inside ${base} is a scratch folder.` });
+    assert.throws(
+      () => {
+        scratch.remove(target);
+      },
+      { message: `Refusing to remove ${base}: only a folder directly inside ${base} is a scratch folder.` },
+    );
     assert.equal(existsSync(folder), true);
 
     scratch.remove(folder);
@@ -76,9 +79,12 @@ describe('removing a folder that is not a scratch folder', () => {
   });
 
   it('refuses an empty path', () => {
-    assert.throws(() => {
-      scratch.remove('');
-    }, { message: 'The path of the scratch folder to remove is empty. Pass the path that make returned.' });
+    assert.throws(
+      () => {
+        scratch.remove('');
+      },
+      { message: 'The path of the scratch folder to remove is empty. Pass the path that make returned.' },
+    );
   });
 });
 

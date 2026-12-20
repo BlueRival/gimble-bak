@@ -21,17 +21,17 @@ its fake connector (M4) are done. Work follows `.agents/roadmap.md` milestone by
 
 ## Manifest: read before acting
 
-| Read | When |
-|---|---|
-| `.agents/architecture.md` | Before any work on `gimble`, and before deciding where any piece of logic lives. |
-| `.agents/unified-model.md` | Before writing or changing a unified schema, a type, a mapping to or from a vendor, or custom field handling. |
-| `.agents/connector-contract.md` | Before writing or changing a connector, the connector interface, or the testkit. |
-| `.agents/connectors.md` | Before working on one specific connector: the decisions already made for that vendor. |
-| `.agents/vendors/<vendor>.md` | Before writing code against a vendor's API: research notes with a source URL per fact. |
-| `.agents/build-and-test.md` | Before changing packaging, build, lint, test setup, CI, dependencies, or the metrics. |
-| `.agents/roadmap.md` | Choosing the next piece of work, or deciding whether a milestone is done. |
-| `.agents/vendors/prior-art.md` | Considering reuse of an existing open-source project or spec. |
-| `.agents/procedures.md` | Adding a feature, fixing a bug, adding or dropping a Node.js line, or releasing. |
+| Read                            | When                                                                                                          |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `.agents/architecture.md`       | Before any work on `gimble`, and before deciding where any piece of logic lives.                              |
+| `.agents/unified-model.md`      | Before writing or changing a unified schema, a type, a mapping to or from a vendor, or custom field handling. |
+| `.agents/connector-contract.md` | Before writing or changing a connector, the connector interface, or the testkit.                              |
+| `.agents/connectors.md`         | Before working on one specific connector: the decisions already made for that vendor.                         |
+| `.agents/vendors/<vendor>.md`   | Before writing code against a vendor's API: research notes with a source URL per fact.                        |
+| `.agents/build-and-test.md`     | Before changing packaging, build, lint, test setup, CI, dependencies, or the metrics.                         |
+| `.agents/roadmap.md`            | Choosing the next piece of work, or deciding whether a milestone is done.                                     |
+| `.agents/vendors/prior-art.md`  | Considering reuse of an existing open-source project or spec.                                                 |
+| `.agents/procedures.md`         | Adding a feature, fixing a bug, adding or dropping a Node.js line, or releasing.                              |
 
 ## Rules for every change
 
@@ -170,13 +170,12 @@ time, and the client works 100% with whatever part of the interface the new one 
 
 ## Commands
 
-
-| Command | What it does |
-|---|---|
-| `npm run build` | Builds every package: ESM, CommonJS and declarations. |
-| `npm test` | Unit and contract tests of every package. |
-| `npm test -w <package name>` | Tests of one package. |
-| `npm run test:live -w @gimble/<connector>` | Live tests against a vendor sandbox. Needs sandbox credentials in env vars. Never part of `npm test`. |
-| `npm run lint` | ESLint and type check. |
-| `npm run check:package` | publint, Are The Types Wrong and the source map check on every built package, the packed tarballs installed into an empty project and loaded, then the `examples/` projects. |
-| `npm run metrics` | Measures the metrics and compares them with `metrics.json`. |
+| Command                                    | What it does                                                                                                                                                                 |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run build`                            | Builds every package: ESM, CommonJS and declarations.                                                                                                                        |
+| `npm test`                                 | Unit and contract tests of every package.                                                                                                                                    |
+| `npm test -w <package name>`               | Tests of one package.                                                                                                                                                        |
+| `npm run test:live -w @gimble/<connector>` | Live tests against a vendor sandbox. Needs sandbox credentials in env vars. Never part of `npm test`.                                                                        |
+| `npm run lint`                             | ESLint and type check.                                                                                                                                                       |
+| `npm run check:package`                    | publint, Are The Types Wrong and the source map check on every built package, the packed tarballs installed into an empty project and loaded, then the `examples/` projects. |
+| `npm run metrics`                          | Measures the metrics and compares them with `metrics.json`.                                                                                                                  |

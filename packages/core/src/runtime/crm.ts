@@ -53,6 +53,20 @@ async function run<T>(
   return finish({ env, origin, operation }, open === undefined ? aborted : await work(open));
 }
 
+/** Where each object's schemas and handler are. */
+const specs = {
+  user: specOf('user', objectSchemas.user, ({ objects }) => objects.user),
+  company: specOf('company', objectSchemas.company, ({ objects }) => objects.company),
+  contact: specOf('contact', objectSchemas.contact, ({ objects }) => objects.contact),
+  deal: specOf('deal', objectSchemas.deal, ({ objects }) => objects.deal),
+  pipeline: specOf('pipeline', objectSchemas.pipeline, ({ objects }) => objects.pipeline),
+  task: specOf('task', objectSchemas.task, ({ objects }) => objects.task),
+  call: specOf('call', objectSchemas.call, ({ objects }) => objects.call),
+  meeting: specOf('meeting', objectSchemas.meeting, ({ objects }) => objects.meeting),
+  note: specOf('note', objectSchemas.note, ({ objects }) => objects.note),
+  email: specOf('email', objectSchemas.email, ({ objects }) => objects.email),
+};
+
 /** The handle that the application gets. It drops the session when it is closed. */
 export function createCrm(opened: Session): Crm {
   let session: Session | undefined = opened;
@@ -63,17 +77,17 @@ export function createCrm(opened: Session): Crm {
     refresh: (objectType) => session?.facts.definitions.drop(objectType),
   };
   return {
-    users: createObjectApi(handle, specOf('user', objectSchemas.user, ({ objects }) => objects.user)),
-    companies: createObjectApi(handle, specOf('company', objectSchemas.company, ({ objects }) => objects.company)),
-    contacts: createObjectApi(handle, specOf('contact', objectSchemas.contact, ({ objects }) => objects.contact)),
+    users: createObjectApi(handle, specs.user),
+    companies: createObjectApi(handle, specs.company),
+    contacts: createObjectApi(handle, specs.contact),
     leads: createLeadApi(handle),
-    deals: createObjectApi(handle, specOf('deal', objectSchemas.deal, ({ objects }) => objects.deal)),
-    pipelines: createObjectApi(handle, specOf('pipeline', objectSchemas.pipeline, ({ objects }) => objects.pipeline)),
-    tasks: createObjectApi(handle, specOf('task', objectSchemas.task, ({ objects }) => objects.task)),
-    calls: createObjectApi(handle, specOf('call', objectSchemas.call, ({ objects }) => objects.call)),
-    meetings: createObjectApi(handle, specOf('meeting', objectSchemas.meeting, ({ objects }) => objects.meeting)),
-    notes: createObjectApi(handle, specOf('note', objectSchemas.note, ({ objects }) => objects.note)),
-    emails: createObjectApi(handle, specOf('email', objectSchemas.email, ({ objects }) => objects.email)),
+    deals: createObjectApi(handle, specs.deal),
+    pipelines: createObjectApi(handle, specs.pipeline),
+    tasks: createObjectApi(handle, specs.task),
+    calls: createObjectApi(handle, specs.call),
+    meetings: createObjectApi(handle, specs.meeting),
+    notes: createObjectApi(handle, specs.note),
+    emails: createObjectApi(handle, specs.email),
     fields,
     capabilities: () => run(handle, 'capabilities', readCapabilities),
     limits: () => run(handle, 'limits', (open) => Promise.resolve({ ok: true, value: open.quotas() })),

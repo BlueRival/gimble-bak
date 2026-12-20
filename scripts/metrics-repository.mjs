@@ -55,11 +55,20 @@ const measured = measureRepository({
 const all = readJson(recordedFile);
 const recorded = all.repository ?? {};
 const rows = compareRepository(recorded, measured);
-const lines = rows.map(({ metric, bar, actual, pass }) => [metric, String(bar), String(actual), pass ? 'pass' : 'FAIL']);
+const lines = rows.map(({ metric, bar, actual, pass }) => [
+  metric,
+  String(bar),
+  String(actual),
+  pass ? 'pass' : 'FAIL',
+]);
 console.log(['metric | bar | actual | result', ...lines.map((line) => line.join(' | '))].join('\n'));
-for (const [metric, reason] of Object.entries(recorded.notMeasured ?? {})) console.log(`${metric}: not measured, ${reason}`);
+for (const [metric, reason] of Object.entries(recorded.notMeasured ?? {}))
+  console.log(`${metric}: not measured, ${reason}`);
 if (process.argv.includes('--update')) {
-  writeFileSync(recordedFile, JSON.stringify({ ...all, repository: improveRepository(recorded, measured) }, null, 2) + '\n');
+  writeFileSync(
+    recordedFile,
+    JSON.stringify({ ...all, repository: improveRepository(recorded, measured) }, null, 2) + '\n',
+  );
   console.log('metrics.json now holds every repository value that improved.');
 }
 const failed = rows.filter(({ pass }) => !pass).length;

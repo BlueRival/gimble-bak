@@ -7,14 +7,21 @@ import { answersOf, openCrm } from '../../src/open-crm.js';
 import { replayClock } from '../../src/replay-clock.js';
 import { apply, companyFeatures, mockConnector, mockVersion } from '../mock-connector.js';
 
-const tenants = [{ tenantId: 't-1', attributes: {} }, { tenantId: 't-2', attributes: {} }];
-const signedIn = (expiresAt?: string, count = 1) => SignedIn.parse({
-  credentials: {
-    kind: 'oauth', accessToken: 'a-1', refreshToken: 'r-1', attributes: {},
-    ...(expiresAt === undefined ? {} : { accessTokenExpiresAt: expiresAt }),
-  },
-  tenants: tenants.slice(0, count),
-});
+const tenants = [
+  { tenantId: 't-1', attributes: {} },
+  { tenantId: 't-2', attributes: {} },
+];
+const signedIn = (expiresAt?: string, count = 1) =>
+  SignedIn.parse({
+    credentials: {
+      kind: 'oauth',
+      accessToken: 'a-1',
+      refreshToken: 'r-1',
+      attributes: {},
+      ...(expiresAt === undefined ? {} : { accessTokenExpiresAt: expiresAt }),
+    },
+    tenants: tenants.slice(0, count),
+  });
 const region = { key: 'region', label: 'Region', type: 'text', required: false } as const;
 
 /** What the mock connector saw: the setup answers, the tenant it read fields for, and its refreshes. */
@@ -40,10 +47,12 @@ function connectorFor(log: Seen, { signIn = signedIn(), plan, manifest = {} }: P
     manifest,
     setup: {
       inputs: () => [region],
-      plan: plan ?? ((values) => {
-        log.answers.push(values);
-        return { ok: true, value: { kind: 'authorization_code', attributes: {} } };
-      }),
+      plan:
+        plan ??
+        ((values) => {
+          log.answers.push(values);
+          return { ok: true, value: { kind: 'authorization_code', attributes: {} } };
+        }),
     },
     auth: {
       apply,
@@ -64,10 +73,15 @@ function connectorFor(log: Seen, { signIn = signedIn(), plan, manifest = {} }: P
 }
 
 const setup = (changes: Partial<SetupFixture> = {}): SetupFixture => ({ source: 'test', responses: [], ...changes });
-const open = (connector: Connector, fixture = setup(), version = 'v1') => openCrm({
-  connector, options: {}, version, setup: fixture,
-  fetch: () => Promise.reject(new Error('No request is expected.')), clock: replayClock(() => false),
-});
+const open = (connector: Connector, fixture = setup(), version = 'v1') =>
+  openCrm({
+    connector,
+    options: {},
+    version,
+    setup: fixture,
+    fetch: () => Promise.reject(new Error('No request is expected.')),
+    clock: replayClock(() => false),
+  });
 
 describe('openCrm', () => {
   test('answers the setup form with the fixture inputs', async () => {
@@ -90,7 +104,8 @@ describe('openCrm', () => {
   test('fails a setup whose account is not one of the tenants', async () => {
     const parts = { signIn: signedIn(undefined, 2), manifest: { tenancy: 'many_per_grant' as const } };
     expect(await open(connectorFor(seen(), parts), setup({ account: 't-9' }))).toEqual({
-      ok: false, message: 'The setup failed: Some of the input is not valid. The issues name it.',
+      ok: false,
+      message: 'The setup failed: Some of the input is not valid. The issues name it.',
     });
   });
 

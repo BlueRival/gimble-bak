@@ -59,16 +59,18 @@ describe('checkConnector', () => {
     const { deletion: _kind, ...withoutDeletion } = companyFeatures();
     const withoutKind = version({ features: { company: withoutDeletion } });
     expect(checksOf(checkConnector(connector({ versions: { v1: withoutKind } }), {}))).toEqual(['deletion']);
-    expect(checksOf(checkConnector(connector({ versions: { v1: version({ objects: { company: noDelete } }) } }), {})))
-      .toEqual(['deletion']);
+    expect(
+      checksOf(checkConnector(connector({ versions: { v1: version({ objects: { company: noDelete } }) } }), {})),
+    ).toEqual(['deletion']);
   });
 
   it('reports search fields without a search handler, and the reverse', () => {
     const { search: _gone, ...noSearch } = companies();
     const noFields = version({ features: { company: { ...companyFeatures(), searchFields: [] } } });
     expect(checksOf(checkConnector(connector({ versions: { v1: noFields } }), {}))).toEqual(['search']);
-    expect(checksOf(checkConnector(connector({ versions: { v1: version({ objects: { company: noSearch } }) } }), {})))
-      .toEqual(['search']);
+    expect(
+      checksOf(checkConnector(connector({ versions: { v1: version({ objects: { company: noSearch } }) } }), {})),
+    ).toEqual(['search']);
   });
 
   it('reports a grant type without the functions it needs', () => {
@@ -84,8 +86,9 @@ describe('checkConnector', () => {
 
   it('reports optimistic concurrency on an object that cannot be updated', () => {
     const { update: _gone, ...noUpdate } = companies();
-    expect(checksOf(checkConnector(connector({ versions: { v1: version({ objects: { company: noUpdate } }) } }), {})))
-      .toEqual(['concurrency']);
+    expect(
+      checksOf(checkConnector(connector({ versions: { v1: version({ objects: { company: noUpdate } }) } }), {})),
+    ).toEqual(['concurrency']);
   });
 
   it('checks every version, and names the version in each fault', () => {

@@ -65,7 +65,10 @@ export function withRelease(text, release) {
   const parts = [
     lines.slice(0, first).join('\n').trim(),
     releaseSection(release),
-    lines.slice(same ? second : first).join('\n').trim(),
+    lines
+      .slice(same ? second : first)
+      .join('\n')
+      .trim(),
   ];
   return `${parts.filter((part) => part !== '').join('\n\n')}\n`;
 }
@@ -137,7 +140,9 @@ export function parseManifest(text) {
   for (const field of ['name', 'version']) {
     const value = file[field];
     if (typeof value !== 'string' || value === '' || value.length > MAX_TEXT_LENGTH) {
-      throw new Error(`package.json is not valid: ${field} is not a text of 1 to ${String(MAX_TEXT_LENGTH)} characters`);
+      throw new Error(
+        `package.json is not valid: ${field} is not a text of 1 to ${String(MAX_TEXT_LENGTH)} characters`,
+      );
     }
   }
   return { name: file.name, version: file.version, private: file.private === true };

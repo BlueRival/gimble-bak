@@ -8,7 +8,13 @@ const call = { source, operation: 'get', input: { id: '1' }, responses: [respons
 const notFound = { ok: false, code: 'not_found', retryable: false };
 const failure = { ...call, responses: [{ status: 404, body: 'Not found' }], expect: notFound };
 const definition = {
-  objectType: 'contact', key: 'tier', label: 'Tier', type: 'text', custom: true, required: false, readOnly: false,
+  objectType: 'contact',
+  key: 'tier',
+  label: 'Tier',
+  type: 'text',
+  custom: true,
+  required: false,
+  readOnly: false,
 };
 
 /** The faults of a set of files, one string, so one pattern can check their order. */
@@ -73,8 +79,9 @@ describe('fixturesOf', () => {
   });
 
   test('names a file outside the layout: an unknown object, a wrong depth, or not .json', () => {
-    expect(faultsOf({ 'v1/contract/get.json': call, 'v1/contact/old/get.json': call, 'v1/contact/notes.txt': 'notes' }))
-      .toMatch(/^v1\/contact\/notes\.txt[^\n]*\nv1\/contact\/old\/get\.json[^\n]*\nv1\/contract\/get\.json/u);
+    expect(
+      faultsOf({ 'v1/contract/get.json': call, 'v1/contact/old/get.json': call, 'v1/contact/notes.txt': 'notes' }),
+    ).toMatch(/^v1\/contact\/notes\.txt[^\n]*\nv1\/contact\/old\/get\.json[^\n]*\nv1\/contract\/get\.json/u);
   });
 
   test('refuses a key the format does not have', () => {

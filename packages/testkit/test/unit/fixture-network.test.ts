@@ -6,7 +6,10 @@ const send = (fetch: typeof globalThis.fetch, file?: string) =>
 
 describe('fixtureNetwork', () => {
   test('answers from the named file in order, then repeats its last response', async () => {
-    const responses = [{ status: 200, body: { a: 1 } }, { status: 429, body: 'slow' }];
+    const responses = [
+      { status: 200, body: { a: 1 } },
+      { status: 429, body: 'slow' },
+    ];
     let now = 0;
     const network = fixtureNetwork({ 'v1/setup.json': responses }, 'x', () => (now += 5));
     const answers = [];
@@ -14,9 +17,15 @@ describe('fixtureNetwork', () => {
       const response = await send(network.fetch, 'v1/setup.json');
       answers.push([response.status, await response.text()]);
     }
-    expect(answers).toEqual([[200, '{"a":1}'], [429, 'slow'], [429, 'slow']]);
+    expect(answers).toEqual([
+      [200, '{"a":1}'],
+      [429, 'slow'],
+      [429, 'slow'],
+    ]);
     expect(network.sent().map(({ file, at }) => [file, at])).toEqual([
-      ['v1/setup.json', 5], ['v1/setup.json', 10], ['v1/setup.json', 15],
+      ['v1/setup.json', 5],
+      ['v1/setup.json', 10],
+      ['v1/setup.json', 15],
     ]);
   });
 
@@ -36,7 +45,8 @@ describe('fixtureNetwork', () => {
     await send(network.fetch, 'v1/fields/contact.json');
     await send(network.fetch, 'v1/fields/contact.json');
     expect([(await send(network.fetch)).status, network.missing()]).toEqual([
-      500, ['v1/fields/contact.json', 'v1/contact/get.json'],
+      500,
+      ['v1/fields/contact.json', 'v1/contact/get.json'],
     ]);
   });
 });

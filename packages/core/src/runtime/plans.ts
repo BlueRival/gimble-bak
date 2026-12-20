@@ -8,15 +8,7 @@ import { DeletedRecord, ListQuery, type ObjectType, type Page, page, SearchQuery
 import { Instant, RemoteId } from '../model/primitives.js';
 import { DeleteOptions, type RecordRef, UpdateOptions } from '../model/shared.js';
 import type { Plan } from './call.js';
-import {
-  checkCreate,
-  checkDelete,
-  checkDeleted,
-  checkList,
-  checkSearch,
-  checkUpdate,
-  invalid,
-} from './checks.js';
+import { checkCreate, checkDelete, checkDeleted, checkList, checkSearch, checkUpdate, invalid } from './checks.js';
 import { openCursor, wrapCursor } from './cursor.js';
 import { received } from './output.js';
 import { parseInput } from './parse.js';

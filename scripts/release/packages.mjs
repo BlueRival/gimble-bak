@@ -49,13 +49,18 @@ export function gitSource(repo, ref) {
       return { id: line.slice(0, tab).split(' ')[2], path: line.slice(tab + 1) };
     });
   const manifests = entries.filter((entry) => basename(entry.path) === MANIFEST);
-  const texts = gitBlobs(repo, manifests.map((entry) => entry.id));
+  const texts = gitBlobs(
+    repo,
+    manifests.map((entry) => entry.id),
+  );
   const files = new Map(manifests.map((entry, index) => [entry.path, texts[index]]));
   return {
     read: (path) => files.get(path),
     folders: (path) => {
       const inside = entries.filter((entry) => entry.path.startsWith(`${path}/`));
-      const names = inside.map((entry) => entry.path.slice(path.length + 1).split('/')).filter((parts) => parts.length > 1);
+      const names = inside
+        .map((entry) => entry.path.slice(path.length + 1).split('/'))
+        .filter((parts) => parts.length > 1);
       return [...new Set(names.map((parts) => parts[0]))];
     },
   };
@@ -74,7 +79,10 @@ function workspaceFolders(source) {
   }
   return patterns.flatMap((pattern) =>
     pattern.endsWith('/*')
-      ? source.folders(pattern.slice(0, -2)).toSorted().map((name) => `${pattern.slice(0, -2)}/${name}`)
+      ? source
+          .folders(pattern.slice(0, -2))
+          .toSorted()
+          .map((name) => `${pattern.slice(0, -2)}/${name}`)
       : [pattern],
   );
 }
@@ -107,7 +115,11 @@ export function workspaceDependents(source, published) {
     const file = JSON.parse(text);
     const dependencies = DEPENDENCY_FIELDS.flatMap((field) => {
       const list = file[field];
-      return list !== null && typeof list === 'object' ? Object.keys(list).filter((name) => names.has(name)).map((name) => `${field}.${name}`) : [];
+      return list !== null && typeof list === 'object'
+        ? Object.keys(list)
+            .filter((name) => names.has(name))
+            .map((name) => `${field}.${name}`)
+        : [];
     });
     return dependencies.length === 0 ? [] : [{ name: parseManifest(text).name, folder, dependencies }];
   });

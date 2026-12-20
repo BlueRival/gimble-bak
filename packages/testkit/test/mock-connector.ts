@@ -65,15 +65,30 @@ export function mockConnector({ manifest, ...parts }: Parts): Connector {
 }
 
 const companyFields = [
-  'name', 'domain', 'website', 'industry', 'description', 'employeeCount', 'annualRevenue', 'parentCompanyId',
-  'ownerId', 'emails', 'phones', 'addresses', 'status',
+  'name',
+  'domain',
+  'website',
+  'industry',
+  'description',
+  'employeeCount',
+  'annualRevenue',
+  'parentCompanyId',
+  'ownerId',
+  'emails',
+  'phones',
+  'addresses',
+  'status',
 ];
 export const failed = async () => ({
   ok: false as const,
   error: { code: 'internal' as const, message: 'Not used.', retryable: false },
 });
 export const companies = (): NonNullable<ObjectHandlers['company']> => ({
-  get: failed, create: failed, update: failed, delete: failed, search: failed,
+  get: failed,
+  create: failed,
+  update: failed,
+  delete: failed,
+  search: failed,
 });
 export const companyFeatures = () =>
   features({ fields: Object.fromEntries(companyFields.map((name) => [name, field()])), searchFields: ['name'] });
@@ -88,4 +103,3 @@ export const apply = () => ({});
 export function connector(changes: { versions?: Record<string, ConnectorVersion>; defaultVersion?: string } = {}) {
   return mockConnector({ auth: { ...signIn, apply }, versions: { v1: version() }, defaultVersion: 'v1', ...changes });
 }
-

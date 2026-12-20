@@ -18,13 +18,15 @@ options (architecture 3.1).
 ```ts
 // in @gimble/hubspot
 export const hubspot: Connector;
-export const Options = z.object({
-  clientId: z.string().min(1),
-  clientSecret: z.string().min(1),
-  scopes: z.array(z.string()).readonly().optional(),   // defaults to what the supported operations need
-  defaultVersion: z.enum(versionNames).optional(),     // for new connections; defaults to the connector's own
-  timeoutMs: z.number().int().positive().optional(),
-}).readonly();
+export const Options = z
+  .object({
+    clientId: z.string().min(1),
+    clientSecret: z.string().min(1),
+    scopes: z.array(z.string()).readonly().optional(), // defaults to what the supported operations need
+    defaultVersion: z.enum(versionNames).optional(), // for new connections; defaults to the connector's own
+    timeoutMs: z.number().int().positive().optional(),
+  })
+  .readonly();
 // A connector whose vendor offers both OAuth and API keys makes clientId and clientSecret optional. Without them its
 // setup inputs ask for an API key, or for the customer's own OAuth app.
 ```
@@ -40,15 +42,15 @@ export interface Connector {
 export interface ConfiguredConnector {
   readonly setup: ConnectorSetup;
   readonly auth: ConnectorAuth;
-  readonly versions: Readonly<Record<string, ConnectorVersion>>;   // one adapter per supported version, by name
-  readonly defaultVersion: string;                                 // a key of `versions`
+  readonly versions: Readonly<Record<string, ConnectorVersion>>; // one adapter per supported version, by name
+  readonly defaultVersion: string; // a key of `versions`
 }
 
 // One adapter. Everything that can differ between the vendor's API versions is in here (architecture 3.7).
 export interface ConnectorVersion {
-  readonly features: ObjectFeatures;       // section 2
-  readonly objects: ObjectHandlers;        // section 4
-  readonly fields: FieldsHandler;          // section 4
+  readonly features: ObjectFeatures; // section 2
+  readonly objects: ObjectHandlers; // section 4
+  readonly fields: FieldsHandler; // section 4
   // Narrows `features` for one connection whose plan, edition or permissions allow less. It can only remove.
   // Absent when every connection gets the same features. Cached with the field definitions.
   narrow?(ctx: CallContext, features: ObjectFeatures): Promise<Outcome<ObjectFeatures>>;
@@ -82,18 +84,20 @@ error through.
 Plain data, a zod schema in core. The testkit checks it against the handlers (section 8).
 
 ```ts
-export const ConnectorManifest = z.object({
-  id: ConnectorId,
-  displayName: z.string().min(1),          // default label, for people
-  tenancy: z.enum(['one_per_grant', 'many_per_grant']),
-  grantTypes: z.array(z.enum(['authorization_code', 'api_key', 'client_credentials', 'jwt_bearer'])).readonly(),
-  pkce: z.boolean(),
-  refreshTokenRotation: z.enum(['every_refresh', 'periodic', 'none', 'unknown']),
-  // Hosts this connector may send credentials to. An entry is an exact host ("api.example.com") or a suffix
-  // starting with "*." ("*.example.com", which does not match "example.com" itself). https only.
-  allowedHosts: z.array(z.string().regex(hostPattern)).min(1).readonly(),
-  limits: z.array(LimitRule).readonly(),
-}).readonly();
+export const ConnectorManifest = z
+  .object({
+    id: ConnectorId,
+    displayName: z.string().min(1), // default label, for people
+    tenancy: z.enum(['one_per_grant', 'many_per_grant']),
+    grantTypes: z.array(z.enum(['authorization_code', 'api_key', 'client_credentials', 'jwt_bearer'])).readonly(),
+    pkce: z.boolean(),
+    refreshTokenRotation: z.enum(['every_refresh', 'periodic', 'none', 'unknown']),
+    // Hosts this connector may send credentials to. An entry is an exact host ("api.example.com") or a suffix
+    // starting with "*." ("*.example.com", which does not match "example.com" itself). https only.
+    allowedHosts: z.array(z.string().regex(hostPattern)).min(1).readonly(),
+    limits: z.array(LimitRule).readonly(),
+  })
+  .readonly();
 
 // What each object supports in one connector version: ObjectCapabilities (unified-model.md section 8) without
 // `operations`.
@@ -129,29 +133,41 @@ saved value. When a customer brings their own OAuth app, its id and secret are s
 export interface ConnectorAuth {
   // Build the vendor's authorize URL. Pure; no I/O. Absent when grantTypes has no authorization_code.
   authorizationUrl?(input: {
-    redirectUri: string; state: string; pkceChallenge?: string;
-    attributes: Readonly<Record<string, string>>;   // from the setup plan
+    redirectUri: string;
+    state: string;
+    pkceChallenge?: string;
+    attributes: Readonly<Record<string, string>>; // from the setup plan
   }): string;
 
   // Exchange the callback's code for credentials and list the tenants the grant reaches.
-  exchange?(ctx: AuthContext, input: {
-    redirectUri: string; callbackParams: Readonly<Record<string, string>>; pkceVerifier?: string;
-    attributes: Readonly<Record<string, string>>;   // from the setup plan
-  }): Promise<Outcome<{ credentials: Credentials; tenants: readonly TenantSummary[] }>>;
+  exchange?(
+    ctx: AuthContext,
+    input: {
+      redirectUri: string;
+      callbackParams: Readonly<Record<string, string>>;
+      pkceVerifier?: string;
+      attributes: Readonly<Record<string, string>>; // from the setup plan
+    },
+  ): Promise<Outcome<{ credentials: Credentials; tenants: readonly TenantSummary[] }>>;
 
   // Refresh. 'invalid_grant' (or the vendor's equivalent) returns error auth_required, which core treats as final.
   // Returns what the vendor sent. Without a new refresh token in it, core keeps the old one.
   refresh?(ctx: AuthContext, credentials: Credentials): Promise<Outcome<Credentials>>;
 
   // Check an API key with one cheap vendor call and return the credentials to save. Absent without api_key.
-  verifyApiKey?(ctx: AuthContext, input: {
-    apiKey: string; attributes: Readonly<Record<string, string>>;
-  }): Promise<Outcome<{ credentials: Credentials; tenants: readonly TenantSummary[] }>>;
+  verifyApiKey?(
+    ctx: AuthContext,
+    input: {
+      apiKey: string;
+      attributes: Readonly<Record<string, string>>;
+    },
+  ): Promise<Outcome<{ credentials: Credentials; tenants: readonly TenantSummary[] }>>;
 
   // How the credentials go on a request. Pure. Core calls it for every request with auth 'grant'.
   // Most vendors: { headers: { authorization: 'Bearer ...' } }. Some API keys go in a header or a query parameter.
   apply(credentials: Credentials): {
-    readonly headers?: Readonly<Record<string, string>>; readonly query?: Readonly<Record<string, string>>;
+    readonly headers?: Readonly<Record<string, string>>;
+    readonly query?: Readonly<Record<string, string>>;
   };
 
   // Revoke at the vendor where supported. Absent means the vendor has no revoke endpoint.
@@ -211,11 +227,13 @@ export interface FieldsHandler {
 }
 // FieldsContext is CallContext without `fields` (section 5). CallContext extends it, and it extends AuthContext.
 
-export const TenantSettings = z.object({
-  defaultCurrency: CurrencyCode.optional(),
-  multiCurrency: z.boolean().optional(),
-  timeZone: z.string().optional(),      // IANA name
-}).readonly();
+export const TenantSettings = z
+  .object({
+    defaultCurrency: CurrencyCode.optional(),
+    multiCurrency: z.boolean().optional(),
+    timeZone: z.string().optional(), // IANA name
+  })
+  .readonly();
 ```
 
 Rules for handlers:
@@ -244,9 +262,9 @@ Rules for handlers:
 ```ts
 export interface CallContext {
   readonly tenant: TenantSummary;
-  readonly credentials: Credentials;       // fresh: core refreshed it if needed
-  readonly http: HttpClient;               // adds grant auth, host check, limiter, retries, timeout
-  readonly fields: FieldCache;             // definitions(objectType) and settings(), from core's cache
+  readonly credentials: Credentials; // fresh: core refreshed it if needed
+  readonly http: HttpClient; // adds grant auth, host check, limiter, retries, timeout
+  readonly fields: FieldCache; // definitions(objectType) and settings(), from core's cache
   readonly clock: Clock;
   readonly logger: Logger;
   readonly signal: AbortSignal;
@@ -261,41 +279,52 @@ export interface CallContext {
 ```ts
 export interface HttpRequest {
   readonly method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
-  readonly url: string;                    // absolute https URL; its host must match manifest.allowedHosts
+  readonly url: string; // absolute https URL; its host must match manifest.allowedHosts
   readonly headers?: Readonly<Record<string, string>>;
   readonly query?: Readonly<Record<string, string>>;
-  readonly body?: { readonly kind: 'json'; readonly value: JsonValue }
-              | { readonly kind: 'form'; readonly value: Readonly<Record<string, string>> }
-              | { readonly kind: 'text'; readonly value: string; readonly contentType: string };
-  readonly operation: string;              // "deal.list", used in logs, metrics and errors
-  readonly retrySafe: boolean;             // true for reads, and for writes with a vendor-honored idempotency key
+  readonly body?:
+    | { readonly kind: 'json'; readonly value: JsonValue }
+    | { readonly kind: 'form'; readonly value: Readonly<Record<string, string>> }
+    | { readonly kind: 'text'; readonly value: string; readonly contentType: string };
+  readonly operation: string; // "deal.list", used in logs, metrics and errors
+  readonly retrySafe: boolean; // true for reads, and for writes with a vendor-honored idempotency key
   readonly auth: 'grant' | 'none' | { readonly kind: 'basic'; readonly user: string; readonly password: string };
   readonly timeoutMs?: number;
 }
 
 export interface HttpResponse {
   readonly status: number;
-  readonly headers: Readonly<Record<string, string>>;   // lower-case names
+  readonly headers: Readonly<Record<string, string>>; // lower-case names
   readonly bodyText: string;
 }
 
 export type Classification =
   | { readonly kind: 'ok'; readonly quota?: QuotaReading }
-  | { readonly kind: 'retry'; readonly afterMs?: number; readonly reason: ErrorCode; readonly quota?: QuotaReading;
-      readonly diagnostic?: VendorDiagnostic }
+  | {
+      readonly kind: 'retry';
+      readonly afterMs?: number;
+      readonly reason: ErrorCode;
+      readonly quota?: QuotaReading;
+      readonly diagnostic?: VendorDiagnostic;
+    }
   | { readonly kind: 'error'; readonly error: ClassifiedError; readonly diagnostic?: VendorDiagnostic };
 
 // Remaining quota the vendor reported in this response (architecture 4.3).
 export type QuotaReading = {
-  readonly rule: 'rate' | 'daily_quota'; readonly remaining: number; readonly limit?: number;
+  readonly rule: 'rate' | 'daily_quota';
+  readonly remaining: number;
+  readonly limit?: number;
   readonly resetsAt?: Instant;
 };
 
 export interface HttpClient {
   // Sends, applies core policy, classifies with `classify`. On 'ok' parses the body as JSON and returns it through
   // the schema. This is the single trust boundary where unknown data becomes typed.
-  json<T>(request: HttpRequest, schema: z.ZodType<T>, classify: Classifier):
-    Promise<Outcome<{ value: T; response: HttpResponse }>>;
+  json<T>(
+    request: HttpRequest,
+    schema: z.ZodType<T>,
+    classify: Classifier,
+  ): Promise<Outcome<{ value: T; response: HttpResponse }>>;
   text(request: HttpRequest, classify: Classifier): Promise<Outcome<HttpResponse>>;
 }
 export type Classifier = (response: HttpResponse) => Classification;
@@ -462,7 +491,7 @@ Sandbox fixtures are scrubbed (see AGENTS.md). One call's fixture:
   when the grant reaches several as `account?` (the first one otherwise).
 - The same `<case>` name under two versions is the same record in each version's format (check 11).
 - `loadFixtures(directory)` reads the tree into one value, `{ [version]: { calls, fields, settings?, capabilities?,
-  setup? } }`, and checks each file with a zod schema. A file outside the layout, a file that is not JSON, and a file
+setup? } }`, and checks each file with a zod schema. A file outside the layout, a file that is not JSON, and a file
   that fails its schema are faults; if there is any, it throws a `UsageError` that lists every fault with its file and
   the place in the file. `runConnectorContract` takes that value and never reads files itself.
 

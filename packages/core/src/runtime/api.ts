@@ -2,14 +2,7 @@ import type { z } from 'zod';
 import type { objectSchemas, RecordOf } from '../contract/objects.js';
 import type { QuotaReading } from '../model/connection.js';
 import type { FieldDefinition } from '../model/fields.js';
-import type {
-  Capabilities,
-  DeletedRecord,
-  ListQuery,
-  ObjectType,
-  Page,
-  SearchQuery,
-} from '../model/operations.js';
+import type { Capabilities, DeletedRecord, ListQuery, ObjectType, Page, SearchQuery } from '../model/operations.js';
 import type { LeadConvert, LeadConvertResult } from '../model/people.js';
 import type { Result } from '../model/result.js';
 import type { DeleteOptions, UpdateOptions } from '../model/shared.js';

@@ -48,12 +48,13 @@ export type SearchQuery = z.infer<typeof SearchQuery>;
 
 /** Builds the schema of one page of `item`. */
 export function page<Item extends z.ZodType>(item: Item) {
-  return z
-    .strictObject({ items: z.array(item).readonly(), nextCursor: z.string().min(1).exactOptional() })
-    .readonly();
+  return z.strictObject({ items: z.array(item).readonly(), nextCursor: z.string().min(1).exactOptional() }).readonly();
 }
 /** One page of results. `nextCursor` is absent on the last page. */
-export interface Page<Item> { readonly items: readonly Item[]; readonly nextCursor?: string }
+export interface Page<Item> {
+  readonly items: readonly Item[];
+  readonly nextCursor?: string;
+}
 
 export const DeletedRecord = z
   .strictObject({
@@ -92,7 +93,10 @@ export const ObjectCapabilities = z
     /** How many days back `listDeleted` reaches. */
     deletedWindowDays: z.number().int().positive().exactOptional(),
     /** Leads only: what `convert` requires. */
-    convertRequires: z.array(z.enum(['deal.closeDate'])).readonly().exactOptional(),
+    convertRequires: z
+      .array(z.enum(['deal.closeDate']))
+      .readonly()
+      .exactOptional(),
   })
   .readonly();
 export type ObjectCapabilities = z.infer<typeof ObjectCapabilities>;

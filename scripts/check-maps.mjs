@@ -13,10 +13,14 @@ let failed = 0;
 for (const { name, location } of JSON.parse(run('npm', ['query', '.workspace']))) {
   const [report] = JSON.parse(run('npm', ['pack', '--dry-run', '--json', '--workspace', name]));
   const packed = report.files.map(({ path: file }) => file);
-  const maps = Object.fromEntries(packed.filter((file) => file.endsWith('.map'))
-    .map((file) => [file, JSON.parse(readFileSync(path.join(root, location, file), 'utf8'))]));
+  const maps = Object.fromEntries(
+    packed
+      .filter((file) => file.endsWith('.map'))
+      .map((file) => [file, JSON.parse(readFileSync(path.join(root, location, file), 'utf8'))]),
+  );
   const missing = missingSources(packed, maps);
-  for (const { map, source } of missing) console.error(`${name}: ${map} names ${source}, which the package does not ship.`);
+  for (const { map, source } of missing)
+    console.error(`${name}: ${map} names ${source}, which the package does not ship.`);
   console.log(`${name}: ${Object.keys(maps).length} source maps, ${missing.length} missing sources.`);
   failed += missing.length;
 }

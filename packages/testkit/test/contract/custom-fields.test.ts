@@ -21,10 +21,18 @@ async function tieredGet({ http }: CallContext) {
   return { ok: true as const, value: Company.parse({ ...record, customFields }) };
 }
 
-const field = (key: string, type: string): JsonObject =>
-  ({ objectType: 'company', key, label: key, type, custom: true, required: false, readOnly: true });
-const fieldsOf = (definitions: readonly JsonObject[]) =>
-  ({ company: FieldsFixture.parse({ source, responses: [{ status: 200, body: definitions }], definitions }) });
+const field = (key: string, type: string): JsonObject => ({
+  objectType: 'company',
+  key,
+  label: key,
+  type,
+  custom: true,
+  required: false,
+  readOnly: true,
+});
+const fieldsOf = (definitions: readonly JsonObject[]) => ({
+  company: FieldsFixture.parse({ source, responses: [{ status: 200, body: definitions }], definitions }),
+});
 const gold = { status: 200, body: { id: 'c-1', name: 'Example Ltd', tier: 'gold' } };
 const read = (value: string, call: JsonObject = { operation: 'get', input: { id: 'c-1' }, responses: [gold] }) =>
   CallFixture.parse({ source, ...call, expect: { ok: true, customFields: { tier: { type: 'text', value } } } });
@@ -44,7 +52,8 @@ describe('check custom_fields', () => {
   });
 
   test('fails when a custom field of the record differs from the fixture', async () => {
-    const message = `${place} its custom fields should be {"tier":{"type":"text","value":"silver"}} and were ` +
+    const message =
+      `${place} its custom fields should be {"tier":{"type":"text","value":"silver"}} and were ` +
       '{"tier":{"type":"text","value":"gold"}}.';
     expect(await customFaults({ get: read('silver') })).toEqual([
       { check: 'custom_fields', version: 'v1', objectType: 'company', passed: false, message },
@@ -56,7 +65,7 @@ describe('check custom_fields', () => {
     const [fault] = await customFaults({ list: read('gold', { operation: 'list', responses: [page] }) });
     expect(fault?.passed === false && fault.message).toBe(
       'Version "v1", company case "list": its custom fields should be {"tier":{"type":"text","value":"gold"}} and ' +
-      'it returned no record.',
+        'it returned no record.',
     );
   });
 

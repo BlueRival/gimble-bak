@@ -15,6 +15,8 @@ const files = new Map(
 const faults = siteFaults(files);
 for (const fault of faults) console.error(`site/${fault}`);
 if (faults.length > 0) {
-  console.error(`${faults.length} problems in site/. bluerival.com would refuse the folder; fix them before the release.`);
+  console.error(
+    `${faults.length} problems in site/. bluerival.com would refuse the folder; fix them before the release.`,
+  );
   process.exitCode = 1;
 }

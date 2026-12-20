@@ -44,8 +44,12 @@ function start<K, T>(store: Store<K, T>, key: K): Promise<Outcome<T>> {
   store.entries.set(key, entry);
   // Added before any caller can wait, so the entry is settled by the time a caller goes on.
   entry.outcome.then(
-    ({ ok }) => { settle(store, key, { entry, arrived: ok }); },
-    () => { settle(store, key, { entry, arrived: false }); },
+    ({ ok }) => {
+      settle(store, key, { entry, arrived: ok });
+    },
+    () => {
+      settle(store, key, { entry, arrived: false });
+    },
   );
   return entry.outcome;
 }

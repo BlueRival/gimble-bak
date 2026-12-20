@@ -12,17 +12,20 @@ try {
   console.log(`::${report.level}::${report.text}`);
   const summary = process.env.GITHUB_STEP_SUMMARY;
   if (summary !== undefined) {
-    appendFileSync(summary, [
-      '### Test time',
-      '',
-      report.text,
-      '',
-      `- From the first job created to the last job completed: ${minutes(time.wallSeconds)} minutes`,
-      `- Time on runners, every job added up: ${minutes(time.runnerSeconds)} minutes`,
-      `- Longest job: ${time.longest.name}, ${minutes(time.longest.seconds)} minutes`,
-      `- Recent successful runs on main, newest first: ${recent.map(minutes).join(', ') || 'none read'} minutes`,
-      '',
-    ].join('\n'));
+    appendFileSync(
+      summary,
+      [
+        '### Test time',
+        '',
+        report.text,
+        '',
+        `- From the first job created to the last job completed: ${minutes(time.wallSeconds)} minutes`,
+        `- Time on runners, every job added up: ${minutes(time.runnerSeconds)} minutes`,
+        `- Longest job: ${time.longest.name}, ${minutes(time.longest.seconds)} minutes`,
+        `- Recent successful runs on main, newest first: ${recent.map(minutes).join(', ') || 'none read'} minutes`,
+        '',
+      ].join('\n'),
+    );
   }
 } catch (caught) {
   if (!(caught instanceof Error)) {

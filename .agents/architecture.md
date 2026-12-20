@@ -4,16 +4,16 @@
 
 npm workspaces in one repo. Each package is versioned and published on its own.
 
-| Package | Folder | Contents |
-|---|---|---|
-| `gimble` | `packages/core` | Unified model (schemas and types), runtime (setup, connections, auth coordination, HTTP, limits, retries, pagination), field metadata and custom field conversion. Runtime dependency: `zod` only. |
-| `@gimble/testkit` | `packages/testkit` | Mock fetch, fake clock, fixture loader, and the connector contract suite. Published, so third parties can build and verify their own connectors. Depends on `gimble`. |
-| `@gimble/salesforce` | `packages/salesforce` | Connector for Salesforce Sales Cloud (REST API). |
-| `@gimble/hubspot` | `packages/hubspot` | Connector for HubSpot CRM. |
-| `@gimble/dynamics-365` | `packages/dynamics-365` | Connector for Microsoft Dynamics 365 Sales (Dataverse Web API). |
-| `@gimble/pipedrive` | `packages/pipedrive` | Connector for Pipedrive. |
-| `@gimble/zoho-crm` | `packages/zoho-crm` | Connector for Zoho CRM. |
-| `@gimble/freshsales` | `packages/freshsales` | Connector for Freshsales (Freshworks CRM). |
+| Package                | Folder                  | Contents                                                                                                                                                                                           |
+| ---------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `gimble`               | `packages/core`         | Unified model (schemas and types), runtime (setup, connections, auth coordination, HTTP, limits, retries, pagination), field metadata and custom field conversion. Runtime dependency: `zod` only. |
+| `@gimble/testkit`      | `packages/testkit`      | Mock fetch, fake clock, fixture loader, and the connector contract suite. Published, so third parties can build and verify their own connectors. Depends on `gimble`.                              |
+| `@gimble/salesforce`   | `packages/salesforce`   | Connector for Salesforce Sales Cloud (REST API).                                                                                                                                                   |
+| `@gimble/hubspot`      | `packages/hubspot`      | Connector for HubSpot CRM.                                                                                                                                                                         |
+| `@gimble/dynamics-365` | `packages/dynamics-365` | Connector for Microsoft Dynamics 365 Sales (Dataverse Web API).                                                                                                                                    |
+| `@gimble/pipedrive`    | `packages/pipedrive`    | Connector for Pipedrive.                                                                                                                                                                           |
+| `@gimble/zoho-crm`     | `packages/zoho-crm`     | Connector for Zoho CRM.                                                                                                                                                                            |
+| `@gimble/freshsales`   | `packages/freshsales`   | Connector for Freshsales (Freshworks CRM).                                                                                                                                                         |
 
 Connectors depend on `gimble` as a peer dependency, so a host has one copy of core and of zod.
 
@@ -72,8 +72,8 @@ import { salesforce } from '@gimble/salesforce';
 
 // The application's own table. The library never sees the keys.
 const targets: Readonly<Record<string, gimble.Target>> = {
-  'hubspot': { connector: hubspot, options: { clientId, clientSecret } },
-  'salesforce': { connector: salesforce, options: { clientId, clientSecret } },
+  hubspot: { connector: hubspot, options: { clientId, clientSecret } },
+  salesforce: { connector: salesforce, options: { clientId, clientSecret } },
   'salesforce-sandbox': { connector: salesforce, options: { clientId, clientSecret, loginHost } },
 };
 
@@ -82,34 +82,44 @@ const opened = await gimble.connect({ ...target, connection: saved, update });
 
 ```ts
 interface Target {
-  readonly connector: Connector;                         // connector-contract.md section 1
-  readonly options: JsonObject;                          // plain data; the connector checks it
+  readonly connector: Connector; // connector-contract.md section 1
+  readonly options: JsonObject; // plain data; the connector checks it
 }
-interface Runtime {                                      // every part is optional
-  readonly fetch?: typeof globalThis.fetch;              // defaults to globalThis.fetch
-  readonly clock?: Clock;                                // defaults to the system clock
-  readonly logger?: Logger;                              // defaults to no output
-  readonly hooks?: Hooks;                                // onRequest, onDiagnostic (section 8)
+interface Runtime {
+  // every part is optional
+  readonly fetch?: typeof globalThis.fetch; // defaults to globalThis.fetch
+  readonly clock?: Clock; // defaults to the system clock
+  readonly logger?: Logger; // defaults to no output
+  readonly hooks?: Hooks; // onRequest, onDiagnostic (section 8)
 }
 interface ConnectInput extends Target, Runtime {
-  readonly connection: string;                           // a SavedConnection
-  readonly update: UpdateConnection;                     // section 3.3
-  readonly connectionId?: string;                        // the application's own id; only repeated in errors and logs
-  readonly limiter?: Limiter;                            // defaults to one of its own (section 4.3)
-  readonly fieldCacheTtlMs?: number;                     // default 600000 (section 6.1)
+  readonly connection: string; // a SavedConnection
+  readonly update: UpdateConnection; // section 3.3
+  readonly connectionId?: string; // the application's own id; only repeated in errors and logs
+  readonly limiter?: Limiter; // defaults to one of its own (section 4.3)
+  readonly fieldCacheTtlMs?: number; // default 600000 (section 6.1)
 }
 
-interface Functions {                                    // each member is a named export of `gimble`
+interface Functions {
+  // each member is a named export of `gimble`
   startSetup(i: Target & Runtime & { returnUrl: string; connection?: string }): Promise<Result<SetupStep>>;
-  continueSetup(i: Target & Runtime & {
-    setup: string; input: Readonly<Record<string, string>>;
-  }): Promise<Result<SetupStep>>;
+  continueSetup(
+    i: Target &
+      Runtime & {
+        setup: string;
+        input: Readonly<Record<string, string>>;
+      },
+  ): Promise<Result<SetupStep>>;
   connect(i: ConnectInput): Promise<Result<Crm>>;
   revoke(i: Target & Runtime & { connection: string }): Promise<Result<void>>;
   inspect(i: Target & { connection: string }): Result<ConnectionSummary>;
-  change(i: Target & {
-    connection: string; version?: string; limits?: readonly LimitRule[];
-  }): Result<SavedConnection>;
+  change(
+    i: Target & {
+      connection: string;
+      version?: string;
+      limits?: readonly LimitRule[];
+    },
+  ): Result<SavedConnection>;
   createLimiter(i?: { clock?: Clock }): Limiter;
 }
 ```
@@ -165,12 +175,13 @@ connection in between.
 
 ```ts
 // Example over a SQL database: the row lock makes it one at a time across every process.
-const update: UpdateConnection = (work) => db.transaction(async (tx) => {
-  const row = await tx.one('select saved from crm_connections where id = $1 for update', [id]);
-  const next = await work(row.saved);
-  await tx.none('update crm_connections set saved = $2 where id = $1', [id, next]);
-  return next;
-});
+const update: UpdateConnection = (work) =>
+  db.transaction(async (tx) => {
+    const row = await tx.one('select saved from crm_connections where id = $1 for update', [id]);
+    const next = await work(row.saved);
+    await tx.none('update crm_connections set saved = $2 where id = $1', [id, next]);
+    return next;
+  });
 ```
 
 Core uses it the same way for every OAuth grant, rotating or not, so a connector's rotation behavior never changes
@@ -256,10 +267,12 @@ const opened = await gimble.connect({ ...target, connection: saved, update });
 if (!opened.ok) return opened;
 const crm = opened.value;
 const page = await crm.contacts.list({ modifiedSince, pageSize: 100 });
-for await (const deal of crm.deals.all({ modifiedSince })) { if (!deal.ok) return deal; /* ... */ }
+for await (const deal of crm.deals.all({ modifiedSince })) {
+  if (!deal.ok) return deal; /* ... */
+}
 const found = await crm.contacts.search({ field: 'email', value: 'pat@example.com' });
 const created = await crm.deals.create({ name, amount: { amount: '5000', currency: 'USD' }, customFields });
-const fields = await crm.fields.list('deal');            // standard and custom field definitions
+const fields = await crm.fields.list('deal'); // standard and custom field definitions
 const caps = await crm.capabilities();
 await crm.close();
 ```
@@ -270,7 +283,7 @@ type In<S extends z.ZodType> = z.input<S>;
 
 interface ObjectApi<R, C, U> {
   list(query?: In<typeof ListQuery>): Promise<Result<Page<R>>>;
-  all(query?: Omit<In<typeof ListQuery>, 'cursor'>): AsyncIterable<Result<R>>;   // ends after the first error
+  all(query?: Omit<In<typeof ListQuery>, 'cursor'>): AsyncIterable<Result<R>>; // ends after the first error
   get(id: string, options?: Pick<In<typeof ListQuery>, 'fields'>): Promise<Result<R>>;
   create(input: C): Promise<Result<R>>;
   update(id: string, changes: U, options?: In<typeof UpdateOptions>): Promise<Result<R>>;
@@ -286,7 +299,7 @@ interface Crm {
   readonly users: ObjectApi<User, never, never>;
   readonly companies: ObjectApi<Company, In<typeof CompanyCreate>, In<typeof CompanyUpdate>>;
   readonly contacts: ObjectApi<Contact, In<typeof ContactCreate>, In<typeof ContactUpdate>>;
-  readonly leads: LeadApi;                               // ObjectApi plus convert
+  readonly leads: LeadApi; // ObjectApi plus convert
   readonly deals: ObjectApi<Deal, In<typeof DealCreate>, In<typeof DealUpdate>>;
   readonly pipelines: ObjectApi<Pipeline, never, never>;
   readonly tasks: ObjectApi<Task, In<typeof TaskCreate>, In<typeof TaskUpdate>>;
@@ -298,9 +311,9 @@ interface Crm {
     list(objectType: ObjectType): Promise<Result<readonly FieldDefinition[]>>;
     refresh(objectType: ObjectType): void;
   };
-  close(): Promise<void>;                                // section 3.3
+  close(): Promise<void>; // section 3.3
   capabilities(): Promise<Result<Capabilities>>;
-  limits(): Promise<Result<readonly QuotaReading[]>>;    // the last known remaining quota; empty when not known
+  limits(): Promise<Result<readonly QuotaReading[]>>; // the last known remaining quota; empty when not known
 }
 ```
 
@@ -376,7 +389,7 @@ other limits, and leaves the one passed in as it was. A version the connector do
 ### 4.3 Limiter
 
 - Connectors declare limit rules in their manifest: `{ scope: 'tenant' | 'grant' | 'app', kind: 'rate', limit,
-  windowMs }` or `{ scope, kind: 'concurrency', limit }`. Daily quotas are declared for documentation and are not
+windowMs }` or `{ scope, kind: 'concurrency', limit }`. Daily quotas are declared for documentation and are not
   enforced by waiting; the vendor's quota response maps to `quota_exhausted`.
 - The default limiter is in memory: a sliding window per rate rule and a semaphore per concurrency rule, keyed by
   connector, scope and scope id (the tenant, or the grant's `authorizationId`). The counts live in the `Limiter`. A
@@ -488,11 +501,11 @@ Throws are reserved for:
 ## 8. Logging and hooks
 
 - Logger: `debug`, `info`, `warn`, `error`, each `(event: string, fields: Readonly<Record<string, string | number |
-  boolean>>)`. Events are stable snake_case names (for example `grant_refresh_failed`).
+boolean>>)`. Events are stable snake_case names (for example `grant_refresh_failed`).
 - `onRequest({ connectorId, connectionId, operation, status, attempt, durationMs })` for metrics. `status` is absent
   when no response arrived.
 - `onDiagnostic({ reference, connectorId, version, connectionId, operation, errorCode, vendorStatus, vendorCode,
-  vendorMessage })` for every error a call returns. The logger gets the same event without `vendorMessage`, because
+vendorMessage })` for every error a call returns. The logger gets the same event without `vendorMessage`, because
   vendors can echo customer data in messages; an operator who wants the message handles the hook.
 - Logs and hooks are for operators. The docs tell hosts not to feed them back into client code.
 - Hooks are awaited for at most 5 s and their failures are logged, never propagated into the data call.

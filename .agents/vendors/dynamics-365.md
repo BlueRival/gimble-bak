@@ -1,9 +1,11 @@
 # Microsoft Dynamics 365 Sales (Dataverse Web API) API: facts from official sources
+
 Fact gathering only. Retrieved 2026-12-13.
 Source abbreviations: [PAD] = https://raw.githubusercontent.com/MicrosoftDocs/powerapps-docs/main/powerapps-docs/developer/data-platform/ (markdown source of learn.microsoft.com/en-us/power-apps/developer/data-platform/), path appended; [ENT] = https://learn.microsoft.com/en-us/dynamics365/sales/developer/entities/ + table name; [PAM] = https://raw.githubusercontent.com/MicrosoftDocs/powerapps-docs/main/powerapps-docs/maker/data-platform/ + path; [ENTRA] = https://learn.microsoft.com/en-us/entra/identity-platform/ + page; [PPA] = https://learn.microsoft.com/en-us/power-platform/ + path; [SDKREQ] = https://learn.microsoft.com/en-us/dotnet/api/microsoft.crm.sdk.messages.<name>request.
 Where [PAD] is cited, the same page is served at learn.microsoft.com/en-us/power-apps/developer/data-platform/<path without .md>.
 
 ## 1. Product and API identity
+
 - Product: Microsoft Dynamics 365 Sales (part of Dynamics 365 customer engagement apps). Its data lives in Microsoft Dataverse. The API is the Dataverse Web API. [PAM] api-limits-overview.md line 17: limits apply to "Power Apps, Power Automate, and customer engagement apps (Dynamics 365 Sales, Dynamics 365 Customer Service, Dynamics 365 Field Service, Dynamics 365 Marketing".
 - API style: "The Web API implements the OData (Open Data Protocol), version 4.0, an OASIS standard for building and consuming RESTful APIs". [PAD] webapi/overview.md
 - Current version: "The current version is `v9.2`." [PAD] webapi/compose-http-requests-handle-errors.md. Versioning: "v9.0, v9.1, and v9.2 releases don't include any breaking changes. Each of these releases has identical Web API behaviors." [PAD] webapi/web-api-versions.md. "Your code written for v9.0 continues to work in future versions when you reference v9.0 in your URL." (version is pinned in the URL path).
@@ -17,7 +19,8 @@ Where [PAD] is cited, the same page is served at learn.microsoft.com/en-us/power
 - Two further services: Global Discovery Service (section 4) and a separate Dataverse search API `api/search` (not read in detail).
 
 ## 2. Developer access
-- Access model: there is no separate API key product. Access is an Entra ID token for a Dataverse environment (section 3). A user needs a Dynamics 365 / Dataverse license in that environment, or the caller is an "application user" (no license fee, but see entitlement limits in section 5). [PAD] build-web-applications-server-server-s2s-authentication.md line 20: "S2S authentication means you don't need to use a paid Power Apps user license when you connect to Dataverse environments. There is no license fee for the special *application user* account".
+
+- Access model: there is no separate API key product. Access is an Entra ID token for a Dataverse environment (section 3). A user needs a Dynamics 365 / Dataverse license in that environment, or the caller is an "application user" (no license fee, but see entitlement limits in section 5). [PAD] build-web-applications-server-server-s2s-authentication.md line 20: "S2S authentication means you don't need to use a paid Power Apps user license when you connect to Dataverse environments. There is no license fee for the special _application user_ account".
 - Free developer environment: Power Apps Developer Plan "provides a free development environment to build and test applications with Power Apps, Power Automate, and Microsoft Dataverse" ([PPA] developer/plan). It lists "Create and run applications ... by using the .NET SDK or OData Web API". 2 GB shown in its capacity table (line 90 of rendered page).
 - WARNING from same page: "Unmanaged developer environments, including the environment that you get when you sign up for the Developer Plan, are suspended starting December 15, 2026 and deleted starting January 15, 2027." "Starting November 15, 2026, signing up for the Developer Plan no longer creates a developer environment". Only managed developer environments continue; "Managed Environments use rights aren't included in the Developer Plan."
 - Whether the Developer Plan environment includes the Dynamics 365 Sales application (the lead, opportunity, product tables) is NOT STATED IN DOCS (page checked: [PPA] developer/plan). The Sales tables are documented at [ENT].
@@ -26,6 +29,7 @@ Where [PAD] is cited, the same page is served at learn.microsoft.com/en-us/power
 - Fees: no per-call fee stated. Entitlement and service protection limits in section 5. Capacity add-on: "Power Platform requests add-on ... raises the limit by another 50,000 requests per 24 hours". [PPA] admin/api-request-limits-allocations
 
 ## 3. Authentication
+
 - Method: OAuth 2.0 / OpenID Connect against Microsoft Entra ID (Microsoft identity platform v2.0). "Dataverse supports application authentication with the Web API endpoint by using the OAuth 2.0 protocol." [PAD] authenticate-oauth.md. Microsoft supports MSAL; "Microsoft Authentication Library (ADAL) isn't actively receiving updates and is supported only until June 2022."
 - Authorize URL: `https://login.microsoftonline.com/{tenant}/oauth2/v2.0/authorize`. Token URL: `https://login.microsoftonline.com/{tenant}/oauth2/v2.0/token`. `{tenant}` may be `common`, `organizations`, `consumers`, or a tenant id. [ENTRA] v2-oauth2-auth-code-flow. Sovereign clouds use different login hosts: NOT READ.
 - Authorization code grant: supported. PKCE: `code_challenge` / `code_challenge_method` (S256 or plain). "This parameter is now recommended for all application types, both public and confidential clients, and required ... for single page apps". Refresh via `grant_type=refresh_token`. [ENTRA] v2-oauth2-auth-code-flow
@@ -41,6 +45,7 @@ Where [PAD] is cited, the same page is served at learn.microsoft.com/en-us/power
 - Impersonation: header `CallerObjectId: <Entra object id of user>` runs the call as another user (needs the privilege). [PAD] webapi/compose-http-requests-handle-errors.md
 
 ## 4. Tenancy
+
 - Mapping: one Dataverse environment (organization) = one Entra tenant. Each environment has its own host `<org>.api.<region>.dynamics.com`. The token is requested for that host via scope `<env-url>/user_impersonation` or `<env-url>/.default`, so one access token is for one environment (scopes in one token request must be from a single resource: [ENTRA] v2-oauth2-auth-code-flow, "The scopes must all be from a single resource").
 - Finding a user's environments: Global Discovery Service. Commercial `https://globaldisco.crm.dynamics.com`; GCC `https://globaldisco.crm9.dynamics.com`; USG `https://globaldisco.crm.microsoftdynamics.us`; DOD `https://globaldisco.crm.appsplatform.us`; China `https://globaldisco.crm.dynamics.cn`. Service root: append `/api/discovery/v2.0/`. Entity set: `Instances`. Example `GET https://globaldisco.crm.dynamics.com/api/discovery/v2.0/Instances?$select=ApiUrl,FriendlyName`. [PAD] discovery-service.md
 - Instance properties: ApiUrl, DatacenterId, EnvironmentId, FriendlyName, Id (OrganizationId, Guid), IsUserSysAdmin, LastUpdated, OrganizationType, Purpose, Region, SchemaType, State (0 enabled, 1 disabled), StatusMessage, TenantId, TrialExpirationDate, UniqueName, UrlName, Version, Url. "Use the `ApiUrl` to connect to Dataverse." Same page.
@@ -49,7 +54,9 @@ Where [PAD] is cited, the same page is served at learn.microsoft.com/en-us/power
 - Org identifier after OAuth: `Instance.Id` (OrganizationId) and `EnvironmentId` from GDS; also `EntityDefinitions`/`organizations` table in the environment. "WhoAmI" function: NOT READ.
 
 ## 5. Rate limits and concurrency
+
 Two separate systems. Source for both: [PAM] api-limits-overview.md and [PAD] api-limits.md (page date 10/26/2026).
+
 - A. Service protection limits (per user, per web server, 5-minute sliding window). Table "default service protection API limits that Dataverse enforces per web server": Number of requests: "6,000 within the five-minute sliding window"; Execution time: "20 minutes (1,200 seconds) within the five-minute sliding window"; Concurrent requests: "52 or higher". "These limits can change and might vary between different environments." Each web server enforces independently; "Trial environments allocate only a single web server." Limits are evaluated per user; "Are limits applied differently for application users? No."
 - Errors: Web API returns "429 Too Many Requests" with a `Retry-After` header "with number of seconds". Error codes (hex): `0x80072322` "Number of requests exceeded the limit of 6000 over time window of 300 seconds."; `0x80072321` "Combined execution time of incoming requests exceeded limit of 1,200,000 milliseconds over time window of 300 seconds."; `0x80072326` "Number of concurrent requests exceeded the limit of 52."
 - Debug headers: `x-ms-ratelimit-burst-remaining-xrm-requests` (remaining requests for this connection) and `x-ms-ratelimit-time-remaining-xrm-requests` (remaining combined duration for the user account); "Don't depend on these values to control how many requests you send."
@@ -61,6 +68,7 @@ Two separate systems. Source for both: [PAM] api-limits-overview.md and [PAD] ap
 - Other: webhooks payload 256 KB (section 7); `$count` returns up to 5,000 (section 6); URL limits (section 1).
 
 ## 6. Pagination, filtering, search, incremental sync
+
 - Page size: "If you don't specify a number, each request might return up to 5,000 table rows." Set `Prefer: odata.maxpagesize=N` (N up to 5,000; larger is ignored). Response has `@odata.nextLink` containing `$skiptoken`. "Don't change the `@odata.nextLink` URL value or append any query options to it", use the same `odata.maxpagesize` on each page. "Dataverse doesn't support the `$skip` query option". `$top` is ignored when `odata.maxpagesize` is set. [PAD] webapi/query/page-results.md. Ends when no nextLink. The doc advises a deterministic `$orderby` including the primary key.
 - Count: `$count=true` gives `@odata.count`, but "only 5,000 standard table records can be returned at a time" (annotation `Microsoft.Dynamics.CRM.totalrecordcountlimitexceeded`). [PAD] webapi/compose-http-requests-handle-errors.md; webapi/query/count-rows.md
 - Query options: `$select`, `$filter`, `$orderby`, `$expand`, `$top`, `$count`, `$apply` (aggregate). [PAD] webapi/query/overview.md. Lookups appear as `_<name>_value` properties; formatted values via `Prefer: odata.include-annotations="OData.Community.Display.V1.FormattedValue"`. [PAD] webapi/query/select-columns.md. Query functions (e.g. date functions, `Microsoft.Dynamics.CRM.*`) in filter-rows.md. Aggregate row limit (50,000 in classic FetchXML aggregate): NOT READ.
@@ -73,6 +81,7 @@ Two separate systems. Source for both: [PAM] api-limits-overview.md and [PAD] ap
 - $batch format: `POST [org]/api/data/v9.2/$batch`, `Content-Type: multipart/mixed; boundary="batch_<id>"`, parts `Content-Type: application/http`, CRLF line endings required. "Batch requests can contain up to 1,000 individual requests and can't contain other batch requests." Headers for each part must be set per part. Same page.
 
 ## 7. Webhooks and change events
+
 - Availability: Dataverse webhooks are service endpoint registrations on SDK message processing steps ("Use webhooks to send Microsoft Dataverse server events to an external web application"), registered with the Plug-in Registration tool or via the `serviceendpoint` and `sdkmessageprocessingstep` tables. [PAD] use-webhooks.md; register-web-hook.md. Available for Create/Update/Delete etc. on any table (message plus primary entity plus filtering attributes), in sync or async mode, stage PreValidation/PreOperation/PostOperation.
 - Payload: full, not thin. POST with JSON of `RemoteExecutionContext`: contains `InputParameters` (Target entity with Attributes key/value list), `PreEntityImages`, `PostEntityImages`, `MessageName`, `PrimaryEntityName`, `PrimaryEntityId`, `UserId`, `InitiatingUserId`, `OrganizationId`, `OrganizationName`, `CorrelationId`, `OperationCreatedOn`, `Stage`, `Mode`, `ParentContext`. For Update only attributes changed (and filtering attributes) appear in Target (example shows firstname, lastname, modifiedon...). When the payload exceeds 256 KB, header `x-ms-dynamics-msg-size-exceeded` is sent and `ParentContext`, `InputParameters`, `PreEntityImages`, `PostEntityImages` are removed.
 - Request headers sent: `x-ms-dynamics-organization`, `x-ms-dynamics-entity-name`, `x-ms-dynamics-request-name`, `x-ms-correlation-request-id`, and optionally `x-ms-dynamics-msg-size-exceeded`.
@@ -82,6 +91,7 @@ Two separate systems. Source for both: [PAM] api-limits-overview.md and [PAD] ap
 - Alternative: Azure Service Bus endpoint (async only; "full queuing mechanism").
 
 ## 8. Errors
+
 - Shape: `{"error":{"code":"<hex or empty>","message":"<text>"}}`. With `Prefer: odata.include-annotations="*"` extra fields: `@Microsoft.PowerApps.CDS.ErrorDetails.OperationStatus`, `...SubErrorCode`, `@Microsoft.PowerApps.CDS.HelpLink`, `@Microsoft.PowerApps.CDS.TraceText`, `@Microsoft.PowerApps.CDS.InnerError.Message`. [PAD] webapi/compose-http-requests-handle-errors.md
 - Status codes table (same page): 200, 201 (create with `return=representation`), 204, 304, 400 (invalid argument), 401 (auth errors e.g. ExpiredAuthTicket, InvalidAuthTicket, MissingCrmAuthenticationToken), 403 (AccessDenied, privilege missing, CannotActOnBehalfOfAnotherUser), 404 (resource does not exist; example "account With Id = ... Does Not Exist"), 405 (CannotDeleteDueToAssociation, InvalidOperation, NotSupported), 412 (ConcurrencyVersionMismatch, DuplicateRecord), 413 (payload too large), 429, 501, 503.
 - Duplicate: the duplicate-detection page shows `HTTP/1.1 500 Internal Server Error` with `code "0x80040333"` and message "A record was not created or updated because a duplicate of the current record already exists." ([PAD] webapi/manage-duplicate-detection-create-update.md) while the status table lists `DuplicateRecord` under 412. The docs disagree: both are stated; which one a given call returns is NOT STATED IN DOCS.
@@ -90,6 +100,7 @@ Two separate systems. Source for both: [PAM] api-limits-overview.md and [PAD] ap
 - Rate limit: 429 plus Retry-After (section 5). Webhook size and URL-too-long (400, code `0x80060888`, "Invalid URI: The Uri string is too long.").
 
 ## 9. Data conventions
+
 - Ids: GUIDs. Primary key column named `<table>id` (accountid, contactid, leadid, opportunityid, activityid for activities, annotationid, systemuserid). Create returns `204` with header `OData-EntityId: [org]/api/data/v9.2/accounts(<guid>)`; with `Prefer: return=representation` returns `201` and the body. You may set the primary key on create (client-supplied GUID) but the docs say system-generated is best for index performance. [PAD] webapi/create-table-row.md; webapi/update-delete-table-rows.md
 - Money: JSON number (decimal). Type `Money` columns; each has a `_base` twin (e.g. `estimatedvalue_base`, "Value of the Est. Revenue in base currency") and each record carries `transactioncurrencyid` (lookup) and `exchangerate` (Decimal). "Dataverse is a multicurrency system, in which each record can be associated with its own currency." Precision comes from `TransactionCurrency.CurrencyPrecision` or the column's PrecisionSource. TransactionCurrency table: `transactioncurrencies`, key `transactioncurrencyid`, name `currencyname`, `isocurrencycode` (String 5), `exchangerate` (Decimal, relative to base currency), `currencyprecision`, `currencysymbol`. Base currency in `Organization.BaseCurrencyID`. [PAD] transaction-currency-currency-entity.md; reference/entities/transactioncurrency.md; [ENT] opportunity
 - Dates: ISO 8601 strings in UTC with `Z` as returned by Web API. Column behavior: `UserLocal` (stored as UTC, "The retrieve operation returns the UTC value"), `DateOnly` ("For the Web API, the column is exposed as Date"), `TimeZoneIndependent` (no conversion). Minimum "1/1/1753 12:00 AM". [PAD] behavior-format-date-time-attribute.md. `OData.Community.Display.V1.FormattedValue` returns user-time-zone strings.
@@ -103,6 +114,7 @@ Two separate systems. Source for both: [PAM] api-limits-overview.md and [PAD] ap
 - Lookups write: `"<navprop>@odata.bind": "accounts(<guid>)"` (examples `parentaccountid@odata.bind`, `transactioncurrencyid@odata.bind`, `primarycontactid@odata.bind` in [PAD] webapi/create-table-row.md); polymorphic lookups carry the target table in the name, e.g. `parentcustomerid_account@odata.bind` ([PAD] webapi/associate-disassociate-table-rows.md). Lookup read: `_<name>_value`.
 
 ## 10. Metadata and custom fields
+
 - Table definitions: `GET [org]/api/data/v9.2/EntityDefinitions(LogicalName='account')?$select=DisplayName,EntitySetName` and `EntityDefinitions?$select=...&$filter=...`. Columns: `.../EntityDefinitions(LogicalName='account')/Attributes` (expand `Attributes($select=LogicalName)`), cast to a type for type-specific properties, e.g. `/Attributes/Microsoft.Dynamics.CRM.PicklistAttributeMetadata?$select=LogicalName&$expand=OptionSet,GlobalOptionSet`, `/Attributes/Microsoft.Dynamics.CRM.MoneyAttributeMetadata?$select=LogicalName,Precision`. Filter by `AttributeType eq Microsoft.Dynamics.CRM.AttributeTypeCode'Picklist'`. `RequiredLevel` is a managed property (`RequiredLevel/Value`). Option values: `.../Attributes(<MetadataId>)/Microsoft.Dynamics.CRM.PicklistAttributeMetadata/OptionSet?$select=Options`. Global option sets via `GlobalOptionSetDefinitions`. State and status columns use `StateAttributeMetadata`/`StatusAttributeMetadata`. [PAD] webapi/query-metadata-web-api.md
 - Change feed of metadata: function `RetrieveMetadataChanges` (EntityQueryExpression). Same page.
 - Metadata caveats: "you can't include the `OptionSet` or `GlobalOptionSet` ... within the `$select`" of the generic attribute query; cast required. Consistency: `Consistency: Strong` to see metadata changes within 30 seconds.
@@ -112,20 +124,25 @@ Two separate systems. Source for both: [PAM] api-limits-overview.md and [PAD] ap
 - Relationships metadata: `EntityDefinitions(...)/OneToManyRelationships`, `ManyToOneRelationships`, `ManyToManyRelationships` ([PAD] webapi/create-update-entity-relationships-using-web-api.md, not summarized).
 
 ## 11. Objects
+
 Entity set names and operations from [ENT]/<table> "Messages" tables and [PAD] reference/entities/<table>.md. Standard for all: list `GET /<set>`, get `GET /<set>(<id>)`, create `POST /<set>`, update `PATCH /<set>(<id>)`, delete `DELETE /<set>(<id>)`, upsert `PATCH`, Associate/Disassociate, Assign (PATCH ownerid), SetState (PATCH statecode/statuscode), CreateMultiple/UpdateMultiple/UpsertMultiple. "Merge" only where listed.
 
 ### a. Users and owners (and teams)
+
 - `systemusers` (logical `systemuser`), key `systemuserid`, name `fullname` (String 200). Fields: `internalemailaddress` (String 100), `azureactivedirectoryobjectid` (Uniqueidentifier, used for `CallerObjectId`), `isdisabled` (Boolean), `accessmode` (Picklist), `applicationid` (Uniqueidentifier; set for application users), `businessunitid` (Lookup businessunit), `domainname` (String 1024). Ownership BusinessOwned. [PAD] reference/entities/systemuser.md. Operations: read, query; create/update for admin scenarios (not detailed).
 - `teams` (key `teamid`, name `name`, BusinessOwned). `ownerid` on user-owned tables is type Owner with Targets `systemuser, team` (set via `ownerid@odata.bind` to `/systemusers(id)` or `/teams(id)`; the exact bind navigation name for owner: NOT STATED on the pages read). `businessunits` is the security boundary parent.
 - `owninguser`, `owningteam`, `owningbusinessunit` columns exist on records (not read in detail).
 
 ### b. Companies / accounts
+
 - `accounts` (account), key `accountid`, name `name` (String 160), UserOwned. Fields: `ownerid` (Owner), `parentaccountid` (Lookup account), `primarycontactid` (Lookup contact), `revenue` (Money), `transactioncurrencyid` (Lookup), `statecode` (State), `statuscode` (Status), `masterid` (Lookup account), `merged` (Boolean), `modifiedon`, `createdon` (DateTime), plus `telephone1`, `emailaddress1`, `websiteurl`, `accountnumber`. Ops: list/get/create/update/delete/merge/upsert. [PAD] reference/entities/account.md. Alternate keys: none documented by default.
 
 ### c. Contacts / people
+
 - `contacts` (contact), key `contactid`, name `fullname` (String 160), UserOwned. Fields: `firstname`, `lastname`, `emailaddress1` (String 100), `telephone1`, `jobtitle`, `parentcustomerid` (Customer, Targets `account, contact`), `accountid` (Lookup account, read-only mirror), `ownerid`, `statecode`, `masterid` (Lookup contact), `merged`, `modifiedon`. Ops incl. merge. [PAD] reference/entities/contact.md. Contact-to-company: single lookup `parentcustomerid` (company name). There is also `account.primarycontactid`.
 
 ### d. Leads and lead conversion
+
 - Separate table: `leads` (lead), key `leadid`, name `fullname` (String 160), UserOwned. [ENT]/lead. Ops: Create, Retrieve, RetrieveMultiple, Update, Delete, Assign, Merge, QualifyLead, SetState, Upsert, CreateMultiple/UpdateMultiple/UpsertMultiple, Associate.
 - Key fields: `firstname` (String 50), `lastname` (String 50, ApplicationRequired), `subject` (String 300, ApplicationRequired), `companyname` (String 100), `jobtitle`, `telephone1`, `estimatedamount` (Money), `estimatedclosedate` (DateTime), `revenue` (Money, company annual), `numberofemployees` (Integer), `leadsourcecode` (Picklist), `leadqualitycode` (Picklist), `ownerid` (Owner systemuser/team), `parentaccountid` (Lookup account), `parentcontactid` (Lookup contact), `qualifyingopportunityid` (Lookup opportunity), `masterid`, `merged`, `transactioncurrencyid`, `exchangerate`, `stageid`/`processid` (BPF), `statecode`, `statuscode`, `createdon`, `modifiedon`. Email column name `emailaddress1` (listed in the writable columns of the lead page; type detail not extracted).
 - statecode: 0 Open (default status 1), 1 Qualified (default 3), 2 Disqualified (default 4). statuscode: 1 New (state 0), 2 Contacted (0), 3 Qualified (1), 4 Lost (2), 5 Cannot Contact (2), 6 No Longer Interested (2), further values listed on the page (7, 8 truncated in extraction: NOT READ). "Qualified and disqualified leads are read-only and can't be edited unless they are reactivated."
@@ -133,6 +150,7 @@ Entity set names and operations from [ENT]/<table> "Messages" tables and [PAD] r
 - Opportunity links back: `opportunity.originatingleadid` (Lookup lead).
 
 ### e. Deals / opportunities, pipelines, stages
+
 - `opportunities` (opportunity), key `opportunityid`, name `name` (String 300), UserOwned. [ENT]/opportunity. Ops: Create, Retrieve, RetrieveMultiple, Update, Delete, Assign, Associate, SetState, LoseOpportunity, WinOpportunity, Upsert, Create/Update/UpsertMultiple.
 - Fields: `estimatedvalue` (Money; "system-populated or editable" depending on `isrevenuesystemcalculated`), `actualvalue` (Money, "Field defaults to the Est. Revenue value when an opportunity is won"), `estimatedclosedate` (DateTime), `actualclosedate` (DateTime, "closed or canceled"), `closeprobability` (Integer, "a number from 0 to 100"), `stepname` (String 200, "current phase in the sales pipeline"), `salesstage` (Picklist), `salesstagecode` (Picklist, default value 1; "Select the sales process stage"), `opportunityratingcode` (Picklist), `totalamount`, `totallineitemamount`, `budgetamount` (Money), `customerid` (Customer: account or contact, ApplicationRequired) with `customeridtype` (EntityName), `parentaccountid`, `parentcontactid` (Lookups), `originatingleadid` (Lookup lead), `pricelevelid` (Lookup pricelevel), `transactioncurrencyid` (ApplicationRequired), `exchangerate`, `estimatedvalue_base` etc., `ownerid`, `stageid` and `processid` (Uniqueidentifier, BPF), `traversedpath` (String 1250, comma-separated stage ids), `modifiedon`.
 - statecode: 0 Open (default status 1), 1 Won (default 3), 2 Lost (default 4). statuscode: 1 In Progress (state 0), 2 On Hold (0), 3 Won (1), 4 Canceled (2), 5 Out-Sold (2). "Won and lost opportunities are read-only and can't be edited until they are reactivated."
@@ -141,6 +159,7 @@ Entity set names and operations from [ENT]/<table> "Messages" tables and [PAD] r
 - Amount and currency: `estimatedvalue` in the record's `transactioncurrencyid`; base-currency twin `estimatedvalue_base`; rate `exchangerate`. Close date: `estimatedclosedate` (planned), `actualclosedate` (actual).
 
 ### f. Activities (tasks, calls, meetings, emails, notes)
+
 - Activities are several tables sharing the activity base (`activitypointer`, entity set `activitypointers`, read-only union of all activity types, [PAD] activitypointer-activity-entity.md, activity-entities.md). Each subtype has key `activityid`, name `subject`, UserOwned.
 - `tasks` (task): `subject` (String 200), `regardingobjectid` (Lookup, targets include account, contact; the list shown also includes custom/portal tables), `ownerid` (Owner), `scheduledend` (DateTime, due date), `actualend`, `statecode`, `statuscode`, `prioritycode` (Picklist). [PAD] reference/entities/task.md
 - `phonecalls` (phonecall): `regardingobjectid`, `phonenumber` (String 200), `directioncode` (Boolean: incoming/outgoing), `scheduledstart`, `actualdurationminutes` (Integer), `from` and `to` (PartyList, Targets account, contact, systemuser). [PAD] reference/entities/phonecall.md
@@ -151,23 +170,27 @@ Entity set names and operations from [ENT]/<table> "Messages" tables and [PAD] r
 - Timeline (a UI of unified activities): not an API object; query `activitypointers` with `regardingobjectid`. Fetch all activity types for a record in one call: `activitypointers` read; its field list was NOT READ.
 
 ### g. Products / price books and line items
+
 - `products` (product), key `productid`, name `name` (String 100). Fields: `productnumber` (String 100, SystemRequired), `defaultuomid` (Lookup uom, ApplicationRequired), `pricelevelid` (Lookup pricelevel, default price list), `price` (Money, list price), `quantitydecimal` (Integer decimals), `productstructure` (Picklist: 1 Product, 2 Product Family, 3 Product Bundle), `parentproductid` (Lookup product, family hierarchy), `statecode`/`statuscode`. [ENT]/product
 - Price lists: `pricelevels` (pricelevel) and `productpricelevels` (price list items, per product and unit). Field lists of these two tables NOT READ ([ENT] pages not fetched).
 - Line items on opportunities: `opportunityproducts` (opportunityproduct), key `opportunityproductid`, entity set `opportunityproducts`. Fields: `opportunityid` (Lookup), `productid` (Lookup product; empty plus `productdescription` for write-in products, inferred from "existing and write-in products"), `uomid` (Lookup uom), `quantity` (Decimal, ApplicationRequired), `priceperunit` (Money), `baseamount` (Money), `extendedamount` (Money), `volumediscountamount`, `manualdiscountamount`, `tax` (Money), `productdescription` (String 500), `ispriceoverridden` (Boolean), `isproductoverridden` ("For system use only"), `lineitemnumber` (Integer). [ENT]/opportunityproduct. Opportunity totals: `totallineitemamount`, `totalamount` (sums of products, discounts, freight, taxes), `isrevenuesystemcalculated` (Boolean).
 
 ### h. Associations and relationships
+
 - Deal to company and contact: lookups on `opportunity`: `customerid` (account or contact, polymorphic Customer), `parentaccountid`, `parentcontactid`. All single-valued (many-to-one). No built-in many-to-many opportunity-contact table appears in the opportunity page; the only many-to-many listed there is `opportunitycompetitors_association` (competitor). [ENT]/opportunity "Many-to-Many relationships". Multiple contacts per deal: via the `connection` table (below) or custom N:N.
 - `connections` (connection): generic link between two records with roles. Key `connectionid`, name `name`. Fields: `record1id` and `record2id` (Lookup, many targets), `record1objecttypecode` and `record2objecttypecode` (Picklist), `record1roleid` and `record2roleid` (Lookup connectionrole). Roles are `connectionroles` (key `connectionroleid`, name `name`). [PAD] reference/entities/connection.md, connectionrole.md, connection-entities.md. Reciprocal roles are defined on the role.
 - Contact to company: `contact.parentcustomerid` (Customer), `account.primarycontactid`. Account hierarchy: `account.parentaccountid`.
 - Associate via API ([PAD] webapi/associate-disassociate-table-rows.md): single-valued lookup on update: `"parentcustomerid_account@odata.bind": "accounts(<guid>)"` (polymorphic lookups use `<lookup>_<targettable>@odata.bind`); set to null to clear. `$ref`: `PUT [org]/api/data/v9.2/contacts(<id>)/parentcustomerid_account/$ref` with body `{"@odata.id":"[org]/api/data/v9.2/accounts(<guid>)"}` ("You must use an absolute URL when setting the value for `@odata.id`"); `DELETE .../parentcustomerid_account/$ref`. Collection-valued and N:N: `POST [org]/api/data/v9.2/accounts(<id>)/contact_customer_accounts/$ref` and `POST .../systemusers(<id>)/systemuserroles_association/$ref` with `@odata.id`; disassociate `DELETE .../<rel>(<id>)/$ref` or `DELETE .../<rel>/$ref?$id=<absolute URL>`.
 
 ### i. Files and attachments
-- Notes with attachments: `annotations` with `isdocument` true, `filename`, `mimetype`, `documentbody` base64. "Setting these values should be fine as long as the files aren't too large, for example under 4 MB." Larger files by chunked upload messages (InitializeAnnotationBlocksUpload / UploadBlock / CommitAnnotationBlocksUpload, [PAD] attachment-annotation-files.md, 1,128 lines; message names not verified here). Max size: `Organization.MaxUploadFileSize`: "default size is 5 MB (5,242,880 bytes) and the maximum value is 128 MB (131,072,000 bytes)" and is set in email settings. Read it: `GET [org]/api/data/v9.2/organizations?$select=maxuploadfilesize`. 
+
+- Notes with attachments: `annotations` with `isdocument` true, `filename`, `mimetype`, `documentbody` base64. "Setting these values should be fine as long as the files aren't too large, for example under 4 MB." Larger files by chunked upload messages (InitializeAnnotationBlocksUpload / UploadBlock / CommitAnnotationBlocksUpload, [PAD] attachment-annotation-files.md, 1,128 lines; message names not verified here). Max size: `Organization.MaxUploadFileSize`: "default size is 5 MB (5,242,880 bytes) and the maximum value is 128 MB (131,072,000 bytes)" and is set in email settings. Read it: `GET [org]/api/data/v9.2/organizations?$select=maxuploadfilesize`.
 - Email attachments: `activitymimeattachments` (`body` base64), [PAD] reference/entities/activitymimeattachment.md.
 - File and image columns on tables: [PAD] file-attributes.md, file-column-data.md (not summarized).
 - Download URL: signed link is not mentioned for annotations; read `documentbody` (base64) or the file column endpoint (not read).
 
 ## 12. Known gaps and quirks
+
 1. Unmanaged developer environments are suspended from 2026-12-15 and deleted from 2027-01-15 (section 2). Free test environment for a Sales app is therefore unclear.
 2. Dataverse does not support `$skip`; only `@odata.nextLink`. `$top` ignored with `odata.maxpagesize`.
 3. Change tracking is per table, cannot be disabled once enabled, rejects `$filter`/`$orderby`/`$expand`/`$top`. Whether Sales tables have it enabled: check per environment.
@@ -184,12 +207,14 @@ Entity set names and operations from [ENT]/<table> "Messages" tables and [PAD] r
 14. Application users share the non-licensed tenant-wide pool for entitlement (500,000 base + 5,000 per qualifying license, max 10,000,000).
 
 ## 13. Official SDKs
+
 - .NET: Dataverse SDK for .NET, NuGet `Microsoft.PowerPlatform.Dataverse.Client` (ServiceClient, MSAL based). Repo https://github.com/microsoft/PowerPlatform-DataverseServiceClient, license MIT (GitHub API spdx_id), latest release 1.2.9 published 2025-06-12 (GitHub API, not archived). [PAD] org-service/overview.md (referenced, not read)
 - Python: Dataverse SDK for Python, https://github.com/microsoft/PowerPlatform-DataverseClient-Python, license MIT, latest release v1.2.0 published 2026-12-01, last push 2026-12-12 (GitHub API). Docs [PAD] sdk-python/overview.md ("Authentication: ... Azure identity credentials that support get_token()").
 - TypeScript/JavaScript: none from Microsoft for server use. [PAD] webapi/overview.md: "other than the Python SDK, Microsoft doesn't provide assemblies or libraries for a specific developer experience." Client-side JS inside apps: `Xrm.WebApi` (model-driven apps only) and the PCF `WebAPI` object. A generic OData v4 client is suggested by the docs.
 - Samples: https://github.com/microsoft/PowerApps-Samples (Web API samples in C#, PowerShell, JS), referenced in [PAD] webapi pages.
 
 ## 14. Sources (URLs read)
+
 - https://raw.githubusercontent.com/MicrosoftDocs/powerapps-docs/main/powerapps-docs/developer/data-platform/ : webapi/overview.md, api-limits.md, webapi/compose-http-requests-handle-errors.md, webapi/query/overview.md, webapi/query/page-results.md, webapi/query/filter-rows.md, webapi/query/select-columns.md, webapi/query/count-rows.md, webapi/query/sql.md (retrieved), webapi/perform-conditional-operations-using-web-api.md, webapi/execute-batch-operations-using-web-api.md, webapi/use-web-api-actions.md, webapi/use-web-api-functions.md, webapi/merge-table-rows.md, webapi/manage-duplicate-detection-create-update.md, webapi/create-table-row.md, webapi/update-delete-table-rows.md, webapi/associate-disassociate-table-rows.md (partly), webapi/query-metadata-web-api.md, webapi/create-update-column-definitions-using-web-api.md (partly), webapi/web-api-service-documents.md, webapi/web-api-versions.md, discovery-service.md, authenticate-oauth.md, use-change-tracking-synchronize-data-external-systems.md, use-webhooks.md, register-web-hook.md, optimistic-concurrency.md, define-alternate-keys-entity.md, multi-select-picklist.md, attachment-annotation-files.md (partly), behavior-format-date-time-attribute.md, transaction-currency-currency-entity.md, use-multi-tenant-server-server-authentication.md, build-web-applications-server-server-s2s-authentication.md, sdk-python/overview.md, reference/entities/{account,contact,systemuser,team,task,phonecall,appointment,email,annotation,connection,connectionrole,transactioncurrency}.md
 - https://raw.githubusercontent.com/MicrosoftDocs/powerapps-docs/main/powerapps-docs/maker/data-platform/api-limits-overview.md
 - https://learn.microsoft.com/en-us/dynamics365/sales/developer/entities/{lead,opportunity,product,opportunityproduct,opportunityclose}
@@ -202,6 +227,7 @@ Entity set names and operations from [ENT]/<table> "Messages" tables and [PAD] r
 - Not found (404): learn.microsoft.com .../webapi/reference/{qualifylead,winopportunity,loseopportunity}, .../dynamics365/customer-engagement/web-api/{qualifylead,winopportunity,loseopportunity}.
 
 ## Index of NOT STATED IN DOCS and NOT READ items
+
 1. NOT STATED: dedicated sandbox base URL (section 1).
 2. NOT STATED: whether the Developer Plan environment includes the Dynamics 365 Sales app (section 2).
 3. NOT STATED: explicit list of editions that include API access (section 2).

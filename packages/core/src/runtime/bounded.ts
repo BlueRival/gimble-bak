@@ -1,9 +1,7 @@
 import type { Clock } from '../contract/services.js';
 
 export type Bounded<T> =
-  | { readonly kind: 'done'; readonly value: T }
-  | { readonly kind: 'timeout' }
-  | { readonly kind: 'aborted' };
+  { readonly kind: 'done'; readonly value: T } | { readonly kind: 'timeout' } | { readonly kind: 'aborted' };
 
 export interface Limit {
   readonly timeoutMs: number;

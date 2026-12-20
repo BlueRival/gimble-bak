@@ -2,9 +2,7 @@ import type { Capabilities, Crm, ObjectCapabilities, ObjectType, Page, RecordRef
 import { type Clock, systemClock } from 'gimble/connector';
 import { unlistedCalls } from './generic-client.js';
 import { exercise } from './live-object.js';
-import {
-  apiOf, at, checked, holds, type LiveProblem, problem, type Run, untilFound, walkPages,
-} from './live-run.js';
+import { apiOf, at, checked, holds, type LiveProblem, problem, type Run, untilFound, walkPages } from './live-run.js';
 import type { WritableType } from './makers.js';
 import { runCall } from './run-call.js';
 import type { Profile, Refs } from './values.js';
@@ -33,7 +31,15 @@ export interface LiveReport {
 }
 
 const order: readonly WritableType[] = [
-  'company', 'contact', 'lead', 'deal', 'task', 'call', 'meeting', 'note', 'email',
+  'company',
+  'contact',
+  'lead',
+  'deal',
+  'task',
+  'call',
+  'meeting',
+  'note',
+  'email',
 ];
 const maxPages = 200;
 const dayMs = 24 * 60 * 60 * 1000;
@@ -94,10 +100,13 @@ async function sweep(run: Run, { objects }: Capabilities): Promise<LiveProblem[]
   for (const objectType of order.filter((type) => lists(objects[type], 'list', 'delete'))) {
     const ids: string[] = [];
     const api = apiOf(run.crm, objectType);
-    const collect = (items: readonly { readonly id: string }[]) => { ids.push(...stale(run, items)); return false; };
+    const collect = (items: readonly { readonly id: string }[]) => {
+      ids.push(...stale(run, items));
+      return false;
+    };
     const walked = await walkPages((cursor) => api.list(at(cursor)), collect, sweepPages);
     if (typeof walked === 'string') problems.push(problem(objectType, 'cleanup', `list: ${walked}`));
-    for (const id of ids) problems.push(...await deleted(run, { objectType, id }, 'cleanup'));
+    for (const id of ids) problems.push(...(await deleted(run, { objectType, id }, 'cleanup')));
   }
   return problems;
 }
@@ -142,7 +151,7 @@ async function unlisted(run: Run, capabilities: Capabilities): Promise<LiveProbl
 async function cleanedUp(run: Run, { objects }: Capabilities, left: readonly RecordRef[]): Promise<LiveProblem[]> {
   const problems: LiveProblem[] = [];
   for (const ref of left) {
-    if (lists(objects[ref.objectType], 'delete')) problems.push(...await deleted(run, ref, 'cleanup'));
+    if (lists(objects[ref.objectType], 'delete')) problems.push(...(await deleted(run, ref, 'cleanup')));
     else problems.push(problem(ref.objectType, 'cleanup', `Delete is not listed, so ${ref.id} stays in the CRM.`));
   }
   return problems;
@@ -154,7 +163,7 @@ async function exercised(run: Run, capabilities: Capabilities, refs: Refs): Prom
   for (const objectType of order) {
     const caps = capabilities.objects[objectType];
     if (caps !== undefined && lists(caps, 'create')) {
-      problems.push(...await exercise(run, { objectType, capabilities: caps }, refs));
+      problems.push(...(await exercise(run, { objectType, capabilities: caps }, refs)));
     }
   }
   return problems;
@@ -166,7 +175,7 @@ async function deletedAll(run: Run, { objects }: Capabilities, gone: Set<string>
   for (const ref of run.created.toReversed()) {
     const caps = objects[ref.objectType];
     if (caps === undefined || !lists(caps, 'delete')) continue;
-    problems.push(...await removed(run, ref, caps));
+    problems.push(...(await removed(run, ref, caps)));
     gone.add(ref.id);
   }
   return problems;
@@ -179,11 +188,17 @@ async function steps(run: Run, capabilities: Capabilities): Promise<LiveProblem[
   problems.push(...start);
   const gone = new Set<string>();
   try {
-    problems.push(...await exercised(run, capabilities, refs));
-    problems.push(...await deletedAll(run, capabilities, gone));
-    problems.push(...await unlisted(run, capabilities));
+    problems.push(...(await exercised(run, capabilities, refs)));
+    problems.push(...(await deletedAll(run, capabilities, gone)));
+    problems.push(...(await unlisted(run, capabilities)));
   } finally {
-    problems.push(...await cleanedUp(run, capabilities, run.created.filter(({ id }) => !gone.has(id))));
+    problems.push(
+      ...(await cleanedUp(
+        run,
+        capabilities,
+        run.created.filter(({ id }) => !gone.has(id)),
+      )),
+    );
   }
   return problems;
 }

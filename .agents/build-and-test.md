@@ -18,22 +18,23 @@
 
 Runtime (published packages):
 
-| Package | Used by | Why |
-|---|---|---|
+| Package  | Used by                                                       | Why                             |
+| -------- | ------------------------------------------------------------- | ------------------------------- |
 | `zod` ^4 | core and testkit (dependency), connectors (peer through core) | Schemas and runtime validation. |
 
 Development (root `devDependencies`):
 
-| Package | Why |
-|---|---|
-| `typescript` | Compiler. |
-| `vitest`, `@vitest/coverage-v8` | Tests and coverage. |
-| `fast-check` | Property tests of every function that reads input from outside (checklist E11). |
-| `eslint`, `typescript-eslint` | Lint, including the rules in section 5. |
-| `@types/node` | Node types. |
-| `publint` | Checks package.json and exports of each built package. |
-| `@arethetypeswrong/cli` | Checks types resolve for ESM and CommonJS consumers. |
-| `yaml`, `zod` | `scripts/site.mjs` checks `site/` against the website's folder format, with the YAML parser and schema library the website itself uses. |
+| Package                         | Why                                                                                                                                     |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `typescript`                    | Compiler.                                                                                                                               |
+| `vitest`, `@vitest/coverage-v8` | Tests and coverage.                                                                                                                     |
+| `fast-check`                    | Property tests of every function that reads input from outside (checklist E11).                                                         |
+| `eslint`, `typescript-eslint`   | Lint, including the rules in section 5.                                                                                                 |
+| `prettier`                      | Formatting, checked by `npm run lint`.                                                                                                  |
+| `@types/node`                   | Node types.                                                                                                                             |
+| `publint`                       | Checks package.json and exports of each built package.                                                                                  |
+| `@arethetypeswrong/cli`         | Checks types resolve for ESM and CommonJS consumers.                                                                                    |
+| `yaml`, `zod`                   | `scripts/site.mjs` checks `site/` against the website's folder format, with the YAML parser and schema library the website itself uses. |
 
 A dependency that a requirement of the project needs may be added in the change that needs it, as a row in this
 table, when it installs into the repo only. Any other addition, a replacement, and an upgrade across a major version
@@ -99,8 +100,15 @@ import with `.js` extensions.
 
 ## 5. Lint rules
 
-`npm run lint` runs ESLint with no warnings allowed, the type check of every package, and the ASCII check. Inline
-`eslint-disable` comments are switched off; an exception is a rule in `eslint.config.mjs`, with its reason beside it.
+`npm run lint` runs the Prettier check, ESLint with no warnings allowed, the type check of every package, and the ASCII
+check. `npm run format` rewrites every file to the Prettier style (`.prettierrc.json`: single quotes, 120 columns);
+recorded fixtures and `site/` are left as they are (`.prettierignore`). Inline `eslint-disable` comments are switched
+off; an exception is a rule in `eslint.config.mjs`, with its reason beside it.
+
+The standard names oxlint (checklist E7). gimble keeps ESLint: its own rules (`gimble/no-recursion`, the package
+boundary, the `unknown` allowlist) are written for ESLint, and ESLint meets what E7 asks for: type-aware rules, zero
+warnings, and no comment that switches a rule off. Tests alone may use `@ts-expect-error` with its reason, for the
+examples of wrong use that E9 asks for.
 
 `.githooks/pre-commit` runs `npm run lint` before each commit (checklist E13). `npm install` turns it on for the
 clone with its `prepare` script, which sets `core.hooksPath`; it needs no dependency. The formatter joins the hook

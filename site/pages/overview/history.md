@@ -1,3 +1,7 @@
+## 0.0.35 - 2026-12-20
+
+- `npm run lint` checks formatting with Prettier; `npm run format` applies it.
+
 ## 0.0.34 - 2026-12-20
 
 - A pre-commit hook runs lint before each commit; \`npm install\` turns it on.

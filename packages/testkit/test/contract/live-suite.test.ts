@@ -11,7 +11,14 @@ async function run(faults: Faults = {}, records: Records = new Map(), change = (
   const crm = change(await memoryCrm(faults, records));
   const lines: string[] = [];
   const clock = steppingClock(start);
-  const report = await runLiveSuite({ crm, seed: 7, clock, log: (line) => { lines.push(line); } });
+  const report = await runLiveSuite({
+    crm,
+    seed: 7,
+    clock,
+    log: (line) => {
+      lines.push(line);
+    },
+  });
   return { report, lines, records, clock, messages: report.problems.map(({ step, message }) => `${step}: ${message}`) };
 }
 
@@ -30,9 +37,13 @@ describe('runLiveSuite', () => {
   test('reports a field the CRM does not keep, with the seed in the log', async () => {
     const { report, lines } = await run({ drop: 'title' });
     expect(report.passed).toBe(false);
-    expect(report.problems).toContainEqual(expect.objectContaining({
-      objectType: 'contact', step: 'create', message: expect.stringMatching(/^title is missing\./),
-    }));
+    expect(report.problems).toContainEqual(
+      expect.objectContaining({
+        objectType: 'contact',
+        step: 'create',
+        message: expect.stringMatching(/^title is missing\./),
+      }),
+    );
     expect(lines.at(-1)).toMatch(/^Seed 7: contact (create|update): title is missing\./);
   });
 
@@ -53,48 +64,57 @@ describe('runLiveSuite', () => {
     expect(messages).toEqual(['search: Search by name did not find r-1.']);
     expect(clock.now()).toBe(start);
   });
-
 });
 
 describe('runLiveSuite on a CRM that breaks the contract', () => {
   test('reports a delete that keeps the record, and a delete missing from listDeleted', async () => {
     expect((await run({ keepOnDelete: true })).messages).toEqual([
-      'delete: get r-2 after delete gave the record.', 'delete: get r-1 after delete gave the record.',
+      'delete: get r-2 after delete gave the record.',
+      'delete: get r-1 after delete gave the record.',
     ]);
     expect((await run({ noTombstones: true })).messages).toEqual([
-      'list_deleted: r-2 is not listed.', 'list_deleted: r-1 is not listed.',
+      'list_deleted: r-2 is not listed.',
+      'list_deleted: r-1 is not listed.',
     ]);
   });
 
   test('reports calls that fail', async () => {
     const { messages } = await run({ failing: ['get', 'delete', 'list'] });
     expect(messages).toEqual([
-      'cleanup: list: internal: Broken on purpose.', 'cleanup: list: internal: Broken on purpose.',
-      'create: get: internal: Broken on purpose.', 'update: get: internal: Broken on purpose.',
+      'cleanup: list: internal: Broken on purpose.',
+      'cleanup: list: internal: Broken on purpose.',
+      'create: get: internal: Broken on purpose.',
+      'update: get: internal: Broken on purpose.',
       'list: internal: Broken on purpose.',
-      'create: get: internal: Broken on purpose.', 'update: get: internal: Broken on purpose.',
+      'create: get: internal: Broken on purpose.',
+      'update: get: internal: Broken on purpose.',
       'list: internal: Broken on purpose.',
-      'delete: delete r-2: internal: Broken on purpose.', 'delete: delete r-1: internal: Broken on purpose.',
+      'delete: delete r-2: internal: Broken on purpose.',
+      'delete: delete r-1: internal: Broken on purpose.',
     ]);
   });
 
   test('reports a get that fails after a delete, and a list that misses the record', async () => {
     const missing = async () => ({ ok: true as const, value: { items: [] } });
     const { messages } = await run({ failing: ['get'], noRefObjects: true }, new Map(), (crm) => ({
-      ...crm, contacts: { ...crm.contacts, list: missing },
+      ...crm,
+      contacts: { ...crm.contacts, list: missing },
     }));
     expect(messages).toContain('list: List did not give r-2.');
     expect(messages).toContain('delete: get r-1 after delete gave internal: Broken on purpose..');
   });
 
   test('skips the unsupported check when every operation is listed, and names any other error', async () => {
-    const all = (crm: Crm): Crm => ({ ...crm, capabilities: async () => {
-      const caps = await crm.capabilities();
-      if (!caps.ok) return caps;
-      const { contact } = caps.value.objects;
-      const every = ObjectType.options.map((type) => [type, { ...contact, operations: Operation.options }]);
-      return { ok: true, value: { ...caps.value, objects: Object.fromEntries(every) } };
-    } });
+    const all = (crm: Crm): Crm => ({
+      ...crm,
+      capabilities: async () => {
+        const caps = await crm.capabilities();
+        if (!caps.ok) return caps;
+        const { contact } = caps.value.objects;
+        const every = ObjectType.options.map((type) => [type, { ...contact, operations: Operation.options }]);
+        return { ok: true, value: { ...caps.value, objects: Object.fromEntries(every) } };
+      },
+    });
     const { report } = await run({}, new Map(), all);
     expect(report.problems.filter(({ step }) => step === 'unsupported')).toEqual([]);
     const missing = async (crm: Crm): Promise<Result<void>> => {
@@ -102,8 +122,9 @@ describe('runLiveSuite on a CRM that breaks the contract', () => {
       return got.ok ? { ok: true, value: undefined } : got;
     };
     const failing = (crm: Crm): Crm => ({ ...crm, users: { ...crm.users, delete: async () => missing(crm) } });
-    expect((await run({}, new Map(), failing)).messages)
-      .toEqual(['unsupported: delete is not listed, so it must return unsupported; not_found: No such record..']);
+    expect((await run({}, new Map(), failing)).messages).toEqual([
+      'unsupported: delete is not listed, so it must return unsupported; not_found: No such record..',
+    ]);
   });
 
   test('skips the steps an object does not list', async () => {
@@ -141,8 +162,14 @@ describe('runLiveSuite on a CRM that breaks the contract', () => {
   test('deletes only tagged records of runs older than a day', async () => {
     const old = `gimble-live-3-${String(start - dayMs - 1)}`;
     const fresh = `gimble-live-3-${String(start - 1000)}`;
-    const company = (name: string): JsonObject =>
-      ({ name, emails: [], phones: [], addresses: [], customFields: {}, status: 'active' });
+    const company = (name: string): JsonObject => ({
+      name,
+      emails: [],
+      phones: [],
+      addresses: [],
+      customFields: {},
+      status: 'active',
+    });
     const records: Records = new Map([
       ['old-1', { ...company(`${old} Acme`), id: 'old-1' }],
       ['new-1', { ...company(`${fresh} Acme`), id: 'new-1' }],
@@ -182,7 +209,8 @@ describe('runLiveSuite on a CRM that breaks the contract', () => {
 
   test('deletes what it created when a call throws', async () => {
     const throwing = (crm: Crm): Crm => ({
-      ...crm, contacts: { ...crm.contacts, search: () => Promise.reject(new Error('Thrown on purpose.')) },
+      ...crm,
+      contacts: { ...crm.contacts, search: () => Promise.reject(new Error('Thrown on purpose.')) },
     });
     const records: Records = new Map();
     await expect(run({}, records, throwing)).rejects.toThrow('Thrown on purpose.');
@@ -205,6 +233,7 @@ describe('runLiveSuite on a CRM that breaks the contract', () => {
 
 test('checked names input that does not fit', () => {
   expect(checked('pageSize is too large.')).toEqual({
-    ok: false, message: 'The suite made input that does not fit: pageSize is too large.',
+    ok: false,
+    message: 'The suite made input that does not fit: pageSize is too large.',
   });
 });

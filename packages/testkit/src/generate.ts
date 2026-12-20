@@ -123,8 +123,14 @@ function planUpdate(input: GenerateInput, slots: readonly Slot[]): UpdatePlan {
 
 function update(input: GenerateInput, unified: readonly Slot[], custom: readonly Slot[]): Generated['update'] {
   const context = contextOf(input, 'update');
-  const fields = planUpdate(input, unified.filter((slot) => slot.writable('update')));
-  const extra = planUpdate(input, custom.filter((slot) => slot.writable('update')));
+  const fields = planUpdate(
+    input,
+    unified.filter((slot) => slot.writable('update')),
+  );
+  const extra = planUpdate(
+    input,
+    custom.filter((slot) => slot.writable('update')),
+  );
   const cleared: Readonly<Record<string, CustomFieldChange>> = Object.fromEntries(
     extra.clear.map((slot) => [slot.name, { type: 'clear' }]),
   );

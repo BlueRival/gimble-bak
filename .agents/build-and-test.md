@@ -208,9 +208,14 @@ are allowed, and coverage guards against losing what they covered.
 
 How long CI takes is ratcheted on its own, in `.github/test-time.json` (`limitMinutes`, at most 10). The `time`
 job reads the run's jobs from the GitHub API and reports, from the first job created to the last job completed,
-the time against the limit: a warning when over it, a notice saying how far the limit can come down when the run
-took a whole minute less. It never fails the run, because waiting for runners depends on GitHub, not on the code.
+the time against the limit: a warning when over it, and a notice saying how far the limit can come down when the
+median of the last 5 successful runs on main is a whole minute under it. One fast run never lowers the limit: most of
+a run's time is the wait for runners, which varies from one run to the next. It never fails the run, because waiting for runners depends on GitHub, not on the code.
 Lowering the limit is a change to that file (`scripts/test-time.mjs`).
+
+Known vulnerabilities are held at zero, not recorded as a number: the `audit` job in `security.yml` runs
+`npm audit --package-lock-only --audit-level=moderate` on every pull request and push to main, and is a required check.
+`npm run metrics` stays offline, so it does not query advisories.
 
 `npm run metrics -- --update` moves each recorded value to the measured one where it improved, and records a new
 package as measured. Improving a metric updates the file in the same commit.

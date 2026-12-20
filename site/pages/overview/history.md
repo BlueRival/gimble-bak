@@ -1,3 +1,7 @@
+## 0.0.56 - 2026-12-20
+
+- HubSpot connector: meetings, with list, list by time of change, list deleted, get, create, update and delete, and links to contacts, companies and deals.
+
 ## 0.0.55 - 2026-12-20
 
 - Core accepts a field the connection cannot write when the write gives it at its empty value, `false` or an empty list.

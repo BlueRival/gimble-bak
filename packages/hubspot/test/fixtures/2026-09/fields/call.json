@@ -1,0 +1,440 @@
+{
+  "source": "https://developers.hubspot.com/docs/api-reference/latest/crm/properties/get-properties",
+  "request": {
+    "method": "GET",
+    "url": "https://api.hubapi.com/crm/properties/2026-09/calls"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "name": "hs_call_title",
+            "label": "Call title",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "hs_call_body",
+            "label": "Call notes",
+            "type": "string",
+            "fieldType": "textarea",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "hubspot_owner_id",
+            "label": "Activity assigned to",
+            "type": "enumeration",
+            "fieldType": "select",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "referencedObjectType": "OWNER"
+          },
+          {
+            "name": "hs_timestamp",
+            "label": "Activity date",
+            "type": "datetime",
+            "fieldType": "date",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "hs_call_direction",
+            "label": "Call direction",
+            "type": "enumeration",
+            "fieldType": "select",
+            "description": "",
+            "options": [
+              {
+                "label": "Inbound",
+                "value": "INBOUND",
+                "hidden": false,
+                "displayOrder": 0
+              },
+              {
+                "label": "Outbound",
+                "value": "OUTBOUND",
+                "hidden": false,
+                "displayOrder": 1
+              }
+            ],
+            "hubspotDefined": true
+          },
+          {
+            "name": "hs_call_duration",
+            "label": "Call duration",
+            "type": "number",
+            "fieldType": "number",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "hs_call_disposition",
+            "label": "Call outcome",
+            "type": "enumeration",
+            "fieldType": "select",
+            "description": "",
+            "options": [
+              {
+                "label": "Busy",
+                "value": "9d9162e7-6cf3-4944-bf63-4dff82258764",
+                "hidden": false,
+                "displayOrder": 0
+              },
+              {
+                "label": "Connected",
+                "value": "f240bbac-87c9-4f6e-bf70-924b57d47db7",
+                "hidden": false,
+                "displayOrder": 1
+              },
+              {
+                "label": "No answer",
+                "value": "73a0d17f-1163-4015-bdd5-ec830791da20",
+                "hidden": false,
+                "displayOrder": 2
+              }
+            ],
+            "hubspotDefined": true
+          },
+          {
+            "name": "hs_call_from_number",
+            "label": "From number",
+            "type": "string",
+            "fieldType": "phonenumber",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "hs_call_to_number",
+            "label": "To number",
+            "type": "string",
+            "fieldType": "phonenumber",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "hs_call_status",
+            "label": "Call status",
+            "type": "enumeration",
+            "fieldType": "select",
+            "description": "",
+            "options": [
+              {
+                "label": "Completed",
+                "value": "COMPLETED",
+                "hidden": false,
+                "displayOrder": 0
+              },
+              {
+                "label": "No answer",
+                "value": "NO_ANSWER",
+                "hidden": false,
+                "displayOrder": 1
+              },
+              {
+                "label": "Busy",
+                "value": "BUSY",
+                "hidden": false,
+                "displayOrder": 2
+              }
+            ],
+            "hubspotDefined": true
+          },
+          {
+            "name": "hs_createdate",
+            "label": "Create date",
+            "type": "datetime",
+            "fieldType": "date",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "modificationMetadata": {
+              "readOnlyValue": true
+            }
+          },
+          {
+            "name": "hs_lastmodifieddate",
+            "label": "Last modified date",
+            "type": "datetime",
+            "fieldType": "date",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "modificationMetadata": {
+              "readOnlyValue": true
+            }
+          },
+          {
+            "name": "hs_object_id",
+            "label": "Record ID",
+            "type": "number",
+            "fieldType": "number",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "modificationMetadata": {
+              "readOnlyValue": true
+            }
+          },
+          {
+            "name": "region",
+            "label": "Region",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": false
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "id": "501",
+            "type": "PERSON",
+            "email": "ada@example.com",
+            "firstName": "Ada",
+            "lastName": "Example",
+            "userId": 601,
+            "archived": false,
+            "createdAt": "2026-01-02T00:00:00Z",
+            "updatedAt": "2026-01-02T00:00:00Z"
+          },
+          {
+            "id": "502",
+            "type": "QUEUE",
+            "firstName": "Inbound",
+            "lastName": "queue",
+            "archived": false,
+            "createdAt": "2026-01-02T00:00:00Z",
+            "updatedAt": "2026-01-02T00:00:00Z"
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "objectType": "call",
+      "key": "hs_call_title",
+      "label": "Call title",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "subject",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "call",
+      "key": "hs_call_body",
+      "label": "Call notes",
+      "type": "textarea",
+      "custom": false,
+      "unifiedField": "body",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "call",
+      "key": "hubspot_owner_id",
+      "label": "Activity assigned to",
+      "type": "user",
+      "custom": false,
+      "unifiedField": "ownerId",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "call",
+      "key": "hs_timestamp",
+      "label": "Activity date",
+      "type": "datetime",
+      "custom": false,
+      "unifiedField": "at",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "call",
+      "key": "hs_call_direction",
+      "label": "Call direction",
+      "type": "enum",
+      "custom": false,
+      "unifiedField": "direction",
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "INBOUND",
+          "label": "Inbound",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "OUTBOUND",
+          "label": "Outbound",
+          "active": true,
+          "order": 1
+        }
+      ]
+    },
+    {
+      "objectType": "call",
+      "key": "hs_call_duration",
+      "label": "Call duration",
+      "type": "number",
+      "custom": false,
+      "unifiedField": "durationSeconds",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "call",
+      "key": "hs_call_disposition",
+      "label": "Call outcome",
+      "type": "enum",
+      "custom": false,
+      "unifiedField": "outcome",
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "9d9162e7-6cf3-4944-bf63-4dff82258764",
+          "label": "Busy",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "f240bbac-87c9-4f6e-bf70-924b57d47db7",
+          "label": "Connected",
+          "active": true,
+          "order": 1
+        },
+        {
+          "key": "73a0d17f-1163-4015-bdd5-ec830791da20",
+          "label": "No answer",
+          "active": true,
+          "order": 2
+        }
+      ]
+    },
+    {
+      "objectType": "call",
+      "key": "hs_call_from_number",
+      "label": "From number",
+      "type": "phone",
+      "custom": false,
+      "unifiedField": "phone",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "call",
+      "key": "hs_call_to_number",
+      "label": "To number",
+      "type": "phone",
+      "custom": false,
+      "unifiedField": "phone",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "call",
+      "key": "hs_call_status",
+      "label": "Call status",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "COMPLETED",
+          "label": "Completed",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "NO_ANSWER",
+          "label": "No answer",
+          "active": true,
+          "order": 1
+        },
+        {
+          "key": "BUSY",
+          "label": "Busy",
+          "active": true,
+          "order": 2
+        }
+      ]
+    },
+    {
+      "objectType": "call",
+      "key": "hs_createdate",
+      "label": "Create date",
+      "type": "datetime",
+      "custom": false,
+      "unifiedField": "createdAt",
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "call",
+      "key": "hs_lastmodifieddate",
+      "label": "Last modified date",
+      "type": "datetime",
+      "custom": false,
+      "unifiedField": "updatedAt",
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "call",
+      "key": "hs_object_id",
+      "label": "Record ID",
+      "type": "number",
+      "custom": false,
+      "unifiedField": "id",
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "call",
+      "key": "region",
+      "label": "Region",
+      "type": "text",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "call",
+      "key": "owner_queue",
+      "label": "Owner queue",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "options": [
+        {
+          "key": "502",
+          "label": "Inbound queue",
+          "active": true
+        }
+      ]
+    }
+  ]
+}

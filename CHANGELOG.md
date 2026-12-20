@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.46 - 2026-12-20
+
+- Testkit: the pages check no longer fails a one page list that a connector reads with more than one request.
+
 ## 0.0.45 - 2026-12-20
 
 - Testkit: the repeated cursor part of the pages check works for connectors that send more than one request per page.

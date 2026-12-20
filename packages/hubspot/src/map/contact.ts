@@ -3,6 +3,7 @@
 // https://developers.hubspot.com/docs/api-reference/latest/crm/properties/guide
 import { Contact, type ContactUpdate, EmailAddress, PhoneNumber } from 'gimble';
 import type { Outcome } from 'gimble/connector';
+import type { Linked } from '../links.js';
 import type { VendorRecord } from '../vendor/record.js';
 import type { UnifiedProperties } from './fields.js';
 import {
@@ -62,8 +63,8 @@ function phonesOf(properties: Properties): readonly PhoneNumber[] {
   });
 }
 
-/** The unified contact of a HubSpot contact record. */
-export function contactOf(record: VendorRecord, view: View): Contact {
+/** The unified contact of a HubSpot contact record, with the primary company it links to. */
+export function contactOf(record: VendorRecord, view: View, linked: Linked = {}): Contact {
   const { properties } = record;
   const details = texts(properties, textProperties);
   const emails = emailsOf(properties);
@@ -71,6 +72,7 @@ export function contactOf(record: VendorRecord, view: View): Contact {
   return Contact.parse({
     ...metaOf(record, view),
     ...details,
+    ...linked,
     name: name === '' ? (emails[0]?.address ?? record.id) : name,
     emails,
     phones: phonesOf(properties),

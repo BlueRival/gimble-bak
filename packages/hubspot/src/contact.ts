@@ -5,6 +5,7 @@
 import type { Contact, ContactCreate, ContactUpdate, ObjectCapabilities, SearchQuery } from 'gimble';
 import { normalizeEmail } from 'gimble/connector';
 import { contactOf, contactProperties } from './map/contact.js';
+import { primaryCompanies } from './links.js';
 import { objectHandler, type Matcher } from './object.js';
 import { readOnly, readWrite, unreadable } from './features.js';
 
@@ -21,6 +22,7 @@ export const contacts = objectHandler<Contact, ContactCreate, ContactUpdate>({
   objectType: 'contact',
   path: 'contacts',
   modifiedProperty: 'lastmodifieddate',
+  links: primaryCompanies,
   read: contactOf,
   properties: contactProperties,
   matcherOf,
@@ -40,7 +42,7 @@ export const contactFeatures: Omit<ObjectCapabilities, 'operations'> = {
     lastName: readWrite,
     title: readWrite,
     ownerId: readWrite,
-    companyId: unreadable,
+    companyId: readOnly,
     birthday: unreadable,
     emails: { ...readWrite, clearable: false },
     phones: { ...readWrite, clearable: false },

@@ -1,4 +1,14 @@
-import { CompanyCreate, CompanyUpdate, FieldDefinition, Instant, ListQuery, RemoteId, SearchQuery } from 'gimble';
+import {
+  CompanyCreate,
+  CompanyUpdate,
+  ContactCreate,
+  ContactUpdate,
+  FieldDefinition,
+  Instant,
+  ListQuery,
+  RemoteId,
+  SearchQuery,
+} from 'gimble';
 import {
   type CallContext,
   Credentials,
@@ -175,7 +185,7 @@ describe('contact search', () => {
       properties: { firstname: 'Ada', ...(email === undefined ? {} : { email }) },
     });
     const results = [found('ada@example.com'), found('ADA@Example.com'), found('ada@example.com.au'), found()];
-    const { http, sent } = fakeHttp([{ results }]);
+    const { http, sent } = fakeHttp([{ results }, { results: [] }]);
     const { search } = contacts;
     const got = await search?.(context(http), SearchQuery.parse({ field: 'email', value: ' Ada@Example.com ' }));
     expect(sent[0]?.body).toMatchObject(filtering({ propertyName: 'email', operator: 'EQ', value: 'ada@example.com' }));
@@ -183,6 +193,82 @@ describe('contact search', () => {
       'ada@example.com',
       'ADA@Example.com',
     ]);
+  });
+});
+
+describe('contact companies', () => {
+  const person = { id: '31', properties: { firstname: 'Ada' } };
+  const primaryOf = (from: string, to: string) => ({
+    from: { id: from },
+    to: [{ toObjectId: to, associationTypes: [{ category: 'HUBSPOT_DEFINED', typeId: 1 }] }],
+  });
+  const batch = (...results: readonly object[]) => ({ status: 'COMPLETE', results });
+  const contactHandlers = () => {
+    const { list, get, create, update } = contacts;
+    if (list === undefined || get === undefined || create === undefined || update === undefined) {
+      throw new Error('missing');
+    }
+    return { list, get, create, update };
+  };
+  // Answers the requests of one operation with a refusal, and every other request from `bodies`.
+  const refusing = (operation: string, bodies: readonly object[]) => {
+    const { http } = fakeHttp(bodies);
+    const json: HttpClient['json'] = async (request, schema, classify) =>
+      request.operation === operation ? refused : http.json(request, schema, classify);
+    return context({ ...http, json });
+  };
+
+  it('sets companyId on a contact read by id to its primary company', async () => {
+    const { http, sent } = fakeHttp([person, batch(primaryOf('31', '6'))]);
+    const got = await contactHandlers().get(context(http), RemoteId.parse('31'), { fields: [] });
+    expect(sent[1]?.body).toEqual({ kind: 'json', value: { inputs: [{ id: '31' }] } });
+    expect(got.ok && got.value.companyId).toBe('6');
+  });
+
+  it('reads the companies of a whole page in one request, and leaves companyId out without a primary', async () => {
+    const results = [person, { ...person, id: '32' }];
+    const { http, sent } = fakeHttp([{ results }, batch(primaryOf('32', '7'))]);
+    const got = await contactHandlers().list(context(http), ListQuery.parse({}));
+    expect(sent.length).toBe(2);
+    expect(got.ok && got.value.items.map((contact) => contact.companyId)).toEqual([undefined, '7']);
+  });
+
+  it('asks for no companies when the page is empty', async () => {
+    const { http, sent } = fakeHttp([{ results: [] }]);
+    await contactHandlers().list(context(http), ListQuery.parse({}));
+    expect(sent.length).toBe(1);
+  });
+
+  it('returns a failure to read the companies', async () => {
+    const got = await contactHandlers().get(refusing('contact.associations', [person]), RemoteId.parse('31'), {
+      fields: [],
+    });
+    expect(got).toEqual(refused);
+  });
+
+  it('returns a failure to read the companies of a page', async () => {
+    const got = await contactHandlers().list(
+      refusing('contact.associations', [{ results: [person] }]),
+      ListQuery.parse({}),
+    );
+    expect(got).toEqual(refused);
+  });
+
+  it('returns a refused create or update as it is', async () => {
+    const made = await contactHandlers().create(
+      refusing('contact.create', []),
+      ContactCreate.parse({ firstName: 'Ada' }),
+    );
+    const id = RemoteId.parse('31');
+    const edit = { changes: ContactUpdate.parse({ firstName: 'Ada' }), options: {} };
+    const changed = await contactHandlers().update(refusing('contact.update', []), id, edit);
+    expect([made, changed]).toEqual([refused, refused]);
+  });
+
+  it('reads no companies for the contact a create returns', async () => {
+    const { http, sent } = fakeHttp([person]);
+    const got = await contactHandlers().create(context(http), ContactCreate.parse({ firstName: 'Ada' }));
+    expect([got.ok, sent.length]).toEqual([true, 1]);
   });
 });
 

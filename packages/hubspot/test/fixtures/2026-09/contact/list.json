@@ -45,6 +45,38 @@
     {
       "status": 200,
       "body": {
+        "status": "COMPLETE",
+        "results": [
+          {
+            "from": {
+              "id": "601"
+            },
+            "to": [
+              {
+                "toObjectId": "701",
+                "associationTypes": [
+                  {
+                    "category": "HUBSPOT_DEFINED",
+                    "typeId": 1,
+                    "label": "Primary"
+                  },
+                  {
+                    "category": "HUBSPOT_DEFINED",
+                    "typeId": 279,
+                    "label": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
         "results": [
           {
             "id": "602",
@@ -59,6 +91,38 @@
             "archived": false
           }
         ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "status": "COMPLETE",
+        "results": [
+          {
+            "from": {
+              "id": "602"
+            },
+            "to": [
+              {
+                "toObjectId": "701",
+                "associationTypes": [
+                  {
+                    "category": "HUBSPOT_DEFINED",
+                    "typeId": 1,
+                    "label": "Primary"
+                  },
+                  {
+                    "category": "HUBSPOT_DEFINED",
+                    "typeId": 279,
+                    "label": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
       }
     }
   ],

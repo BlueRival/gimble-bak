@@ -90,14 +90,20 @@ Rules that hold for every connector:
     Revoke endpoint exists.
   - `api_key` for a private app's static token or a service key: the host connecting its own account.
     `verifyApiKey` calls the account details endpoint.
-- Tenancy: `one_per_grant`. `tenant.tenantId` is `hub_id` from the token response (`portalId` from account details
-  for an API key). `TenantSettings` from account details: `companyCurrency`, `additionalCurrencies` (multi-currency
+- Tenancy: `one_per_grant`. `tenant.tenantId` is `portalId` from account details, read after every sign-in, so both
+  grant kinds take it from the same place. `TenantSettings` from account details: `companyCurrency`, `additionalCurrencies` (multi-currency
   when non-empty), `timeZone`.
 - allowedHosts: `api.hubapi.com`, `api.hubspot.com`. `apiBase` is `https://api.hubapi.com`.
 - Objects:
   - user: owners (`/crm/owners/2026-09`), read only. `User.id` is the owner id, because records reference owners by
     owner id (`hubspot_owner_id`), not by user id. Deactivated owners come from `archived=true`.
-  - company: `companies`. contact: `contacts`; `companyId` is the primary company association.
+  - company: `companies`. `name` falls back to the domain, then the id, when the record has none.
+    `parentCompanyId` (`hs_parent_company_id`) is read only; setting it is an association, left for later. `emails`
+    is not readable: a company has no email property. One phone (`phone`) and one address (the seven address
+    properties); a write with more is `validation_failed`, an empty list empties them, and a written address replaces
+    all seven properties. `status` is always `active`; archived companies are not listed. Revenue in a currency other
+    than the account's is `validation_failed`.
+  - contact: `contacts`; `companyId` is the primary company association.
   - lead: `leads`, a separate object. Create needs an association to a contact: `LeadCreate` without one returns
     `validation_failed` from the connector. `convert` is not declared (no documented conversion).
   - deal: `deals`. `contactIds` and `companyId` from associations (primary company association for `companyId`).
@@ -120,11 +126,14 @@ Rules that hold for every connector:
 - Concurrency: `optimisticConcurrency: false`. Clearing a field sends an empty string.
 - Custom fields: Properties API. The key is the property's internal name. Enum values are written by internal value;
   multi-select values are joined with semicolons. Numbers travel as strings, which map straight to `Decimal`.
-- Limits (factory option `distribution: 'marketplace' | 'private'`, default `marketplace`):
-  - marketplace: `rate` 110 per 10 seconds per tenant.
-  - private: `rate` 100 per 10 seconds per app (Free and Starter; hosts on higher tiers override), `daily_quota`
-    250,000 per tenant.
-  - always: `rate` 5 per second per tenant for the `<object>.search` operations only.
+  Types: `html` is `textarea`; an enumeration shown as `booleancheckbox` is `boolean`; a number with a currency hint is
+  `money`, in the account's currency; a percentage is a `number`, because how it is stored is unsettled. `file`,
+  `json`, `object_coordinates` and an enumeration whose options live outside the property (`externalOptions`) are
+  `unsupported`.
+- Limits: the manifest carries the limits of a marketplace app, `rate` 110 per 10 seconds per tenant, and `rate` 5 per
+  second per tenant for the `<object>.search` operations only. A private app has lower limits by plan (100 per 10
+  seconds on Free and Starter, and a daily quota of 250,000); the README tells its operator to set `limitsOverride`.
+  There is no connector option for this.
   - Quota readings from the remaining-requests headers; search responses carry none.
 - Errors: `{ status, message, category, errors[] }`. `429` with `policyName` `DAILY` is `quota_exhausted`, otherwise
   `rate_limited`. `423 Locked` retries after 2 seconds. `477` (account moving data centers) is `unavailable` with its

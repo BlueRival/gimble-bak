@@ -23,7 +23,11 @@ export interface FixtureNetwork {
   readonly busy: () => boolean;
 }
 
+/** The statuses the Fetch standard sends without a body. A `Response` with one of them and a body throws. */
+const nullBody = new Set([204, 205, 304]);
+
 function responseOf({ status, headers = {}, body }: FixtureResponse): Response {
+  if (nullBody.has(status)) return new Response(null, { status, headers });
   if (typeof body === 'string') return new Response(body, { status, headers });
   return new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', ...headers } });
 }

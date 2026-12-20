@@ -278,8 +278,10 @@ Every merge into `main` is a release, made by the release queue, one pull reques
 
 - `.github/workflows/description.yml` checks the change scope and the change log of each pull request and shows
   the version a merge now would get.
-- An admin approves the pull request's head commit, or runs the queue by hand for it
-  (`gh workflow run release-queue.yml -f pull_request=<number>`). `.github/workflows/approval.yml` rings the queue.
+- An admin approves the pull request's head commit, adds the label `release` to a pull request the admin opened, or
+  runs the queue by hand for it (`gh workflow run release-queue.yml -f pull_request=<number>`).
+  `.github/workflows/approval.yml` and `.github/workflows/release-label.yml` ring the queue through `workflow_run`;
+  they hold no token. `pull_request_target` is not used: GitHub blocks it on public repositories by default.
 - `.github/workflows/release-queue.yml` runs from `main`. At the pull request's turn it puts the branch on top of
   `main`, adds one commit by the release bot that sets the version (`scripts/release/set-version.mjs`) and writes
   the change log entries into `CHANGELOG.md` and `site/pages/overview/history.md`, sets the check `Version`, waits

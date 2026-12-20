@@ -1,3 +1,7 @@
+## 0.0.27 - 2026-12-20
+
+- Check client now fails when a field listed in capabilities() is never read or written by a fixture.
+
 ## 0.0.26 - 2026-12-20
 
 - `@gimble/testkit` exports `runLiveSuite`, which runs the generic client against a sandbox CRM with generated records and cleans up after itself.

@@ -364,7 +364,10 @@ against the mock fetch:
 9. The generic client passes. It is one program in the testkit, written only against the setup steps and `Crm`. It is
    handed a target and never looks inside it. It sets up a connection through the setup loop, reads `capabilities()`,
    uses every operation and field listed, and checks that everything not listed returns `unsupported` without a
-   request. It is the same code for every connector and version, and takes no connector-specific argument.
+   request. It is the same code for every connector and version, and takes no connector-specific argument. The
+   fixtures must give it something to use: the check fails, naming the version and object, for each listed operation
+   no call fixture uses, each field listed as readable that no record returned by a successful call fixture holds, and
+   each field listed as writable (not `never`) that no successful create or update fixture puts in its input.
 10. Nothing of the vendor reaches the client: for every fixture, no returned error contains the vendor's name, code or
     message from that fixture.
 11. Versions agree: the same record, given as a fixture in each version's format, has the same id and field keys.

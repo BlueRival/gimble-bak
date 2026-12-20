@@ -1,4 +1,3 @@
-import { z } from 'zod';
 import { fail, type Failure } from '../contract/outcome.js';
 import { normalizeDomain, normalizeEmail, normalizeName, phoneDigits } from '../fields/normalize.js';
 import type { Issue } from '../model/errors.js';
@@ -109,12 +108,6 @@ export function checkCreate(features: Features, input: Write): Refused {
   return (
     unsupported(unwritable(features, input, 'create')) ?? invalidIfAny([...missing, ...extraLinks(features, input)])
   );
-}
-
-/** The names of the fields that a record can be without. */
-export function optionalNames(read: { unwrap: () => { readonly shape: Readonly<Record<string, z.ZodType>> } }) {
-  const entries = Object.entries(read.unwrap().shape);
-  return new Set(entries.filter(([, schema]) => schema instanceof z.ZodExactOptional).map(([name]) => name));
 }
 
 function changesNothing({ customFields = {}, ...unified }: Write, clear: readonly string[]): boolean {

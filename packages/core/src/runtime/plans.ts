@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { ConnectorVersion, ObjectHandler } from '../contract/connector.js';
 import { fail, type Failure, type Outcome } from '../contract/outcome.js';
+import { optionalFields } from '../contract/objects.js';
 import { checkFieldsOnWrite } from '../fields/check.js';
 import type { CustomFieldWrite, FieldDefinition } from '../model/fields.js';
 import { DeletedRecord, ListQuery, type ObjectType, type Page, page, SearchQuery } from '../model/operations.js';
@@ -15,7 +16,6 @@ import {
   checkSearch,
   checkUpdate,
   invalid,
-  optionalNames,
 } from './checks.js';
 import { openCursor, wrapCursor } from './cursor.js';
 import { received } from './output.js';
@@ -43,9 +43,7 @@ export interface ObjectSpec<R extends Row, C extends WriteInput, U extends Write
 
 type AnySpec = ObjectSpec<Row, WriteInput, WriteInput>;
 
-interface AnySchemas extends Pick<AnySpec, 'create' | 'update'> {
-  readonly read: AnySpec['read'] & Parameters<typeof optionalNames>[0];
-}
+type AnySchemas = Pick<AnySpec, 'read' | 'create' | 'update'>;
 
 const WithId = z.strictObject({ id: RemoteId });
 const GetOptions = ListQuery.unwrap().pick({ fields: true }).readonly();
@@ -70,7 +68,7 @@ export function specOf<S extends AnySchemas, H>(
   schemas: S,
   handler: (version: ConnectorVersion) => H,
 ) {
-  return { ...schemas, objectType, optional: optionalNames(schemas.read), handler };
+  return { ...schemas, objectType, optional: new Set(optionalFields(objectType)), handler };
 }
 
 interface Position {

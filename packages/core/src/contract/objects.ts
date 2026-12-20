@@ -52,7 +52,19 @@ export type RecordOf<K extends ObjectType> = z.infer<Schemas[K]['read']>;
 export type CreateOf<K extends ObjectType> = z.infer<Schemas[K]['create']>;
 export type UpdateOf<K extends ObjectType> = z.infer<Schemas[K]['update']>;
 
+function unifiedShape(objectType: ObjectType): readonly (readonly [string, z.ZodType])[] {
+  const entries = Object.entries(objectSchemas[objectType].read.unwrap().shape);
+  return entries.filter(([name]) => !Object.hasOwn(recordMeta, name));
+}
+
 /** The names of the unified fields of an object: every key of its record except what every record carries. */
 export function unifiedFields(objectType: ObjectType): readonly string[] {
-  return Object.keys(objectSchemas[objectType].read.unwrap().shape).filter((name) => !Object.hasOwn(recordMeta, name));
+  return unifiedShape(objectType).map(([name]) => name);
+}
+
+/** The names of the unified fields a record of the type can be without: the only fields an update may empty. */
+export function optionalFields(objectType: ObjectType): readonly string[] {
+  return unifiedShape(objectType)
+    .filter(([, schema]) => schema instanceof z.ZodExactOptional)
+    .map(([name]) => name);
 }

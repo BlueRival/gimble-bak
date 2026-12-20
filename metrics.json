@@ -6,16 +6,16 @@
     "testMs": 24,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 41100
+    "unpackedBytes": 50164
   },
   "gimble": {
-    "linesPct": 99.11,
-    "branchesPct": 94.27,
-    "tests": 318,
+    "linesPct": 99.12,
+    "branchesPct": 94.52,
+    "tests": 323,
     "testMs": 393,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 1510882
+    "unpackedBytes": 1706798
   },
   "repository": {
     "vulnerabilities": 0,

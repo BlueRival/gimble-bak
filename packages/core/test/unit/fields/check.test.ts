@@ -69,6 +69,49 @@ describe('values and their definitions', () => {
   });
 });
 
+describe('limits of a field', () => {
+  const definitions = [
+    define('name', 'text', { maxLength: 3 }),
+    define('count', 'number', { decimals: 0 }),
+    define('price', 'money', { decimals: 2 }),
+    define('share', 'percent', { decimals: 1 }),
+  ];
+
+  test('a write within every limit passes, and a letter outside ASCII counts once', () => {
+    const fields = {
+      name: { type: 'text', value: 'a\u00e9\u{1F600}' },
+      count: { type: 'number', value: '-12' },
+      price: { type: 'money', value: { amount: '9.50' } },
+      share: { type: 'percent', value: '12.5' },
+    };
+
+    expect(onWrite(fields, definitions)).toBeUndefined();
+  });
+
+  test('a write past a limit names every field that is past its limit', () => {
+    const fields = {
+      name: { type: 'text', value: 'abcd' },
+      count: { type: 'number', value: '1.5' },
+      price: { type: 'money', value: { amount: '9.505' } },
+      share: { type: 'percent', value: '12.5' },
+    };
+
+    expect(onWrite(fields, definitions)).toEqual({
+      code: 'validation_failed',
+      issues: [
+        { path: 'customFields.name', message: 'This field holds at most 3 characters.' },
+        { path: 'customFields.count', message: 'This field holds a whole number.' },
+        { path: 'customFields.price', message: 'This field holds at most 2 digits after the decimal point.' },
+      ],
+    });
+  });
+
+  test('a record read from the CRM is not refused for a limit', () => {
+    expect(onRead({ name: { type: 'text', value: 'abcd' }, count: { type: 'number', value: '1.5' } }, definitions))
+      .toEqual([]);
+  });
+});
+
 describe('fields that cannot be used', () => {
   const text = { type: 'text', value: 'x' };
 

@@ -204,9 +204,14 @@ package as measured. Improving a metric updates the file in the same commit.
 
 ## 8. CI
 
-GitHub Actions workflow (`.github/workflows/ci.yml`): on pull request and push to main, Node 26, `npm ci`,
-`npm run lint`, `npm run build`, `npm test`, `npm run check:package`, `npm run metrics`. Third-party actions pinned
-to a commit SHA. No secrets in CI; live tests do not run there.
+GitHub Actions workflow (`.github/workflows/ci.yml`), on pull request and push to main:
+
+- `check`: on the Node version `.nvmrc` names, `npm ci`, `npm run lint`, `npm run build`, `npm test`,
+  `npm run check:package`, `npm run metrics -- --other-machine`.
+- `test`: `npm ci`, `npm run build`, `npm test`, `npm run check:examples` on the oldest allowed and the latest release
+  of each supported Node.js line (section 1), on Linux and macOS, x64 and arm64.
+
+Third-party actions pinned to a commit SHA. No secrets in CI; live tests do not run there.
 
 ## 9. Release
 

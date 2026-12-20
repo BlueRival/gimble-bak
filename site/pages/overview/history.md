@@ -1,3 +1,7 @@
+## 0.0.11 - 2026-12-20
+
+- Internal: the repository README says what gimble is and how to install it.
+
 ## 0.0.10 - 2026-12-20
 
 - Internal: the bluerival.com page of gimble gets its overview text.

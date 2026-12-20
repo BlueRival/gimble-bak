@@ -1,0 +1,96 @@
+{
+  "source": "https://developers.hubspot.com/docs/api-reference/latest/crm/owners/get-owners",
+  "operation": "list",
+  "input": {
+    "pageSize": 1
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "id": "77",
+            "email": "ada@example.com",
+            "type": "PERSON",
+            "firstName": "Ada",
+            "lastName": "Example",
+            "userId": 9,
+            "userIdIncludingInactive": 9,
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "updatedAt": "2026-02-03T04:05:06.000Z",
+            "archived": false,
+            "teams": [
+              {
+                "id": "5",
+                "name": "North",
+                "primary": true
+              }
+            ]
+          },
+          {
+            "id": "78",
+            "email": "queue@example.com",
+            "type": "QUEUE",
+            "firstName": "Support",
+            "lastName": "",
+            "userId": null,
+            "userIdIncludingInactive": 9,
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "updatedAt": "2026-02-03T04:05:06.000Z",
+            "archived": false,
+            "teams": [
+              {
+                "id": "5",
+                "name": "North",
+                "primary": true
+              }
+            ]
+          }
+        ],
+        "paging": {
+          "next": {
+            "after": "78",
+            "link": "https://api.hubapi.com/crm/owners/2026-09?after=78"
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "id": "79",
+            "email": "grace@example.com",
+            "type": "PERSON",
+            "firstName": "Grace",
+            "lastName": "Sample",
+            "userId": 9,
+            "userIdIncludingInactive": 9,
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "updatedAt": "2026-02-03T04:05:06.000Z",
+            "archived": false,
+            "teams": [
+              {
+                "id": "5",
+                "name": "North",
+                "primary": true
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://api.hubapi.com/crm/owners/2026-09",
+    "query": {
+      "limit": "1"
+    }
+  }
+}

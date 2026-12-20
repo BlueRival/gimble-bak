@@ -7,12 +7,13 @@ import { fields } from './fields.js';
 import { manifest } from './manifest.js';
 import { Options } from './options.js';
 import { setupFor } from './setup.js';
+import { userFeatures, users } from './user.js';
 
 export { Options } from './options.js';
 
 const version = {
-  features: { company: companyFeatures, contact: contactFeatures },
-  objects: { company: companies, contact: contacts },
+  features: { user: userFeatures, company: companyFeatures, contact: contactFeatures },
+  objects: { user: users, company: companies, contact: contacts },
   fields,
 };
 

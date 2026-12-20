@@ -20,3 +20,12 @@ export function nonAscii(text) {
   }
   return found;
 }
+
+/**
+ * The files to check, from the NUL-separated list `git ls-files -z` prints. The lock file is generated and left out.
+ * Git lists an untracked nested repository, such as a worktree inside the checkout, as one entry ending in "/": it
+ * is not part of this repository and is left out too.
+ */
+export function filesToCheck(listed) {
+  return listed.split('\0').filter((file) => file !== '' && file !== 'package-lock.json' && !file.endsWith('/'));
+}

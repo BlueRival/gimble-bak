@@ -9,3 +9,5 @@ export { UsageError } from './contract/usage-error.js';
 export * from './fields/normalize.js';
 export { Attributes, Credentials, SignedIn, TenantSummary } from './model/connection.js';
 export { decodeCursor, encodeCursor } from './runtime/cursor.js';
+/** The clock Gimble uses when none is passed in: the system time and real timers. */
+export { systemClock } from './runtime/environment.js';

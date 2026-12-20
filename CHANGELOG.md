@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.58 - 2026-12-20
+
+- Internal: the site/ check and the change log check refuse a softened number or date, as bluerival.com does.
+
 ## 0.0.57 - 2026-12-20
 
 - HubSpot: read and write logged emails (`email`).
@@ -205,7 +209,7 @@
 
 ## 0.0.8 - 2026-12-20
 
-- Internal: the release scripts start fewer git and npm processes, and their tests run about 30% faster.
+- Internal: the release scripts start fewer git and npm processes, and their tests take 29% less time (8247 ms to 5894 ms).
 
 ## 0.0.7 - 2026-12-20
 

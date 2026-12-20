@@ -110,3 +110,17 @@ describe('linkFaults', () => {
     ]);
   });
 });
+
+describe('siteFaults and softened numbers', () => {
+  it('refuses a softened number in any Markdown or YAML file of a page', () => {
+    const files = new Map([
+      ['project.yaml', 'released: false\n'],
+      ['pages/overview/page.yaml', 'title: Nearly 3 times faster\n'],
+      ['pages/overview/overview.md', 'It is about 2 times faster.\n'],
+    ]);
+    expect(siteFaults(files).filter((fault) => fault.includes('softens'))).toEqual([
+      'pages/overview/page.yaml: "Nearly 3" softens a number or a date',
+      'pages/overview/overview.md: "about 2" softens a number or a date',
+    ]);
+  });
+});

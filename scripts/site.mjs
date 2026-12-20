@@ -3,6 +3,7 @@
 // 3, 5, 7 and 8); the schemas below follow src/oss/schema.ts there, which parses with the same `yaml` package.
 import { parse } from 'yaml';
 import { z } from 'zod';
+import { softenedFaults } from './softened.mjs';
 
 const line = z.string().min(1);
 const unique = (items) => new Set(items).size === items.length;
@@ -211,6 +212,12 @@ const markdownFaults = (files, released) =>
     return faults.map((fault) => `${file}: ${fault}`);
   });
 
+// The website shows the text of every page file, the titles in the YAML files included.
+const textFaults = (files) =>
+  [...files]
+    .filter(([file]) => /\.(?:md|ya?ml)$/.test(file) && !file.includes('/public/'))
+    .flatMap(([file, text]) => softenedFaults(text).map((fault) => `${file}: ${fault}`));
+
 const listedPages = (text) => {
   const found = projectSchema.safeParse(parseOrUndefined(text));
   return found.success
@@ -243,5 +250,6 @@ export const siteFaults = (files) => {
     ...noOverview,
     ...pageFaults(files, folders, pages),
     ...markdownFaults(files, released),
+    ...textFaults(files),
   ];
 };

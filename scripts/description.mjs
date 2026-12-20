@@ -1,6 +1,8 @@
 // The rules for a pull request description: exactly one change_scope line (revision, minor or
 // major) and a change log section with at least one entry. Pure: the caller passes the text in.
 
+import { softenedFaults } from './softened.mjs';
+
 const SCOPES = ['revision', 'minor', 'major'];
 const FIELD = /^change_scope:(.*)$/i;
 const FENCE = /^\s*```/;
@@ -61,6 +63,10 @@ const readChangeLog = (lines) => {
   }
   if (entries.length === 0) {
     throw new Error('Change log: empty. List what a user will notice, or add one entry that starts with "Internal:".');
+  }
+  const softened = entries.flatMap(softenedFaults);
+  if (softened.length > 0) {
+    throw new Error(`Change log: ${softened.join('; ')}. State the number as measured.`);
   }
   return entries;
 };

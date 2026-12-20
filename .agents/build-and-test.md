@@ -228,7 +228,12 @@ GitHub Actions workflow (`.github/workflows/ci.yml`), on pull request and push t
   `npm run check:package`, `npm run metrics -- --other-machine`.
 - `test`: `npm ci`, `npm run build`, `npm test`, `npm run check:examples` on the Node.js releases and systems
   section 1 names.
+- `matrix` ("Test matrix"): passes only when every `test` job passed.
 - `time`: after the others, how long the run took (section 7).
+
+The rule set of `main` requires, by name: `check`, `Test matrix`, `Version`, `Pull request description`,
+`Known vulnerabilities (npm audit)`, `Dependency review`, `Static analysis (CodeQL, actions)` and
+`Static analysis (CodeQL, javascript-typescript)`. A new required job is added there in the same change.
 
 Third-party actions pinned to a commit SHA. No secrets in CI; live tests do not run there.
 

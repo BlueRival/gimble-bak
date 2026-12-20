@@ -390,14 +390,21 @@ How the suite runs a call fixture, the way an application would:
 - Each call fixture runs on a new connection, opened through `startSetup` and `continueSetup` with the version's setup
   fixture and then `connect`, and the call goes through the `Crm` the application would get. So core's checks of
   input and output are part of every check.
-- The clock is a fake one whose `sleep` moves its time forward at once, so core's retries never wait.
-- The suite wraps the connector's `exchange`, `verifyApiKey`, `refresh`, field handlers and object handlers, so each
-  request is answered from the fixture of the step that sent it: the setup fixture, the fields fixture of that object,
-  the settings fixture, or the call fixture. After the last response of a fixture, its last response is sent again, so
-  core's retries of a retryable error get the same answer.
+- The clock is a replay clock. Its time moves only when nothing else can run and no request is open: then the earliest
+  `sleep` ends and the time moves to its end. So core's retries never wait, and a timeout never ends a request that a
+  fixture is still answering.
+- The suite wraps the connector's `exchange`, `verifyApiKey` and `refresh` and its field handlers, so each request they
+  send is answered from their fixture: `<version>/setup.json`, `<version>/fields/<object>.json` or
+  `<version>/settings.json`. Every other request is answered from the call fixture being run. After the last response
+  of a fixture, its last response is sent again, so core's retries of a retryable error get the same answer.
 - A request that no fixture answers fails the check that ran it, with a message that names the missing file.
-- Check 1 passes when the call returns `ok`, and each fields and settings fixture gives exactly its `definitions` or
-  `settings`. Check 2 passes when the call returns its fixture's `code` and `retryable`.
+- The setup loop answers a redirect step with the fixture's `callbackParams` and the step's `state`, a form step with
+  an `account` field with the fixture's `account` (the first choice otherwise), and any other form step with `inputs`.
+- Check 1 passes when the call returns `ok`, and each fields fixture gives exactly its `definitions` through
+  `crm.fields.list`. Each settings fixture runs the version's first call fixture with its handler replaced by one that
+  reads the settings through the context core gave it and then stops the call; it passes when they are exactly the
+  fixture's `settings`. Check 2 passes when the call returns its fixture's `code` and `retryable`.
+- A call fixture whose `input` does not fit its operation fails the check that ran it.
 - Check 8 runs the version's first call fixture with its handler replaced by one that sends to `outside.invalid`
   through the context core gave it. It passes when the call returns `internal` and nothing was sent.
 - Check 10 looks at each error a call fixture returns. It fails when the error's `message`, or the `message` of one of
@@ -414,7 +421,7 @@ Sandbox fixtures are scrubbed (see AGENTS.md). One call's fixture:
 {
   source: string;                  // the vendor doc URL, or "sandbox YYYY-MM-DD"
   operation: Operation;            // unified-model.md section 8
-  input?: JsonObject;              // what the handler receives: { id }, the query, or the unified create or update value
+  input?: JsonObject;              // what the call is given; see below
   request?: {                      // the request the handler must send (check 4)
     method: string; url: string; query?: Record<string, string>; body?: JsonValue;
   };
@@ -425,6 +432,9 @@ Sandbox fixtures are scrubbed (see AGENTS.md). One call's fixture:
 }
 ```
 
+- `input` by operation: the query for `list` and `search`; the unified create value for `create`;
+  `{ id, options? }` for `get` and `delete`; `{ id, changes, options? }` for `update`; `{ since, cursor? }` for
+  `list_deleted`; `{ id, input }` for `convert`. `options` are those the `Crm` method takes.
 - `responses` are sent in order, one per request: one entry for most cases, two for the two-page list of check 3.
 - A fields file has `source`, `request?` and `responses` as above, and `definitions`: the `FieldDefinition` list the
   connector must return for those responses. A settings file has the same three, and `settings`: the expected

@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.39 - 2026-12-20
+
+- `@gimble/testkit` exports `contractChecks`, the names of the contract checks in the order of the report.
+
 ## 0.0.38 - 2026-12-20
 
 - testkit: a fixture response with status 204, 205 or 304 is sent with no body.

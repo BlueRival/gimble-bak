@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.7 - 2026-12-20
+
+- The project page at bluerival.com shows gimble as released, with its release history.
+
 ## 0.0.6 - 2026-12-20
 
 - Internal: one required check stands for the whole test matrix.

@@ -1,5 +1,6 @@
 import type { Connector } from 'gimble/connector';
 import { describe, expect, test } from 'vitest';
+import { contractChecks } from '../../src/index.js';
 import { runConnectorContract } from '../../src/contract.js';
 import { fixtureChecks } from '../../src/fixture-checks.js';
 import type { CallFixture, Fixtures } from '../../src/fixtures.js';
@@ -46,6 +47,7 @@ describe('runConnectorContract', () => {
       'vendor_leak',
       'agreement',
     ]);
+    expect(report.map(({ check }) => check)).toEqual(contractChecks);
     expect(report.every(({ passed }) => passed)).toBe(true);
   });
 

@@ -403,7 +403,10 @@ against the mock fetch:
 11. Versions agree: the same record, given as a fixture in each version's format, has the same id and field keys.
 
 `runConnectorContract` returns a promise of a report. It does not call a test framework itself, so the testkit depends
-on none. A connector's test asserts that the report has no failures, in whatever framework it uses. Each entry:
+on none. A connector's test asserts that the report has no failures, in whatever framework it uses. The testkit also
+exports `contractChecks`, the name of every check in the order of the report, so the test can be one test per check that
+share one run of the suite: each test then names its check when it fails, and the process's one-time warm-up is not
+charged to a single test. Each entry:
 
 ```ts
 { check: CheckName; version?: string; objectType?: ObjectType } & ({ passed: true } | { passed: false; message: string })

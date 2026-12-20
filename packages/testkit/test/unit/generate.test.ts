@@ -97,6 +97,11 @@ const otherTypes = (['textarea', 'percent', 'money', 'date', 'datetime', 'email'
   (type) => definition({ key: `${type}_x`, type }),
 );
 
+const everyDefinition = [...customDefinitions, ...otherTypes];
+
+const forType = (definitions: readonly FieldDefinition[], objectType: WritableType) =>
+  definitions.map((each) => ({ ...each, objectType }));
+
 function input(objectType: WritableType, changes: Partial<GenerateInput> = {}): GenerateInput {
   return {
     objectType,
@@ -119,19 +124,36 @@ describe('generate', () => {
   });
 
   test('every record of 1000 seeds passes the write schemas, in both profiles, for every object', () => {
+    // Each seed gets a third of the custom definitions: seed % 27 walks every object with every third, both profiles.
+    const thirds = [0, 1, 2].map((third) => everyDefinition.filter((_, index) => index % 3 === third));
+    const cases = thirds.flatMap((third) =>
+      types.map((objectType) => ({
+        objectType,
+        fields: forType(third, objectType),
+        optional: optionalFields(objectType),
+      })),
+    );
+    const problems: string[] = [];
     for (let seed = 0; seed < 1000; seed += 1) {
-      const objectType = types[seed % types.length] ?? 'company';
+      const each = cases[seed % cases.length];
+      if (each === undefined) continue;
+      const { objectType, fields, optional } = each;
       const profile = seed % 2 === 0 ? 'plain' : 'hard';
-      const fields = [...customDefinitions, ...otherTypes].map((each) => ({ ...each, objectType }));
       const made = generate(input(objectType, { seed, profile, fields }));
-      expect(custom(made.create).size).toBe(fields.length);
       const [create, update] = schemas[objectType];
-      expect(create.safeParse(made.create).error).toBeUndefined();
-      expect(update.safeParse(made.update.changes).error).toBeUndefined();
-      expect(UpdateOptions.safeParse({ clear: made.update.clear }).error).toBeUndefined();
-      expect(optionalFields(objectType)).toEqual(expect.arrayContaining([...made.update.clear]));
-      expect(Object.keys(made.update.changes).length + made.update.clear.length).toBeGreaterThan(0);
+      const created = create.safeParse(made.create);
+      const checks = {
+        create: created.success,
+        customFields: Object.keys(created.data?.customFields ?? {}).length === fields.length,
+        update: update.safeParse(made.update.changes).success,
+        options: UpdateOptions.safeParse({ clear: made.update.clear }).success,
+        clear: made.update.clear.every((name) => optional.includes(name)),
+        nonEmpty: Object.keys(made.update.changes).length + made.update.clear.length > 0,
+      };
+      const failed = Object.entries(checks).filter(([, passed]) => !passed).map(([name]) => name);
+      if (failed.length > 0) problems.push(`seed ${String(seed)} ${objectType}: ${failed.join(', ')}`);
     }
+    expect(problems).toEqual([]);
   });
 
   test('writes only the fields the connection lists as writable in each phase', () => {

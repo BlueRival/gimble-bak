@@ -69,10 +69,9 @@ export function sentence({ random, profile }: Context): string {
 
 /** Exactly `max` characters, ending in a letter. */
 function fill(ctx: Context, max: number): string {
-  let text = sentence(ctx);
-  while (Array.from(text).length < max) text = `${text} ${sentence(ctx)}`;
-  const kept = Array.from(text).slice(0, max - 1).join('');
-  return `${kept}x`;
+  const characters = Array.from(sentence(ctx));
+  while (characters.length < max) characters.push(' ', ...Array.from(sentence(ctx)));
+  return `${characters.slice(0, max - 1).join('')}x`;
 }
 
 /** Text of one of three lengths: a few words, a sentence, or the most the field holds. */

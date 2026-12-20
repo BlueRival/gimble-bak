@@ -75,6 +75,20 @@ describe('create', () => {
     );
   });
 
+  test('a field that cannot be written passes at its empty value, false or an empty list, and only then', () => {
+    const held = features({ fields: { name: field(), allDay: field({ writable: 'never' }) } });
+    const never = field({ writable: 'never' });
+    const lists = features({ fields: { name: field(), attendees: never, allDay: never } });
+    expect(create(held, { name: 'A', allDay: false })).toBeUndefined();
+    expect(create(lists, { name: 'A', attendees: [], allDay: false })).toBeUndefined();
+    expect(create(lists, { name: 'A', attendees: [{ name: 'B' }], allDay: true })).toMatchObject(
+      refused('unsupported', 'attendees', 'allDay'),
+    );
+    const update = (changes: object) => checkUpdate(lists, { changes, options: {}, optional: new Set() });
+    expect(update({ name: 'B', attendees: [] })).toBeUndefined();
+    expect(update({ allDay: true })).toMatchObject(refused('unsupported', 'allDay'));
+  });
+
   test('a required field that is missing is invalid', () => {
     expect(create(all, { name: 'A' })).toBeUndefined();
     expect(create(all, { ownerId: '1' })).toMatchObject(refused('validation_failed', 'name'));

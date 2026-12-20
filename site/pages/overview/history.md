@@ -1,3 +1,7 @@
+## 0.0.55 - 2026-12-20
+
+- Core accepts a field the connection cannot write when the write gives it at its empty value, `false` or an empty list.
+
 ## 0.0.54 - 2026-12-20
 
 - Added: the HubSpot connector reads and writes calls.

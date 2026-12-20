@@ -687,6 +687,10 @@ export const Capabilities = z
 - `dueKinds` lists the kinds of `due` a task write may give, because a CRM keeps either a date or a moment. Core
   refuses a write whose `due` is of another kind with `validation_failed` on `due`, before the connector is called.
   Absent means any kind.
+- A field the schema requires on a write but the connection cannot hold (a meeting's `allDay` or `attendees` on a
+  CRM without them) is listed as `writable: 'never'` and `readable: false`. A write may still give it at its empty
+  value, `false` or an empty list, and core lets that through; any other value is `unsupported`. A read gives the
+  empty value.
 
 ## 9. Errors and results
 

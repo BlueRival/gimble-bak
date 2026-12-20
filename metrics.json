@@ -3,7 +3,7 @@
     "linesPct": 100,
     "branchesPct": 100,
     "tests": 112,
-    "testMs": 658,
+    "testMs": 574,
     "lintProblems": 0,
     "strayFiles": 0,
     "unpackedBytes": 411865
@@ -12,7 +12,7 @@
     "linesPct": 99.39,
     "branchesPct": 95.15,
     "tests": 323,
-    "testMs": 516,
+    "testMs": 518,
     "lintProblems": 0,
     "strayFiles": 0,
     "unpackedBytes": 1706798

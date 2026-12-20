@@ -13,3 +13,7 @@ export type {
   SetupFixture,
   VersionFixtures,
 } from './fixtures.js';
+export { generate } from './generate.js';
+export type { Generated, GenerateInput } from './generate.js';
+export type { WritableType } from './makers.js';
+export type { Profile, Refs } from './values.js';

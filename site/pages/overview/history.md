@@ -1,3 +1,7 @@
+## 0.0.28 - 2026-12-20
+
+- A version whose `narrow` sends requests is now answered from `<version>/capabilities.json`, and check read fails when `capabilities()` differs from that fixture.
+
 ## 0.0.27 - 2026-12-20
 
 - Check client now fails when a field listed in capabilities() is never read or written by a fixture.

@@ -1,6 +1,6 @@
 import { fail, type HttpClient } from 'gimble/connector';
 import { describe, expect, it } from 'vitest';
-import { primaryCompanies } from '../../src/links.js';
+import { linkedRecords, primaryCompanies } from '../../src/links.js';
 import { callContext, fakeHttp } from './http.js';
 
 const batchUrl = 'https://api.hubapi.com/crm/associations/2026-09/contacts/companies/batch/read';
@@ -94,5 +94,76 @@ describe('primaryCompanies', () => {
     const refused = fail('permission_denied', 'No access.');
     const http: HttpClient = { json: async () => refused, text: async () => refused };
     expect(await primaryCompanies(callContext(http), ['31'])).toEqual(refused);
+  });
+});
+
+describe('linkedRecords', () => {
+  const source = {
+    object: '0-46',
+    operation: 'note.associations',
+    targets: [
+      { objectType: 'contact', object: '0-1' },
+      { objectType: 'company', object: '0-2' },
+    ],
+  } as const;
+  const url = (to: string) => `https://api.hubapi.com/crm/associations/2026-09/0-46/${to}/batch/read`;
+  const to = (id: string) => ({ toObjectId: id, associationTypes: [unlabeled] });
+
+  it('asks nothing when there are no records', async () => {
+    const { http, sent } = fakeHttp([]);
+    expect([await linkedRecords(callContext(http), source, []), sent]).toEqual([{ ok: true, value: new Map() }, []]);
+  });
+
+  it('reads the associations to each target object in one batch request', async () => {
+    const { http, sent } = fakeHttp([page(), page()]);
+    await linkedRecords(callContext(http), source, ['41', '42']);
+    expect(sent.map(({ url: sentTo, operation, body }) => [sentTo, operation, body])).toEqual([
+      [url('0-1'), 'note.associations', { kind: 'json', value: { inputs: [{ id: '41' }, { id: '42' }] } }],
+      [url('0-2'), 'note.associations', { kind: 'json', value: { inputs: [{ id: '41' }, { id: '42' }] } }],
+    ]);
+  });
+
+  it('links each record to every record it is associated with, of every target object', async () => {
+    const contacts = page(linked('41', [to('31'), to('32')]));
+    const companies = page(linked('41', [to('6')]), linked('42', [to('7')]));
+    const { http } = fakeHttp([contacts, companies]);
+    expect(await linkedRecords(callContext(http), source, ['41', '42', '43'])).toEqual({
+      ok: true,
+      value: new Map([
+        [
+          '41',
+          [
+            { objectType: 'contact', id: '31' },
+            { objectType: 'contact', id: '32' },
+            { objectType: 'company', id: '6' },
+          ],
+        ],
+        ['42', [{ objectType: 'company', id: '7' }]],
+      ]),
+    });
+  });
+
+  it('reads every further page of a record', async () => {
+    const first = page(linked('41', [to('31')], 'p2'));
+    const second = page(linked('41', [to('32')], 'p3'));
+    const third = page(linked('41', [to('33')]));
+    const { http, sent } = fakeHttp([first, second, third, page()]);
+    const got = await linkedRecords(callContext(http), source, ['41']);
+    expect(sent.map(({ body }) => body)).toEqual([
+      { kind: 'json', value: { inputs: [{ id: '41' }] } },
+      { kind: 'json', value: { inputs: [{ id: '41', after: 'p2' }] } },
+      { kind: 'json', value: { inputs: [{ id: '41', after: 'p3' }] } },
+      { kind: 'json', value: { inputs: [{ id: '41' }] } },
+    ]);
+    expect(got).toEqual({
+      ok: true,
+      value: new Map([['41', ['31', '32', '33'].map((id) => ({ objectType: 'contact', id }))]]),
+    });
+  });
+
+  it('returns a refusal as it is', async () => {
+    const refused = fail('permission_denied', 'No access.');
+    const http: HttpClient = { json: async () => refused, text: async () => refused };
+    expect(await linkedRecords(callContext(http), source, ['41'])).toEqual(refused);
   });
 });

@@ -133,3 +133,12 @@ export function joinSent(unified: UnifiedProperties, clear: readonly string[], p
   }
   return { ok: true, value: { ...clearedSent(unified, clear), ...Object.fromEntries(sent) } } as const;
 }
+
+/** What a create sends on top of the properties of the fields, and what the record it makes links to. */
+export interface Created<L> {
+  /** Properties the connector sets, such as the time an activity happened. */
+  readonly properties: Sent;
+  /** The records to associate the new record with, each with the default association type. */
+  readonly associations: readonly { readonly id: string; readonly typeId: number }[];
+  readonly linked: L;
+}

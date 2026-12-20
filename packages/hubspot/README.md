@@ -19,6 +19,8 @@ When you connect with a private app's access token, pass the limits of that plan
 - Companies and contacts: list, list by time of change, list deleted, get, create, update, delete and search.
 - Users: list, get and search by email address, read only. They are HubSpot's owners. Deactivated owners are archived
   users. Queues are left out, so a page can hold fewer users than asked for.
+- Notes: list, list by time of change, list deleted, get, create, update and delete. A note links to contacts,
+  companies and deals, set when it is created. It is placed on the timeline at the time it is created.
 - Company search: by name or domain. Contact search: by email address.
 - A contact has one email address, up to three phone numbers (work, mobile and fax, one each) and one address.
   A contact's company is its primary company, read only. A contact's birthday is not read yet.

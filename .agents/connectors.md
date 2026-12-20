@@ -123,7 +123,13 @@ Rules that hold for every connector:
   - pipeline: the Pipelines API for deals. Stage probability from `metadata.probability`; how won and lost are read is
     unsettled (below), and `outcome` depends on it.
   - task, call, meeting, note, email: the five engagement objects, one to one. Links to records are associations
-    created with the record (the documented default association type ids per pair).
+    created with the record (the documented default association type ids per pair). A create sets the time of the
+    activity (`hs_timestamp`) to the handle's clock, and returns the links it sent without reading them back. Links
+    are read with one batch association read per linked object, all pages, in paths that use object type ids
+    (`0-1` contacts, `0-2` companies, `0-3` deals). No engagement has a search field, so none has `search`.
+  - note: `hs_note_body` is `body`; `subject` and `bodyHtml` are not declared, because whether the body comes back as
+    HTML is unsettled. Links to contacts, companies and deals. Leads are not linked yet (`maxLinks` 0): reading them
+    needs a scope only some plans have, and a missing scope would fail every note read.
   - Requests ask for every property key of the object from the field cache, because the vendor returns only a default
     set otherwise.
 - Sync: no modified-since list parameter. `list` with `modifiedSince` uses search filtered on the last-modified
@@ -168,7 +174,8 @@ Rules that hold for every connector:
   `hs_additional_emails`; which contact property holds a birthday, if any; whether the owners `email` filter
   ignores case; the largest `limit` the owners list accepts; whether the batch association read gives `toObjectId`
   as text or as a number (the reference and the guide differ; both are accepted); whether a contact with no
-  companies comes back in `results` or in the `errors` of a `207`.
+  companies comes back in `results` or in the `errors` of a `207`; whether a note body comes back as HTML; whether
+  reading a note's links to leads fails without the leads scope.
 
 ## 3. Pipedrive (`pipedrive`)
 

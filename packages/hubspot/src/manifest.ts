@@ -15,6 +15,12 @@ export const manifest: ConnectorManifest = {
   // The limits of a marketplace app. A private app overrides them per connection (see the README).
   limits: [
     { kind: 'rate', scope: 'tenant', limit: 110, windowMs: 10_000 },
-    { kind: 'rate', scope: 'tenant', operations: ['company.search'], limit: 5, windowMs: 1000 },
+    {
+      kind: 'rate',
+      scope: 'tenant',
+      operations: ['company.search', 'contact.search', 'note.search'],
+      limit: 5,
+      windowMs: 1000,
+    },
   ],
 };

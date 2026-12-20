@@ -10,8 +10,9 @@ permissions:
 
 # Gimble is worked on with the Node.js version .nvmrc names: the check job runs lint, the build,
 # the tests, the package checks and the metrics on that version only. The test job runs the build,
-# the tests and the examples on the oldest release package.json allows and the latest release of
-# every Node.js line that the Node.js project still maintains, on Linux and macOS, x64 and arm64.
+# the tests and the examples on Linux x64 with the oldest release package.json allows and the latest
+# release of every Node.js line that the Node.js project still maintains, and with the oldest and the
+# newest of those on Linux arm64 and on macOS, arm64 and Intel.
 # Runner labels: https://docs.github.com/en/actions/reference/runners/github-hosted-runners
 # Maintained lines: https://github.com/nodejs/Release (schedule.json)
 jobs:
@@ -39,10 +40,20 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        runner: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-26-intel]
-        # The oldest release of each line that engines in package.json allows, then the latest.
-        # 22.12.0 is also the oldest release of 22 that vitest supports.
+        # Every version on Linux x64: the oldest release of each line that engines in
+        # package.json allows, then the latest. 22.12.0 is also the oldest release of 22 that
+        # vitest supports.
+        runner: [ubuntu-latest]
         node: ['22.12.0', 22, '24.0.0', 24, '26.0.0', 26]
+        # The other systems get the oldest allowed and the newest release: macOS runners are
+        # few, and the whole run has to stay within .github/test-time.json.
+        include:
+          - { runner: ubuntu-24.04-arm, node: '22.12.0' }
+          - { runner: ubuntu-24.04-arm, node: 26 }
+          - { runner: macos-latest, node: '22.12.0' }
+          - { runner: macos-latest, node: 26 }
+          - { runner: macos-26-intel, node: '22.12.0' }
+          - { runner: macos-26-intel, node: 26 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

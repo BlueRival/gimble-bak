@@ -6,7 +6,8 @@
   support every Node.js line the Node.js project still maintains (https://github.com/nodejs/Release): 22, 24 and
   26 on 2026-12-19. `engines` is `^22.12.0 || ^24.0.0 || >=26.0.0`: 22.12.0 is the oldest release of 22 that
   vitest supports, so every release `engines` allows can be tested. CI runs the build, the tests and the examples
-  on the oldest allowed release and the latest release of each line, on Linux and macOS, x64 and arm64. A line is added when it is released and dropped at its end of life.
+  on the oldest allowed release and the latest release of each line on Linux x64, and on the oldest allowed and
+  the newest release on Linux arm64 and macOS, arm64 and Intel. A line is added when it is released and dropped at its end of life.
 - `@types/node` follows the major version of the oldest supported line, so the compiler flags any Node feature
   newer than that line.
 - npm workspaces. One `package-lock.json` at the root.
@@ -208,8 +209,8 @@ GitHub Actions workflow (`.github/workflows/ci.yml`), on pull request and push t
 
 - `check`: on the Node version `.nvmrc` names, `npm ci`, `npm run lint`, `npm run build`, `npm test`,
   `npm run check:package`, `npm run metrics -- --other-machine`.
-- `test`: `npm ci`, `npm run build`, `npm test`, `npm run check:examples` on the oldest allowed and the latest release
-  of each supported Node.js line (section 1), on Linux and macOS, x64 and arm64.
+- `test`: `npm ci`, `npm run build`, `npm test`, `npm run check:examples` on the Node.js releases and systems
+  section 1 names.
 
 Third-party actions pinned to a commit SHA. No secrets in CI; live tests do not run there.
 

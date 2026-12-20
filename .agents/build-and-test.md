@@ -201,6 +201,12 @@ value, because timing varies between runs, and only on the kind of machine that 
 depends on GitHub and not on the code. Tests per second still fails below its floor there. The test count is reported and never fails on its own: fewer, better tests
 are allowed, and coverage guards against losing what they covered.
 
+How long CI takes is ratcheted on its own, in `.github/test-time.json` (`limitMinutes`, at most 10). The `time`
+job reads the run's jobs from the GitHub API and reports, from the first job created to the last job completed,
+the time against the limit: a warning when over it, a notice saying how far the limit can come down when the run
+took a whole minute less. It never fails the run, because waiting for runners depends on GitHub, not on the code.
+Lowering the limit is a change to that file (`scripts/test-time.mjs`).
+
 `npm run metrics -- --update` moves each recorded value to the measured one where it improved, and records a new
 package as measured. Improving a metric updates the file in the same commit.
 
@@ -212,6 +218,7 @@ GitHub Actions workflow (`.github/workflows/ci.yml`), on pull request and push t
   `npm run check:package`, `npm run metrics -- --other-machine`.
 - `test`: `npm ci`, `npm run build`, `npm test`, `npm run check:examples` on the Node.js releases and systems
   section 1 names.
+- `time`: after the others, how long the run took (section 7).
 
 Third-party actions pinned to a commit SHA. No secrets in CI; live tests do not run there.
 

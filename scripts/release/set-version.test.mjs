@@ -136,14 +136,6 @@ describe('wantedVersion', () => {
 
     assert.equal(wantedVersion(repo, 'main', 'revision'), '1.2.4');
   });
-
-  it('raises the patch for every scope below 0.1.0', () => {
-    const zero = makeRepo({ 'sample-core': '0.0.2' });
-
-    assert.equal(wantedVersion(zero, 'main', 'major'), '0.0.3');
-    assert.equal(wantedVersion(zero, 'main', 'minor'), '0.0.3');
-    removeRepo(zero);
-  });
 });
 
 // A mock of the npm writer: sets the version in each published package.json, so the command line

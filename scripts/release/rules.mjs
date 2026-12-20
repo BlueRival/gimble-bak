@@ -111,6 +111,24 @@ export function highestVersion(versions) {
  * The part of a package.json that these rules read: its name, its version, and whether it is
  * private. npm owns the format of the file, and the file holds much more, which passes.
  */
+/**
+ * The text of a package.json with `version` written in: as the package's own version when `own`,
+ * and as the range ^version of each of `dependencies` (field.name keys, as workspaceDependents
+ * gives them). Every other field, the order of the fields, the indentation and a final newline
+ * stay as they were.
+ */
+export function manifestWithVersion(text, version, { own, dependencies }) {
+  const file = JSON.parse(text);
+  const next = own ? { ...file, version } : { ...file };
+  for (const key of dependencies) {
+    const dot = key.indexOf('.');
+    const field = key.slice(0, dot);
+    next[field] = { ...next[field], [key.slice(dot + 1)]: `^${version}` };
+  }
+  const indent = /^\{\r?\n([ \t]+)/.exec(text)?.[1] ?? '  ';
+  return JSON.stringify(next, null, indent) + (text.endsWith('\n') ? '\n' : '');
+}
+
 export function parseManifest(text) {
   const file = JSON.parse(text);
   if (file === null || typeof file !== 'object' || Array.isArray(file)) {

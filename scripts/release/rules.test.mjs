@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { describe, it } from 'vitest';
 import {
   highestVersion,
+  manifestWithVersion,
   nextVersion,
   parseManifest,
   parseScope,
@@ -162,5 +163,25 @@ describe('withRelease', () => {
       withRelease(once, { ...release, entries: ['Changed.'] }),
       `# Change log\n\n## 1.3.0 - 2026-01-02\n\n- Changed.\n\n${old}`,
     );
+  });
+});
+
+describe('manifestWithVersion', () => {
+  const text = '{\n    "name": "@sample/kit",\n    "version": "0.0.1",\n    "dependencies": {\n        "@sample/core": "^0.0.2",\n        "other": "1.0.0"\n    }\n}\n';
+
+  it('sets the version and leaves every other field, its order and the indentation as they were', () => {
+    const next = manifestWithVersion(text, '0.0.3', { own: true, dependencies: [] });
+    assert.equal(next, text.replace('"0.0.1"', '"0.0.3"'));
+  });
+
+  it('moves each named dependency to the version, a scoped name included, and nothing else', () => {
+    const next = manifestWithVersion(text, '0.0.3', { own: false, dependencies: ['dependencies.@sample/core'] });
+    assert.deepEqual(JSON.parse(next), { ...JSON.parse(text), dependencies: { '@sample/core': '^0.0.3', other: '1.0.0' } });
+    assert.equal(JSON.parse(next).version, '0.0.1');
+  });
+
+  it('keeps a file with tabs and no final newline that way', () => {
+    const tabbed = '{\n\t"name": "x",\n\t"version": "1.0.0"\n}';
+    assert.equal(manifestWithVersion(tabbed, '1.1.0', { own: true, dependencies: [] }), '{\n\t"name": "x",\n\t"version": "1.1.0"\n}');
   });
 });

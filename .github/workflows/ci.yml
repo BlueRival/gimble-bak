@@ -8,6 +8,12 @@ on:
 permissions:
   contents: read
 
+# Gimble is worked on with the Node.js version .nvmrc names: the check job runs lint, the build,
+# the tests, the package checks and the metrics on that version only. The test job runs the build,
+# the tests and the examples on every Node.js line that the Node.js project still maintains, and
+# on the oldest version package.json allows, on Linux and macOS, each on x64 and arm64.
+# Runner labels: https://docs.github.com/en/actions/reference/runners/github-hosted-runners
+# Maintained lines: https://github.com/nodejs/Release (schedule.json)
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -26,3 +32,26 @@ jobs:
       - run: npm run check:package
       # The bars in metrics.json were recorded on another machine, so test time is reported here, not checked.
       - run: npm run metrics -- --other-machine
+
+  test:
+    name: Test (${{ matrix.runner }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm, macos-latest, macos-26-intel]
+        # 22.12.0 is the oldest version package.json allows, so that claim is tested. It is also
+        # the oldest version vitest supports.
+        node: ['22.12.0', 22, 24, 26]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: npm run check:examples

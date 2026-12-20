@@ -38,6 +38,8 @@ export function commitAll(repo, message) {
 export function makeRepo(versions) {
   const repo = scratch.make();
   git(repo, ['init', '-q', '-b', 'main']);
+  // Git's automatic upkeep after each commit only costs time in a repository this small.
+  git(repo, ['config', 'maintenance.auto', 'false']);
   const packages = { ...versions, 'sample-kit': { version: '0.0.1', private: true } };
   const lock = { name: 'sample-root', lockfileVersion: 3, packages: { '': { name: 'sample-root', workspaces: ['packages/*'] } } };
   write(repo, 'package.json', `${JSON.stringify({ name: 'sample-root', private: true, workspaces: ['packages/*'] }, null, 2)}\n`);

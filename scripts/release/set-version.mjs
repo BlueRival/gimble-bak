@@ -92,15 +92,16 @@ function writeVersion(repo, packages, dependents, version) {
 /**
  * Sets the version in the published packages and the lock file, writes the release (`entries`,
  * on the day `today`, yyyy-mm-dd) into both change logs, and commits those files as `bot`.
- * Returns the version and whether it took a commit.
+ * Returns the version and whether it took a commit. `write` puts the version into the package
+ * files and the lock file; it is npm unless a test passes a mock.
  */
-export function setVersion({ repo, baseRef, scope, bot, entries, today }) {
+export function setVersion({ repo, baseRef, scope, bot, entries, today, write = writeVersion }) {
   const version = wantedVersion(repo, baseRef, scope);
   const source = diskSource(repo);
   const packages = publishedPackages(source);
   const dependents = workspaceDependents(source, packages);
   const files = filesOf(packages, dependents);
-  writeVersion(repo, packages, dependents, version);
+  write(repo, packages, dependents, version);
   writeChangeLogs(repo, { version, date: today, entries });
   git(repo, ['add', ...files]);
   if (gitSucceeds(repo, ['diff', '--cached', '--quiet', '--', ...files])) {
@@ -164,9 +165,9 @@ function scopeOf(text) {
 
 /**
  * Does what the command line asks, in the repository `repo`. `now` is the moment of the call;
- * its day in UTC is the day of the release. Returns the line to print.
+ * its day in UTC is the day of the release. `write` is passed on to setVersion. Returns the line to print.
  */
-export function main(args, environment, { repo, now }) {
+export function main(args, environment, { repo, now, write = writeVersion }) {
   const [first, second] = args;
   const baseRef = baseRefOf(environment);
   if (first === '--preview') {
@@ -178,7 +179,7 @@ export function main(args, environment, { repo, now }) {
   const bot = botOf(environment);
   const entries = entriesOf(environment);
   const today = now.toISOString().slice(0, 10);
-  return rebuildAndSet({ repo, baseRef, scope, bot, entries, today }, scratchFor(environment));
+  return rebuildAndSet({ repo, baseRef, scope, bot, entries, today, write }, scratchFor(environment));
 }
 
 runCommand(import.meta.url, () => main(process.argv.slice(2), process.env, { repo: process.cwd(), now: new Date() }), 'set-version: ');

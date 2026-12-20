@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, it } from 'vitest';
 import { git } from './git.mjs';
@@ -146,9 +146,18 @@ describe('wantedVersion', () => {
   });
 });
 
+// A mock of the npm writer: sets the version in each published package.json, so the command line
+// tests run without npm. The setVersion tests above cover npm itself.
+function writeWithoutNpm(repo, packages, dependents, version) {
+  for (const item of packages) {
+    const file = join(item.folder, 'package.json');
+    writeFileSync(join(repo, file), JSON.stringify({ ...json(repo, file), version }, null, 2) + '\n');
+  }
+}
+
 describe('set-version command line', () => {
   let repo = '';
-  const run = (args, environment = { ...env, BODY }) => main(args, environment, { repo, now: NOW });
+  const run = (args, environment = { ...env, BODY }) => main(args, environment, { repo, now: NOW, write: writeWithoutNpm });
 
   beforeEach(() => {
     repo = makeRepo({ 'sample-core': '1.2.3' });
@@ -159,12 +168,15 @@ describe('set-version command line', () => {
     removeRepo(repo);
   });
 
-  it('sets the version, then puts the branch on a moved target without the old version commit, then finds nothing to change', () => {
+  it('sets the version in one commit on top of the branch, and a preview changes nothing', () => {
     assert.equal(run(['--preview', 'minor']), 'version: 1.3.0');
     assert.equal(git(repo, ['rev-parse', 'HEAD']), git(repo, ['rev-parse', 'change']));
     assert.equal(run(['minor']), 'version: 1.3.0 (committed)');
     assert.equal(git(repo, ['log', '--format=%s', 'main..change']), 'Set version to 1.3.0\nAdd a');
+  });
 
+  it('puts the branch on a moved target without its old version commit', () => {
+    run(['minor']);
     git(repo, ['checkout', '-q', 'main']);
     write(repo, 'b.txt', 'b\n');
     commitAll(repo, 'Add b');
@@ -173,6 +185,10 @@ describe('set-version command line', () => {
     assert.equal(run(['minor']), 'version: 1.3.0 (committed)');
     assert.equal(git(repo, ['log', '--format=%s', 'main..change']), 'Set version to 1.3.0\nAdd a');
     assert.equal(git(repo, ['merge-base', 'main', 'change']), git(repo, ['rev-parse', 'main']));
+  });
+
+  it('leaves a branch that already holds the result as it was', () => {
+    run(['minor']);
     const head = git(repo, ['rev-parse', 'HEAD']);
 
     assert.equal(run(['minor']), 'version: 1.3.0 (unchanged)');

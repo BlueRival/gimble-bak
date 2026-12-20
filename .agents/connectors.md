@@ -90,6 +90,10 @@ Rules that hold for every connector:
     Revoke endpoint exists.
   - `api_key` for a private app's static token or a service key: the host connecting its own account.
     `verifyApiKey` calls the account details endpoint.
+  - Default scopes: `oauth`, `crm.objects.companies.read`, `crm.objects.companies.write`, `crm.objects.owners.read`.
+    Each endpoint's reference lists the scopes it accepts, any one of them enough. The companies scopes are accepted
+    by the company, contact, note and association endpoints; the owners endpoints accept only the owners scope among
+    those an app would hold. A new object adds its scope here only when none of these is accepted.
 - Tenancy: `one_per_grant`. `tenant.tenantId` is `portalId` from account details, read after every sign-in, so both
   grant kinds take it from the same place. `TenantSettings` from account details: `companyCurrency`, `additionalCurrencies` (multi-currency
   when non-empty), `timeZone`.
@@ -168,7 +172,7 @@ Rules that hold for every connector:
   `Retry-After`. `403` with missing scopes is `permission_denied`.
 - Unsettled: refresh token lifetime and rotation; PKCE; the won and lost markers of deal stages; deal currency
   property; how long archived records are listed; how merged ids are reported for `mergedInto`; the error for a
-  duplicate email on create; the search delay in practice; the activity object scopes; the URL length limit when
+  duplicate email on create; the search delay in practice; the scopes of tasks, calls, meetings and emails; the URL length limit when
   every property is requested (fall back to batch read if it is too short); the private app tier limits by plan;
   whether `IN` on `domain` matches regardless of case, as the docs say string filters do; the format of
   `hs_additional_emails`; which contact property holds a birthday, if any; whether the owners `email` filter

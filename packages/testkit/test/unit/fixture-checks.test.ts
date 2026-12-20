@@ -1,8 +1,8 @@
-import { FieldDefinition } from 'gimble';
+import { FieldDefinition, type Issue } from 'gimble';
 import { type CallContext, type Connector, SignedIn } from 'gimble/connector';
 import { describe, expect, test } from 'vitest';
 import { runConnectorContract } from '../../src/contract.js';
-import type { Fixtures, VersionFixtures } from '../../src/fixtures.js';
+import type { FixtureResponse, Fixtures, VersionFixtures } from '../../src/fixtures.js';
 import {
   apiKeyConnector, company, getFixture as get, httpConnector, httpFixtures, setup, source,
 } from '../http-connector.js';
@@ -141,7 +141,8 @@ describe('checks read and errors', () => {
       },
     };
     expect(await faults(httpFixtures, expiring)).toEqual([]);
-    expect(refreshes).toBe(1);
+    // One refresh on each connection: the call fixture's and the one check hosts opens.
+    expect(refreshes).toBe(2);
   });
 
   test('fail settings with no call fixture to run on, or whose call never reaches its handler', async () => {
@@ -153,5 +154,79 @@ describe('checks read and errors', () => {
     expect((await faults(versionOf({ settings }), unsupported)).map(([, text]) => text)).toContain(
       'Version "v1", v1/settings.json: the call did not reach its handler, so nothing read them.',
     );
+  });
+});
+
+/** A company get whose errors say what the CRM answered, the fault that check vendor_leak finds. */
+const telling = (say: (body: string) => Readonly<{ message: string; issues?: readonly Issue[] }>) =>
+  httpConnector({
+    objects: {
+      company: {
+        ...companies(),
+        get: async ({ http }) => {
+          const url = 'https://api.example.com/companies/c-1';
+          const got = await http.text(
+            { method: 'GET', url, operation: 'company.get', retrySafe: true, auth: 'grant' },
+            ({ bodyText }) => ({ kind: 'error', error: { code: 'not_found', retryable: false, ...say(bodyText) } }),
+          );
+          return got.ok ? failed() : got;
+        },
+      },
+    },
+  });
+
+/** The failing entries of checks hosts and vendor_leak, as check and message. */
+async function laterFaults(fixtures: Fixtures, connector: Connector) {
+  const report = await runConnectorContract({ connector, options: {}, fixtures });
+  return report.flatMap((entry) =>
+    (entry.check === 'hosts' || entry.check === 'vendor_leak') && !entry.passed ? [[entry.check, entry.message]] : []);
+}
+
+describe('checks hosts and vendor_leak', () => {
+  const gonePlace = 'Version "v1", company case "gone":';
+  const missing = { status: 404, body: { error: 'RECORD_MISSING', detail: 'No company has this id.' } };
+  const goneCase = (body: FixtureResponse = missing) => versionOf({ calls: { company: { gone: get([body], gone) } } });
+
+  test('pass a connector whose requests stay on its hosts and whose errors say nothing of the CRM', async () => {
+    const report = await runConnectorContract({ connector: httpConnector(), options: {}, fixtures: goneCase() });
+    expect(report.filter(({ check }) => check === 'hosts' || check === 'vendor_leak')).toEqual([
+      { check: 'hosts', passed: true },
+      { check: 'vendor_leak', passed: true },
+    ]);
+  });
+
+  test('fail hosts when a request to a host outside allowedHosts is sent', async () => {
+    const open = httpConnector();
+    const wide = { ...open, manifest: { ...open.manifest, allowedHosts: ['api.example.com', 'outside.invalid'] } };
+    expect(await laterFaults(goneCase(), wide)).toEqual([
+      [
+        'hosts',
+        'Version "v1", company case "gone": a request to outside.invalid was sent. ' +
+          'Only the hosts in allowedHosts may be reached.',
+      ],
+    ]);
+  });
+
+  test('fail hosts for a version with no call fixture to run on', async () => {
+    expect(await laterFaults(versionOf({ calls: {} }), httpConnector())).toEqual([
+      ['hosts', 'Version "v1": the hosts check needs a call fixture to run on.'],
+    ]);
+  });
+
+  test('fail vendor_leak for an error message with the connector name or a piece of a response', async () => {
+    expect(await laterFaults(goneCase(), telling(() => ({ message: 'Acme CRM could not find it.' })))).toEqual([
+      ['vendor_leak', 'Version "v1", company case "gone": the error contains the connector\'s name "Acme CRM".'],
+    ]);
+    expect(await laterFaults(goneCase(), telling((body) => ({ message: `The CRM said ${body}` })))).toEqual([
+      ['vendor_leak', `${gonePlace} the error contains "{"error"" from a response of the fixture.`],
+    ]);
+  });
+
+  test('fail vendor_leak for an issue that repeats a response, also in a text body', async () => {
+    const text = { status: 404, body: 'Company c-1 was not found here.' };
+    const issue = (body: string) => ({ message: 'The company is missing.', issues: [{ path: 'id', message: body }] });
+    expect(await laterFaults(goneCase(text), telling(issue))).toEqual([
+      ['vendor_leak', `${gonePlace} the error contains "Company " from a response of the fixture.`],
+    ]);
   });
 });

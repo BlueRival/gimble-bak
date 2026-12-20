@@ -82,7 +82,8 @@ describe('checks read and errors', () => {
       return read.ok ? failed() : read;
     };
     const reader = httpConnector({ objects: { company: { ...companies(), get: definitions } } });
-    expect((await faults(httpFixtures, reader)).map(([, text]) => text)).toEqual([
+    const fixtures = versionOf({ calls: { company: { get: get([company]) } }, fields: {} });
+    expect((await faults(fixtures, reader)).map(([, text]) => text)).toEqual([
       'Version "v1", company case "get": No fixture answers the requests for v1/fields/company.json.',
     ]);
   });
@@ -140,9 +141,10 @@ describe('checks read and errors', () => {
         };
       },
     };
-    expect(await faults(httpFixtures, expiring)).toEqual([]);
-    // One refresh on each connection: the call fixture's and the one check hosts opens.
-    expect(refreshes).toBe(2);
+    expect(await faults(versionOf({ calls: { company: { get: get([company]) } } }), expiring)).toEqual([]);
+    // One refresh on each connection: the call fixture's, the fields fixture's, and the ones checks hosts and client
+    // open.
+    expect(refreshes).toBe(4);
   });
 
   test('fail settings with no call fixture to run on, or whose call never reaches its handler', async () => {
@@ -390,5 +392,26 @@ describe('checks pages, request, refresh and rate_limit', () => {
           'and waited 2000, 2000, 2000 ms.',
       ],
     ]);
+  });
+});
+
+describe('check client', () => {
+  const clientFaults = async (fixtures: Fixtures) => {
+    const report = await runConnectorContract({ connector: httpConnector(), options: {}, fixtures });
+    return report.filter((entry) => entry.check === 'client' && !entry.passed);
+  };
+
+  test('fails an operation that capabilities() lists and no call fixture uses', async () => {
+    const message = 'Version "v1", company: no call fixture uses list, create, which capabilities() lists.';
+    expect(await clientFaults(versionOf({ calls: { company: { get: get([company]) } } }))).toEqual([
+      { check: 'client', version: 'v1', objectType: 'company', passed: false, message },
+    ]);
+  });
+
+  test('fails a connection whose capabilities() cannot be read', async () => {
+    const fields = { company: { source, responses: [{ status: 404, body: {} }], definitions: [] } };
+    const [fault] = await clientFaults(versionOf({ fields }));
+    expect(fault).toMatchObject({ check: 'client', version: 'v1', passed: false });
+    expect(fault?.passed === false ? fault.message : '').toMatch(/^Version "v1": capabilities\(\) returned not_found/);
   });
 });

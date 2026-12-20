@@ -3,7 +3,7 @@ import { describe, expect, test } from 'vitest';
 import { runConnectorContract } from '../../src/contract.js';
 import { fixtureChecks } from '../../src/fixture-checks.js';
 import type { CallFixture, Fixtures } from '../../src/fixtures.js';
-import { company, getFixture, httpConnector, httpFixtures, setup } from '../http-connector.js';
+import { company, getFixture, httpConnector, httpFixtures, httpVersionFixtures } from '../http-connector.js';
 import { companies, connector, version } from '../mock-connector.js';
 
 const call = (operation: CallFixture['operation']): CallFixture => ({
@@ -25,7 +25,7 @@ describe('runConnectorContract', () => {
     const report = await run(httpConnector(), httpFixtures);
     expect(report.map(({ check }) => check)).toEqual([
       'manifest', 'versions', 'features', 'fields', 'deletion', 'search', 'grants', 'concurrency', 'fixtures',
-      'read', 'errors', 'pages', 'request', 'refresh', 'rate_limit', 'custom_fields', 'hosts', 'vendor_leak',
+      'read', 'errors', 'pages', 'request', 'refresh', 'rate_limit', 'custom_fields', 'hosts', 'client', 'vendor_leak',
       'agreement',
     ]);
     expect(report.every(({ passed }) => passed)).toBe(true);
@@ -77,9 +77,10 @@ describe('runConnectorContract', () => {
       },
     };
     const other = { ...company, body: { id: 'c-2', name: 'Example Ltd' } };
+    const changed = { ...httpVersionFixtures.calls.company, get: getFixture([other]) };
     const report = await run(twice, {
-      v1: { calls: { company: { get: getFixture([company]) } }, fields: {}, setup },
-      v2: { calls: { company: { get: getFixture([other]) } }, fields: {}, setup },
+      v1: httpVersionFixtures,
+      v2: { ...httpVersionFixtures, calls: { company: changed } },
     });
     const message =
       'Version "v2", company case "get": its record\'s id should be "c-1", as in version "v1", and was "c-2".';

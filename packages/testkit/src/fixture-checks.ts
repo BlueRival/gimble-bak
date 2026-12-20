@@ -18,9 +18,11 @@ import {
   rateProblem,
   refreshProblem,
   requestProblem,
+  told,
 } from './call-checks.js';
 import type { CaseRecord } from './agreement.js';
 import { coverageProblems } from './field-coverage.js';
+import { type ClientProblem, unlistedProblems, unusedOperations } from './generic-client.js';
 import type { CallFixture, VersionFixtures } from './fixtures.js';
 import { openCrm } from './open-crm.js';
 import { replayClock } from './replay-clock.js';
@@ -28,7 +30,8 @@ import { type Ended, runAll, runCall } from './run-call.js';
 
 /** The checks that run the fixtures, in the order of the report. */
 export const fixtureChecks = [
-  'read', 'errors', 'pages', 'request', 'refresh', 'rate_limit', 'custom_fields', 'hosts', 'vendor_leak', 'agreement',
+  'read', 'errors', 'pages', 'request', 'refresh', 'rate_limit', 'custom_fields', 'hosts', 'client', 'vendor_leak',
+  'agreement',
 ] as const;
 type FixtureCheck = (typeof fixtureChecks)[number];
 
@@ -115,7 +118,6 @@ async function session<T>(run: VersionRun, input: SessionInput<T>): Promise<Sess
   return message === undefined ? { ok: true, value } : { ok: false, message };
 }
 
-const told = ({ code, message }: CrmError | Failed) => `${code} ("${message}")`;
 
 /** What is wrong with how a call ended, against what its fixture expects. */
 function wrongEnd(expect: CallFixture['expect'], ended: Ended): string | undefined {
@@ -332,6 +334,28 @@ async function hostsFaults(run: VersionRun): Promise<readonly FixtureFault[]> {
 }
 
 /** The fixture checks on every fixture of one version. */
+/** Check 9: the generic client on a fresh connection, opened through the setup loop. */
+async function clientFaults(run: VersionRun): Promise<readonly FixtureFault[]> {
+  const { version } = run;
+  const fallback = `${version}/client`;
+  const use = async (crm: Crm, sent: () => readonly Sending[]): Promise<readonly ClientProblem[]> => {
+    const listed = await crm.capabilities();
+    if (!listed.ok) return [{ message: `capabilities() returned ${told(listed.error)}.` }];
+    const unused = unusedOperations(listed.value, casesOf(run.fixtures).map(callOf)).map(({ objectType, operations }) =>
+      ({ objectType, message: `no call fixture uses ${operations.join(', ')}, which capabilities() lists.` }));
+    const sentToCalls = () => sent().filter(({ file }) => file === fallback).length;
+    return [...unused, ...(await unlistedProblems(listed.value, (call) => runCall(crm, call), sentToCalls))];
+  };
+  const ran = await session(run, { connector: run.connector, fallback, responses: [{ status: 500, body: '' }], use });
+  const problems = ran.ok ? ran.value : [{ message: ran.message }];
+  return problems.map(({ objectType, message }) => ({
+    check: 'client',
+    version,
+    ...(objectType && { objectType }),
+    message: `Version "${version}"${objectType === undefined ? '' : `, ${objectType}`}: ${message}`,
+  }));
+}
+
 export async function fixtureFaults(run: VersionRun): Promise<VersionResult> {
   const [calls, found] = await Promise.all([
     Promise.all(casesOf(run.fixtures).map((one) => callFaults(run, one))),
@@ -340,6 +364,7 @@ export async function fixtureFaults(run: VersionRun): Promise<VersionResult> {
       ...ObjectType.options.map((objectType) => fieldsFaults(run, objectType)),
       settingsFaults(run),
       hostsFaults(run),
+      clientFaults(run),
     ]),
   ]);
   const coverage = ObjectType.options.flatMap((objectType) => coverageFaults(run, objectType));

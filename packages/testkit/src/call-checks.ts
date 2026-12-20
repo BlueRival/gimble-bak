@@ -1,13 +1,16 @@
 /** Checks 4, 5, 6, 7 and 10 on how one call fixture ran: what it sent, how it refreshed and waited, what it gave. */
 import { isDeepStrictEqual } from 'node:util';
 import type { CrmError } from 'gimble';
-import { type JsonValue } from 'gimble/connector';
+import type { Failure, JsonValue } from 'gimble/connector';
 import { z } from 'zod';
 import type { Sending } from './fixture-network.js';
 import type { CallFixture } from './fixtures.js';
 import type { Ended } from './run-call.js';
 
 /** How a call fixture ran: how it ended, the requests it sent, and the refreshes during the call. */
+/** An error as a message shows it: its code and its message. */
+export const told = ({ code, message }: CrmError | Failure['error']) => `${code} ("${message}")`;
+
 export interface CallRun {
   readonly ended: Ended;
   readonly sent: readonly Sending[];

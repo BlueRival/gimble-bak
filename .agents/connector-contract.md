@@ -338,7 +338,8 @@ export type Classifier = (response: HttpResponse) => Classification;
   stack.
 - Each connector has one `classify.ts` that knows the vendor's error shapes. Status codes alone are not enough for
   several vendors (errors inside 200 responses, several error codes under 400, partial success in batch calls).
-  Classification reads the body when needed. The vendor notes in `vendors/` say which shapes exist.
+  Classification reads the body when needed, with `parseJson(bodyText, schema)` from `gimble/connector` and a schema of
+  the vendor's error shape. The vendor notes in `vendors/` say which shapes exist.
 - `classify.ts` writes the unified `message` itself and never copies the vendor's text into it. When the vendor names a
   field, `classify` reports it in `issues` under the unified field or field key.
 - A classification of `auth_required` on a request with the grant makes core refresh the grant and send the request once

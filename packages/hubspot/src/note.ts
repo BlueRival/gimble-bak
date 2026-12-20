@@ -2,12 +2,18 @@
 // https://developers.hubspot.com/docs/api-reference/latest/crm/activities/notes/guide
 // https://developers.hubspot.com/docs/api-reference/latest/crm/associations/associate-records/guide
 import type { Note, NoteCreate, NoteUpdate, ObjectCapabilities } from 'gimble';
+import type { ObjectHandler } from 'gimble/connector';
 import { readWrite, unreadable } from './features.js';
 import { type Link, linkedRecords } from './links.js';
 import { noteCreated, noteLinks, noteOf, noteProperties } from './map/note.js';
 import { objectHandler } from './object.js';
 
-export const notes = objectHandler<Note, NoteCreate, NoteUpdate, readonly Link[]>({
+export const notes: ObjectHandler<Note, NoteCreate, NoteUpdate> = objectHandler<
+  Note,
+  NoteCreate,
+  NoteUpdate,
+  readonly Link[]
+>({
   objectType: 'note',
   path: 'notes',
   modifiedProperty: 'hs_lastmodifieddate',

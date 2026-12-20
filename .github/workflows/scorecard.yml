@@ -41,3 +41,20 @@ jobs:
       - uses: github/codeql-action/upload-sarif@33d7b85da1a04171e211befe2c739303b9a4c066 # v4.39.3
         with:
           sarif_file: results.sarif
+
+  # The repository metrics in metrics.json: open vulnerabilities, the published Scorecard score and the minutes
+  # from the last release's merge to its GitHub release. It runs after the analysis has published a new score.
+  metrics:
+    name: Repository metrics
+    needs: analysis
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm run metrics:repository
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

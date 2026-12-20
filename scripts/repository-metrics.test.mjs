@@ -1,0 +1,57 @@
+import { describe, expect, it } from 'vitest';
+import { compareRepository, improveRepository, measureRepository } from './repository-metrics.mjs';
+
+const audit = { metadata: { vulnerabilities: { info: 0, low: 1, moderate: 0, high: 1, critical: 0, total: 2 } } };
+const scorecard = { date: '2026-12-20T06:28:03Z', score: 7.1, checks: [] };
+const release = { mergedAt: '2026-12-20T06:27:00Z', publishedAt: '2026-12-20T06:32:03Z' };
+const reports = { audit, scorecard, release };
+
+const notMeasured = { bestPracticesLevel: 'the project is not registered yet' };
+const recorded = { vulnerabilities: 0, scorecardScore: 7, releaseMinutes: 5, notMeasured };
+
+describe('measureRepository', () => {
+  it('takes the vulnerability total, the Scorecard score and the minutes from merge to published', () => {
+    expect(measureRepository(reports)).toEqual({ vulnerabilities: 2, scorecardScore: 7.1, releaseMinutes: 5.1 });
+  });
+
+  it('refuses a report without the number it should hold, and names it', () => {
+    expect(() => measureRepository({ ...reports, audit: { message: 'offline' } })).toThrow(/npm audit/);
+    expect(() => measureRepository({ ...reports, scorecard: { error: 'not found' } })).toThrow(/Scorecard/);
+    expect(() => measureRepository({ ...reports, release: { mergedAt: 'x', publishedAt: '' } })).toThrow(/release/);
+  });
+});
+
+describe('compareRepository', () => {
+  it('passes what holds and fails what got worse', () => {
+    const rows = compareRepository(recorded, { vulnerabilities: 1, scorecardScore: 7.5, releaseMinutes: 4 });
+    expect(rows.map(({ metric, pass }) => [metric, pass])).toEqual([
+      ['vulnerabilities', false],
+      ['scorecardScore', true],
+      ['releaseMinutes', true],
+    ]);
+    expect(rows[0]).toMatchObject({ name: 'repository', bar: 0, actual: 1 });
+  });
+
+  it('allows the release time to double before it fails, because the wait for runners varies', () => {
+    const slow = { vulnerabilities: 0, scorecardScore: 7, releaseMinutes: 10.5 };
+    expect(compareRepository(recorded, { ...slow, releaseMinutes: 10 }).every(({ pass }) => pass)).toBe(true);
+    expect(compareRepository(recorded, slow)[2]?.pass).toBe(false);
+  });
+
+  it('fails a metric that is not recorded yet', () => {
+    const rows = compareRepository({ notMeasured }, { vulnerabilities: 0, scorecardScore: 7, releaseMinutes: 5 });
+    expect(rows.every(({ pass }) => !pass)).toBe(true);
+  });
+});
+
+describe('improveRepository', () => {
+  it('keeps the better of each value and the reasons for what is not measured', () => {
+    const next = improveRepository(recorded, { vulnerabilities: 1, scorecardScore: 8, releaseMinutes: 4 });
+    expect(next).toEqual({ vulnerabilities: 0, scorecardScore: 8, releaseMinutes: 4, notMeasured });
+  });
+
+  it('records a metric that was not recorded as measured', () => {
+    const next = improveRepository({}, { vulnerabilities: 3, scorecardScore: 6, releaseMinutes: 9 });
+    expect(next).toEqual({ vulnerabilities: 3, scorecardScore: 6, releaseMinutes: 9, notMeasured: {} });
+  });
+});

@@ -1,18 +1,18 @@
 {
   "@gimble/hubspot": {
     "linesPct": 100,
-    "branchesPct": 94.22,
-    "tests": 138,
-    "testMs": 190,
+    "branchesPct": 94.49,
+    "tests": 147,
+    "testMs": 273,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 522573
+    "unpackedBytes": 544054
   },
   "@gimble/testkit": {
     "linesPct": 100,
     "branchesPct": 100,
     "tests": 167,
-    "testMs": 876,
+    "testMs": 1349,
     "lintProblems": 0,
     "strayFiles": 0,
     "unpackedBytes": 743653
@@ -21,7 +21,7 @@
     "linesPct": 99.39,
     "branchesPct": 95.54,
     "tests": 341,
-    "testMs": 449,
+    "testMs": 592,
     "lintProblems": 0,
     "strayFiles": 0,
     "unpackedBytes": 1710891

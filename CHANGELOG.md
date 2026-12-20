@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.50 - 2026-12-20
+
+- HubSpot: a company, contact or note owned by a queue has no `ownerId`; its queue is in the read-only custom field `owner_queue`.
+
 ## 0.0.49 - 2026-12-20
 
 - HubSpot: the default OAuth scopes include `crm.objects.owners.read`, so users work on OAuth connections. An app that sets its own scopes passes them in the `scopes` option as before.

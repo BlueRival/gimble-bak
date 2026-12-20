@@ -106,6 +106,14 @@ Rules that hold for every connector:
     default, because no maximum is stated. `name` is first and last name, else the email, else the id. Search: email
     only, on the owners `email` filter with the normalized address, then the normalized `email` compared. No changes
     since a time and no custom fields: owners have no properties.
+  - Queue owners: each object with `hubspot_owner_id` (company, contact, note) gets one more field definition, key
+    `owner_queue`, type `enum`, read only, not custom, with the account's active queues as options (key: the owner
+    id; label: first and last name joined, else the id). The field loader reads them from the owners list, all pages,
+    each time it loads the properties, so they are cached and refreshed with the definitions. A record whose
+    `hubspot_owner_id` is one of those options has no `ownerId`, and `customFields.owner_queue` holds the queue's id.
+    The field is never asked for as a property. An account with its own property named `owner_queue` gets no queue
+    field, and its queues show as `ownerId`. A queue made after the definitions were loaded shows as `ownerId` until
+    they are loaded again.
   - company: `companies`. `name` falls back to the domain, then the id, when the record has none.
     `parentCompanyId` (`hs_parent_company_id`) is read only; setting it is an association, left for later. `emails`
     is not readable: a company has no email property. One phone (`phone`) and one address (the seven address
@@ -179,7 +187,7 @@ Rules that hold for every connector:
   ignores case; the largest `limit` the owners list accepts; whether the batch association read gives `toObjectId`
   as text or as a number (the reference and the guide differ; both are accepted); whether a contact with no
   companies comes back in `results` or in the `errors` of a `207`; whether a note body comes back as HTML; whether
-  reading a note's links to leads fails without the leads scope.
+  reading a note's links to leads fails without the leads scope; which owner fields hold a queue's name.
 
 ## 3. Pipedrive (`pipedrive`)
 

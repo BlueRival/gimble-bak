@@ -17,7 +17,15 @@ export const metrics = [
   { metric: 'unpackedBytes', better: 'info' },
 ];
 
-const minTestsPerSecond = 100;
+// The floors of the coding standard: a unit test tests one piece with mocks; a contract test, in `test/contract/`,
+// wires real pieces together and may take longer.
+const floors = [
+  { metric: 'unitTestsPerSecond', min: 100, of: ({ tests, testMs, contractTests = 0, contractTestMs = 0 }) =>
+    [tests - contractTests, testMs - contractTestMs] },
+  { metric: 'contractTestsPerSecond', min: 10, of: ({ contractTests = 0, contractTestMs = 0 }) =>
+    [contractTests, contractTestMs] },
+];
+const contractDir = `${path.sep}test${path.sep}contract${path.sep}`;
 const maxTotalTestMs = 120_000;
 
 const round = (value) => Math.round(value * 100) / 100;
@@ -36,10 +44,18 @@ function coverageOf(coverage, isMine) {
   return { linesPct: percent(...sums.lines), branchesPct: percent(...sums.branches) };
 }
 
+function countOf(files) {
+  const results = files.flatMap((file) => file.assertionResults);
+  const testMs = results.reduce((sum, { duration }) => sum + (duration ?? 0), 0);
+  return [results.length, Math.round(testMs)];
+}
+
+/** The count and run time of the package's tests, and of its contract tests apart. */
 function testsOf(tests, isMine) {
-  const mine = tests.testResults.filter(({ name }) => isMine(name)).flatMap((file) => file.assertionResults);
-  const testMs = mine.reduce((sum, { duration }) => sum + (duration ?? 0), 0);
-  return { tests: mine.length, testMs: Math.round(testMs) };
+  const mine = tests.testResults.filter(({ name }) => isMine(name));
+  const [count, testMs] = countOf(mine);
+  const [contractTests, contractTestMs] = countOf(mine.filter(({ name }) => name.includes(contractDir)));
+  return { tests: count, testMs, contractTests, contractTestMs };
 }
 
 function lintOf(lint, isMine) {
@@ -88,9 +104,11 @@ function rowsOf(name, recorded, measured) {
     const actual = measured[rule.metric];
     return { name, metric: rule.metric, bar, actual, pass: judge(rule, bar, actual) };
   });
-  const perSecond = measured.testMs === 0 ? Infinity : Math.round((measured.tests * 1000) / measured.testMs);
-  const pass = perSecond >= minTestsPerSecond;
-  rows.push({ name, metric: 'testsPerSecond', bar: minTestsPerSecond, actual: perSecond, pass });
+  for (const { metric, min, of } of floors) {
+    const [count, ms] = of(measured);
+    const perSecond = ms === 0 ? Infinity : Math.round((count * 1000) / ms);
+    rows.push({ name, metric, bar: min, actual: perSecond, pass: perSecond >= min });
+  }
   return rows;
 }
 

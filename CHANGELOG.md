@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.24 - 2026-12-20
+
+- No change a user of the packages will notice: this changes how the project measures its own test speed.
+
 ## 0.0.23 - 2026-12-20
 
 - The connector contract report now has the checks `custom_fields`, `client` and `agreement`.

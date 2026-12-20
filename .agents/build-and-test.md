@@ -132,8 +132,9 @@ Layers:
    mock fetch and the fake clock. Examples: decimal conversion, custom field checks, search normalizers, cursor
    encoding, retry delay computation, limiter window math, refresh coordination with a mock `update`, each mapper with
    each fixture.
-2. Contract tests in `test/contract/`: core runtime with the testkit's fake connector; each real connector with
-   `runConnectorContract` and its fixtures.
+2. Contract tests in `test/contract/`: core runtime with the testkit's fake connector; the testkit's checks and setup
+   loop on the real core runtime; each real connector with `runConnectorContract` and its fixtures. A test that runs
+   real pieces together, with no mock between them, is a contract test.
    Type tests in `test/types/` are compiled by `npm run lint`, never run: `model.ts` checks the inferred types of the
    model, and `api.ts` holds wrong uses of the public API. Each line of wrong use follows `@ts-expect-error <why>`, so
    the type check fails when a marked line compiles, and any other error fails it too.
@@ -202,12 +203,13 @@ of their run times in milliseconds, its ESLint problems (target zero), its stray
 a packed file that is not `package.json`, `README.md`, `LICENSE`, `dist/cjs/package.json`, or the code, declarations
 or source maps built from a file in `src`, or that `src` file itself.
 `npm run metrics` (`scripts/metrics.mjs`) measures and prints each metric next to its recorded bar, plus tests per
-second against a floor of 100. It exits 1 when any metric is worse than recorded, or a package is missing on either
+second per layer against the floors of the coding standard: at least 100 for unit tests, and at least 10 for contract
+tests (`test/contract/`), which wire real pieces together. It exits 1 when any metric is worse than recorded, or a package is missing on either
 side. Coverage, lint problems and stray files may not get worse at all. The unpacked size is reported and never fails,
 because it grows with every feature; the stray file count catches a package that ships what it should not. Test run time is reported per package and
 fails only when the run times of all packages together pass 2 minutes; below that it is not a concern. It fails only
 on a developer's machine: CI runs `npm run metrics -- --other-machine`, which reports the total without failing on
-it, because a runner's speed depends on GitHub and not on the code. Tests per second still fails below its floor there. The test count is reported and never fails on its own: fewer, better tests
+it, because a runner's speed depends on GitHub and not on the code. Tests per second still fails below either floor there. The test count is reported and never fails on its own: fewer, better tests
 are allowed, and coverage guards against losing what they covered.
 
 How long CI takes is ratcheted on its own, in `.github/test-time.json` (`limitMinutes`, at most 10). The `time`

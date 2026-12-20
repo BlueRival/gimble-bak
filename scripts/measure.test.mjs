@@ -15,6 +15,7 @@ const tests = {
   testResults: [
     { name: '/repo/packages/core/test/unit/a.test.ts', assertionResults: [assertion(2), assertion(3)] },
     { name: '/repo/packages/core/test/unit/b.test.ts', assertionResults: [assertion(null)] },
+    { name: '/repo/packages/core/test/contract/c.test.ts', assertionResults: [assertion(4)] },
     { name: '/repo/eslint-rules/x.test.mjs', assertionResults: [assertion(50)] },
   ],
 };
@@ -33,12 +34,15 @@ const packs = {
 const sources = { gimble: ['a', 'sub/b'] };
 
 const recorded = {
-  gimble: { linesPct: 95, branchesPct: 90, tests: 3, testMs: 5, lintProblems: 3, strayFiles: 0, unpackedBytes: 5000 },
+  gimble: { linesPct: 95, branchesPct: 90, tests: 4, testMs: 9, lintProblems: 3, strayFiles: 0, unpackedBytes: 5000 },
 };
+const contractLayer = { contractTests: 1, contractTestMs: 4 };
 
 describe('measure', () => {
-  it('sums each package from the files under its directory only', () => {
-    expect(measure({ packages, coverage, tests, lint, packs, sources })).toEqual(recorded);
+  it('sums each package from the files under its directory only, and its contract tests apart', () => {
+    expect(measure({ packages, coverage, tests, lint, packs, sources })).toEqual({
+      gimble: { ...recorded.gimble, ...contractLayer },
+    });
   });
 
   it('counts a package with no branches as fully covered', () => {
@@ -80,14 +84,30 @@ describe('compare', () => {
     const slower = { gimble: { ...recorded.gimble, tests: 20_000, testMs: 130_000 } };
     expect(compare(recorded, slower, { otherMachine: true }).every(({ pass }) => pass)).toBe(true);
     const slow = { gimble: { ...recorded.gimble, tests: 3, testMs: 31 } };
-    const floor = compare(recorded, slow, { otherMachine: true }).find(({ metric }) => metric === 'testsPerSecond');
+    const floor = compare(recorded, slow, { otherMachine: true }).find(({ metric }) => metric === 'unitTestsPerSecond');
     expect(floor).toMatchObject({ pass: false });
   });
 
-  it('fails a package below 100 tests per second', () => {
-    const slow = { gimble: { ...recorded.gimble, tests: 3, testMs: 31 } };
-    const rows = compare({ gimble: { ...recorded.gimble, testMs: 100 } }, slow);
-    expect(rows.find(({ metric }) => metric === 'testsPerSecond')).toMatchObject({ pass: false });
+  const floors = (measured) => compare(recorded, { gimble: { ...recorded.gimble, ...measured } })
+    .filter(({ metric }) => metric.endsWith('TestsPerSecond'))
+    .map(({ metric, bar, actual, pass }) => [metric, bar, actual, pass]);
+
+  it('holds unit tests to 100 tests per second and contract tests to 10, each on its own', () => {
+    expect(floors({ tests: 13, testMs: 1080, contractTests: 3, contractTestMs: 300 })).toEqual([
+      ['unitTestsPerSecond', 100, 13, false],
+      ['contractTestsPerSecond', 10, 10, true],
+    ]);
+    expect(floors({ tests: 13, testMs: 499, contractTests: 3, contractTestMs: 400 })).toEqual([
+      ['unitTestsPerSecond', 100, 101, true],
+      ['contractTestsPerSecond', 10, 8, false],
+    ]);
+  });
+
+  it('passes a layer that has no tests', () => {
+    expect(floors({ tests: 1, testMs: 1, contractTests: 0, contractTestMs: 0 })).toEqual([
+      ['unitTestsPerSecond', 100, 1000, true],
+      ['contractTestsPerSecond', 10, Infinity, true],
+    ]);
   });
 
   it('fails a package that is measured but not recorded, and one that is recorded but gone', () => {

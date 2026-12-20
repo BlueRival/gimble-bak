@@ -5,6 +5,7 @@ import { companies, companyFeatures } from './company.js';
 import { contactFeatures, contacts } from './contact.js';
 import { fields } from './fields.js';
 import { manifest } from './manifest.js';
+import { noteFeatures, notes } from './note.js';
 import { Options } from './options.js';
 import { setupFor } from './setup.js';
 import { userFeatures, users } from './user.js';
@@ -12,8 +13,8 @@ import { userFeatures, users } from './user.js';
 export { Options } from './options.js';
 
 const version = {
-  features: { user: userFeatures, company: companyFeatures, contact: contactFeatures },
-  objects: { user: users, company: companies, contact: contacts },
+  features: { user: userFeatures, company: companyFeatures, contact: contactFeatures, note: noteFeatures },
+  objects: { user: users, company: companies, contact: contacts, note: notes },
   fields,
 };
 

@@ -8,6 +8,7 @@ import { ACCOUNT_URL, propertiesUrl } from './api.js';
 import { classify } from './classify.js';
 import { companyUnified } from './map/company.js';
 import { contactUnified } from './map/contact.js';
+import { noteUnified } from './map/note.js';
 import { definitionOf, type UnifiedProperties, settingsOf } from './map/fields.js';
 import { Account } from './vendor/auth.js';
 import { Properties } from './vendor/property.js';
@@ -16,6 +17,7 @@ import { Properties } from './vendor/property.js';
 const objects: Partial<Record<ObjectType, { readonly name: string; readonly unified: UnifiedProperties }>> = {
   company: { name: 'companies', unified: companyUnified },
   contact: { name: 'contacts', unified: contactUnified },
+  note: { name: 'notes', unified: noteUnified },
 };
 
 const read = (operation: string, url: string): HttpRequest => ({

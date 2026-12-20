@@ -6,6 +6,7 @@ import {
   FieldDefinition,
   Instant,
   ListQuery,
+  NoteCreate,
   RemoteId,
   SearchQuery,
 } from 'gimble';
@@ -22,6 +23,7 @@ import { describe, expect, it } from 'vitest';
 import { companies } from '../../src/company.js';
 import { contacts } from '../../src/contact.js';
 import { fields } from '../../src/fields.js';
+import { notes } from '../../src/note.js';
 import { authContext, fakeHttp } from './http.js';
 
 const definitions = [
@@ -269,6 +271,38 @@ describe('contact companies', () => {
     const { http, sent } = fakeHttp([person]);
     const got = await contactHandlers().create(context(http), ContactCreate.parse({ firstName: 'Ada' }));
     expect([got.ok, sent.length]).toEqual([true, 1]);
+  });
+});
+
+describe('notes', () => {
+  const note = { id: '41', properties: { hs_note_body: 'Called back.' } };
+  const linked = [{ objectType: 'contact', id: '31' }] as const;
+  const create = (ctx: CallContext, links: readonly object[]) => {
+    if (notes.create === undefined) throw new Error('missing');
+    return notes.create(ctx, NoteCreate.parse({ body: 'Called back.', links }));
+  };
+
+  it('has no search, because a note has no field to search by', () => {
+    expect(notes.search).toBeUndefined();
+  });
+
+  it('returns the links a create sent, without reading them back', async () => {
+    const { http, sent } = fakeHttp([note]);
+    const got = await create(context(http), linked);
+    expect([sent.length, got.ok && got.value.links]).toEqual([1, linked]);
+  });
+
+  it('refuses a link a HubSpot note cannot have and sends nothing', async () => {
+    const { http, sent } = fakeHttp([note]);
+    const got = await create(context(http), [{ objectType: 'user', id: '5' }]);
+    expect([got.ok, sent]).toEqual([false, []]);
+  });
+
+  it('reads a note that links to nothing with no links', async () => {
+    const empty = { status: 'COMPLETE', results: [] };
+    const { http } = fakeHttp([note, empty, empty, empty]);
+    const got = await notes.get?.(context(http), RemoteId.parse('41'), { fields: [] });
+    expect(got).toMatchObject({ ok: true, value: { body: 'Called back.', links: [] } });
   });
 });
 

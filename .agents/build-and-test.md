@@ -34,7 +34,7 @@ Development (root `devDependencies`):
 | `@arethetypeswrong/cli` | Checks types resolve for ESM and CommonJS consumers. |
 
 Each of these is installed only after the project owner approves it by name. Nothing else is added without the same
-approval (for example a changeset tool for releases, proposed in M12). No mock HTTP library: tests use the testkit's
+approval. No mock HTTP library: tests use the testkit's
 mock fetch.
 
 ## 3. Package layout and output
@@ -229,10 +229,28 @@ Third-party actions pinned to a commit SHA. No secrets in CI; live tests do not 
 
 ## 9. Release
 
-Each package is versioned on its own with semantic versioning. A release is the owner's decision. `gimble` is
-published by `.github/workflows/release.yml` with npm trusted publishing, npm provenance and a GitHub build
-attestation; the steps are in `.agents/procedures.md`, section 4. The release queue (versions from change scopes,
-tags, change log, GitHub releases) is proposed in M12 for the owner's approval.
+Every published package (each workspace package that is not private) holds one version, the version of the
+project. A workspace package that depends on a published package, private or not, depends on `^<version>`. Below
+0.1.0 every change scope raises the patch number; from 0.1.0 on, `revision` raises the patch, `minor` the minor and
+`major` the major. A major release needs the owner's explicit approval on its pull request.
+
+Every merge into `main` is a release, made by the release queue, one pull request at a time:
+
+- `.github/workflows/description.yml` checks the change scope and the change log of each pull request and shows
+  the version a merge now would get.
+- An admin approves the pull request's head commit, or runs the queue by hand for it
+  (`gh workflow run release-queue.yml -f pull_request=<number>`). `.github/workflows/approval.yml` rings the queue.
+- `.github/workflows/release-queue.yml` runs from `main`. At the pull request's turn it puts the branch on top of
+  `main`, adds one commit by the release bot that sets the version (`scripts/release/set-version.mjs`) and writes
+  the change log entries into `CHANGELOG.md` and `site/pages/overview/history.md`, sets the check `Version`, waits
+  for the required checks and merges. Only then does the next pull request get its turn.
+- `.github/workflows/main.yml` tags the merge `v<version>`.
+- `.github/workflows/release.yml` runs on the tag, in one queue: it checks the release order and that the tag is
+  the merge of a pull request into `main`, runs lint, tests and package checks, publishes with npm trusted
+  publishing, npm provenance and a GitHub build attestation, waits until npm shows the version, creates the GitHub
+  release from the change log entries, and asks bluerival.com to deploy.
+
+The steps to check a release are in `.agents/procedures.md`, section 4.
 
 ## 10. Documentation
 

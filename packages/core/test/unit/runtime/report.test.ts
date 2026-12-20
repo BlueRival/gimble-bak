@@ -23,7 +23,11 @@ test('the words of the CRM go to the hook only: not to the log, and not to the a
   expect(logger.warn.mock.calls).toMatchObject([['call_failed', { vendorCode: 'E7', reference: error.reference }]]);
   // The reference is random base64url text, so only the whole message, which has spaces, is safe to look for.
   expect(JSON.stringify(logger.warn.mock.calls)).not.toContain(diagnostic.message);
-  expect(error).toEqual({ ...fail('conflict', 'It was changed.').error, operation: 'deal.update', reference: error.reference });
+  expect(error).toEqual({
+    ...fail('conflict', 'It was changed.').error,
+    operation: 'deal.update',
+    reference: error.reference,
+  });
 });
 
 test('what a connector adds to an error does not reach the application', async () => {

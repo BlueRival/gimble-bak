@@ -2,17 +2,17 @@
   "@gimble/testkit": {
     "linesPct": 100,
     "branchesPct": 100,
-    "tests": 67,
-    "testMs": 214,
+    "tests": 72,
+    "testMs": 354,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 268036
+    "unpackedBytes": 288818
   },
   "gimble": {
     "linesPct": 99.3,
     "branchesPct": 95.03,
     "tests": 323,
-    "testMs": 436,
+    "testMs": 479,
     "lintProblems": 0,
     "strayFiles": 0,
     "unpackedBytes": 1706798

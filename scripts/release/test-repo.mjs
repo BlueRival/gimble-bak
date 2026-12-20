@@ -33,7 +33,7 @@ export function commitAll(repo, message) {
 
 function buildRepo(versions) {
   const repo = scratch.make();
-  git(repo, ['init', '-q', '-b', 'main']);
+  git(repo, ['init', '-q', '-b', 'main', '--template=']);
   const packages = { ...versions, 'sample-kit': { version: '0.0.1', private: true } };
   const lock = { name: 'sample-root', lockfileVersion: 3, packages: { '': { name: 'sample-root', workspaces: ['packages/*'] } } };
   write(repo, 'package.json', `${JSON.stringify({ name: 'sample-root', private: true, workspaces: ['packages/*'] }, null, 2)}\n`);

@@ -1,3 +1,7 @@
+## 0.0.18 - 2026-12-20
+
+- Field definitions can carry `maxLength` and `decimals`, and a custom field write past either limit returns `validation_failed`.
+
 ## 0.0.17 - 2026-12-20
 
 - Each GitHub release carries the signed build provenance of the package, as a Sigstore bundle and as an in-toto statement.

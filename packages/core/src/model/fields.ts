@@ -22,6 +22,9 @@ export const FieldType = z.enum([
 ]);
 export type FieldType = z.infer<typeof FieldType>;
 
+const lengthTypes: ReadonlySet<FieldType> = new Set(['text', 'textarea', 'email', 'phone', 'url']);
+const decimalTypes: ReadonlySet<FieldType> = new Set(['number', 'percent', 'money']);
+
 export const FieldOption = z
   .strictObject({
     /** The stored value. */
@@ -50,6 +53,18 @@ export const FieldDefinition = z
     /** Type `reference` only, when it points at unified objects. */
     referenceTo: z.array(ObjectType).readonly().exactOptional(),
     description: z.string().exactOptional(),
+    /** Types `text`, `textarea`, `email`, `phone` and `url` only: the most characters a value may have. */
+    maxLength: z.number().int().positive().exactOptional(),
+    /** Types `number`, `percent` and `money` only: the most digits a value may have after the decimal point. */
+    decimals: z.number().int().nonnegative().exactOptional(),
+  })
+  .refine((field) => field.maxLength === undefined || lengthTypes.has(field.type), {
+    path: ['maxLength'],
+    error: 'Only a field that holds text has a length.',
+  })
+  .refine((field) => field.decimals === undefined || decimalTypes.has(field.type), {
+    path: ['decimals'],
+    error: 'Only a field that holds a number has decimals.',
   })
   .readonly();
 export type FieldDefinition = z.infer<typeof FieldDefinition>;

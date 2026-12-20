@@ -411,6 +411,8 @@ export const FieldDefinition = z.object({
   options: z.array(FieldOption).readonly().optional(),        // enum and multi_enum only
   referenceTo: z.array(ObjectType).readonly().optional(),     // reference only, when it points at unified types
   description: z.string().optional(),
+  maxLength: z.number().int().positive().optional(),       // text, textarea, email, phone and url only
+  decimals: z.number().int().nonnegative().optional(),     // number, percent and money only
 }).readonly();
 ```
 
@@ -418,6 +420,9 @@ export const FieldDefinition = z.object({
   `unifiedField` set and does not also appear in records' `customFields`.
 - Field types the vendor has and the list above does not (geolocation, compound address, rich text with images,
   formula results of unusual types) are `unsupported`: listed here, never present in records, refused on write.
+- `maxLength` is the most characters a value may have, counted in Unicode code points. `decimals` is the most digits
+  after the decimal point. Each is set only when the vendor states the limit for the field, and only on the types
+  listed beside it; the schema refuses it on any other type.
 
 ### 7.2 Values on read
 
@@ -464,6 +469,8 @@ export const CustomFieldWrite = z.record(FieldKey, CustomFieldChange).readonly()
   `validation_failed`, so one value never arrives from two places.
 - One refused write lists an issue for every field that is wrong. Its code is `unsupported` when any of them has type
   `unsupported`, and `validation_failed` otherwise.
+- A value longer than `maxLength`, or with more digits after the point than `decimals`, returns `validation_failed`.
+  The limits are not checked on read: a record the CRM already holds is never refused for them.
 - A `customFields` write changes only the keys it names.
 
 ## 8. Operations, queries, pages, capabilities

@@ -461,8 +461,8 @@ an extension.
   `custom: false` in their definition. A field whose type the model cannot express has type `unsupported` in its
   definition and no value in records, so a client can see that it exists and is not available.
 - On write, core checks the host's `customFields` against the definitions before any vendor call: an unknown key, a
-  read-only field, a value of the wrong type, or an enum option that does not exist returns `validation_failed` with
-  the field key in the path.
+  read-only field, a value of the wrong type, an enum option that does not exist, or a value past the definition's
+  `maxLength` or `decimals` returns `validation_failed` with the field key in the path.
 - `list` and `get` accept `fields?: readonly string[]` to request only some custom fields, for vendors where asking
   for every field is slow or limited. Without it, every field is returned. Core drops the custom fields a connector
   returns that were not asked for, so the result is the same for every connector. A key that no definition has returns

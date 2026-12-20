@@ -46,13 +46,55 @@ function problemOnRead(value: CustomFieldValue, definition: FieldDefinition): Pr
   return hasEveryOption(value, definition, false) ? undefined : 'This field has no such option.';
 }
 
+/** Counts code points, so a letter outside ASCII counts once however it is stored. */
+function codePoints(text: string): number {
+  return Array.from(text).length;
+}
+
+function textOf(value: CustomFieldValue): string | undefined {
+  switch (value.type) {
+    case 'text':
+    case 'textarea':
+    case 'email':
+    case 'phone':
+    case 'url':
+      return value.value;
+    default:
+      return undefined;
+  }
+}
+
+function decimalOf(value: CustomFieldValue): string | undefined {
+  if (value.type === 'money') return value.value.amount;
+  return value.type === 'number' || value.type === 'percent' ? value.value : undefined;
+}
+
+function tooLong(text: string | undefined, maxLength: number | undefined): Problem {
+  if (text === undefined || maxLength === undefined || codePoints(text) <= maxLength) return undefined;
+  return `This field holds at most ${String(maxLength)} characters.`;
+}
+
+function tooPrecise(decimal: string | undefined, decimals: number | undefined): Problem {
+  if (decimal === undefined || decimals === undefined) return undefined;
+  const point = decimal.indexOf('.');
+  if (point === -1 || decimal.length - point - 1 <= decimals) return undefined;
+  return decimals === 0
+    ? 'This field holds a whole number.'
+    : `This field holds at most ${String(decimals)} digits after the decimal point.`;
+}
+
+function pastLimit(value: CustomFieldValue, { maxLength, decimals }: FieldDefinition): Problem {
+  return tooLong(textOf(value), maxLength) ?? tooPrecise(decimalOf(value), decimals);
+}
+
 function problemOnWrite(change: CustomFieldChange, definition: FieldDefinition): Problem {
   if (definition.type === 'unsupported') return 'Gimble cannot write fields of this type.';
   if (definition.readOnly) return 'This field is read-only.';
   if (change.type === 'clear') return undefined;
   const wrong = wrongValue(change, definition);
   if (wrong !== undefined) return wrong;
-  return hasEveryOption(change, definition, true) ? undefined : 'Use the key of an active option of this field.';
+  if (!hasEveryOption(change, definition, true)) return 'Use the key of an active option of this field.';
+  return pastLimit(change, definition);
 }
 
 function byKey(definitions: readonly FieldDefinition[]): ReadonlyMap<string, FieldDefinition> {

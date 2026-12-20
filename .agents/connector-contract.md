@@ -373,10 +373,29 @@ against the mock fetch:
 it ran on, and whether it passed with a message saying what failed. It does not call a test framework itself, so the
 testkit depends on none. A connector's test asserts that the report has no failures, in whatever framework it uses.
 
-Fixture layout per connector: `test/fixtures/<version>/<object>/<case>.json` with `{ source: "<vendor doc URL or
-'sandbox YYYY-MM-DD'>", request?: {...}, response: { status, headers, body } }`, and
-`test/fixtures/<version>/fields/<object>.json` for field definitions. Every fixture names its source. Sandbox fixtures
-are scrubbed (see AGENTS.md).
+Fixture layout per connector: `test/fixtures/<version>/<object>/<case>.json` for one call, and
+`test/fixtures/<version>/fields/<object>.json` for the object's field definitions. Every fixture names its source.
+Sandbox fixtures are scrubbed (see AGENTS.md). One call's fixture:
+
+```ts
+{
+  source: string;                  // the vendor doc URL, or "sandbox YYYY-MM-DD"
+  operation: Operation;            // unified-model.md section 8
+  input?: JsonObject;              // what the handler receives: { id }, the query, or the unified create or update value
+  request?: {                      // the request the handler must send (check 4)
+    method: string; url: string; query?: Record<string, string>; body?: JsonValue;
+  };
+  responses: readonly { status: number; headers?: Record<string, string>; body: JsonValue | string }[];
+  expect:
+    | { ok: true; customFields?: CustomFields }             // check 7 compares customFields when given
+    | { ok: false; code: ErrorCode; retryable: boolean };   // check 2
+}
+```
+
+- `responses` are sent in order, one per request: one entry for most cases, two for the two-page list of check 3.
+- The same `<case>` name under two versions is the same record in each version's format (check 11).
+- `loadFixtures(directory)` reads the tree into one value and checks each file with a zod schema, naming the file of
+  every fault. `runConnectorContract` takes that value and never reads files itself.
 
 ## 10. Live suite and test data generator
 
@@ -397,10 +416,14 @@ The generator:
 - Keeps every value fictional: email addresses at `example.com`, `example.org` and `example.net` (reserved by
   RFC 2606), phone numbers in the fictional range 555-0100 to 555-0199, web sites under `example.com`, invented
   street names.
-- Makes values per field type: text and textarea of several lengths; number, percent and money as decimal strings
-  with the decimals the field allows; dates and date-times inside one year around the run; `enum` and `multi_enum`
+- Makes values per field type: text and textarea of several lengths up to the definition's `maxLength` (255 when it
+  has none); number, percent and money as decimal strings with at most the definition's `decimals` (2 when it has
+  none); dates and date-times inside one year around the run; `enum` and `multi_enum`
   only from the field's options; `reference` and `user` only to records the run created or users the connection
   lists; boolean both ways.
+- Makes values for unified fields from one table of value makers in the testkit, typed as a mapped type over core's
+  object schemas, so the compiler fails when a unified field has no maker. The schemas stay the one source of each
+  field's shape; the table only chooses sample values.
 - Has two profiles. `plain` makes typical values. `hard` adds names with apostrophes and quotes (O'Brien), letters
   outside ASCII written in source as `\u` escapes, the largest and smallest numbers the field's decimals allow, and
   clearing every optional field on update.

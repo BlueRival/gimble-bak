@@ -1,0 +1,73 @@
+{
+  "source": "https://developers.hubspot.com/docs/api-reference/latest/crm/objects/companies/update-company",
+  "operation": "update",
+  "input": {
+    "id": "512",
+    "changes": {
+      "customFields": {
+        "tier_note": {
+          "type": "text",
+          "value": "Silver partner"
+        }
+      }
+    },
+    "options": {
+      "clear": [
+        "domain"
+      ]
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "id": "512",
+        "properties": {
+          "name": "Example Ltd",
+          "domain": null,
+          "website": "https://example.com",
+          "industry": "Software",
+          "description": "Makes example widgets.",
+          "numberofemployees": "42",
+          "annualrevenue": "1250000",
+          "hs_parent_company_id": "511",
+          "hubspot_owner_id": "77",
+          "phone": "+1 555 0100",
+          "address": "1 Main Street",
+          "address2": "Suite 2",
+          "city": "Springfield",
+          "state": "OR",
+          "zip": "97477",
+          "country": "United States",
+          "hs_country_code": "US",
+          "createdate": "2026-01-02T03:04:05.000Z",
+          "hs_lastmodifieddate": "2026-03-01T00:00:00.000Z",
+          "hs_object_id": "512",
+          "tier_note": "Silver partner",
+          "seats": "25",
+          "renewal_date": "2026-06-30",
+          "segment": "smb",
+          "regions": "east;west",
+          "vip": "true",
+          "logo": null
+        },
+        "createdAt": "2026-01-02T03:04:05.000Z",
+        "updatedAt": "2026-03-01T00:00:00.000Z",
+        "archived": false
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  },
+  "request": {
+    "method": "PATCH",
+    "url": "https://api.hubapi.com/crm/objects/2026-09/companies/512",
+    "body": {
+      "properties": {
+        "domain": "",
+        "tier_note": "Silver partner"
+      }
+    }
+  }
+}

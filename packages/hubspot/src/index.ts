@@ -1,0 +1,31 @@
+import { type Connector, UsageError } from 'gimble/connector';
+import { API_VERSION } from './api.js';
+import { authFor } from './auth.js';
+import { companies, companyFeatures } from './company.js';
+import { fields } from './fields.js';
+import { manifest } from './manifest.js';
+import { Options } from './options.js';
+import { setupFor } from './setup.js';
+
+export { Options } from './options.js';
+
+const version = { features: { company: companyFeatures }, objects: { company: companies }, fields };
+
+/** The HubSpot connector. Its options are `Options`. */
+export const hubspot: Connector = {
+  manifest,
+  configure: (given) => {
+    const parsed = Options.safeParse(given);
+    if (!parsed.success) {
+      const problems = parsed.error.issues.map(({ path, message }) => `${path.join('.') || 'options'}: ${message}`);
+      throw new UsageError(`The HubSpot options are not valid. ${problems.join(' ')}`);
+    }
+    const options = parsed.data;
+    return {
+      setup: setupFor(options),
+      auth: authFor(options),
+      versions: { [API_VERSION]: version },
+      defaultVersion: options.defaultVersion ?? API_VERSION,
+    };
+  },
+};

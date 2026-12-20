@@ -1,0 +1,34 @@
+{
+  "source": "https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/working-with-oauth",
+  "callbackParams": {
+    "code": "code-1"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "access_token": "access-1",
+        "refresh_token": "refresh-1",
+        "expires_in": 1800
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "portalId": 1001,
+        "portalName": "Example",
+        "companyCurrency": "USD",
+        "additionalCurrencies": [],
+        "timeZone": "US/Eastern"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "access_token": "access-2",
+        "refresh_token": "refresh-1",
+        "expires_in": 1800
+      }
+    }
+  ]
+}

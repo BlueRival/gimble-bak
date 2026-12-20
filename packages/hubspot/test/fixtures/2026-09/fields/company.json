@@ -1,0 +1,605 @@
+{
+  "source": "https://developers.hubspot.com/docs/api-reference/latest/crm/properties/get-properties",
+  "request": {
+    "method": "GET",
+    "url": "https://api.hubapi.com/crm/properties/2026-09/companies"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "name": "name",
+            "label": "Company name",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "domain",
+            "label": "Company domain name",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "website",
+            "label": "Website URL",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "industry",
+            "label": "Industry",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "description",
+            "label": "Description",
+            "type": "string",
+            "fieldType": "textarea",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "numberofemployees",
+            "label": "Number of employees",
+            "type": "number",
+            "fieldType": "number",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "annualrevenue",
+            "label": "Annual revenue",
+            "type": "number",
+            "fieldType": "number",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "showCurrencySymbol": true
+          },
+          {
+            "name": "hs_parent_company_id",
+            "label": "Parent company",
+            "type": "number",
+            "fieldType": "number",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "modificationMetadata": {
+              "readOnlyValue": true
+            }
+          },
+          {
+            "name": "hubspot_owner_id",
+            "label": "Company owner",
+            "type": "enumeration",
+            "fieldType": "select",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "referencedObjectType": "OWNER"
+          },
+          {
+            "name": "phone",
+            "label": "Phone number",
+            "type": "string",
+            "fieldType": "phonenumber",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "address",
+            "label": "Street address",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "address2",
+            "label": "Street address 2",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "city",
+            "label": "City",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "state",
+            "label": "State/Region",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "zip",
+            "label": "Postal code",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "country",
+            "label": "Country/Region",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "hs_country_code",
+            "label": "Country/Region code",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "createdate",
+            "label": "Create date",
+            "type": "datetime",
+            "fieldType": "date",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "modificationMetadata": {
+              "readOnlyValue": true
+            }
+          },
+          {
+            "name": "hs_lastmodifieddate",
+            "label": "Last modified date",
+            "type": "datetime",
+            "fieldType": "date",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "modificationMetadata": {
+              "readOnlyValue": true
+            }
+          },
+          {
+            "name": "hs_object_id",
+            "label": "Record ID",
+            "type": "number",
+            "fieldType": "number",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "modificationMetadata": {
+              "readOnlyValue": true
+            }
+          },
+          {
+            "name": "tier_note",
+            "label": "Tier note",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": false
+          },
+          {
+            "name": "seats",
+            "label": "Seats",
+            "type": "number",
+            "fieldType": "number",
+            "description": "",
+            "options": [],
+            "hubspotDefined": false
+          },
+          {
+            "name": "renewal_date",
+            "label": "Renewal date",
+            "type": "date",
+            "fieldType": "date",
+            "description": "",
+            "options": [],
+            "hubspotDefined": false
+          },
+          {
+            "name": "segment",
+            "label": "Segment",
+            "type": "enumeration",
+            "fieldType": "select",
+            "description": "",
+            "options": [
+              {
+                "label": "Small business",
+                "value": "smb",
+                "hidden": false,
+                "displayOrder": 0
+              },
+              {
+                "label": "Enterprise",
+                "value": "enterprise",
+                "hidden": false,
+                "displayOrder": 1
+              }
+            ],
+            "hubspotDefined": false
+          },
+          {
+            "name": "regions",
+            "label": "Regions",
+            "type": "enumeration",
+            "fieldType": "checkbox",
+            "description": "",
+            "options": [
+              {
+                "label": "East",
+                "value": "east",
+                "hidden": false,
+                "displayOrder": 0
+              },
+              {
+                "label": "West",
+                "value": "west",
+                "hidden": false,
+                "displayOrder": 1
+              }
+            ],
+            "hubspotDefined": false
+          },
+          {
+            "name": "vip",
+            "label": "VIP",
+            "type": "enumeration",
+            "fieldType": "booleancheckbox",
+            "description": "",
+            "options": [
+              {
+                "label": "Yes",
+                "value": "true",
+                "hidden": false,
+                "displayOrder": 0
+              },
+              {
+                "label": "No",
+                "value": "false",
+                "hidden": false,
+                "displayOrder": 1
+              }
+            ],
+            "hubspotDefined": false
+          },
+          {
+            "name": "logo",
+            "label": "Logo",
+            "type": "string",
+            "fieldType": "file",
+            "description": "",
+            "options": [],
+            "hubspotDefined": false
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "objectType": "company",
+      "key": "name",
+      "label": "Company name",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "name"
+    },
+    {
+      "objectType": "company",
+      "key": "domain",
+      "label": "Company domain name",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "domain"
+    },
+    {
+      "objectType": "company",
+      "key": "website",
+      "label": "Website URL",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "website"
+    },
+    {
+      "objectType": "company",
+      "key": "industry",
+      "label": "Industry",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "industry"
+    },
+    {
+      "objectType": "company",
+      "key": "description",
+      "label": "Description",
+      "type": "textarea",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "description"
+    },
+    {
+      "objectType": "company",
+      "key": "numberofemployees",
+      "label": "Number of employees",
+      "type": "number",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "employeeCount"
+    },
+    {
+      "objectType": "company",
+      "key": "annualrevenue",
+      "label": "Annual revenue",
+      "type": "money",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "annualRevenue"
+    },
+    {
+      "objectType": "company",
+      "key": "hs_parent_company_id",
+      "label": "Parent company",
+      "type": "number",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "parentCompanyId"
+    },
+    {
+      "objectType": "company",
+      "key": "hubspot_owner_id",
+      "label": "Company owner",
+      "type": "user",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "ownerId"
+    },
+    {
+      "objectType": "company",
+      "key": "phone",
+      "label": "Phone number",
+      "type": "phone",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "phones"
+    },
+    {
+      "objectType": "company",
+      "key": "address",
+      "label": "Street address",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "company",
+      "key": "address2",
+      "label": "Street address 2",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "company",
+      "key": "city",
+      "label": "City",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "company",
+      "key": "state",
+      "label": "State/Region",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "company",
+      "key": "zip",
+      "label": "Postal code",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "company",
+      "key": "country",
+      "label": "Country/Region",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "company",
+      "key": "hs_country_code",
+      "label": "Country/Region code",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "company",
+      "key": "createdate",
+      "label": "Create date",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "createdAt"
+    },
+    {
+      "objectType": "company",
+      "key": "hs_lastmodifieddate",
+      "label": "Last modified date",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "updatedAt"
+    },
+    {
+      "objectType": "company",
+      "key": "hs_object_id",
+      "label": "Record ID",
+      "type": "number",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "id"
+    },
+    {
+      "objectType": "company",
+      "key": "tier_note",
+      "label": "Tier note",
+      "type": "text",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "company",
+      "key": "seats",
+      "label": "Seats",
+      "type": "number",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "company",
+      "key": "renewal_date",
+      "label": "Renewal date",
+      "type": "date",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "company",
+      "key": "segment",
+      "label": "Segment",
+      "type": "enum",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "smb",
+          "label": "Small business",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "enterprise",
+          "label": "Enterprise",
+          "active": true,
+          "order": 1
+        }
+      ]
+    },
+    {
+      "objectType": "company",
+      "key": "regions",
+      "label": "Regions",
+      "type": "multi_enum",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "east",
+          "label": "East",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "west",
+          "label": "West",
+          "active": true,
+          "order": 1
+        }
+      ]
+    },
+    {
+      "objectType": "company",
+      "key": "vip",
+      "label": "VIP",
+      "type": "boolean",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "company",
+      "key": "logo",
+      "label": "Logo",
+      "type": "unsupported",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    }
+  ]
+}

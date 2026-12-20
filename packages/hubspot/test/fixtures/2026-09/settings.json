@@ -1,0 +1,24 @@
+{
+  "source": "https://developers.hubspot.com/docs/api-reference/latest/account/account-information/get-account-details",
+  "request": {
+    "method": "GET",
+    "url": "https://api.hubapi.com/account-info/2026-09/details"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "portalId": 1001,
+        "portalName": "Example",
+        "companyCurrency": "USD",
+        "additionalCurrencies": [],
+        "timeZone": "US/Eastern"
+      }
+    }
+  ],
+  "settings": {
+    "defaultCurrency": "USD",
+    "multiCurrency": false,
+    "timeZone": "US/Eastern"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "source": "https://developers.hubspot.com/docs/api-reference/latest/crm/objects/companies/get-company",
+  "operation": "get",
+  "input": {
+    "id": "999"
+  },
+  "responses": [
+    {
+      "status": 404,
+      "body": {
+        "status": "error",
+        "message": "resource not found",
+        "correlationId": "c0ffee00-0000-4000-8000-000000000001",
+        "category": "OBJECT_NOT_FOUND"
+      }
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "not_found",
+    "retryable": false
+  }
+}

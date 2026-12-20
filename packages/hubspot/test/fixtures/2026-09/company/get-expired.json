@@ -1,0 +1,36 @@
+{
+  "source": "https://developers.hubspot.com/docs/api-reference/latest/crm/objects/companies/get-company",
+  "operation": "get",
+  "input": {
+    "id": "512"
+  },
+  "responses": [
+    {
+      "status": 401,
+      "body": {
+        "status": "error",
+        "message": "Authentication credentials not found.",
+        "correlationId": "c0ffee00-0000-4000-8000-000000000001",
+        "category": "INVALID_AUTHENTICATION"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "id": "512",
+        "properties": {
+          "name": "Second Example",
+          "hs_object_id": "513",
+          "createdate": "2026-01-05T00:00:00.000Z",
+          "hs_lastmodifieddate": "2026-01-06T00:00:00.000Z"
+        },
+        "createdAt": "2026-01-05T00:00:00.000Z",
+        "updatedAt": "2026-01-06T00:00:00.000Z",
+        "archived": false
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nonAscii } from './ascii.mjs';
+import { filesToCheck, nonAscii } from './ascii.mjs';
 
 const cp = (code) => String.fromCodePoint(code);
 
@@ -25,5 +25,15 @@ describe('nonAscii', () => {
 
   it('accepts tabs and carriage returns', () => {
     expect(nonAscii('a\tb\r\nc')).toEqual([]);
+  });
+});
+
+describe('filesToCheck', () => {
+  it('takes the files of the list git prints, without the lock file', () => {
+    expect(filesToCheck('a.ts\0docs/b.md\0package-lock.json\0')).toEqual(['a.ts', 'docs/b.md']);
+  });
+
+  it('leaves out a nested repository, which git lists as a folder', () => {
+    expect(filesToCheck('a.ts\0.work/tree/\0b.ts\0')).toEqual(['a.ts', 'b.ts']);
   });
 });

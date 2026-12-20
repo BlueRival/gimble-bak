@@ -1,0 +1,13 @@
+#!/bin/sh
+# Checklist E13: the linter and the type check run before each commit, so most failures never reach CI.
+# The formatter joins them when one is chosen (issue #14). Skip once with `git commit --no-verify`.
+set -eu
+
+# Git clients started from a desktop may not have node on PATH: load nvm with the version in .nvmrc when it is there.
+NVM_DIR="${NVM_DIR:-$HOME/.nvm}"
+if ! command -v npm >/dev/null 2>&1 && [ -s "$NVM_DIR/nvm.sh" ]; then
+  . "$NVM_DIR/nvm.sh" --no-use
+  nvm use >/dev/null
+fi
+
+npm run --silent lint

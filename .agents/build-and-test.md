@@ -102,6 +102,10 @@ import with `.js` extensions.
 `npm run lint` runs ESLint with no warnings allowed, the type check of every package, and the ASCII check. Inline
 `eslint-disable` comments are switched off; an exception is a rule in `eslint.config.mjs`, with its reason beside it.
 
+`.githooks/pre-commit` runs `npm run lint` before each commit (checklist E13). `npm install` turns it on for the
+clone with its `prepare` script, which sets `core.hooksPath`; it needs no dependency. The formatter joins the hook
+when one is approved (#14).
+
 - typescript-eslint `strict-type-checked` and `stylistic-type-checked`.
 - `no-explicit-any`, `consistent-type-assertions` with `assertionStyle: never`, `no-non-null-assertion`: error.
 - `method-signature-style: property`: a function member of an interface is a property, so destructuring it is safe.

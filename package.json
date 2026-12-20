@@ -18,7 +18,8 @@
     "check:package": "npm run build && npm exec --workspaces -- publint && npm exec --workspaces -- attw --pack . && npm run check:maps && npm run check:packed && npm run check:examples",
     "check:examples": "node examples/esm/index.mjs && node examples/cjs/index.cjs && tsc -p examples/typescript",
     "check:maps": "node scripts/check-maps.mjs",
-    "check:packed": "node scripts/check-packed.mjs"
+    "check:packed": "node scripts/check-packed.mjs",
+    "prepare": "git config core.hooksPath .githooks || true"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "^0.18.6",

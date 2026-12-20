@@ -1,0 +1,14 @@
+# Weekly version updates. Written from GitHub's "Dependabot options reference":
+# https://docs.github.com/en/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+version: 2
+updates:
+  # The root package-lock.json holds every workspace package.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+  # "/" covers .github/workflows, so the pinned action SHAs stay current (E10).
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

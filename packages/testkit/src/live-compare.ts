@@ -15,11 +15,11 @@ interface Pair {
 const decimal = /^(-?)0*(\d+?)(?:\.(\d*?)0*)?$/;
 const instant = /^\d{4}-\d{2}-\d{2}T/;
 
-function isList(value: JsonValue | undefined): value is readonly JsonValue[] {
+export function isList(value: JsonValue | undefined): value is readonly JsonValue[] {
   return Array.isArray(value);
 }
 
-function isObject(value: JsonValue | undefined): value is JsonObject {
+export function isObject(value: JsonValue | undefined): value is JsonObject {
   return typeof value === 'object' && value !== null && !isList(value);
 }
 
@@ -27,16 +27,17 @@ function isScalar(value: JsonValue | undefined): value is Scalar {
   return value !== undefined && typeof value !== 'object';
 }
 
+function decimalKey([, sign = '', whole = '', fraction = '']: RegExpExecArray): string {
+  const zero = whole === '0' && fraction === '';
+  return `${zero ? '' : sign}${whole}${fraction === '' ? '' : `.${fraction}`}`;
+}
+
 /** One spelling for each value: "12.50" and 12.5 are the same decimal, two spellings of one time the same time. */
 function keyOf(value: Scalar): string {
   const text = typeof value === 'number' ? String(value) : value;
   if (typeof text !== 'string') return JSON.stringify(text);
   const number = decimal.exec(text);
-  if (number !== null) {
-    const [, sign = '', whole = '', fraction = ''] = number;
-    const zero = whole === '0' && fraction === '';
-    return `${zero ? '' : sign}${whole}${fraction === '' ? '' : `.${fraction}`}`;
-  }
+  if (number !== null) return decimalKey(number);
   const time = instant.test(text) ? Date.parse(text) : Number.NaN;
   return Number.isNaN(time) ? JSON.stringify(text) : `@${String(time)}`;
 }
@@ -47,7 +48,8 @@ function childPath(path: string, key: string): string {
 
 function sameScalars(expected: readonly Scalar[], actual: readonly JsonValue[]): boolean {
   const keys = (list: readonly Scalar[]) => list.map(keyOf).sort().join('\n');
-  return actual.every(isScalar) && expected.length === actual.length && keys(expected) === keys(actual.filter(isScalar));
+  const scalars = actual.filter(isScalar);
+  return scalars.length === actual.length && expected.length === actual.length && keys(expected) === keys(scalars);
 }
 
 /** Compares one pair, and puts the parts of an object or a list on the stack. */
@@ -56,12 +58,16 @@ function compare({ path, expected, actual }: Pair, stack: Pair[]): boolean {
     if (!isList(actual)) return false;
     if (expected.every(isScalar)) return sameScalars(expected, actual);
     if (expected.length !== actual.length) return false;
-    expected.forEach((item, index) => { stack.push({ path: `${path}[${String(index)}]`, expected: item, actual: actual[index] }); });
+    expected.forEach((item, index) => {
+      stack.push({ path: `${path}[${String(index)}]`, expected: item, actual: actual[index] });
+    });
     return true;
   }
   if (isObject(expected)) {
     if (!isObject(actual)) return false;
-    Object.entries(expected).forEach(([key, item]) => { stack.push({ path: childPath(path, key), expected: item, actual: actual[key] }); });
+    Object.entries(expected).forEach(([key, item]) => {
+      stack.push({ path: childPath(path, key), expected: item, actual: actual[key] });
+    });
     return true;
   }
   return isScalar(actual) && keyOf(expected) === keyOf(actual);
@@ -117,7 +123,8 @@ function isEmpty(value: JsonValue | undefined): boolean {
 }
 
 /** One sentence for each field the update should have emptied and that still holds a value. */
-export function stillHeld(record: JsonObject, cleared: readonly string[]): readonly string[] {
+export function stillHeld(value: JsonValue, cleared: readonly string[]): readonly string[] {
+  const record = isObject(value) ? value : {};
   return cleared.flatMap((path) => {
     const [first = '', key = ''] = path.split('.');
     const value = first === 'customFields' && path !== first ? customOf(record)[key] : record[path];

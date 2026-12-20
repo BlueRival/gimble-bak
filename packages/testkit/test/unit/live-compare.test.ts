@@ -19,6 +19,14 @@ describe('differences', () => {
     expect(problems).toEqual(['day is "2026-01-02", expected "2026-01-01".', 'name is "a", expected "A".']);
   });
 
+  test('names a list of another length and an object that is not one', () => {
+    const expected = { phones: [{ number: '1' }], address: { city: 'A' } };
+    expect(differences(expected, { phones: [], address: 'A' })).toEqual([
+      'address is "A", expected {"city":"A"}.',
+      'phones is [], expected [{"number":"1"}].',
+    ]);
+  });
+
   test('names a missing field and a value of the wrong kind by its path', () => {
     const expected = { customFields: { f: { type: 'text', value: 'x' } }, phones: [{ number: '1' }], name: 'A' };
     const actual = { customFields: {}, phones: 'none', name: { first: 'A' } };
@@ -42,15 +50,20 @@ describe('differences', () => {
 
 describe('comparable', () => {
   test('compares a custom reference by id, since a record may leave its object type out', () => {
-    const input = { name: 'A', customFields: { r: { type: 'reference', value: { objectType: 'company', id: 'c-1' } } } };
+    const reference = { type: 'reference', value: { objectType: 'company', id: 'c-1' } };
+    const input = { name: 'A', customFields: { r: reference } };
     expect(comparable(input)).toEqual({ name: 'A', customFields: { r: { type: 'reference', value: { id: 'c-1' } } } });
     expect(comparable({ name: 'A' })).toEqual({ name: 'A' });
+    const other = { customFields: { t: { type: 'text', value: 'x' }, r: { type: 'reference', value: {} } } };
+    const withoutId = { type: 'reference', value: { id: null } };
+    expect(comparable(other)).toEqual({ customFields: { t: other.customFields.t, r: withoutId } });
   });
 });
 
 describe('afterUpdate', () => {
   test('applies the changes and leaves out what the update empties', () => {
-    const created = { name: 'A', website: 'w', customFields: { f: { type: 'text', value: 'x' }, g: { type: 'boolean', value: true } } };
+    const custom = { f: { type: 'text', value: 'x' }, g: { type: 'boolean', value: true } };
+    const created = { name: 'A', website: 'w', customFields: custom };
     const changes = { name: 'B', customFields: { f: { type: 'clear' }, h: { type: 'text', value: 'y' } } };
     expect(afterUpdate(created, { changes, clear: ['website'] })).toEqual({
       expected: { name: 'B', customFields: { g: { type: 'boolean', value: true }, h: { type: 'text', value: 'y' } } },
@@ -59,17 +72,20 @@ describe('afterUpdate', () => {
   });
 
   test('keeps a record without custom fields without them', () => {
-    expect(afterUpdate({ name: 'A' }, { changes: { name: 'B' }, clear: [] })).toEqual({ expected: { name: 'B' }, cleared: [] });
+    expect(afterUpdate({ name: 'A' }, { changes: { name: 'B' }, clear: [] }))
+      .toEqual({ expected: { name: 'B' }, cleared: [] });
   });
 });
 
 describe('stillHeld', () => {
   test('passes emptied fields and names each one that still holds a value', () => {
-    const record = { website: null, phones: [], description: '', name: 'A', customFields: { f: { type: 'text', value: 'x' } } };
+    const customFields = { f: { type: 'text', value: 'x' } };
+    const record = { website: null, phones: [], description: '', name: 'A', customFields };
     const cleared = ['website', 'phones', 'description', 'parentCompanyId', 'name', 'customFields.f', 'customFields.g'];
     expect(stillHeld(record, cleared)).toEqual([
       'name should be empty and is "A".',
       'customFields.f should be empty and is {"type":"text","value":"x"}.',
     ]);
+    expect(stillHeld(null, ['name'])).toEqual([]);
   });
 });

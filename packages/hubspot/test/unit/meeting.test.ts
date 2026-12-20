@@ -68,6 +68,11 @@ describe('meetingOf', () => {
     const meeting = meetingOf(record({ hs_timestamp: start, hs_meeting_end_time: end }), view);
     expect([meeting.startAt, meeting.endAt]).toEqual([start, end]);
   });
+
+  it('starts and ends a meeting with no start and no activity time at its creation', () => {
+    const meeting = meetingOf(record({ hs_meeting_start_time: null, hs_timestamp: '' }), view);
+    expect([meeting.startAt, meeting.endAt]).toEqual(['2026-01-02T03:04:05.000Z', '2026-01-02T03:04:05.000Z']);
+  });
 });
 
 describe('meetingProperties', () => {

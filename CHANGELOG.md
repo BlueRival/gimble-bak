@@ -1,5 +1,10 @@
 # Change log
 
+## 0.0.26 - 2026-12-20
+
+- `@gimble/testkit` exports `runLiveSuite`, which runs the generic client against a sandbox CRM with generated records and cleans up after itself.
+- `gimble/connector` exports `systemClock`.
+
 ## 0.0.25 - 2026-12-20
 
 - `@gimble/testkit` exports `generate`, which makes seeded sample records for a connection from its capabilities and field definitions.

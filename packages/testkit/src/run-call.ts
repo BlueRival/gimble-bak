@@ -4,6 +4,7 @@ import {
   CompanyCreate,
   CompanyUpdate,
   ContactCreate,
+  CustomFields,
   ContactUpdate,
   type Crm,
   type CrmError,
@@ -32,8 +33,11 @@ import {
 import type { JsonObject } from 'gimble/connector';
 import { z } from 'zod';
 
-/** How a call ended. A string is a fault of the fixture's `input`. */
-export type Ended = { readonly ok: true } | { readonly ok: false; readonly error: CrmError } | string;
+/** How a call ended, with the custom fields of the record it returned. A string is a fault of the fixture's `input`. */
+export type Ended =
+  | { readonly ok: true; readonly customFields?: z.infer<typeof CustomFields> }
+  | { readonly ok: false; readonly error: CrmError }
+  | string;
 
 type Call = (input: JsonObject) => Promise<Ended>;
 // `all` walks every page of `list`.
@@ -47,8 +51,12 @@ const DeletedInput = z.strictObject({ since: z.string(), cursor: z.string().exac
 const ConvertInput = z.strictObject({ id: z.string(), input: LeadConvert });
 const AllQuery = ListQuery.unwrap().omit({ cursor: true });
 
+const Returned = z.object({ customFields: CustomFields });
+
 function ended<T>(result: Result<T>): Ended {
-  return result.ok ? { ok: true } : { ok: false, error: result.error };
+  if (!result.ok) return { ok: false, error: result.error };
+  const record = Returned.safeParse(result.value);
+  return record.success ? { ok: true, customFields: record.data.customFields } : { ok: true };
 }
 
 async function walked<R>(items: AsyncIterable<Result<R>>): Promise<Result<null>> {

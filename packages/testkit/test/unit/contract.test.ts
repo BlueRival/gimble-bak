@@ -24,7 +24,7 @@ describe('runConnectorContract', () => {
     const report = await run(httpConnector(), httpFixtures);
     expect(report.map(({ check }) => check)).toEqual([
       'manifest', 'versions', 'features', 'fields', 'deletion', 'search', 'grants', 'concurrency', 'fixtures',
-      'read', 'errors', 'pages', 'request', 'refresh', 'rate_limit', 'hosts', 'vendor_leak',
+      'read', 'errors', 'pages', 'request', 'refresh', 'rate_limit', 'custom_fields', 'hosts', 'vendor_leak',
     ]);
     expect(report.every(({ passed }) => passed)).toBe(true);
   });

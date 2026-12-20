@@ -11,7 +11,15 @@ import {
 } from 'gimble/connector';
 import { fixtureConnector, handlerOf, type Probe, withProbe } from './fixture-connector.js';
 import { fixtureNetwork, type Routes, type Sending } from './fixture-network.js';
-import { type CallRun, leakProblem, rateProblem, refreshProblem, requestProblem } from './call-checks.js';
+import {
+  type CallRun,
+  customFieldsProblem,
+  leakProblem,
+  rateProblem,
+  refreshProblem,
+  requestProblem,
+} from './call-checks.js';
+import { coverageProblems } from './field-coverage.js';
 import type { CallFixture, VersionFixtures } from './fixtures.js';
 import { openCrm } from './open-crm.js';
 import { replayClock } from './replay-clock.js';
@@ -19,7 +27,7 @@ import { type Ended, runAll, runCall } from './run-call.js';
 
 /** The checks that run the fixtures, in the order of the report. */
 export const fixtureChecks = [
-  'read', 'errors', 'pages', 'request', 'refresh', 'rate_limit', 'hosts', 'vendor_leak',
+  'read', 'errors', 'pages', 'request', 'refresh', 'rate_limit', 'custom_fields', 'hosts', 'vendor_leak',
 ] as const;
 type FixtureCheck = (typeof fixtureChecks)[number];
 
@@ -148,6 +156,7 @@ function callProblems(run: VersionRun, one: Case, done: CallRun): readonly Fixtu
     ['request', requestProblem(fixture, done)],
     ['refresh', oauth ? refreshProblem(done) : undefined],
     ['rate_limit', rateProblem(fixture, done)],
+    ['custom_fields', customFieldsProblem(fixture, done)],
     ['vendor_leak', leakProblem(fixture, done, run.connector.manifest.displayName)],
   ] as const;
   const fault = faultOf(run, one);
@@ -216,6 +225,15 @@ function wrongValue<T>(ran: Session<Read<T> | undefined>, expected: T): string |
   if (ran.value === undefined) return 'the call did not reach its handler, so nothing read them.';
   if (!ran.value.ok) return `reading them returned ${told(ran.value.error)}.`;
   return isDeepStrictEqual(ran.value.value, expected) ? undefined : 'they differ from the fixture.';
+}
+
+/** Check 7 for a fields fixture: the object's call fixtures read and write each of its custom field types. */
+function coverageFaults({ version, fixtures }: VersionRun, objectType: ObjectType): readonly FixtureFault[] {
+  const fields = fixtures.fields[objectType];
+  if (fields === undefined) return [];
+  const problems = coverageProblems(fields.definitions, Object.values(fixtures.calls[objectType] ?? {}));
+  const message = (problem: string) => `Version "${version}", ${objectType}: ${problem}`;
+  return problems.map((problem) => ({ check: 'custom_fields', version, objectType, message: message(problem) }));
 }
 
 /** Check 1 for a fields fixture: the Crm gives exactly the definitions of the fixture for its object. */
@@ -311,5 +329,5 @@ export async function fixtureFaults(run: VersionRun): Promise<readonly FixtureFa
     settingsFaults(run),
     hostsFaults(run),
   ]);
-  return found.flat();
+  return [...found.flat(), ...ObjectType.options.flatMap((objectType) => coverageFaults(run, objectType))];
 }

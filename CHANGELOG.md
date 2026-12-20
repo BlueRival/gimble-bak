@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.9 - 2026-12-20
+
+- Internal: draft pull requests run CI on Linux only.
+
 ## 0.0.8 - 2026-12-20
 
 - Internal: the release scripts start fewer git and npm processes, and their tests run about 30% faster.

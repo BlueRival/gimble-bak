@@ -2,6 +2,8 @@ name: CI
 
 on:
   pull_request:
+    # ready_for_review: marking a draft ready runs the macOS jobs it skipped (test-macos).
+    types: [opened, synchronize, reopened, ready_for_review]
   push:
     branches: [main]
 
@@ -12,7 +14,8 @@ permissions:
 # the tests, the package checks and the metrics on that version only. The test job runs the build,
 # the tests and the examples on Linux x64 with the oldest release package.json allows and the latest
 # release of every Node.js line that the Node.js project still maintains, with the oldest and the
-# newest of those on Linux arm64, and with the oldest on macOS arm64 and the newest on macOS Intel.
+# newest of those on Linux arm64. The test-macos job runs the oldest on macOS arm64 and the newest
+# on macOS Intel, except on a draft pull request.
 # Runner labels: https://docs.github.com/en/actions/reference/runners/github-hosted-runners
 # Maintained lines: https://github.com/nodejs/Release (schedule.json)
 jobs:
@@ -45,13 +48,34 @@ jobs:
         # vitest supports.
         runner: [ubuntu-latest]
         node: ['22.12.0', 22, '24.0.0', 24, '26.0.0', 26]
-        # Linux arm64 gets the oldest allowed and the newest release. macOS gets one job per
-        # processor, the oldest on arm64 and the newest on Intel: GitHub runs at most 5 macOS
-        # jobs at once for the whole organization, and the run from push to merge has to stay
-        # within .github/test-time.json.
+        # Linux arm64 gets the oldest allowed and the newest release.
         include:
           - { runner: ubuntu-24.04-arm, node: '22.12.0' }
           - { runner: ubuntu-24.04-arm, node: 26 }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - run: npm run check:examples
+
+  # macOS gets one job per processor, the oldest release on arm64 and the newest on Intel: GitHub
+  # runs at most 5 macOS jobs at once for the whole organization, and the run from push to merge
+  # has to stay within .github/test-time.json. A draft pull request does not run them (F12).
+  test-macos:
+    name: Test (${{ matrix.runner }}, Node ${{ matrix.node }})
+    if: ${{ !github.event.pull_request.draft }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
           - { runner: macos-latest, node: '22.12.0' }
           - { runner: macos-26-intel, node: 26 }
     steps:
@@ -69,19 +93,29 @@ jobs:
 
   # The rule set of main requires this one check for the whole matrix, so adding or dropping a
   # Node.js line changes only the matrix. It runs after a cancel too: a skipped required check
-  # would count as passed.
+  # would count as passed. A draft fails it, so a draft never merges without the macOS jobs.
   matrix:
     name: Test matrix
-    needs: test
+    needs: [test, test-macos]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
       - name: Every test job passed
         env:
-          RESULT: ${{ needs.test.result }}
+          LINUX: ${{ needs.test.result }}
+          MACOS: ${{ needs.test-macos.result }}
+          DRAFT: ${{ github.event.pull_request.draft == true }}
         run: |
-          if [ "$RESULT" != success ]; then
-            echo "::error::The test jobs ended with: $RESULT."
+          if [ "$LINUX" != success ]; then
+            echo "::error::The Linux test jobs ended with: $LINUX."
+            exit 1
+          fi
+          if [ "$DRAFT" = true ]; then
+            echo "::error::A draft runs the Linux test jobs only. Mark it ready for review to run the macOS jobs."
+            exit 1
+          fi
+          if [ "$MACOS" != success ]; then
+            echo "::error::The macOS test jobs ended with: $MACOS."
             exit 1
           fi
 
@@ -89,7 +123,7 @@ jobs:
   # in the run's summary. Over the limit is a warning, never a failure.
   time:
     name: Test time
-    needs: [check, test]
+    needs: [check, test, test-macos]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     permissions:

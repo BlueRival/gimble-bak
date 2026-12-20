@@ -43,8 +43,21 @@ export function addressOf(properties: Properties, table: AddressProperties): rea
   const found = texts(properties, table);
   if (Object.keys(found).length === 0) return [];
   const code = CountryCode.safeParse(found['countryCode']);
-  const parsed = Address.safeParse({ kind: 'other', ...found, countryCode: code.success ? code.data : undefined });
+  const parsed = Address.safeParse({
+    kind: 'other',
+    ...found,
+    ...entry('countryCode', code.success ? code.data : undefined),
+  });
   return parsed.success ? [parsed.data] : [];
+}
+
+/** The text fields being written that a table names, by the property the table gives them. */
+export function textSent<V>(changes: Readonly<Record<string, V>>, table: Readonly<Record<string, string>>): Sent {
+  const named = Object.entries(table).flatMap(([field, key]) => {
+    const value = Object.entries(changes).find(([name]) => name === field)?.[1];
+    return typeof value === 'string' ? [[key, value] as const] : [];
+  });
+  return Object.fromEntries(named);
 }
 
 export const instant = (value: string | undefined) => {

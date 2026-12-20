@@ -1,0 +1,363 @@
+{
+  "source": "https://developers.hubspot.com/docs/api-reference/latest/crm/properties/get-properties",
+  "request": {
+    "method": "GET",
+    "url": "https://api.hubapi.com/crm/properties/2026-09/contacts"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "name": "firstname",
+            "label": "First name",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "lastname",
+            "label": "Last name",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "jobtitle",
+            "label": "Job title",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "hubspot_owner_id",
+            "label": "Contact owner",
+            "type": "enumeration",
+            "fieldType": "select",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "referencedObjectType": "OWNER"
+          },
+          {
+            "name": "email",
+            "label": "Email",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "phone",
+            "label": "Phone number",
+            "type": "string",
+            "fieldType": "phonenumber",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "mobilephone",
+            "label": "Mobile phone number",
+            "type": "string",
+            "fieldType": "phonenumber",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "fax",
+            "label": "Fax number",
+            "type": "string",
+            "fieldType": "phonenumber",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "address",
+            "label": "Street address",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "city",
+            "label": "City",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "state",
+            "label": "State/Region",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "zip",
+            "label": "Postal code",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "country",
+            "label": "Country/Region",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "createdate",
+            "label": "Create date",
+            "type": "datetime",
+            "fieldType": "date",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "modificationMetadata": {
+              "readOnlyValue": true
+            }
+          },
+          {
+            "name": "lastmodifieddate",
+            "label": "Last modified date",
+            "type": "datetime",
+            "fieldType": "date",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "modificationMetadata": {
+              "readOnlyValue": true
+            }
+          },
+          {
+            "name": "hs_object_id",
+            "label": "Record ID",
+            "type": "number",
+            "fieldType": "number",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "modificationMetadata": {
+              "readOnlyValue": true
+            }
+          },
+          {
+            "name": "vip",
+            "label": "VIP",
+            "type": "enumeration",
+            "fieldType": "booleancheckbox",
+            "description": "",
+            "options": [
+              {
+                "label": "Yes",
+                "value": "true",
+                "hidden": false,
+                "displayOrder": 0
+              },
+              {
+                "label": "No",
+                "value": "false",
+                "hidden": false,
+                "displayOrder": 1
+              }
+            ],
+            "hubspotDefined": false
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "objectType": "contact",
+      "key": "firstname",
+      "label": "First name",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "firstName"
+    },
+    {
+      "objectType": "contact",
+      "key": "lastname",
+      "label": "Last name",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "lastName"
+    },
+    {
+      "objectType": "contact",
+      "key": "jobtitle",
+      "label": "Job title",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "title"
+    },
+    {
+      "objectType": "contact",
+      "key": "hubspot_owner_id",
+      "label": "Contact owner",
+      "type": "user",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "ownerId"
+    },
+    {
+      "objectType": "contact",
+      "key": "email",
+      "label": "Email",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "emails"
+    },
+    {
+      "objectType": "contact",
+      "key": "phone",
+      "label": "Phone number",
+      "type": "phone",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "phones"
+    },
+    {
+      "objectType": "contact",
+      "key": "mobilephone",
+      "label": "Mobile phone number",
+      "type": "phone",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "phones"
+    },
+    {
+      "objectType": "contact",
+      "key": "fax",
+      "label": "Fax number",
+      "type": "phone",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "phones"
+    },
+    {
+      "objectType": "contact",
+      "key": "address",
+      "label": "Street address",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "contact",
+      "key": "city",
+      "label": "City",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "contact",
+      "key": "state",
+      "label": "State/Region",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "contact",
+      "key": "zip",
+      "label": "Postal code",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "contact",
+      "key": "country",
+      "label": "Country/Region",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "contact",
+      "key": "createdate",
+      "label": "Create date",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "createdAt"
+    },
+    {
+      "objectType": "contact",
+      "key": "lastmodifieddate",
+      "label": "Last modified date",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "updatedAt"
+    },
+    {
+      "objectType": "contact",
+      "key": "hs_object_id",
+      "label": "Record ID",
+      "type": "number",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "id"
+    },
+    {
+      "objectType": "contact",
+      "key": "vip",
+      "label": "VIP",
+      "type": "boolean",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    }
+  ]
+}

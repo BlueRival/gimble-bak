@@ -10,6 +10,7 @@ import {
 } from 'gimble/connector';
 import { describe, expect, it } from 'vitest';
 import { companies } from '../../src/company.js';
+import { contacts } from '../../src/contact.js';
 import { fields } from '../../src/fields.js';
 import { authContext, fakeHttp } from './http.js';
 
@@ -167,6 +168,24 @@ describe('company search', () => {
   });
 });
 
+describe('contact search', () => {
+  it('asks HubSpot for the email in lower case and keeps only the same address', async () => {
+    const found = (email?: string) => ({
+      id: '31',
+      properties: { firstname: 'Ada', ...(email === undefined ? {} : { email }) },
+    });
+    const results = [found('ada@example.com'), found('ADA@Example.com'), found('ada@example.com.au'), found()];
+    const { http, sent } = fakeHttp([{ results }]);
+    const { search } = contacts;
+    const got = await search?.(context(http), SearchQuery.parse({ field: 'email', value: ' Ada@Example.com ' }));
+    expect(sent[0]?.body).toMatchObject(filtering({ propertyName: 'email', operator: 'EQ', value: 'ada@example.com' }));
+    expect(got?.ok && got.value.items.flatMap(({ emails }) => emails.map(({ address }) => address))).toEqual([
+      'ada@example.com',
+      'ADA@Example.com',
+    ]);
+  });
+});
+
 describe('company list by time of change', () => {
   const since = '2026-02-01T00:00:00.000Z';
   const sinceMs = String(Date.parse(since));
@@ -269,7 +288,7 @@ describe('deleted companies', () => {
 describe('fields', () => {
   it('has no fields for an object this connector does not read', async () => {
     const { http, sent } = fakeHttp([]);
-    const got = await fields.list(context(http), 'contact');
+    const got = await fields.list(context(http), 'deal');
     expect([got.ok || got.error.code, sent]).toEqual(['unsupported', []]);
   });
 });

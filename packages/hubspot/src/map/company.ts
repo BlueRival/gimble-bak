@@ -17,6 +17,7 @@ import {
   type Properties,
   type Sent,
   text,
+  textSent,
   texts,
   type View,
 } from './record.js';
@@ -113,12 +114,8 @@ function detailProperties(changes: CompanyUpdate, { defaultCurrency }: TenantSet
   if (annualRevenue?.currency !== undefined && annualRevenue.currency !== defaultCurrency) {
     return invalid('annualRevenue', sameCurrency);
   }
-  const named = Object.entries(textProperties).flatMap(([field, key]) => {
-    const value = Object.entries(changes).find(([name]) => name === field)?.[1];
-    return typeof value === 'string' ? [[key, value] as const] : [];
-  });
   const value = {
-    ...Object.fromEntries(named),
+    ...textSent(changes, textProperties),
     ...entry('domain', domain),
     ...entry('numberofemployees', employeeCount === undefined ? undefined : String(employeeCount)),
     ...entry('annualrevenue', annualRevenue?.amount),

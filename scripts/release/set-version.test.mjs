@@ -199,6 +199,16 @@ describe('set-version command line', () => {
     assert.equal(git(repo, ['rev-parse', 'HEAD']), head);
   });
 
+  it('takes a dependency update with an empty change log, and commits its one Internal entry', () => {
+    const update = { ...env, BODY: 'change_scope: minor\n\n## Change log\n\n', DEPENDENCY_UPDATE: 'true' };
+
+    assert.equal(run(['revision'], update), 'version: 1.2.4 (committed)');
+    const changeLog = git(repo, ['show', 'HEAD:CHANGELOG.md']);
+    assert.match(changeLog, /1\.2\.4/);
+    assert.match(changeLog, /^- Internal: dependency update\.$/m);
+    assert.doesNotMatch(changeLog, /Added a|Fixed b/);
+  });
+
   it('counts from origin/main when no target branch is named', () => {
     git(repo, ['update-ref', 'refs/remotes/origin/main', 'main']);
 
@@ -230,12 +240,11 @@ describe('set-version command line, refusing its input', () => {
     assert.throws(() => main(['minor'], { ...withBody, BASE_REF: '' }, call), /BASE_REF is not valid/);
   });
 
-  it('refuses a description with an empty change log, in both modes, and takes a dependency update without one', () => {
+  it('refuses a description with an empty change log, in both modes', () => {
     const empty = { ...env, BODY: 'change_scope: minor\n\n## Change log\n\n' };
 
     assert.throws(() => main(['--preview', 'minor'], empty, call), /Change log: empty/);
     assert.throws(() => main(['minor'], empty, call), /Change log: empty/);
     assert.throws(() => main(['minor'], { ...env, BODY: 'x'.repeat(100_001) }, call), /BODY is not valid/);
-    assert.throws(() => main(['minor'], { ...empty, DEPENDENCY_UPDATE: 'true' }, call), /ENOENT|not a git|cwd/i);
   });
 });

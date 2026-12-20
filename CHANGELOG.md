@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.15 - 2026-12-20
+
+- Internal: the release script test of a dependency update checks the commit and the change log it writes.
+
 ## 0.0.14 - 2026-12-20
 
 - Internal: the repository metrics (open vulnerabilities, Scorecard score, release time) are recorded and ratcheted.

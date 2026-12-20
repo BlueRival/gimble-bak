@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.5 - 2026-12-20
+
+- Internal: the release queue no longer drops a pull request when GitHub is slow to show the queue's push.
+
 ## 0.0.4 - 2026-12-20
 
 - Internal: the CI time limit comes down by the median of the last 5 runs on main, and is now 3 minutes.

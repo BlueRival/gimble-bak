@@ -13,8 +13,8 @@ account.
 Your HubSpot app needs these scopes, which the connector asks for by default:
 
 - `oauth`: the account's details.
-- `crm.objects.companies.read` and `crm.objects.companies.write`: companies, contacts, notes, tasks and calls,
-  and the links between them.
+- `crm.objects.companies.read` and `crm.objects.companies.write`: companies, contacts, notes, tasks, calls and
+  meetings, and the links between them.
 - `crm.objects.owners.read`: users.
 
 If your app has other scopes, pass the same list in the connector's `scopes` option.
@@ -30,8 +30,8 @@ When you connect with a private app's access token, pass the limits of that plan
 - Companies and contacts: list, list by time of change, list deleted, get, create, update, delete and search.
 - Users: list, get and search by email address, read only. They are HubSpot's owners. Deactivated owners are archived
   users. Queues are left out, so a page can hold fewer users than asked for.
-- A company, contact, note, task or call owned by a queue has no `ownerId`. Its queue is in the read-only custom field
-  `owner_queue`, whose options are the account's queues.
+- A company, contact, note, task, call or meeting owned by a queue has no `ownerId`. Its queue is in the read-only
+  custom field `owner_queue`, whose options are the account's queues.
 - Notes: list, list by time of change, list deleted, get, create, update and delete. A note links to contacts,
   companies and deals, set when it is created. It is placed on the timeline at the time it is created.
 - Tasks: the same operations as notes, with the same links. A task's `due` is a moment (`kind: 'instant'`), and is
@@ -42,6 +42,10 @@ When you connect with a private app's access token, pass the limits of that plan
   inbound one. A write that sends `phone` also sends `direction`, and `phone` cannot be cleared. `durationSeconds` is
   rounded to whole seconds. `outcome` is the key of one of the account's call outcomes, listed in the options of the
   `outcome` field.
+- Meetings: the same operations as notes, with the same links. `subject`, `ownerId`, `startAt` and `endAt` are
+  required on create and cannot be cleared. HubSpot keeps no attendees and no all-day flag: a meeting reads with
+  `allDay` false and no attendees, and a write may give them only as `false` and an empty list. A meeting with no end
+  time reads as ending when it starts. HubSpot's meeting outcome is the custom field `hs_meeting_outcome`.
 - Company search: by name or domain. Contact search: by email address.
 - A contact has one email address, up to three phone numbers (work, mobile and fax, one each) and one address.
   A contact's company is its primary company, read only. A contact's birthday is not read yet.

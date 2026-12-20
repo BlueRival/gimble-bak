@@ -1,0 +1,123 @@
+{
+  "source": "https://developers.hubspot.com/docs/api-reference/latest/crm/activities/meetings/guide",
+  "operation": "create",
+  "input": {
+    "subject": "Product demo",
+    "body": "Show the new reports.",
+    "ownerId": "77",
+    "customFields": {
+      "region": {
+        "type": "text",
+        "value": "North"
+      }
+    },
+    "links": [
+      {
+        "objectType": "contact",
+        "id": "601"
+      },
+      {
+        "objectType": "company",
+        "id": "701"
+      },
+      {
+        "objectType": "deal",
+        "id": "901"
+      }
+    ],
+    "startAt": "2026-02-10T17:00:00.000Z",
+    "endAt": "2026-02-10T18:00:00.000Z",
+    "allDay": false,
+    "location": "Room 4",
+    "attendees": []
+  },
+  "responses": [
+    {
+      "status": 201,
+      "body": {
+        "id": "801",
+        "properties": {
+          "hs_meeting_title": "Product demo",
+          "hs_meeting_body": "Show the new reports.",
+          "hubspot_owner_id": "77",
+          "hs_timestamp": "2026-02-10T17:00:00.000Z",
+          "hs_meeting_start_time": "2026-02-10T17:00:00.000Z",
+          "hs_meeting_end_time": "2026-02-10T18:00:00.000Z",
+          "hs_meeting_location": "Room 4",
+          "hs_meeting_outcome": "COMPLETED",
+          "hs_createdate": "2026-01-02T03:04:05.000Z",
+          "hs_lastmodifieddate": "2026-02-03T04:05:06.000Z",
+          "hs_object_id": "801",
+          "region": "North"
+        },
+        "createdAt": "2026-01-02T03:04:05.000Z",
+        "updatedAt": "2026-02-03T04:05:06.000Z",
+        "archived": false
+      }
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "customFields": {
+      "hs_meeting_outcome": {
+        "type": "enum",
+        "value": "COMPLETED"
+      },
+      "region": {
+        "type": "text",
+        "value": "North"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "url": "https://api.hubapi.com/crm/objects/2026-09/meetings",
+    "body": {
+      "properties": {
+        "hs_meeting_title": "Product demo",
+        "hs_meeting_body": "Show the new reports.",
+        "hubspot_owner_id": "77",
+        "hs_timestamp": "2026-02-10T17:00:00.000Z",
+        "hs_meeting_start_time": "2026-02-10T17:00:00.000Z",
+        "hs_meeting_end_time": "2026-02-10T18:00:00.000Z",
+        "hs_meeting_location": "Room 4",
+        "region": "North"
+      },
+      "associations": [
+        {
+          "to": {
+            "id": "601"
+          },
+          "types": [
+            {
+              "associationCategory": "HUBSPOT_DEFINED",
+              "associationTypeId": 200
+            }
+          ]
+        },
+        {
+          "to": {
+            "id": "701"
+          },
+          "types": [
+            {
+              "associationCategory": "HUBSPOT_DEFINED",
+              "associationTypeId": 188
+            }
+          ]
+        },
+        {
+          "to": {
+            "id": "901"
+          },
+          "types": [
+            {
+              "associationCategory": "HUBSPOT_DEFINED",
+              "associationTypeId": 212
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,205 @@
+{
+  "source": "https://developers.hubspot.com/docs/api-reference/latest/crm/activities/meetings/guide",
+  "operation": "list",
+  "input": {
+    "pageSize": 1
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "id": "801",
+            "properties": {
+              "hs_meeting_title": "Product demo",
+              "hs_meeting_body": "Show the new reports.",
+              "hubspot_owner_id": "77",
+              "hs_timestamp": "2026-02-10T17:00:00.000Z",
+              "hs_meeting_start_time": "2026-02-10T17:00:00.000Z",
+              "hs_meeting_end_time": "2026-02-10T18:00:00.000Z",
+              "hs_meeting_location": "Room 4",
+              "hs_meeting_outcome": "COMPLETED",
+              "hs_createdate": "2026-01-02T03:04:05.000Z",
+              "hs_lastmodifieddate": "2026-02-03T04:05:06.000Z",
+              "hs_object_id": "801",
+              "region": "North"
+            },
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "updatedAt": "2026-02-03T04:05:06.000Z",
+            "archived": false
+          }
+        ],
+        "paging": {
+          "next": {
+            "after": "802"
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "status": "COMPLETE",
+        "results": [
+          {
+            "from": {
+              "id": "801"
+            },
+            "to": [
+              {
+                "toObjectId": "601",
+                "associationTypes": [
+                  {
+                    "category": "HUBSPOT_DEFINED",
+                    "typeId": 200,
+                    "label": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "status": "COMPLETE",
+        "results": [
+          {
+            "from": {
+              "id": "801"
+            },
+            "to": [
+              {
+                "toObjectId": "701",
+                "associationTypes": [
+                  {
+                    "category": "HUBSPOT_DEFINED",
+                    "typeId": 188,
+                    "label": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "status": "COMPLETE",
+        "results": [],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "id": "802",
+            "properties": {
+              "hs_meeting_title": "Product demo",
+              "hs_meeting_body": "Show the new reports.",
+              "hubspot_owner_id": "77",
+              "hs_timestamp": "2026-02-10T17:00:00.000Z",
+              "hs_meeting_start_time": "2026-02-10T17:00:00.000Z",
+              "hs_meeting_end_time": "2026-02-10T18:00:00.000Z",
+              "hs_meeting_location": "Room 4",
+              "hs_meeting_outcome": "COMPLETED",
+              "hs_createdate": "2026-01-02T03:04:05.000Z",
+              "hs_lastmodifieddate": "2026-01-06T00:00:00.000Z",
+              "hs_object_id": "802",
+              "region": "North"
+            },
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "updatedAt": "2026-01-06T00:00:00.000Z",
+            "archived": false
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "status": "COMPLETE",
+        "results": [
+          {
+            "from": {
+              "id": "802"
+            },
+            "to": [
+              {
+                "toObjectId": "601",
+                "associationTypes": [
+                  {
+                    "category": "HUBSPOT_DEFINED",
+                    "typeId": 200,
+                    "label": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "status": "COMPLETE",
+        "results": [
+          {
+            "from": {
+              "id": "802"
+            },
+            "to": [
+              {
+                "toObjectId": "701",
+                "associationTypes": [
+                  {
+                    "category": "HUBSPOT_DEFINED",
+                    "typeId": 188,
+                    "label": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "status": "COMPLETE",
+        "results": [],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://api.hubapi.com/crm/objects/2026-09/meetings",
+    "query": {
+      "limit": "1",
+      "properties": "hs_meeting_title,hs_meeting_body,hubspot_owner_id,hs_timestamp,hs_meeting_start_time,hs_meeting_end_time,hs_meeting_location,hs_meeting_outcome,hs_createdate,hs_lastmodifieddate,hs_object_id,region"
+    }
+  }
+}

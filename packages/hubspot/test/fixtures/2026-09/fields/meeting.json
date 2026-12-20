@@ -1,0 +1,360 @@
+{
+  "source": "https://developers.hubspot.com/docs/api-reference/latest/crm/properties/get-properties",
+  "request": {
+    "method": "GET",
+    "url": "https://api.hubapi.com/crm/properties/2026-09/meetings"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "name": "hs_meeting_title",
+            "label": "Meeting name",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "hs_meeting_body",
+            "label": "Meeting description",
+            "type": "string",
+            "fieldType": "textarea",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "hubspot_owner_id",
+            "label": "Activity assigned to",
+            "type": "enumeration",
+            "fieldType": "select",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "referencedObjectType": "OWNER"
+          },
+          {
+            "name": "hs_timestamp",
+            "label": "Activity date",
+            "type": "datetime",
+            "fieldType": "date",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "hs_meeting_start_time",
+            "label": "Meeting start time",
+            "type": "datetime",
+            "fieldType": "date",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "hs_meeting_end_time",
+            "label": "Meeting end time",
+            "type": "datetime",
+            "fieldType": "date",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "hs_meeting_location",
+            "label": "Meeting location",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "hs_meeting_outcome",
+            "label": "Meeting outcome",
+            "type": "enumeration",
+            "fieldType": "select",
+            "description": "",
+            "options": [
+              {
+                "label": "Scheduled",
+                "value": "SCHEDULED",
+                "hidden": false,
+                "displayOrder": 0
+              },
+              {
+                "label": "Completed",
+                "value": "COMPLETED",
+                "hidden": false,
+                "displayOrder": 1
+              },
+              {
+                "label": "Rescheduled",
+                "value": "RESCHEDULED",
+                "hidden": false,
+                "displayOrder": 2
+              },
+              {
+                "label": "No show",
+                "value": "NO_SHOW",
+                "hidden": false,
+                "displayOrder": 3
+              },
+              {
+                "label": "Canceled",
+                "value": "CANCELED",
+                "hidden": false,
+                "displayOrder": 4
+              }
+            ],
+            "hubspotDefined": true
+          },
+          {
+            "name": "hs_createdate",
+            "label": "Create date",
+            "type": "datetime",
+            "fieldType": "date",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "modificationMetadata": {
+              "readOnlyValue": true
+            }
+          },
+          {
+            "name": "hs_lastmodifieddate",
+            "label": "Last modified date",
+            "type": "datetime",
+            "fieldType": "date",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "modificationMetadata": {
+              "readOnlyValue": true
+            }
+          },
+          {
+            "name": "hs_object_id",
+            "label": "Record ID",
+            "type": "number",
+            "fieldType": "number",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "modificationMetadata": {
+              "readOnlyValue": true
+            }
+          },
+          {
+            "name": "region",
+            "label": "Region",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": false
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "id": "501",
+            "type": "PERSON",
+            "email": "ada@example.com",
+            "firstName": "Ada",
+            "lastName": "Example",
+            "userId": 601,
+            "archived": false,
+            "createdAt": "2026-01-02T00:00:00Z",
+            "updatedAt": "2026-01-02T00:00:00Z"
+          },
+          {
+            "id": "502",
+            "type": "QUEUE",
+            "firstName": "Inbound",
+            "lastName": "queue",
+            "archived": false,
+            "createdAt": "2026-01-02T00:00:00Z",
+            "updatedAt": "2026-01-02T00:00:00Z"
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "objectType": "meeting",
+      "key": "hs_meeting_title",
+      "label": "Meeting name",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "subject",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "meeting",
+      "key": "hs_meeting_body",
+      "label": "Meeting description",
+      "type": "textarea",
+      "custom": false,
+      "unifiedField": "body",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "meeting",
+      "key": "hubspot_owner_id",
+      "label": "Activity assigned to",
+      "type": "user",
+      "custom": false,
+      "unifiedField": "ownerId",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "meeting",
+      "key": "hs_timestamp",
+      "label": "Activity date",
+      "type": "datetime",
+      "custom": false,
+      "unifiedField": "startAt",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "meeting",
+      "key": "hs_meeting_start_time",
+      "label": "Meeting start time",
+      "type": "datetime",
+      "custom": false,
+      "unifiedField": "startAt",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "meeting",
+      "key": "hs_meeting_end_time",
+      "label": "Meeting end time",
+      "type": "datetime",
+      "custom": false,
+      "unifiedField": "endAt",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "meeting",
+      "key": "hs_meeting_location",
+      "label": "Meeting location",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "location",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "meeting",
+      "key": "hs_meeting_outcome",
+      "label": "Meeting outcome",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "SCHEDULED",
+          "label": "Scheduled",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "COMPLETED",
+          "label": "Completed",
+          "active": true,
+          "order": 1
+        },
+        {
+          "key": "RESCHEDULED",
+          "label": "Rescheduled",
+          "active": true,
+          "order": 2
+        },
+        {
+          "key": "NO_SHOW",
+          "label": "No show",
+          "active": true,
+          "order": 3
+        },
+        {
+          "key": "CANCELED",
+          "label": "Canceled",
+          "active": true,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "objectType": "meeting",
+      "key": "hs_createdate",
+      "label": "Create date",
+      "type": "datetime",
+      "custom": false,
+      "unifiedField": "createdAt",
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "meeting",
+      "key": "hs_lastmodifieddate",
+      "label": "Last modified date",
+      "type": "datetime",
+      "custom": false,
+      "unifiedField": "updatedAt",
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "meeting",
+      "key": "hs_object_id",
+      "label": "Record ID",
+      "type": "number",
+      "custom": false,
+      "unifiedField": "id",
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "meeting",
+      "key": "region",
+      "label": "Region",
+      "type": "text",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "meeting",
+      "key": "owner_queue",
+      "label": "Owner queue",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "options": [
+        {
+          "key": "502",
+          "label": "Inbound queue",
+          "active": true
+        }
+      ]
+    }
+  ]
+}

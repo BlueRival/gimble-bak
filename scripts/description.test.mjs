@@ -54,3 +54,11 @@ describe('checkDescription', () => {
     });
   });
 });
+
+describe('checkDescription and softened numbers', () => {
+  it('fails on a change log entry that softens a number, because the website refuses the history page', () => {
+    expect(() => checkDescription(body('change_scope: revision', '- Tests run about 30% faster.'))).toThrow(
+      'Change log: "about 3" softens a number or a date',
+    );
+  });
+});

@@ -1,0 +1,188 @@
+import { readdir, readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { CustomFields, ErrorCode, FieldDefinition, ObjectType, Operation } from 'gimble';
+import { type JsonValue, TenantSettings, UsageError } from 'gimble/connector';
+import { z } from 'zod';
+
+const Headers = z.record(z.string(), z.string()).readonly();
+
+/** One response the mock fetch sends, in the order the list gives. */
+const Response = z.strictObject({
+  status: z.number().int().min(100).max(599),
+  headers: Headers.exactOptional(),
+  body: z.json(),
+});
+
+const Exchange = {
+  /** The vendor doc URL, or "sandbox YYYY-MM-DD". */
+  source: z.string().min(1),
+  /** The request the handler must send. */
+  request: z
+    .strictObject({
+      method: z.string().min(1),
+      url: z.url(),
+      query: Headers.exactOptional(),
+      body: z.json().exactOptional(),
+    })
+    .readonly()
+    .exactOptional(),
+  responses: z.array(Response.readonly()).min(1).readonly(),
+};
+
+/** One call to an object handler and the outcome it must give. */
+export const CallFixture = z
+  .strictObject({
+    ...Exchange,
+    operation: Operation,
+    input: z.record(z.string(), z.json()).readonly().exactOptional(),
+    expect: z.discriminatedUnion('ok', [
+      z.strictObject({ ok: z.literal(true), customFields: CustomFields.exactOptional() }).readonly(),
+      z.strictObject({ ok: z.literal(false), code: ErrorCode, retryable: z.boolean() }).readonly(),
+    ]),
+  })
+  .readonly();
+export type CallFixture = z.infer<typeof CallFixture>;
+
+/** The call that lists one object's field definitions, and the definitions it must give. */
+export const FieldsFixture = z
+  .strictObject({ ...Exchange, definitions: z.array(FieldDefinition).readonly() })
+  .readonly();
+export type FieldsFixture = z.infer<typeof FieldsFixture>;
+
+/** The call that reads the tenant's settings, and the settings it must give. */
+export const SettingsFixture = z.strictObject({ ...Exchange, settings: TenantSettings }).readonly();
+export type SettingsFixture = z.infer<typeof SettingsFixture>;
+
+/** The fixtures of one version of a connector. */
+export interface VersionFixtures {
+  readonly calls: Readonly<Partial<Record<ObjectType, Readonly<Record<string, CallFixture>>>>>;
+  readonly fields: Readonly<Partial<Record<ObjectType, FieldsFixture>>>;
+  readonly settings?: SettingsFixture;
+}
+
+/** Every fixture of a connector, by version. */
+export type Fixtures = Readonly<Record<string, VersionFixtures>>;
+
+type Place =
+  | { readonly kind: 'call'; readonly version: string; readonly objectType: ObjectType; readonly name: string }
+  | { readonly kind: 'fields'; readonly version: string; readonly objectType: ObjectType }
+  | { readonly kind: 'settings'; readonly version: string };
+
+const layout = 'use <version>/<object>/<case>.json, <version>/fields/<object>.json or <version>/settings.json';
+
+// A fixture path, split at its slashes: <version>/settings.json, or <version>/<folder>/<name>.json.
+const SettingsPath = z.tuple([z.string(), z.literal('settings.json')]);
+const ObjectPath = z.tuple([z.string(), z.string(), z.string().endsWith('.json')]);
+
+function objectPlace(version: string, folder: string, stem: string): Place | undefined {
+  const objectType = ObjectType.safeParse(folder === 'fields' ? stem : folder);
+  if (!objectType.success) return undefined;
+  return folder === 'fields'
+    ? { kind: 'fields', version, objectType: objectType.data }
+    : { kind: 'call', version, objectType: objectType.data, name: stem };
+}
+
+/** Where a file belongs, from its path relative to the fixture directory, or undefined outside the layout. */
+function placeOf(file: string): Place | undefined {
+  const parts = file.split('/');
+  const settings = SettingsPath.safeParse(parts);
+  if (settings.success) return { kind: 'settings', version: settings.data[0] };
+  const object = ObjectPath.safeParse(parts);
+  if (!object.success) return undefined;
+  const [version, folder, name] = object.data;
+  return objectPlace(version, folder, name.slice(0, -'.json'.length));
+}
+
+type Entry =
+  | (Extract<Place, { kind: 'call' }> & { readonly value: CallFixture })
+  | (Extract<Place, { kind: 'fields' }> & { readonly value: FieldsFixture })
+  | (Extract<Place, { kind: 'settings' }> & { readonly value: SettingsFixture });
+
+interface Faults {
+  readonly faults: readonly string[];
+}
+
+function parseJson(file: string, text: string): { readonly json: JsonValue } | Faults {
+  try {
+    return { json: z.json().parse(JSON.parse(text)) };
+  } catch {
+    return { faults: [`${file} is not JSON.`] };
+  }
+}
+
+function check<T>(schema: z.ZodType<T>, file: string, json: JsonValue): Checked<T> {
+  const parsed = schema.safeParse(json);
+  if (parsed.success) return { value: parsed.data };
+  return { faults: parsed.error.issues.map((issue) => `${file} at "${issue.path.join('.')}": ${issue.message}`) };
+}
+
+type Checked<T> = { readonly value: T } | Faults;
+
+function placed<P extends Place, T>(place: P, checked: Checked<T>): (P & { readonly value: T }) | Faults {
+  return 'value' in checked ? { ...place, value: checked.value } : checked;
+}
+
+function entryOf(place: Place, file: string, json: JsonValue): Entry | Faults {
+  if (place.kind === 'call') return placed(place, check(CallFixture, file, json));
+  if (place.kind === 'fields') return placed(place, check(FieldsFixture, file, json));
+  return placed(place, check(SettingsFixture, file, json));
+}
+
+function parse(file: string, text: string): Entry | Faults {
+  const place = placeOf(file);
+  if (place === undefined) return { faults: [`${file} is not a fixture path: ${layout}.`] };
+  const parsed = parseJson(file, text);
+  return 'json' in parsed ? entryOf(place, file, parsed.json) : parsed;
+}
+
+interface Draft {
+  calls: Partial<Record<ObjectType, Readonly<Record<string, CallFixture>>>>;
+  fields: Partial<Record<ObjectType, FieldsFixture>>;
+  settings?: SettingsFixture;
+}
+
+function add(fixtures: Record<string, Draft>, entry: Entry): void {
+  const draft = (fixtures[entry.version] ??= { calls: {}, fields: {} });
+  if (entry.kind === 'call') {
+    draft.calls[entry.objectType] = { ...draft.calls[entry.objectType], [entry.name]: entry.value };
+  } else if (entry.kind === 'fields') {
+    draft.fields[entry.objectType] = entry.value;
+  } else {
+    draft.settings = entry.value;
+  }
+}
+
+/**
+ * Checks fixture files, given as their text by their path relative to the fixture directory, and gathers them into
+ * one value, or gives every fault found.
+ */
+export function fixturesOf(
+  files: Readonly<Record<string, string>>,
+): { readonly ok: true; readonly fixtures: Fixtures } | { readonly ok: false; readonly faults: readonly string[] } {
+  const parsed = Object.entries(files)
+    .sort(([one], [other]) => one.localeCompare(other))
+    .map(([file, text]) => parse(file, text));
+  const faults: string[] = [];
+  const fixtures: Record<string, Draft> = {};
+  for (const result of parsed) {
+    if ('faults' in result) faults.push(...result.faults);
+    else add(fixtures, result);
+  }
+  return faults.length > 0 ? { ok: false, faults } : { ok: true, fixtures };
+}
+
+/**
+ * Reads a connector's fixture directory into one value and checks every file against its format. Throws a
+ * `UsageError` naming each file that is outside the layout, is not JSON, or fails its format.
+ */
+export async function loadFixtures(directory: string): Promise<Fixtures> {
+  const entries = await readdir(directory, { recursive: true, withFileTypes: true });
+  const names = entries
+    .filter((entry) => entry.isFile())
+    .map((entry) => path.relative(directory, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'));
+  const read = async (file: string) => [file, await readFile(path.join(directory, file), 'utf8')] as const;
+  const result = fixturesOf(Object.fromEntries(await Promise.all(names.map(read))));
+  if (result.ok) return result.fixtures;
+  const list = result.faults.map((fault) => `- ${fault}`).join('\n');
+  throw new UsageError(`The fixtures in ${directory} have faults:\n${list}`);
+}

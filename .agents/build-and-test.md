@@ -21,7 +21,7 @@ Runtime (published packages):
 
 | Package | Used by | Why |
 |---|---|---|
-| `zod` ^4 | core (dependency), connectors (peer through core) | Schemas and runtime validation. |
+| `zod` ^4 | core and testkit (dependency), connectors (peer through core) | Schemas and runtime validation. |
 
 Development (root `devDependencies`):
 

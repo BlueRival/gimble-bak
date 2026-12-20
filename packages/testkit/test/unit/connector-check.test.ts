@@ -1,92 +1,22 @@
-import {
-  type ConfiguredConnector,
-  type Connector,
-  type ConnectorManifest,
-  type ConnectorVersion,
-
-  type ObjectHandlers,
-} from 'gimble/connector';
-import { ConnectorId, type FieldCapability, type ObjectCapabilities } from 'gimble';
 import { describe, expect, it } from 'vitest';
 import { checkConnector } from '../../src/connector-check.js';
-
-const field = (): FieldCapability => ({ readable: true, writable: 'always', requiredOnCreate: false, clearable: true });
-
-function features(changes: Partial<Omit<ObjectCapabilities, 'operations'>> = {}) {
-  return {
-    modifiedSince: 'reliable' as const,
-    searchFields: ['name' as const],
-    customFields: true,
-    optimisticConcurrency: true,
-    fields: {},
-    deletion: 'recoverable' as const,
-    ...changes,
-  };
-}
-
-function mockVersion(changes: Partial<ConnectorVersion>): ConnectorVersion {
-  return {
-    features: {},
-    objects: {},
-    fields: { list: async () => ({ ok: true, value: [] }), settings: async () => ({ ok: true, value: {} }) },
-    ...changes,
-  };
-}
-
-interface Parts extends Partial<ConfiguredConnector> {
-  readonly manifest?: Partial<ConnectorManifest>;
-}
-
-function mockConnector({ manifest, ...parts }: Parts): Connector {
-  const configured: ConfiguredConnector = {
-    setup: { inputs: () => [], plan: () => ({ ok: true, value: { kind: 'authorization_code', attributes: {} } }) },
-    auth: { apply: () => ({}) },
-    versions: { v1: mockVersion({}) },
-    defaultVersion: 'v1',
-    ...parts,
-  };
-  return {
-    manifest: {
-      id: ConnectorId.parse('acme-crm'),
-      displayName: 'Acme CRM',
-      tenancy: 'one_per_grant',
-      grantTypes: ['authorization_code'],
-      pkce: true,
-      refreshTokenRotation: 'every_refresh',
-      allowedHosts: ['api.example.com'],
-      limits: [],
-      ...manifest,
-    },
-    configure: () => configured,
-  };
-}
-
-const companyFields = [
-  'name', 'domain', 'website', 'industry', 'description', 'employeeCount', 'annualRevenue', 'parentCompanyId',
-  'ownerId', 'emails', 'phones', 'addresses', 'status',
-];
-const failed = async () => ({
-  ok: false as const,
-  error: { code: 'internal' as const, message: 'Not used.', retryable: false },
-});
-const companies = (): NonNullable<ObjectHandlers['company']> => ({
-  get: failed, create: failed, update: failed, delete: failed, search: failed,
-});
-const companyFeatures = () =>
-  features({ fields: Object.fromEntries(companyFields.map((name) => [name, field()])), searchFields: ['name'] });
-
-function version(changes: Partial<ConnectorVersion> = {}): ConnectorVersion {
-  return mockVersion({ features: { company: companyFeatures() }, objects: { company: companies() }, ...changes });
-}
-
-const signIn = { authorizationUrl: () => 'https://example.com/sign-in', exchange: failed, refresh: failed };
-const apply = () => ({});
-
-function connector(changes: { versions?: Record<string, ConnectorVersion>; defaultVersion?: string } = {}) {
-  return mockConnector({ auth: { ...signIn, apply }, versions: { v1: version() }, defaultVersion: 'v1', ...changes });
-}
+import {
+  apply,
+  companies,
+  companyFeatures,
+  connector,
+  failed,
+  features,
+  field,
+  mockConnector,
+  signIn,
+  version,
+} from '../mock-connector.js';
 
 const checksOf = (faults: readonly { check: string }[]) => faults.map(({ check }) => check);
+
+const inCompany = { version: 'v1', objectType: 'company' } as const;
+const prefix = 'Version "v1", company: ';
 
 describe('checkConnector', () => {
   it('finds nothing wrong with a connector that keeps every rule', () => {
@@ -109,7 +39,7 @@ describe('checkConnector', () => {
     const noFeatures = version({ features: {} });
     const noHandlers = version({ objects: {} });
     expect(checkConnector(connector({ versions: { v1: noFeatures } }), {})).toEqual([
-      { check: 'features', message: 'Version "v1", company: it has handlers but no features.' },
+      { ...inCompany, check: 'features', message: 'Version "v1", company: it has handlers but no features.' },
     ]);
     expect(checksOf(checkConnector(connector({ versions: { v1: noHandlers } }), {}))).toEqual(['features']);
   });
@@ -119,8 +49,8 @@ describe('checkConnector', () => {
     const company = features({ ...companyFeatures(), fields: { ...fields, size: field() } });
     const wrong = version({ features: { company } });
     expect(checkConnector(connector({ versions: { v1: wrong } }), {})).toEqual([
-      { check: 'fields', message: 'Version "v1", company: the features leave out the field "annualRevenue".' },
-      { check: 'fields', message: 'Version "v1", company: the features name "size", which is not a unified field.' },
+      { ...inCompany, check: 'fields', message: `${prefix}the features leave out the field "annualRevenue".` },
+      { ...inCompany, check: 'fields', message: `${prefix}the features name "size", which is not a unified field.` },
     ]);
   });
 

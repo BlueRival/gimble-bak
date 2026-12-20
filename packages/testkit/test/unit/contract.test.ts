@@ -1,0 +1,62 @@
+import { describe, expect, test } from 'vitest';
+import { runConnectorContract } from '../../src/contract.js';
+import type { CallFixture, Fixtures } from '../../src/fixtures.js';
+import { companies, connector, version } from '../mock-connector.js';
+
+const call = (operation: CallFixture['operation']): CallFixture => ({
+  source: 'https://developer.example.com/docs/companies',
+  operation,
+  responses: [{ status: 200, body: {} }],
+  expect: { ok: true },
+});
+const fixtures: Fixtures = { v1: { calls: { company: { get: call('get') } }, fields: {} } };
+const run = (target = connector(), given = fixtures) =>
+  runConnectorContract({ connector: target, options: {}, fixtures: given });
+const failures = async (target = connector(), given = fixtures) =>
+  (await run(target, given)).filter((result) => !result.passed);
+
+describe('runConnectorContract', () => {
+  test('passes every check of a connector that keeps every rule, one entry per check', async () => {
+    const report = await run();
+    expect(report.map(({ check }) => check)).toEqual([
+      'manifest', 'versions', 'features', 'fields', 'deletion', 'search', 'grants', 'concurrency', 'fixtures',
+    ]);
+    expect(report.every(({ passed }) => passed)).toBe(true);
+  });
+
+  test('reports each connector fault as a failing entry with its version and object', async () => {
+    expect(await failures(connector({ versions: { v1: version({ features: {} }) } }))).toEqual([
+      {
+        check: 'features',
+        version: 'v1',
+        objectType: 'company',
+        passed: false,
+        message: 'Version "v1", company: it has handlers but no features.',
+      },
+    ]);
+  });
+
+  test('reports a fixture version that the connector does not have', async () => {
+    const message = 'The fixtures have version "v9", which the connector does not.';
+    const given: Fixtures = { ...fixtures, v9: { calls: {}, fields: {} } };
+    expect(await failures(connector(), given)).toEqual([{ check: 'fixtures', version: 'v9', passed: false, message }]);
+  });
+
+  test('reports fixtures for an object without handlers, and a call to an operation without a handler', async () => {
+    const { search: _gone, ...noSearch } = companies();
+    const target = connector({ versions: { v1: version({ objects: { company: noSearch }, features: {} }) } });
+    const given: Fixtures = {
+      v1: {
+        calls: { company: { find: call('search') }, contact: { get: call('get') } },
+        fields: { deal: { ...call('get'), definitions: [] } },
+      },
+    };
+    const messages = (await failures(target, given)).filter(({ check }) => check === 'fixtures');
+    expect(messages.map(({ objectType }) => objectType)).toEqual(['company', 'contact', 'deal']);
+    expect(messages.map(({ message }) => message)).toEqual([
+      'Version "v1", company: the case "find" calls search, which has no handler.',
+      'Version "v1", contact: there are fixtures but no handlers.',
+      'Version "v1", deal: there are fixtures but no handlers.',
+    ]);
+  });
+});

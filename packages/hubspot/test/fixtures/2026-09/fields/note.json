@@ -75,6 +75,33 @@
           }
         ]
       }
+    },
+    {
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "id": "501",
+            "type": "PERSON",
+            "email": "ada@example.com",
+            "firstName": "Ada",
+            "lastName": "Example",
+            "userId": 601,
+            "archived": false,
+            "createdAt": "2026-01-02T00:00:00Z",
+            "updatedAt": "2026-01-02T00:00:00Z"
+          },
+          {
+            "id": "502",
+            "type": "QUEUE",
+            "firstName": "Inbound",
+            "lastName": "queue",
+            "archived": false,
+            "createdAt": "2026-01-02T00:00:00Z",
+            "updatedAt": "2026-01-02T00:00:00Z"
+          }
+        ]
+      }
     }
   ],
   "definitions": [
@@ -136,6 +163,22 @@
       "custom": true,
       "required": false,
       "readOnly": false
+    },
+    {
+      "objectType": "note",
+      "key": "owner_queue",
+      "label": "Owner queue",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "options": [
+        {
+          "key": "502",
+          "label": "Inbound queue",
+          "active": true
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,41 @@
+{
+  "source": "https://developers.hubspot.com/docs/api-reference/latest/crm/owners/get-owners",
+  "operation": "get",
+  "input": {
+    "id": "513"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "id": "513",
+        "properties": {
+          "name": "Queued Ltd",
+          "hubspot_owner_id": "502",
+          "hs_object_id": "513",
+          "createdate": "2026-01-02T03:04:05.000Z",
+          "hs_lastmodifieddate": "2026-02-03T04:05:06.000Z"
+        },
+        "createdAt": "2026-01-02T03:04:05.000Z",
+        "updatedAt": "2026-02-03T04:05:06.000Z",
+        "archived": false
+      }
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "customFields": {
+      "owner_queue": {
+        "type": "enum",
+        "value": "502"
+      }
+    }
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://api.hubapi.com/crm/objects/2026-09/companies/513",
+    "query": {
+      "properties": "name,domain,website,industry,description,numberofemployees,annualrevenue,hs_parent_company_id,hubspot_owner_id,phone,address,address2,city,state,zip,country,hs_country_code,createdate,hs_lastmodifieddate,hs_object_id,tier_note,seats,renewal_date,segment,regions,vip,logo"
+    }
+  }
+}

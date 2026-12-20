@@ -306,6 +306,28 @@ describe('notes', () => {
   });
 });
 
+describe('a record owned by a queue', () => {
+  const queues = FieldDefinition.parse({
+    objectType: 'company',
+    key: 'owner_queue',
+    label: 'Owner queue',
+    type: 'enum',
+    custom: false,
+    required: false,
+    readOnly: true,
+    options: [{ key: '9', label: 'Inbound', active: true }],
+  });
+  const owned: FieldCache = { ...cache, definitions: async () => ({ ok: true, value: [...definitions, queues] }) };
+
+  it('has no ownerId and holds the queue in its custom fields, which HubSpot is not asked for', async () => {
+    const { http, sent } = fakeHttp([{ ...record, properties: { ...record.properties, hubspot_owner_id: '9' } }]);
+    const got = await handlers().get(context(http, owned), id, {});
+    expect(got).toMatchObject({ ok: true, value: { customFields: { owner_queue: { type: 'enum', value: '9' } } } });
+    expect(got.ok && got.value.ownerId).toBeUndefined();
+    expect(sent[0]?.query?.['properties']).not.toContain('owner_queue');
+  });
+});
+
 describe('company list by time of change', () => {
   const since = '2026-02-01T00:00:00.000Z';
   const sinceMs = String(Date.parse(since));
@@ -411,6 +433,44 @@ describe('fields', () => {
     const got = await fields.list(context(http), 'deal');
     expect([got.ok || got.error.code, sent]).toEqual(['unsupported', []]);
   });
+  const property = (name: string) => ({
+    name,
+    label: name,
+    type: 'string',
+    fieldType: 'text',
+    description: '',
+    options: [],
+  });
+  const queue = (id: string) => ({ id, type: 'QUEUE', archived: false, firstName: `Queue ${id}` });
+  const ownerPage = (results: readonly object[], after?: string) => ({
+    results,
+    ...(after === undefined ? {} : { paging: { next: { after } } }),
+  });
+
+  it('adds the queues of every owners page as the options of the queue field', async () => {
+    const { http, sent } = fakeHttp([
+      { results: [property('hubspot_owner_id')] },
+      ownerPage([queue('9')], '100'),
+      ownerPage([queue('11')]),
+    ]);
+    const got = await fields.list(context(http), 'company');
+    expect(sent.map(({ query }) => query)).toEqual([undefined, { limit: '100' }, { limit: '100', after: '100' }]);
+    const options = got.ok ? got.value.find(({ key }) => key === 'owner_queue')?.options : [];
+    expect(options?.map(({ key }) => key)).toEqual(['9', '11']);
+  });
+
+  it('adds no queue field when the account has a property of that name, and reads no owners', async () => {
+    const { http, sent } = fakeHttp([{ results: [property('hubspot_owner_id'), property('owner_queue')] }]);
+    const got = await fields.list(context(http), 'note');
+    expect([sent.length, got.ok && got.value.length]).toEqual([1, 2]);
+  });
+
+  it('fails when the owners cannot be read', async () => {
+    const { http } = fakeHttp([{ results: [property('hubspot_owner_id')] }, { unexpected: true }]);
+    const got = await fields.list(context(http), 'contact');
+    expect(got).toMatchObject({ ok: false, error: { code: 'response_invalid' } });
+  });
+
   it('has an empty field list for users, without asking HubSpot', async () => {
     const { http, sent } = fakeHttp([]);
     const got = await fields.list(context(http), 'user');

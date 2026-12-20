@@ -9,6 +9,7 @@
 import type { FieldKey, ListQuery, ObjectType, Page, SearchQuery } from 'gimble';
 import type { CallContext, HttpBody, HttpRequest, ObjectHandler, Outcome } from 'gimble/connector';
 import { objectsUrl } from './api.js';
+import { queueKey, queueOwned } from './map/queue.js';
 import { classify } from './classify.js';
 import { deletedPage } from './deleted.js';
 import type { Linked, Links } from './links.js';
@@ -64,10 +65,14 @@ async function viewOf<R, U, L>({ ctx, target }: At<R, U, L>): Promise<Outcome<Vi
   return { ok: true, value: { definitions: definitions.value, settings: settings.value } };
 }
 
-/** The properties to ask for: those behind unified fields, and the custom fields asked for (all when absent). */
+/**
+ * The properties to ask for: those behind unified fields, and the custom fields asked for (all when absent). The queue
+ * field is no property: it is read from the owner property, which backs a unified field.
+ */
 function propertyNames({ definitions }: View, wanted: readonly FieldKey[] | undefined): readonly string[] {
   const asked = definitions.filter(
-    ({ key, unifiedField }) => unifiedField !== undefined || wanted === undefined || wanted.includes(key),
+    ({ key, unifiedField }) =>
+      key !== queueKey && (unifiedField !== undefined || wanted === undefined || wanted.includes(key)),
   );
   return asked.map(({ key }) => key);
 }
@@ -94,7 +99,7 @@ async function linksOf<R, U, L>(
 const readWith =
   <R, U, L>({ read }: Target<R, U, L>, view: View, links: Links<L>) =>
   (record: VendorRecord) =>
-    read(record, view, links.get(record.id));
+    read(queueOwned(record, view), view, links.get(record.id));
 
 async function pageOf<R, U, L>(at: At<R, U, L>, records: Page<VendorRecord>, view: View): Promise<Outcome<Page<R>>> {
   const links = await linksOf(at, records.items);

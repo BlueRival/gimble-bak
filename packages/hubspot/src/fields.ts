@@ -2,15 +2,18 @@
 // https://developers.hubspot.com/docs/api-reference/latest/crm/properties/get-properties
 // https://developers.hubspot.com/docs/api-reference/latest/account/account-information/get-account-details
 // https://developers.hubspot.com/docs/api-reference/latest/crm/owners/guide (owners have no properties)
-import type { ObjectType } from 'gimble';
-import { fail, type FieldsHandler, type HttpRequest } from 'gimble/connector';
-import { ACCOUNT_URL, propertiesUrl } from './api.js';
+// https://developers.hubspot.com/docs/api-reference/latest/crm/owners/get-owners (the queues among the owners)
+import type { FieldDefinition, ObjectType } from 'gimble';
+import { fail, type FieldsContext, type FieldsHandler, type HttpRequest, type Outcome } from 'gimble/connector';
+import { ACCOUNT_URL, OWNERS_URL, propertiesUrl } from './api.js';
 import { classify } from './classify.js';
 import { companyUnified } from './map/company.js';
 import { contactUnified } from './map/contact.js';
 import { noteUnified } from './map/note.js';
 import { definitionOf, type UnifiedProperties, settingsOf } from './map/fields.js';
+import { ownerProperty, queueDefinition, queueKey } from './map/queue.js';
 import { Account } from './vendor/auth.js';
+import { type Owner, OwnerPage } from './vendor/owner.js';
 import { Properties } from './vendor/property.js';
 
 /** The HubSpot object behind each unified object this connector reads, with the properties behind unified fields. */
@@ -28,15 +31,44 @@ const read = (operation: string, url: string): HttpRequest => ({
   auth: 'grant',
 });
 
+/** HubSpot's default page size of owners. It states no maximum. */
+const ownersPage = 100;
+
+/** Every active owner, all pages. */
+async function activeOwners({ http }: FieldsContext): Promise<Outcome<readonly Owner[]>> {
+  const owners: Owner[] = [];
+  let after: string | undefined;
+  do {
+    const query = { limit: String(ownersPage), ...(after === undefined ? {} : { after }) };
+    const got = await http.json({ ...read('fields.owners', OWNERS_URL), query }, OwnerPage, classify);
+    if (!got.ok) return got;
+    owners.push(...got.value.value.results);
+    after = got.value.value.paging?.next?.after;
+  } while (after !== undefined);
+  return { ok: true, value: owners };
+}
+
+/** The definitions, with the queue field for an object with an owner, unless the account has a field of that name. */
+async function withQueues(
+  ctx: FieldsContext,
+  objectType: ObjectType,
+  definitions: readonly FieldDefinition[],
+): Promise<Outcome<readonly FieldDefinition[]>> {
+  const has = (name: string) => definitions.some(({ key }) => key === name);
+  if (!has(ownerProperty) || has(queueKey)) return { ok: true, value: definitions };
+  const owners = await activeOwners(ctx);
+  return owners.ok ? { ok: true, value: [...definitions, queueDefinition(objectType, owners.value)] } : owners;
+}
+
 export const fields: FieldsHandler = {
-  list: async ({ http }, objectType) => {
+  list: async (ctx, objectType) => {
     if (objectType === 'user') return { ok: true, value: [] };
     const object = objects[objectType];
     if (object === undefined) return fail('unsupported', `This connection has no fields for ${objectType}.`);
-    const got = await http.json(read('fields.list', propertiesUrl(object.name)), Properties, classify);
+    const got = await ctx.http.json(read('fields.list', propertiesUrl(object.name)), Properties, classify);
     if (!got.ok) return got;
-    const value = got.value.value.results.map((property) => definitionOf(objectType, property, object.unified));
-    return { ok: true, value };
+    const definitions = got.value.value.results.map((property) => definitionOf(objectType, property, object.unified));
+    return withQueues(ctx, objectType, definitions);
   },
   settings: async ({ http }) => {
     const got = await http.json(read('settings', ACCOUNT_URL), Account, classify);

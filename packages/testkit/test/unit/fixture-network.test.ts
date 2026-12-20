@@ -40,6 +40,12 @@ describe('fixtureNetwork', () => {
     expect((await send(network.fetch)).headers.get('retry-after')).toBe('3');
   });
 
+  test('sends a response whose status forbids a body with no body, whatever the fixture gives', async () => {
+    const network = fixtureNetwork({ f: [{ status: 204, body: '' }] }, 'f', () => 0);
+    const response = await send(network.fetch);
+    expect([response.status, await response.text()]).toEqual([204, '']);
+  });
+
   test('answers 500 for a file with no fixture and names it once in missing', async () => {
     const network = fixtureNetwork({}, 'v1/contact/get.json', () => 0);
     await send(network.fetch, 'v1/fields/contact.json');

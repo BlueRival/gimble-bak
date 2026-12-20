@@ -28,7 +28,7 @@ describe('auth', () => {
     expect(Object.fromEntries(url.searchParams)).toEqual({
       client_id: 'client-1',
       redirect_uri: 'https://a.test/cb',
-      scope: 'oauth crm.objects.companies.read crm.objects.companies.write',
+      scope: 'oauth crm.objects.companies.read crm.objects.companies.write crm.objects.owners.read',
       state: 's1',
     });
   });

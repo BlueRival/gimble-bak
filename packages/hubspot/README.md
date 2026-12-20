@@ -8,6 +8,17 @@ code that knows HubSpot's API.
 In development and not published. It will be published once it passes the connector checks against a HubSpot test
 account.
 
+## Scopes
+
+Your HubSpot app needs these scopes, which the connector asks for by default:
+
+- `oauth`: the account's details.
+- `crm.objects.companies.read` and `crm.objects.companies.write`: companies, contacts and notes, and the links
+  between them.
+- `crm.objects.owners.read`: users.
+
+If your app has other scopes, pass the same list in the connector's `scopes` option.
+
 ## Request limits
 
 The connector paces requests to the limits of a HubSpot marketplace app: 110 requests per 10 seconds for each

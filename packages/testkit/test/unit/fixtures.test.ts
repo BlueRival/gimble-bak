@@ -24,7 +24,8 @@ function faultsOf(files: Readonly<Record<string, string | object>>): string {
 }
 
 describe('fixturesOf', () => {
-  test('gathers calls, field definitions, settings and setup of every version into one value', () => {
+  test('gathers calls, field definitions, settings, capabilities and setup of every version into one value', () => {
+    const capabilities = { source, responses: [response], capabilities: { objects: {} } };
     const setup = { source, inputs: { domain: 'example' }, account: 't-2', responses: [response] };
     const result = fixturesOf({
       'v1/contact/get.json': JSON.stringify(call),
@@ -32,6 +33,7 @@ describe('fixturesOf', () => {
       'v1/fields/contact.json': JSON.stringify({ source, responses: [response], definitions: [definition] }),
       'v1/settings.json': JSON.stringify({ source, responses: [response], settings: { defaultCurrency: 'USD' } }),
       'v1/setup.json': JSON.stringify(setup),
+      'v1/capabilities.json': JSON.stringify(capabilities),
       'v2/contact/get.json': JSON.stringify(call),
     });
     const fields = { source, responses: [response], definitions: [definition] };
@@ -39,7 +41,13 @@ describe('fixturesOf', () => {
     expect(result).toEqual({
       ok: true,
       fixtures: {
-        v1: { calls: { contact: { get: call, missing: failure } }, fields: { contact: fields }, settings, setup },
+        v1: {
+          calls: { contact: { get: call, missing: failure } },
+          fields: { contact: fields },
+          settings,
+          capabilities,
+          setup,
+        },
         v2: { calls: { contact: { get: call } }, fields: {} },
       },
     });
@@ -52,6 +60,12 @@ describe('fixturesOf', () => {
     expect(faultsOf({ 'v1/fields/contact.json': fields, 'v1/contact/get.json': noSource })).toMatch(
       /^v1\/contact\/get\.json at "source"[^\n]*\nv1\/fields\/contact\.json at "definitions\.0\.type"/u,
     );
+  });
+
+  test('checks a capabilities file against the capabilities format', () => {
+    const capabilities = { source, responses: [response], capabilities: { objects: { contract: {} } } };
+    const fault = /^v1\/capabilities\.json at "capabilities\.objects/u;
+    expect(faultsOf({ 'v1/capabilities.json': capabilities })).toMatch(fault);
   });
 
   test('names a file that is not JSON', () => {

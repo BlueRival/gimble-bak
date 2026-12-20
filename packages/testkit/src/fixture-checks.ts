@@ -71,6 +71,7 @@ function sharedRoutes({ version, fixtures }: VersionRun): Routes {
   const routes: Record<string, CallFixture['responses']> = {};
   if (fixtures.setup !== undefined) routes[`${version}/setup.json`] = fixtures.setup.responses;
   if (fixtures.settings !== undefined) routes[`${version}/settings.json`] = fixtures.settings.responses;
+  if (fixtures.capabilities !== undefined) routes[`${version}/capabilities.json`] = fixtures.capabilities.responses;
   for (const objectType of ObjectType.options) {
     const fields = fixtures.fields[objectType];
     if (fields !== undefined) routes[`${version}/fields/${objectType}.json`] = fields.responses;
@@ -277,6 +278,17 @@ async function fieldsFaults(run: VersionRun, objectType: ObjectType): Promise<re
   return [{ check: 'read', version, objectType, message: `Version "${version}", ${fallback}: ${problem}` }];
 }
 
+/** Check 1 for the capabilities fixture: the Crm gives exactly the capabilities of the fixture. */
+async function capabilitiesFaults(run: VersionRun): Promise<readonly FixtureFault[]> {
+  const { version, connector, fixtures } = run;
+  if (fixtures.capabilities === undefined) return [];
+  const fallback = `${version}/capabilities.json`;
+  const ran = await session(run, { connector, fallback, use: (crm) => crm.capabilities() });
+  const problem = wrongValue(ran, fixtures.capabilities.capabilities);
+  if (problem === undefined) return [];
+  return [{ check: 'read', version, message: `Version "${version}", ${fallback}: ${problem}` }];
+}
+
 interface Probed<T> {
   readonly one: Case;
   readonly ran: Session<T>;
@@ -400,6 +412,7 @@ export async function fixtureFaults(run: VersionRun): Promise<VersionResult> {
       ...casesOf(run.fixtures).map((one) => pagesFaults(run, one)),
       ...ObjectType.options.map((objectType) => fieldsFaults(run, objectType)),
       settingsFaults(run),
+      capabilitiesFaults(run),
       hostsFaults(run),
     ]),
   ]);

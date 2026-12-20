@@ -1,5 +1,7 @@
 /** A mock connector that signs in and reads companies over HTTP, for the checks that run fixtures. */
-import { Company, type CompanyCreate, type ErrorCode, FieldDefinition, type ListQuery } from 'gimble';
+import {
+  type Capabilities, Company, type CompanyCreate, type ErrorCode, FieldDefinition, type ListQuery,
+} from 'gimble';
 import { Credentials, SignedIn, TenantSettings } from 'gimble/connector';
 import type { CallFixture, FixtureResponse, Fixtures } from '../src/fixtures.js';
 import type { CallContext, Classifier, ConnectorVersion, FieldsContext, HttpRequest } from 'gimble/connector';
@@ -91,6 +93,21 @@ export function httpVersion(changes: Partial<ConnectorVersion> = {}): ConnectorV
   });
 }
 
+const Plan = z.strictObject({ modifiedSince: z.enum(['reliable', 'best_effort', 'none']) });
+
+/** `httpConnector` with a `narrow` that reads how far `modifiedSince` reaches on the connection. */
+export function narrowingConnector() {
+  return httpConnector({
+    narrow: async (ctx, features) => {
+      const got = await read(ctx, 'plan', Plan);
+      if (!got.ok) return got;
+      const { company } = features;
+      const narrowed = company === undefined ? features : { ...features, company: { ...company, ...got.value } };
+      return { ok: true, value: narrowed };
+    },
+  });
+}
+
 export function httpConnector(changes: Partial<ConnectorVersion> = {}) {
   return mockConnector({
     auth: {
@@ -141,6 +158,14 @@ const calls = {
 /** Fixtures that `httpConnector` meets: one version that signs in and uses each operation it lists on companies. */
 export const httpVersionFixtures = { calls: { company: calls }, fields: { company: noFields }, setup };
 export const httpFixtures: Fixtures = { v1: httpVersionFixtures };
+
+/** The capabilities `narrowingConnector` gives when its plan answers `modifiedSince: 'none'`. */
+const narrowed: Capabilities = {
+  objects: { company: { ...readCreate, modifiedSince: 'none', operations: ['list', 'get', 'create'] } },
+};
+/** What `narrowingConnector` reads in `narrow`, and the capabilities it must give. */
+const plan = { status: 200, body: { modifiedSince: 'none' } };
+export const capabilities = { source, responses: [plan], capabilities: narrowed };
 
 /** A connector that signs in with an API key, which it checks with one request. */
 export function apiKeyConnector() {

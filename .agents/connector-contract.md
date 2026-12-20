@@ -396,17 +396,19 @@ How the suite runs a call fixture, the way an application would:
 - The clock is a replay clock. Its time moves only when nothing else can run and no request is open: then the earliest
   `sleep` ends and the time moves to its end. So core's retries never wait, and a timeout never ends a request that a
   fixture is still answering.
-- The suite wraps the connector's `exchange`, `verifyApiKey` and `refresh` and its field handlers, so each request they
-  send is answered from their fixture: `<version>/setup.json`, `<version>/fields/<object>.json` or
-  `<version>/settings.json`. Every other request is answered from the call fixture being run. After the last response
-  of a fixture, its last response is sent again, so core's retries of a retryable error get the same answer.
+- The suite wraps the connector's `exchange`, `verifyApiKey` and `refresh`, its field handlers and the version's
+  `narrow`, so each request they send is answered from their fixture: `<version>/setup.json`,
+  `<version>/fields/<object>.json`, `<version>/settings.json` or `<version>/capabilities.json`. Every other request is
+  answered from the call fixture being run. After the last response of a fixture, its last response is sent again, so
+  core's retries of a retryable error get the same answer.
 - A request that no fixture answers fails the check that ran it, with a message that names the missing file.
 - The setup loop answers a redirect step with the fixture's `callbackParams` and the step's `state`, a form step with
   an `account` field with the fixture's `account` (the first choice otherwise), and any other form step with `inputs`.
 - Check 1 passes when the call returns `ok`, and each fields fixture gives exactly its `definitions` through
   `crm.fields.list`. Each settings fixture runs the version's first call fixture with its handler replaced by one that
   reads the settings through the context core gave it and then stops the call; it passes when they are exactly the
-  fixture's `settings`. Check 2 passes when the call returns its fixture's `code` and `retryable`.
+  fixture's `settings`. A capabilities fixture passes when `crm.capabilities()` gives exactly its `capabilities`.
+  Check 2 passes when the call returns its fixture's `code` and `retryable`.
 - A call fixture whose `input` does not fit its operation fails the check that ran it.
 - Check 11 compares the record each case returns with the record of the same case in the first version that has it:
   the id, and the field keys, with each custom field counted as `customFields.<key>`.
@@ -417,19 +419,19 @@ How the suite runs a call fixture, the way an application would:
   checks the vendor format that write sends.
 - Check 8 runs the version's first call fixture with its handler replaced by one that sends to `outside.invalid`
   through the context core gave it. It passes when the call returns `internal` and nothing was sent.
-- Check 9 opens one more connection through the setup loop, with the version's setup, fields and settings fixtures,
-  and reads `capabilities()`. It fails when that read fails, and when an operation the capabilities list on an object
-  has no call fixture of that object and operation. It then calls every other operation the object has through `Crm`,
-  one at a time, with fixed inputs that fit the operation and name no vendor. Each call must return `unsupported` and
-  send no request.
+- Check 9 opens one more connection through the setup loop, with the version's setup, fields, settings and capabilities
+  fixtures, and reads `capabilities()`, narrowed when the version narrows. It fails when that read fails, and when an
+  operation the capabilities list on an object has no call fixture of that object and operation. It then calls every
+  other operation the object has through `Crm`, one at a time, with fixed inputs that fit the operation and name no
+  vendor. Each call must return `unsupported` and send no request.
 - Check 10 looks at each error a call fixture returns. It fails when the error's `message`, or the `message` of one of
   its issues, contains the connector's `displayName` or any string of 8 or more characters from the bodies of the
   fixture's responses.
 
 Fixture layout per connector: `test/fixtures/<version>/<object>/<case>.json` for one call,
 `test/fixtures/<version>/fields/<object>.json` for the object's field definitions,
-`test/fixtures/<version>/settings.json` for the tenant settings, and `test/fixtures/<version>/setup.json` for the
-sign-in. Every fixture names its source.
+`test/fixtures/<version>/settings.json` for the tenant settings, `test/fixtures/<version>/capabilities.json` for what
+`narrow` reads, and `test/fixtures/<version>/setup.json` for the sign-in. Every fixture names its source.
 Sandbox fixtures are scrubbed (see AGENTS.md). One call's fixture:
 
 ```ts
@@ -453,14 +455,16 @@ Sandbox fixtures are scrubbed (see AGENTS.md). One call's fixture:
 - `responses` are sent in order, one per request: one entry for most cases, two for the two-page list of check 3.
 - A fields file has `source`, `request?` and `responses` as above, and `definitions`: the `FieldDefinition` list the
   connector must return for those responses. A settings file has the same three, and `settings`: the expected
-  `TenantSettings`. A setup file has `source` and `responses` as above, the answers to the setup form as `inputs?`,
-  the parameters the browser brings back from the vendor's sign-in page (without `state`) as `callbackParams?`, and the
-  tenant id to choose when the grant reaches several as `account?` (the first one otherwise).
+  `TenantSettings`. A capabilities file has the same three, and `capabilities`: the `Capabilities` that
+  `crm.capabilities()` must give after `narrow` reads those responses; a version that narrows with requests needs one. A
+  setup file has `source` and `responses` as above, the answers to the setup form as `inputs?`, the parameters the
+  browser brings back from the vendor's sign-in page (without `state`) as `callbackParams?`, and the tenant id to choose
+  when the grant reaches several as `account?` (the first one otherwise).
 - The same `<case>` name under two versions is the same record in each version's format (check 11).
-- `loadFixtures(directory)` reads the tree into one value, `{ [version]: { calls, fields, settings?, setup? } }`, and checks
-  each file with a zod schema. A file outside the layout, a file that is not JSON, and a file that fails its schema are
-  faults; if there is any, it throws a `UsageError` that lists every fault with its file and the place in the file.
-  `runConnectorContract` takes that value and never reads files itself.
+- `loadFixtures(directory)` reads the tree into one value, `{ [version]: { calls, fields, settings?, capabilities?,
+  setup? } }`, and checks each file with a zod schema. A file outside the layout, a file that is not JSON, and a file
+  that fails its schema are faults; if there is any, it throws a `UsageError` that lists every fault with its file and
+  the place in the file. `runConnectorContract` takes that value and never reads files itself.
 
 ## 10. Live suite and test data generator
 

@@ -53,11 +53,29 @@ export type FieldsFixture = z.infer<typeof FieldsFixture>;
 export const SettingsFixture = z.strictObject({ ...Exchange, settings: TenantSettings }).readonly();
 export type SettingsFixture = z.infer<typeof SettingsFixture>;
 
+const Values = z.record(z.string(), z.string()).readonly();
+
+/** The sign-in that opens each connection, and the responses to the requests it sends. */
+export const SetupFixture = z
+  .strictObject({
+    source: Exchange.source,
+    /** The answers to the setup form. */
+    inputs: Values.exactOptional(),
+    /** What the browser brings back from the sign-in page, without `state`. */
+    callbackParams: Values.exactOptional(),
+    /** The tenant to choose when the grant reaches several. The first one otherwise. */
+    account: z.string().min(1).exactOptional(),
+    responses: Exchange.responses,
+  })
+  .readonly();
+export type SetupFixture = z.infer<typeof SetupFixture>;
+
 /** The fixtures of one version of a connector. */
 export interface VersionFixtures {
   readonly calls: Readonly<Partial<Record<ObjectType, Readonly<Record<string, CallFixture>>>>>;
   readonly fields: Readonly<Partial<Record<ObjectType, FieldsFixture>>>;
   readonly settings?: SettingsFixture;
+  readonly setup?: SetupFixture;
 }
 
 /** Every fixture of a connector, by version. */
@@ -66,12 +84,13 @@ export type Fixtures = Readonly<Record<string, VersionFixtures>>;
 type Place =
   | { readonly kind: 'call'; readonly version: string; readonly objectType: ObjectType; readonly name: string }
   | { readonly kind: 'fields'; readonly version: string; readonly objectType: ObjectType }
-  | { readonly kind: 'settings'; readonly version: string };
+  | { readonly kind: 'settings' | 'setup'; readonly version: string };
 
-const layout = 'use <version>/<object>/<case>.json, <version>/fields/<object>.json or <version>/settings.json';
+const layout =
+  'use <version>/<object>/<case>.json, <version>/fields/<object>.json, <version>/settings.json or <version>/setup.json';
 
-// A fixture path, split at its slashes: <version>/settings.json, or <version>/<folder>/<name>.json.
-const SettingsPath = z.tuple([z.string(), z.literal('settings.json')]);
+// A fixture path, split at its slashes: <version>/<kind>.json, or <version>/<folder>/<name>.json.
+const VersionPath = z.tuple([z.string(), z.enum(['settings.json', 'setup.json'])]);
 const ObjectPath = z.tuple([z.string(), z.string(), z.string().endsWith('.json')]);
 
 function objectPlace(version: string, folder: string, stem: string): Place | undefined {
@@ -85,8 +104,8 @@ function objectPlace(version: string, folder: string, stem: string): Place | und
 /** Where a file belongs, from its path relative to the fixture directory, or undefined outside the layout. */
 function placeOf(file: string): Place | undefined {
   const parts = file.split('/');
-  const settings = SettingsPath.safeParse(parts);
-  if (settings.success) return { kind: 'settings', version: settings.data[0] };
+  const own = VersionPath.safeParse(parts);
+  if (own.success) return { kind: own.data[1] === 'setup.json' ? 'setup' : 'settings', version: own.data[0] };
   const object = ObjectPath.safeParse(parts);
   if (!object.success) return undefined;
   const [version, folder, name] = object.data;
@@ -96,7 +115,8 @@ function placeOf(file: string): Place | undefined {
 type Entry =
   | (Extract<Place, { kind: 'call' }> & { readonly value: CallFixture })
   | (Extract<Place, { kind: 'fields' }> & { readonly value: FieldsFixture })
-  | (Extract<Place, { kind: 'settings' }> & { readonly value: SettingsFixture });
+  | { readonly kind: 'settings'; readonly version: string; readonly value: SettingsFixture }
+  | { readonly kind: 'setup'; readonly version: string; readonly value: SetupFixture };
 
 interface Faults {
   readonly faults: readonly string[];
@@ -125,7 +145,9 @@ function placed<P extends Place, T>(place: P, checked: Checked<T>): (P & { reado
 function entryOf(place: Place, file: string, json: JsonValue): Entry | Faults {
   if (place.kind === 'call') return placed(place, check(CallFixture, file, json));
   if (place.kind === 'fields') return placed(place, check(FieldsFixture, file, json));
-  return placed(place, check(SettingsFixture, file, json));
+  const { version } = place;
+  if (place.kind === 'setup') return placed({ kind: 'setup', version }, check(SetupFixture, file, json));
+  return placed({ kind: 'settings', version }, check(SettingsFixture, file, json));
 }
 
 function parse(file: string, text: string): Entry | Faults {
@@ -139,6 +161,7 @@ interface Draft {
   calls: Partial<Record<ObjectType, Readonly<Record<string, CallFixture>>>>;
   fields: Partial<Record<ObjectType, FieldsFixture>>;
   settings?: SettingsFixture;
+  setup?: SetupFixture;
 }
 
 function add(fixtures: Record<string, Draft>, entry: Entry): void {
@@ -147,8 +170,10 @@ function add(fixtures: Record<string, Draft>, entry: Entry): void {
     draft.calls[entry.objectType] = { ...draft.calls[entry.objectType], [entry.name]: entry.value };
   } else if (entry.kind === 'fields') {
     draft.fields[entry.objectType] = entry.value;
-  } else {
+  } else if (entry.kind === 'settings') {
     draft.settings = entry.value;
+  } else {
+    draft.setup = entry.value;
   }
 }
 

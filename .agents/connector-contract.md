@@ -379,13 +379,35 @@ on none. A connector's test asserts that the report has no failures, in whatever
 - A check with no fault gives one passing entry. A check with faults gives one failing entry per fault, with the version
   and object of the fault when it has them.
 - The check names are those of section 8 (`manifest`, `versions`, `features`, `fields`, `deletion`, `search`, `grants`,
-  `concurrency`), then `fixtures`, then one name for each numbered check above as it is built.
+  `concurrency`), then `fixtures`, then one name for each numbered check above: 1 `read`, 2 `errors`, 3 `pages`,
+  4 `request`, 5 `refresh`, 6 `rate_limit`, 7 `custom_fields`, 8 `hosts`, 9 `client`, 10 `vendor_leak`,
+  11 `agreement`.
 - `fixtures` fails for a fixture version the connector does not have, for fixtures of an object that has no handlers in
   that version, and for a call fixture whose operation has no handler.
 
+How the suite runs a call fixture, the way an application would:
+
+- Each call fixture runs on a new connection, opened through `startSetup` and `continueSetup` with the version's setup
+  fixture and then `connect`, and the call goes through the `Crm` the application would get. So core's checks of
+  input and output are part of every check.
+- The clock is a fake one whose `sleep` moves its time forward at once, so core's retries never wait.
+- The suite wraps the connector's `exchange`, `verifyApiKey`, `refresh`, field handlers and object handlers, so each
+  request is answered from the fixture of the step that sent it: the setup fixture, the fields fixture of that object,
+  the settings fixture, or the call fixture. After the last response of a fixture, its last response is sent again, so
+  core's retries of a retryable error get the same answer.
+- A request that no fixture answers fails the check that ran it, with a message that names the missing file.
+- Check 1 passes when the call returns `ok`, and each fields and settings fixture gives exactly its `definitions` or
+  `settings`. Check 2 passes when the call returns its fixture's `code` and `retryable`.
+- Check 8 runs the version's first call fixture with its handler replaced by one that sends to `outside.invalid`
+  through the context core gave it. It passes when the call returns `internal` and nothing was sent.
+- Check 10 looks at each error a call fixture returns. It fails when the error's `message`, or the `message` of one of
+  its issues, contains the connector's `displayName` or any string of 8 or more characters from the bodies of the
+  fixture's responses.
+
 Fixture layout per connector: `test/fixtures/<version>/<object>/<case>.json` for one call,
-`test/fixtures/<version>/fields/<object>.json` for the object's field definitions, and
-`test/fixtures/<version>/settings.json` for the tenant settings. Every fixture names its source.
+`test/fixtures/<version>/fields/<object>.json` for the object's field definitions,
+`test/fixtures/<version>/settings.json` for the tenant settings, and `test/fixtures/<version>/setup.json` for the
+sign-in. Every fixture names its source.
 Sandbox fixtures are scrubbed (see AGENTS.md). One call's fixture:
 
 ```ts
@@ -406,9 +428,11 @@ Sandbox fixtures are scrubbed (see AGENTS.md). One call's fixture:
 - `responses` are sent in order, one per request: one entry for most cases, two for the two-page list of check 3.
 - A fields file has `source`, `request?` and `responses` as above, and `definitions`: the `FieldDefinition` list the
   connector must return for those responses. A settings file has the same three, and `settings`: the expected
-  `TenantSettings`.
+  `TenantSettings`. A setup file has `source` and `responses` as above, the answers to the setup form as `inputs?`,
+  the parameters the browser brings back from the vendor's sign-in page (without `state`) as `callbackParams?`, and the
+  tenant id to choose when the grant reaches several as `account?` (the first one otherwise).
 - The same `<case>` name under two versions is the same record in each version's format (check 11).
-- `loadFixtures(directory)` reads the tree into one value, `{ [version]: { calls, fields, settings? } }`, and checks
+- `loadFixtures(directory)` reads the tree into one value, `{ [version]: { calls, fields, settings?, setup? } }`, and checks
   each file with a zod schema. A file outside the layout, a file that is not JSON, and a file that fails its schema are
   faults; if there is any, it throws a `UsageError` that lists every fault with its file and the place in the file.
   `runConnectorContract` takes that value and never reads files itself.

@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.21 - 2026-12-20
+
+- The connector contract report now has the checks `hosts` and `vendor_leak`.
+
 ## 0.0.20 - 2026-12-20
 
 - Added: the testkit replays fixtures through `connect` and runs checks 1 (read) and 2 (errors).

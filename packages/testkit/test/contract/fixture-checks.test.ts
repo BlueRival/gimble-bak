@@ -1,11 +1,13 @@
 import { FieldDefinition, type Issue, type ListQuery } from 'gimble';
 import { type CallContext, type Connector, type JsonObject, SignedIn } from 'gimble/connector';
 import { describe, expect, test } from 'vitest';
+import { z } from 'zod';
 import { type CheckName, runConnectorContract } from '../../src/contract.js';
 import type { CallFixture, FixtureResponse, Fixtures, VersionFixtures } from '../../src/fixtures.js';
 import {
   apiKeyConnector,
   capabilities,
+  classify,
   company,
   getFixture as get,
   httpConnector,
@@ -17,6 +19,7 @@ import {
 } from '../http-connector.js';
 import { companies, failed } from '../mock-connector.js';
 
+const Links = z.looseObject({ links: z.array(z.string()) });
 const gone = { ok: false, code: 'not_found', retryable: false } as const;
 const tierJson = {
   objectType: 'company',
@@ -363,6 +366,22 @@ describe('checks pages, request, refresh and rate_limit', () => {
           'and succeeded.',
       ],
     ]);
+  });
+
+  test('pass a connector that sends two requests for each page', async () => {
+    // Reads what the companies of each page link to, after the page.
+    const listLinked = async (ctx: CallContext, query: ListQuery) => {
+      const listed = await listCompanies(ctx, query);
+      if (!listed.ok) return listed;
+      const links = { method: 'GET', url: 'https://api.example.com/links', operation: 'company.links' } as const;
+      const linked = await ctx.http.json({ ...links, retrySafe: true, auth: 'grant' }, Links, classify);
+      return linked.ok ? listed : linked;
+    };
+    const linking = httpConnector({ objects: { company: { ...companies(), list: listLinked } } });
+    const links = { status: 200, body: { links: [] } };
+    expect(await retryFaults(calls({ pages: list([page('c-1', 'p2'), links, page('c-2'), links]) }), linking)).toEqual(
+      [],
+    );
   });
 
   test('fail errors and pages when a request has no fixture to answer it', async () => {

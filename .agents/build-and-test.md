@@ -71,7 +71,7 @@ packages/<name>/
   "repository": { "type": "git", "url": "git+https://github.com/BlueRival/gimble.git", "directory": "packages/<name>" },
   "bugs": { "url": "https://github.com/BlueRival/gimble/issues" },
   "license": "MIT",
-  "files": ["dist", "README.md", "LICENSE"],
+  "files": ["dist", "src", "README.md", "LICENSE"],
   "sideEffects": false
 }
 ```
@@ -134,7 +134,8 @@ Layers:
 2. Contract tests in `test/contract/`: core runtime with the testkit's fake connector; each real connector with
    `runConnectorContract` and its fixtures.
 3. Package tests: `npm run check:package` runs publint and Are The Types Wrong on each built package, then
-   `npm run check:examples`: the three `examples/` projects import the built packages through their published entry
+   `npm run check:maps` (every source a packed source map names is a file in the same package, so debuggers and
+   editors that follow a map find the TypeScript source), then `npm run check:examples`: the three `examples/` projects import the built packages through their published entry
    points (strict TypeScript compile with library checks on, `node` ESM run, `node` CommonJS run).
 4. Live tests (`test/live/`, `npm run test:live`): opt-in, against vendor sandboxes, need env vars named in each
    connector's README. Each calls the testkit's `runLiveSuite` (`connector-contract.md` section 10). They settle
@@ -191,7 +192,7 @@ Connectors start at 85 percent.
 `metrics.json` at the root holds, per package: line and branch coverage of its `src`, the number of its tests, the sum
 of their run times in milliseconds, its ESLint problems (target zero), its stray files, and its unpacked size (`npm pack --dry-run`). A stray file is
 a packed file that is not `package.json`, `README.md`, `LICENSE`, `dist/cjs/package.json`, or the code, declarations
-or source maps built from a file in `src`.
+or source maps built from a file in `src`, or that `src` file itself.
 `npm run metrics` (`scripts/metrics.mjs`) measures and prints each metric next to its recorded bar, plus tests per
 second against a floor of 100. It exits 1 when any metric is worse than recorded, or a package is missing on either
 side. Coverage, lint problems and stray files may not get worse at all. The unpacked size is reported and never fails,

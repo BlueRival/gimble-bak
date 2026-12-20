@@ -2,6 +2,7 @@
 // https://developers.hubspot.com/docs/api-reference/latest/crm/properties/guide
 import { Address, CountryCode, type CustomFieldWrite, type FieldDefinition, Instant } from 'gimble';
 import { fail, type Outcome, type TenantSettings } from 'gimble/connector';
+import type { Link, LinkTarget } from '../links.js';
 import type { VendorRecord } from '../vendor/record.js';
 import type { UnifiedProperties } from './fields.js';
 import { readValue, writeValue } from './values.js';
@@ -141,4 +142,24 @@ export interface Created<L> {
   /** The records to associate the new record with, each with the default association type. */
   readonly associations: readonly { readonly id: string; readonly typeId: number }[];
   readonly linked: L;
+}
+
+/** An object a new activity can link to, with the default type id of the association from the activity to it. */
+export interface CreateTarget extends LinkTarget {
+  readonly typeId: number;
+}
+
+/** What the create of an activity sends to link it: one association of the default type per link. */
+export function linksCreated(
+  links: readonly Link[],
+  targets: readonly CreateTarget[],
+  message: string,
+): Outcome<Created<readonly Link[]>> {
+  const associations: { readonly id: string; readonly typeId: number }[] = [];
+  for (const [index, { objectType, id }] of links.entries()) {
+    const target = targets.find((candidate) => candidate.objectType === objectType);
+    if (target === undefined) return invalid(`links.${index}`, message);
+    associations.push({ id, typeId: target.typeId });
+  }
+  return { ok: true, value: { properties: {}, associations, linked: links } };
 }

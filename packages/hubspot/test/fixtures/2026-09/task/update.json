@@ -1,0 +1,117 @@
+{
+  "source": "https://developers.hubspot.com/docs/api-reference/latest/crm/activities/tasks/guide",
+  "operation": "update",
+  "input": {
+    "id": "801",
+    "changes": {
+      "body": "Proposal sent.",
+      "taskStatus": "WAITING"
+    },
+    "options": {
+      "clear": [
+        "priority"
+      ]
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "id": "801",
+        "properties": {
+          "hs_task_subject": "Send the proposal",
+          "hs_task_body": "Proposal sent.",
+          "hubspot_owner_id": "77",
+          "hs_timestamp": "2026-02-10T17:00:00.000Z",
+          "hs_task_status": "WAITING",
+          "hs_task_priority": "",
+          "hs_task_type": "TODO",
+          "hs_createdate": "2026-01-02T03:04:05.000Z",
+          "hs_lastmodifieddate": "2026-03-01T00:00:00.000Z",
+          "hs_object_id": "801",
+          "region": "North"
+        },
+        "createdAt": "2026-01-02T03:04:05.000Z",
+        "updatedAt": "2026-03-01T00:00:00.000Z",
+        "archived": false
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "status": "COMPLETE",
+        "results": [
+          {
+            "from": {
+              "id": "801"
+            },
+            "to": [
+              {
+                "toObjectId": "601",
+                "associationTypes": [
+                  {
+                    "category": "HUBSPOT_DEFINED",
+                    "typeId": 204,
+                    "label": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "status": "COMPLETE",
+        "results": [
+          {
+            "from": {
+              "id": "801"
+            },
+            "to": [
+              {
+                "toObjectId": "701",
+                "associationTypes": [
+                  {
+                    "category": "HUBSPOT_DEFINED",
+                    "typeId": 192,
+                    "label": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "status": "COMPLETE",
+        "results": [],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  },
+  "request": {
+    "method": "PATCH",
+    "url": "https://api.hubapi.com/crm/objects/2026-09/tasks/801",
+    "body": {
+      "properties": {
+        "hs_task_body": "Proposal sent.",
+        "hs_task_status": "WAITING",
+        "hs_task_priority": ""
+      }
+    }
+  }
+}

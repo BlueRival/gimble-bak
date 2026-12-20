@@ -10,8 +10,8 @@ import type { UnifiedProperties } from './fields.js';
 import {
   type Created,
   customSent,
-  invalid,
   joinSent,
+  linksCreated,
   metaOf,
   type Sent,
   textSent,
@@ -56,12 +56,7 @@ const unlinkable = 'A HubSpot note links only to contacts, companies and deals.'
 
 /** What the create of a note sends besides its fields: the time it happened (now) and its links. */
 export function noteCreated({ links = [] }: NoteUpdate, now: number): Outcome<Created<readonly Link[]>> {
-  const associations: { readonly id: string; readonly typeId: number }[] = [];
-  for (const [index, { objectType, id }] of links.entries()) {
-    const target = targets.find((candidate) => candidate.objectType === objectType);
-    if (target === undefined) return invalid(`links.${index}`, unlinkable);
-    associations.push({ id, typeId: target.typeId });
-  }
-  const properties = { hs_timestamp: new Date(now).toISOString() };
-  return { ok: true, value: { properties, associations, linked: links } };
+  const linked = linksCreated(links, targets, unlinkable);
+  if (!linked.ok) return linked;
+  return { ok: true, value: { ...linked.value, properties: { hs_timestamp: new Date(now).toISOString() } } };
 }

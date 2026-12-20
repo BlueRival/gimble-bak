@@ -8,13 +8,20 @@ import { manifest } from './manifest.js';
 import { noteFeatures, notes } from './note.js';
 import { Options } from './options.js';
 import { setupFor } from './setup.js';
+import { taskFeatures, tasks } from './task.js';
 import { userFeatures, users } from './user.js';
 
 export { Options } from './options.js';
 
 const version = {
-  features: { user: userFeatures, company: companyFeatures, contact: contactFeatures, note: noteFeatures },
-  objects: { user: users, company: companies, contact: contacts, note: notes },
+  features: {
+    user: userFeatures,
+    company: companyFeatures,
+    contact: contactFeatures,
+    note: noteFeatures,
+    task: taskFeatures,
+  },
+  objects: { user: users, company: companies, contact: contacts, note: notes, task: tasks },
   fields,
 };
 

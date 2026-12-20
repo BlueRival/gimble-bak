@@ -11,6 +11,7 @@ import { companyUnified } from './map/company.js';
 import { contactUnified } from './map/contact.js';
 import { noteUnified } from './map/note.js';
 import { definitionOf, type UnifiedProperties, settingsOf } from './map/fields.js';
+import { taskUnified } from './map/task.js';
 import { ownerProperty, queueDefinition, queueKey } from './map/queue.js';
 import { Account } from './vendor/auth.js';
 import { type Owner, OwnerPage } from './vendor/owner.js';
@@ -21,6 +22,7 @@ const objects: Partial<Record<ObjectType, { readonly name: string; readonly unif
   company: { name: 'companies', unified: companyUnified },
   contact: { name: 'contacts', unified: contactUnified },
   note: { name: 'notes', unified: noteUnified },
+  task: { name: 'tasks', unified: taskUnified },
 };
 
 const read = (operation: string, url: string): HttpRequest => ({

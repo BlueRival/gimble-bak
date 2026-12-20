@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.52 - 2026-12-20
+
+- HubSpot: read and write tasks, with due time, status, priority, owner, custom fields and links to contacts, companies and deals.
+
 ## 0.0.51 - 2026-12-20
 
 - Release queue: the label `release` enters a pull request into the queue again; other labels no longer leave failed runs.

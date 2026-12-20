@@ -1,0 +1,114 @@
+{
+  "source": "https://developers.hubspot.com/docs/api-reference/latest/crm/activities/tasks/guide",
+  "operation": "get",
+  "input": {
+    "id": "801"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "id": "801",
+        "properties": {
+          "hs_task_subject": "Send the proposal",
+          "hs_task_body": "With the new prices.",
+          "hubspot_owner_id": "77",
+          "hs_timestamp": "2026-02-10T17:00:00.000Z",
+          "hs_task_status": "NOT_STARTED",
+          "hs_task_priority": "HIGH",
+          "hs_task_type": "TODO",
+          "hs_createdate": "2026-01-02T03:04:05.000Z",
+          "hs_lastmodifieddate": "2026-02-03T04:05:06.000Z",
+          "hs_object_id": "801",
+          "region": "North"
+        },
+        "createdAt": "2026-01-02T03:04:05.000Z",
+        "updatedAt": "2026-02-03T04:05:06.000Z",
+        "archived": false
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "status": "COMPLETE",
+        "results": [
+          {
+            "from": {
+              "id": "801"
+            },
+            "to": [
+              {
+                "toObjectId": "601",
+                "associationTypes": [
+                  {
+                    "category": "HUBSPOT_DEFINED",
+                    "typeId": 204,
+                    "label": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "status": "COMPLETE",
+        "results": [
+          {
+            "from": {
+              "id": "801"
+            },
+            "to": [
+              {
+                "toObjectId": "701",
+                "associationTypes": [
+                  {
+                    "category": "HUBSPOT_DEFINED",
+                    "typeId": 192,
+                    "label": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "status": "COMPLETE",
+        "results": [],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
+      }
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "customFields": {
+      "hs_task_type": {
+        "type": "enum",
+        "value": "TODO"
+      },
+      "region": {
+        "type": "text",
+        "value": "North"
+      }
+    }
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://api.hubapi.com/crm/objects/2026-09/tasks/801",
+    "query": {
+      "properties": "hs_task_subject,hs_task_body,hubspot_owner_id,hs_timestamp,hs_task_status,hs_task_priority,hs_task_type,hs_createdate,hs_lastmodifieddate,hs_object_id,region"
+    }
+  }
+}

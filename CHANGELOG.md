@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.42 - 2026-12-20
+
+- `@gimble/hubspot` lists companies deleted since a given time.
+
 ## 0.0.41 - 2026-12-20
 
 - `@gimble/hubspot` searches companies by domain or name, and lists companies changed since a given time.

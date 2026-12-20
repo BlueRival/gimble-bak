@@ -2,6 +2,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { type Crm, type CrmError, ObjectType } from 'gimble';
 import {
   type Connector,
+  type ConnectorAuth,
   fail,
   type Failure,
   type JsonObject,
@@ -9,19 +10,22 @@ import {
   type TenantSettings,
 } from 'gimble/connector';
 import { fixtureConnector, handlerOf, type Probe, withProbe } from './fixture-connector.js';
-import { fixtureNetwork, type Routes } from './fixture-network.js';
+import { fixtureNetwork, type Routes, type Sending } from './fixture-network.js';
+import { type CallRun, leakProblem, rateProblem, refreshProblem, requestProblem } from './call-checks.js';
 import type { CallFixture, VersionFixtures } from './fixtures.js';
-import type { Sent } from './mock-fetch.js';
 import { openCrm } from './open-crm.js';
 import { replayClock } from './replay-clock.js';
-import { type Ended, runCall } from './run-call.js';
+import { type Ended, runAll, runCall } from './run-call.js';
 
 /** The checks that run the fixtures, in the order of the report. */
-export const fixtureChecks = ['read', 'errors', 'hosts', 'vendor_leak'] as const;
+export const fixtureChecks = [
+  'read', 'errors', 'pages', 'request', 'refresh', 'rate_limit', 'hosts', 'vendor_leak',
+] as const;
+type FixtureCheck = (typeof fixtureChecks)[number];
 
 /** One fault a fixture check found. */
 export interface FixtureFault {
-  readonly check: (typeof fixtureChecks)[number];
+  readonly check: FixtureCheck;
   readonly version: string;
   readonly objectType?: ObjectType;
   readonly message: string;
@@ -77,18 +81,19 @@ interface SessionInput<T> {
   readonly fallback: string;
   readonly responses?: CallFixture['responses'];
   /** Uses the Crm. `sent` gives the requests sent so far. */
-  readonly use: (crm: Crm, sent: () => readonly Sent[]) => Promise<T>;
+  readonly use: (crm: Crm, sent: () => readonly Sending[]) => Promise<T>;
 }
 
 /** Opens a connection the way an application does, uses it once, and closes it. */
 async function session<T>(run: VersionRun, input: SessionInput<T>): Promise<Session<T>> {
   const { connector, fallback, responses, use } = input;
   const shared = sharedRoutes(run);
-  const network = fixtureNetwork(responses === undefined ? shared : { ...shared, [fallback]: responses }, fallback);
+  const routes = responses === undefined ? shared : { ...shared, [fallback]: responses };
+  const clock = replayClock(() => network.busy());
+  const network = fixtureNetwork(routes, fallback, clock.now);
   const { options, version, fixtures } = run;
   const marked = fixtureConnector(connector, version);
   const { setup } = fixtures;
-  const clock = replayClock(network.busy);
   const opened = await openCrm({ connector: marked, options, version, setup, fetch: network.fetch, clock });
   const unanswered = () => {
     const files = network.missing();
@@ -114,50 +119,92 @@ function wrongEnd(expect: CallFixture['expect'], ended: Ended): string | undefin
   return `it should return ${wanted} and returned ${told(ended.error)} with retryable ${String(retryable)}.`;
 }
 
-/** The length of the shortest piece of a response that check vendor_leak looks for in an error. */
-const pieceLength = 8;
+/** Counts the refreshes of a connector. */
+function refreshCounter(connector: Connector) {
+  const state = { count: 0 };
+  const count = (refresh: Refresh): Refresh => async (ctx, credentials) => {
+    state.count += 1;
+    return refresh(ctx, credentials);
+  };
+  const configure = (options: JsonObject) => {
+    const configured = connector.configure(options);
+    const { auth } = configured;
+    return auth.refresh === undefined ? configured : { ...configured, auth: { ...auth, refresh: count(auth.refresh) } };
+  };
+  return { connector: { ...connector, configure }, state };
+}
+type Refresh = NonNullable<ConnectorAuth['refresh']>;
 
-/** The first piece of `text` that one of `bodies` also has. */
-function pieceIn(text: string, bodies: readonly string[]): string | undefined {
-  for (let at = 0; at + pieceLength <= text.length; at += 1) {
-    const piece = text.slice(at, at + pieceLength);
-    if (bodies.some((body) => body.includes(piece))) return piece;
-  }
-  return undefined;
+/** Turns a problem of one case into a fault of a check. */
+const faultOf = (run: VersionRun, one: Case) => (check: FixtureCheck, problem: string): FixtureFault =>
+  ({ check, version: run.version, objectType: one.objectType, message: `${where(run.version, one)}: ${problem}` });
+
+/** Checks 1 or 2, 4, 5, 6 and 10 on how a call fixture ran. */
+function callProblems(run: VersionRun, one: Case, done: CallRun): readonly FixtureFault[] {
+  const { fixture } = one;
+  const oauth = run.fixtures.setup?.callbackParams !== undefined;
+  const found = [
+    [fixture.expect.ok ? 'read' : 'errors', wrongEnd(fixture.expect, done.ended)],
+    ['request', requestProblem(fixture, done)],
+    ['refresh', oauth ? refreshProblem(done) : undefined],
+    ['rate_limit', rateProblem(fixture, done)],
+    ['vendor_leak', leakProblem(fixture, done, run.connector.manifest.displayName)],
+  ] as const;
+  const fault = faultOf(run, one);
+  return found.flatMap(([check, problem]) => (problem === undefined ? [] : [fault(check, problem)]));
 }
 
-/** What of the vendor an error repeats: the connector's name, or a piece of one of the fixture's responses. */
-function leakOf(error: CrmError, name: string, { responses }: CallFixture): string | undefined {
-  const bodies = responses.map(({ body }) => (typeof body === 'string' ? body : JSON.stringify(body)));
-  for (const text of [error.message, ...(error.issues ?? []).map(({ message }) => message)]) {
-    if (text.includes(name)) return `the connector's name "${name}"`;
-    const piece = pieceIn(text, bodies);
-    if (piece !== undefined) return `"${piece}" from a response of the fixture`;
-  }
-  return undefined;
-}
-
-/** Check 10 on how a call ended: an error says nothing of the vendor. */
-function leakFaults(run: VersionRun, one: Case, ended: Ended): readonly FixtureFault[] {
-  if (typeof ended === 'string' || ended.ok) return [];
-  const leak = leakOf(ended.error, run.connector.manifest.displayName, one.fixture);
-  if (leak === undefined) return [];
-  const { version } = run;
-  const message = `${where(version, one)}: the error contains ${leak}.`;
-  return [{ check: 'vendor_leak', version, objectType: one.objectType, message }];
-}
-
-/** Check 1 for a call fixture that expects success, check 2 for one that expects an error, and check 10. */
+/** Runs a call fixture the way an application would, and checks how it ran. */
 async function callFaults(run: VersionRun, one: Case): Promise<readonly FixtureFault[]> {
-  const { version, connector } = run;
-  const { objectType, fixture } = one;
-  const use = (crm: Crm) => runCall(crm, callOf(one));
-  const ran = await session(run, { connector, fallback: callPath(version, one), responses: fixture.responses, use });
-  const leaks = ran.ok ? leakFaults(run, one, ran.value) : [];
-  const problem = ran.ok ? wrongEnd(fixture.expect, ran.value) : ran.message;
-  if (problem === undefined) return leaks;
-  const check = fixture.expect.ok ? 'read' : 'errors';
-  return [{ check, version, objectType, message: `${where(version, one)}: ${problem}` }, ...leaks];
+  const { fixture } = one;
+  const counter = refreshCounter(run.connector);
+  const fallback = callPath(run.version, one);
+  const use = async (crm: Crm, sent: () => readonly Sending[]): Promise<CallRun> => {
+    const before = counter.state.count;
+    const ended = await runCall(crm, callOf(one));
+    return { ended, sent: sent().filter(({ file }) => file === fallback), refreshes: counter.state.count - before };
+  };
+  const ran = await session(run, { connector: counter.connector, fallback, responses: fixture.responses, use });
+  if (ran.ok) return callProblems(run, one, ran.value);
+  return [faultOf(run, one)(fixture.expect.ok ? 'read' : 'errors', ran.message)];
+}
+
+/** How walking every page ended, and how many requests it sent for the case. */
+interface Walk {
+  readonly ended: Ended;
+  readonly sent: number;
+}
+
+/** Walks every page of a list call fixture, answered by `responses`. */
+async function walk(run: VersionRun, one: Case, responses: CallFixture['responses']): Promise<Walk> {
+  const fallback = callPath(run.version, one);
+  const use = async (crm: Crm, sent: () => readonly Sending[]) =>
+    ({ ended: await runAll(crm, callOf(one)), sent: sent().filter(({ file }) => file === fallback).length });
+  const ran = await session(run, { connector: run.connector, fallback, responses, use });
+  return ran.ok ? ran.value : { ended: ran.message, sent: 0 };
+}
+
+/** How a walk over pages whose cursor repeats must end. */
+const stopped = { ok: false, code: 'internal', retryable: false } as const;
+
+/**
+ * Check 3 for a list call fixture with two pages or more: walking all pages sends one request per page and succeeds,
+ * and walking pages that give the first page's cursor again ends with `internal`.
+ */
+async function pagesFaults(run: VersionRun, one: Case): Promise<readonly FixtureFault[]> {
+  const { operation, responses } = one.fixture;
+  const [first] = responses;
+  if (operation !== 'list' || responses.length < 2 || first === undefined) return [];
+  const fault = faultOf(run, one);
+  const all = await walk(run, one, responses);
+  const failed = wrongEnd({ ok: true }, all.ended);
+  if (failed !== undefined) return [fault('pages', `walking all pages: ${failed}`)];
+  const pages = String(responses.length);
+  if (all.sent !== responses.length) {
+    return [fault('pages', `walking all pages should send ${pages} requests and sent ${String(all.sent)}.`)];
+  }
+  const repeated = wrongEnd(stopped, (await walk(run, one, [first, first])).ended);
+  return repeated === undefined ? [] : [fault('pages', `walking pages whose cursor repeats: ${repeated}`)];
 }
 
 type Read<T> = { readonly ok: true; readonly value: T } | { readonly ok: false; readonly error: CrmError | Failed };
@@ -195,13 +242,13 @@ interface Probed<T> {
 async function probed<T>(
   run: VersionRun,
   probe: Probe,
-  after: (ended: Ended, sent: () => readonly Sent[]) => T,
+  after: (ended: Ended, sent: () => readonly Sending[]) => T,
 ): Promise<Probed<T> | undefined> {
   const { version, connector, fixtures } = run;
   const [one] = casesOf(fixtures);
   if (one === undefined) return undefined;
   const place = { version, objectType: one.objectType, handler: handlerOf[one.fixture.operation] };
-  const use = async (crm: Crm, sent: () => readonly Sent[]) => after(await runCall(crm, callOf(one)), sent);
+  const use = async (crm: Crm, sent: () => readonly Sending[]) => after(await runCall(crm, callOf(one)), sent);
   const { responses } = one.fixture;
   const probing = withProbe(connector, place, probe);
   const ran = await session(run, { connector: probing, fallback: callPath(version, one), responses, use });
@@ -242,7 +289,7 @@ const refused = { ok: false, code: 'internal', retryable: false } as const;
 /** Check 8: a request to a host outside `allowedHosts` ends the call with `internal`, and nothing is sent. */
 async function hostsFaults(run: VersionRun): Promise<readonly FixtureFault[]> {
   const { version } = run;
-  const reached = (sent: () => readonly Sent[]) => sent().some(({ url }) => url.hostname === outsideHost);
+  const reached = (sent: () => readonly Sending[]) => sent().some(({ url }) => url.hostname === outsideHost);
   const done = await probed(run, reachOutside, (ended, sent) => ({ ended, reached: reached(sent) }));
   if (done === undefined) {
     const message = `Version "${version}": the hosts check needs a call fixture to run on.`;
@@ -259,6 +306,7 @@ async function hostsFaults(run: VersionRun): Promise<readonly FixtureFault[]> {
 export async function fixtureFaults(run: VersionRun): Promise<readonly FixtureFault[]> {
   const found = await Promise.all([
     ...casesOf(run.fixtures).map((one) => callFaults(run, one)),
+    ...casesOf(run.fixtures).map((one) => pagesFaults(run, one)),
     ...ObjectType.options.map((objectType) => fieldsFaults(run, objectType)),
     settingsFaults(run),
     hostsFaults(run),

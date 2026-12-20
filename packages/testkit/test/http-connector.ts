@@ -1,5 +1,5 @@
 /** A mock connector that signs in and reads companies over HTTP, for the checks that run fixtures. */
-import { Company, FieldDefinition } from 'gimble';
+import { Company, type CompanyCreate, type ErrorCode, FieldDefinition, type ListQuery } from 'gimble';
 import { Credentials, SignedIn, TenantSettings } from 'gimble/connector';
 import type { CallFixture, FixtureResponse, Fixtures } from '../src/fixtures.js';
 import type { CallContext, Classifier, ConnectorVersion, FieldsContext, HttpRequest } from 'gimble/connector';
@@ -9,11 +9,17 @@ import { apply, companies, companyFeatures, mockConnector, mockVersion } from '.
 const Token = z.strictObject({ access_token: z.string(), tenant: z.string() });
 const Vendor = z.strictObject({ id: z.string(), name: z.string() });
 
-/** 2xx is a success, 404 not found, 429 a rate limit to retry, and anything else a vendor fault. */
-export const classify: Classifier = ({ status }) => {
+const codes: Readonly<Record<number, ErrorCode>> = { 401: 'auth_required', 404: 'not_found' };
+
+/**
+ * 2xx is a success, 401 a refused token, 404 not found, 429 a rate limit to retry after the seconds of its
+ * `retry-after` header, and anything else a vendor fault.
+ */
+export const classify: Classifier = ({ status, headers }) => {
   if (status < 300) return { kind: 'ok' };
-  if (status === 429) return { kind: 'retry', reason: 'rate_limited' };
-  const code = status === 404 ? 'not_found' : 'unavailable';
+  const after = headers['retry-after'];
+  if (status === 429) return { kind: 'retry', reason: 'rate_limited', ...(after && { afterMs: Number(after) * 1000 }) };
+  const code = codes[status] ?? 'unavailable';
   return { kind: 'error', error: { code, message: 'The CRM refused the request.', retryable: false } };
 };
 
@@ -30,6 +36,30 @@ async function getCompany({ http }: CallContext, id: string) {
   return { ok: true as const, value };
 }
 
+const Listed = z.strictObject({ items: z.array(Vendor), next: z.string().optional() });
+
+const toCompany = ({ id, name }: z.infer<typeof Vendor>) =>
+  Company.parse({ id, name, emails: [], phones: [], addresses: [], status: 'active', customFields: {} });
+
+/** Lists companies; `next` in the response is the cursor of the next page, sent back as the query `after`. */
+export async function listCompanies({ http }: CallContext, { cursor }: ListQuery) {
+  const page = request('company.list', 'https://api.example.com/companies');
+  const query = cursor === undefined ? {} : { query: { after: cursor } };
+  const got = await http.json({ ...page, ...query }, Listed, classify);
+  if (!got.ok) return got;
+  const { items, next } = got.value.value;
+  const nextCursor = next === undefined ? {} : { nextCursor: next };
+  return { ok: true as const, value: { items: items.map(toCompany), ...nextCursor } };
+}
+
+/** Creates a company with a JSON body of its name. */
+async function createCompany({ http }: CallContext, { name }: CompanyCreate) {
+  const post = { method: 'POST' as const, retrySafe: false };
+  const made = { ...request('company.create', 'https://api.example.com/companies'), ...post };
+  const got = await http.json({ ...made, body: { kind: 'json', value: { name } } }, Vendor, classify);
+  return got.ok ? { ok: true as const, value: toCompany(got.value.value) } : got;
+}
+
 const read = async <T>({ http }: CallContext | FieldsContext, operation: string, schema: z.ZodType<T>) => {
   const got = await http.json(request(operation, `https://api.example.com/${operation}`), schema, classify);
   return got.ok ? { ok: true as const, value: got.value.value } : got;
@@ -42,7 +72,7 @@ export function httpVersion(changes: Partial<ConnectorVersion> = {}): ConnectorV
       settings: (ctx) => read(ctx, 'settings', TenantSettings),
     },
     features: { company: companyFeatures() },
-    objects: { company: { ...companies(), get: getCompany } },
+    objects: { company: { ...companies(), get: getCompany, list: listCompanies, create: createCompany } },
     ...changes,
   });
 }

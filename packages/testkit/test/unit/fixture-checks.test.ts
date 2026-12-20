@@ -1,10 +1,10 @@
-import { FieldDefinition, type Issue } from 'gimble';
-import { type CallContext, type Connector, SignedIn } from 'gimble/connector';
+import { FieldDefinition, type Issue, type ListQuery } from 'gimble';
+import { type CallContext, type Connector, type JsonObject, SignedIn } from 'gimble/connector';
 import { describe, expect, test } from 'vitest';
-import { runConnectorContract } from '../../src/contract.js';
-import type { FixtureResponse, Fixtures, VersionFixtures } from '../../src/fixtures.js';
+import { type CheckName, runConnectorContract } from '../../src/contract.js';
+import type { CallFixture, FixtureResponse, Fixtures, VersionFixtures } from '../../src/fixtures.js';
 import {
-  apiKeyConnector, company, getFixture as get, httpConnector, httpFixtures, setup, source,
+  apiKeyConnector, company, getFixture as get, httpConnector, httpFixtures, listCompanies, setup, source,
 } from '../http-connector.js';
 import { companies, failed } from '../mock-connector.js';
 
@@ -175,12 +175,16 @@ const telling = (say: (body: string) => Readonly<{ message: string; issues?: rea
     },
   });
 
-/** The failing entries of checks hosts and vendor_leak, as check and message. */
-async function laterFaults(fixtures: Fixtures, connector: Connector) {
+/** The failing entries of `checks`, as check and message. */
+async function faultsIn(checks: readonly CheckName[], fixtures: Fixtures, connector: Connector) {
   const report = await runConnectorContract({ connector, options: {}, fixtures });
-  return report.flatMap((entry) =>
-    (entry.check === 'hosts' || entry.check === 'vendor_leak') && !entry.passed ? [[entry.check, entry.message]] : []);
+  return report.flatMap((entry) => (
+    checks.includes(entry.check) && !entry.passed ? [[entry.check, entry.message]] : []
+  ));
 }
+
+const laterFaults = (fixtures: Fixtures, connector: Connector) =>
+  faultsIn(['hosts', 'vendor_leak'], fixtures, connector);
 
 describe('checks hosts and vendor_leak', () => {
   const gonePlace = 'Version "v1", company case "gone":';
@@ -227,6 +231,164 @@ describe('checks hosts and vendor_leak', () => {
     const issue = (body: string) => ({ message: 'The company is missing.', issues: [{ path: 'id', message: body }] });
     expect(await laterFaults(goneCase(text), telling(issue))).toEqual([
       ['vendor_leak', `${gonePlace} the error contains "Company " from a response of the fixture.`],
+    ]);
+  });
+});
+
+/** Gets company c-1 and asks for a retry after 2 seconds on a 429, whatever the response says. */
+async function hastyGet({ http }: CallContext) {
+  const request = { method: 'GET', url: 'https://api.example.com/companies/c-1', operation: 'company.get' } as const;
+  const got = await http.text({ ...request, retrySafe: true, auth: 'grant' }, ({ status }) =>
+    status === 429 ? { kind: 'retry', reason: 'rate_limited', afterMs: 2000 } : { kind: 'ok' });
+  return got.ok ? failed() : got;
+}
+
+const retryChecks = ['pages', 'request', 'refresh', 'rate_limit'] as const;
+const page = (id: string, next?: string): FixtureResponse =>
+  ({ status: 200, body: { items: [{ id, name: 'Example Ltd' }], ...(next === undefined ? {} : { next }) } });
+const list = (responses: readonly FixtureResponse[], request?: CallFixture['request']) =>
+  ({ source, operation: 'list', input: {}, responses, ...(request && { request }), expect: { ok: true } }) as const;
+const made = (body: FixtureResponse['body'], method = 'POST') => ({
+  source, operation: 'create', input: { name: 'Example Ltd' }, responses: [company], expect: { ok: true },
+  request: { method, url: 'https://api.example.com/companies', body },
+}) as const;
+const refused = get([{ status: 401, body: {} }], { ok: false, code: 'auth_required', retryable: false });
+const limitedTo = { ok: false, code: 'rate_limited', retryable: true } as const;
+const limited = (after: string) => get([{ status: 429, headers: { 'Retry-After': after }, body: {} }], limitedTo);
+// A create reads the fields of the object first.
+const noFields = { source, responses: [{ status: 200, body: [] }], definitions: [] };
+const calls = (cases: Readonly<Record<string, CallFixture>>) =>
+  versionOf({ calls: { company: cases }, fields: { company: noFields } });
+const retryFaults = (fixtures: Fixtures, connector = httpConnector()) => faultsIn(retryChecks, fixtures, connector);
+
+describe('checks pages, request, refresh and rate_limit', () => {
+  test('pass a connector that walks pages, sends the request, refreshes once and waits as asked', async () => {
+    const fixtures = calls({
+      pages: list([page('c-1', 'p2'), page('c-2')]),
+      made: made({ name: 'Example Ltd' }),
+      refused,
+      limited: limited('7'),
+    });
+    const report = await runConnectorContract({ connector: httpConnector(), options: {}, fixtures });
+    expect(report.filter(({ check }) => retryChecks.some((name) => name === check))).toEqual([
+      { check: 'pages', passed: true },
+      { check: 'request', passed: true },
+      { check: 'refresh', passed: true },
+      { check: 'rate_limit', passed: true },
+    ]);
+  });
+
+  test('fail pages when the walk ends before the last page of the fixture', async () => {
+    expect(await retryFaults(calls({ pages: list([page('c-1'), page('c-2')]) }))).toEqual([
+      ['pages', 'Version "v1", company case "pages": walking all pages should send 2 requests and sent 1.'],
+    ]);
+  });
+
+  test('fail pages when the walk returns an error', async () => {
+    const broken = list([page('c-1', 'p2'), { status: 200, body: { items: [{ id: 'c-2' }] } }]);
+    expect(await retryFaults(calls({ pages: broken }))).toEqual([
+      [
+        'pages',
+        'Version "v1", company case "pages": walking all pages: it should succeed and returned response_invalid ' +
+          '("The CRM sent an answer that Gimble does not understand.").',
+      ],
+    ]);
+  });
+
+  test('fail pages when a walk over pages whose cursor repeats does not stop', async () => {
+    // Drops the cursor of every page after the first, so a walk always stops at the second page.
+    const listOnce = async (ctx: CallContext, query: ListQuery) => {
+      const listed = await listCompanies(ctx, query);
+      if (!listed.ok || query.cursor === undefined) return listed;
+      return { ok: true as const, value: { items: listed.value.items } };
+    };
+    const once = httpConnector({ objects: { company: { ...companies(), list: listOnce } } });
+    expect(await retryFaults(calls({ pages: list([page('c-1', 'p2'), page('c-2')]) }), once)).toEqual([
+      [
+        'pages',
+        'Version "v1", company case "pages": walking pages whose cursor repeats: it should return internal ' +
+          'and succeeded.',
+      ],
+    ]);
+  });
+
+  test('fail errors and pages when a request has no fixture to answer it', async () => {
+    const pages = { ...list([page('c-1', 'p2'), page('c-2')]), expect: limitedTo };
+    const unsigned = { v1: { calls: { company: { pages } }, fields: {} } };
+    const lacking = 'Version "v1", company case "pages": No fixture answers the requests for v1/setup.json.';
+    const walking = 'Version "v1", company case "pages": walking all pages: No fixture answers the requests for ' +
+      'v1/setup.json.';
+    expect(await faultsIn(['errors', 'pages'], unsigned, httpConnector())).toEqual([
+      ['errors', lacking],
+      ['pages', walking],
+    ]);
+  });
+
+  test('fail request when the handler sends no request', async () => {
+    const silent = httpConnector({ objects: { company: { ...companies(), create: failed } } });
+    expect(await retryFaults(calls({ made: made({ name: 'Example Ltd' }) }), silent)).toEqual([
+      ['request', 'Version "v1", company case "made": the handler should send a request and sent none.'],
+    ]);
+  });
+
+  test('fail request when the body or the method differs from the fixture', async () => {
+    expect(await retryFaults(calls({ made: made({ name: 'Other Ltd' }) }))).toEqual([
+      [
+        'request',
+        'Version "v1", company case "made": the request\'s body should be {"name":"Other Ltd"} ' +
+          'and was {"name":"Example Ltd"}.',
+      ],
+    ]);
+    expect(await retryFaults(calls({ made: made({ name: 'Example Ltd' }, 'PUT') }))).toEqual([
+      ['request', 'Version "v1", company case "made": the request\'s method should be "PUT" and was "POST".'],
+    ]);
+  });
+
+  test('fail request when the query or the address differs from the fixture', async () => {
+    const asked = { method: 'GET', url: 'https://api.example.com/companies', query: { limit: '10' } };
+    expect(await retryFaults(calls({ pages: list([page('c-1')], asked) }))).toEqual([
+      ['request', 'Version "v1", company case "pages": the request\'s query should be {"limit":"10"} and was {}.'],
+    ]);
+    const elsewhere = { method: 'GET', url: 'https://api.example.com/accounts' };
+    expect(await retryFaults(calls({ pages: list([page('c-1')], elsewhere) }))).toEqual([
+      [
+        'request',
+        'Version "v1", company case "pages": the request\'s url should be "https://api.example.com/accounts" ' +
+          'and was "https://api.example.com/companies".',
+      ],
+    ]);
+  });
+
+  test('fail refresh when a refused token is not refreshed and tried again', async () => {
+    const stale = httpConnector();
+    const configure = (options: JsonObject) => {
+      const configured = stale.configure(options);
+      const { refresh, ...auth } = configured.auth;
+      return refresh === undefined ? configured : { ...configured, auth };
+    };
+    const noRefresh = { ...stale, configure };
+    expect(await retryFaults(calls({ refused }), noRefresh)).toEqual([
+      [
+        'refresh',
+        'Version "v1", company case "refused": a refused access token should lead to 1 refresh and 2 requests, ' +
+          'and led to 0 refreshes and 1 request.',
+      ],
+    ]);
+  });
+
+  test('skip refresh on a connection that signs in with an API key', async () => {
+    const keyed = { v1: { calls: { company: { refused } }, fields: {}, setup: { source, responses: [company] } } };
+    expect(await retryFaults(keyed, apiKeyConnector())).toEqual([]);
+  });
+
+  test('fail rate_limit when a retry does not wait as long as the response asked', async () => {
+    const hasty = httpConnector({ objects: { company: { ...companies(), get: hastyGet } } });
+    expect(await retryFaults(calls({ limited: limited('7') }), hasty)).toEqual([
+      [
+        'rate_limit',
+        'Version "v1", company case "limited": a retry should wait 7000 ms, as the response asked, ' +
+          'and waited 2000, 2000, 2000 ms.',
+      ],
     ]);
   });
 });

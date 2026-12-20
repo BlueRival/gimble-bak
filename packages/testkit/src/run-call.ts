@@ -35,7 +35,9 @@ import { z } from 'zod';
 /** How a call ended. A string is a fault of the fixture's `input`. */
 export type Ended = { readonly ok: true } | { readonly ok: false; readonly error: CrmError } | string;
 
-type Calls = Readonly<Partial<Record<Operation, (input: JsonObject) => Promise<Ended>>>>;
+type Call = (input: JsonObject) => Promise<Ended>;
+// `all` walks every page of `list`.
+type Calls = Readonly<Partial<Record<Operation, Call>>> & { readonly all: Call };
 
 // A call on one record takes `{ id }` and the other arguments of the Crm method by name.
 const ReadOptions = ListQuery.unwrap().pick({ fields: true });
@@ -43,9 +45,15 @@ const ReadInput = z.strictObject({ id: z.string(), options: ReadOptions.exactOpt
 const DeleteInput = z.strictObject({ id: z.string(), options: DeleteOptions.exactOptional() });
 const DeletedInput = z.strictObject({ since: z.string(), cursor: z.string().exactOptional() });
 const ConvertInput = z.strictObject({ id: z.string(), input: LeadConvert });
+const AllQuery = ListQuery.unwrap().omit({ cursor: true });
 
 function ended<T>(result: Result<T>): Ended {
   return result.ok ? { ok: true } : { ok: false, error: result.error };
+}
+
+async function walked<R>(items: AsyncIterable<Result<R>>): Promise<Result<null>> {
+  for await (const item of items) if (!item.ok) return item;
+  return { ok: true, value: null };
 }
 
 function parsed<T, V>(schema: z.ZodType<T>, input: JsonObject, run: (value: T) => Promise<Result<V>>): Promise<Ended> {
@@ -58,6 +66,7 @@ function objectCalls<R, C, U>(api: ObjectApi<R, C, U>, create: z.ZodType<C>, upd
   const UpdateInput = z.strictObject({ id: z.string(), changes: update, options: UpdateOptions.exactOptional() });
   return {
     list: (input) => parsed(ListQuery, input, (query) => api.list(query)),
+    all: (input) => parsed(AllQuery, input, (query) => walked(api.all(query))),
     get: (input) => parsed(ReadInput, input, ({ id, options }) => api.get(id, options)),
     create: (input) => parsed(create, input, (value) => api.create(value)),
     update: (input) => parsed(UpdateInput, input, ({ id, changes, options }) => api.update(id, changes, options)),
@@ -98,4 +107,9 @@ export interface CallOf {
 export function runCall(crm: Crm, { objectType, operation, input = {} }: CallOf): Promise<Ended> {
   const call = callsOf(crm)[objectType][operation];
   return call === undefined ? Promise.resolve('convert is an operation of leads only.') : call(input);
+}
+
+/** Walks every page of the list a call fixture names through the Crm's `all`. */
+export function runAll(crm: Crm, { objectType, input = {} }: Omit<CallOf, 'operation'>): Promise<Ended> {
+  return callsOf(crm)[objectType].all(input);
 }

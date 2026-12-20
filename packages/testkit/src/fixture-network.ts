@@ -7,12 +7,18 @@ export const fixtureHeader = 'x-gimble-testkit-fixture';
 /** The responses of each fixture file, by its path below the fixtures directory. */
 export type Routes = Readonly<Record<string, readonly FixtureResponse[]>>;
 
+/** A request the network answered: the fixture file that answered it, and the time it was sent. */
+export interface Sending extends Sent {
+  readonly file: string;
+  readonly at: number;
+}
+
 export interface FixtureNetwork {
   readonly fetch: typeof globalThis.fetch;
   /** The fixture files that a request asked for and that do not exist, in the order they were asked for. */
   readonly missing: () => readonly string[];
   /** The requests sent so far, in the order they were sent. */
-  readonly sent: () => readonly Sent[];
+  readonly sent: () => readonly Sending[];
   /** True while a request has no response yet. */
   readonly busy: () => boolean;
 }
@@ -25,13 +31,15 @@ function responseOf({ status, headers = {}, body }: FixtureResponse): Response {
 /**
  * A network that answers each request from the fixture file its header names, or from `fallback` when it names none.
  * Each file's responses go out in order, and the last one again after the end. A request for a file that has no
- * responses is answered with status 500 and noted in `missing`.
+ * responses is answered with status 500 and noted in `missing`. `now` gives the time each request is sent at.
  */
-export function fixtureNetwork(routes: Routes, fallback: string): FixtureNetwork {
+export function fixtureNetwork(routes: Routes, fallback: string, now: () => number): FixtureNetwork {
   const used = new Map<string, number>();
   const missing: string[] = [];
-  const network = mockFetch(({ headers }) => {
-    const file = headers.get(fixtureHeader) ?? fallback;
+  const sent: Sending[] = [];
+  const network = mockFetch((request) => {
+    const file = request.headers.get(fixtureHeader) ?? fallback;
+    sent.push({ ...request, file, at: now() });
     const responses = routes[file] ?? [];
     const index = used.get(file) ?? 0;
     used.set(file, index + 1);
@@ -49,5 +57,5 @@ export function fixtureNetwork(routes: Routes, fallback: string): FixtureNetwork
       open -= 1;
     }
   };
-  return { fetch, missing: () => [...missing], sent: () => [...network.sent], busy: () => open > 0 };
+  return { fetch, missing: () => [...missing], sent: () => [...sent], busy: () => open > 0 };
 }

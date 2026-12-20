@@ -1,3 +1,7 @@
+## 0.0.22 - 2026-12-20
+
+- The connector contract report now has the checks `pages`, `request`, `refresh` and `rate_limit`.
+
 ## 0.0.21 - 2026-12-20
 
 - The connector contract report now has the checks `hosts` and `vendor_leak`.

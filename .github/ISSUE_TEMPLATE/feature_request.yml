@@ -1,0 +1,17 @@
+name: Feature request
+description: Something Gimble does not do yet, such as a CRM, a record type or a field.
+title: "Feature: "
+type: Feature
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What you need
+      description: What you are trying to do, and what is missing for it today.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How it could work
+      description: Optional. How you would like to use it, with an example if you have one.

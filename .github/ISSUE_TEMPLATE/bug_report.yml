@@ -1,0 +1,29 @@
+name: Bug report
+description: Something in Gimble does not work as documented.
+title: "Bug: "
+type: Bug
+body:
+  - type: markdown
+    attributes:
+      value: Do not report a vulnerability here. Use the private report linked on the previous page.
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: The Gimble packages and their versions, and the version of Node.js.
+      placeholder: gimble 0.0.2, @gimble/testkit 0.0.2, Node.js 26.1.0
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead. Include the error and its code.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      description: The smallest code that shows the bug. Leave out tokens, customer data and anything that names a real account.
+      render: typescript

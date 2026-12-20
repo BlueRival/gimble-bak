@@ -1,3 +1,7 @@
+## 0.0.20 - 2026-12-20
+
+- Added: the testkit replays fixtures through `connect` and runs checks 1 (read) and 2 (errors).
+
 ## 0.0.19 - 2026-12-20
 
 - `@gimble/testkit` exports `loadFixtures` and `runConnectorContract`, which checks a connector and its fixtures and reports each check.

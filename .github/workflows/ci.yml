@@ -2,8 +2,7 @@ name: CI
 
 on:
   pull_request:
-    # ready_for_review: marking a draft ready runs the macOS jobs it skipped (test-macos).
-    types: [opened, synchronize, reopened, ready_for_review]
+    types: [opened, synchronize, reopened]
   push:
     branches: [main]
 
@@ -13,17 +12,13 @@ permissions:
 # Gimble is worked on with the Node.js version .nvmrc names: the check job runs lint, the build,
 # the tests, the package checks and the metrics on that version only. The test job runs the build,
 # the tests and the examples on Linux x64 with the oldest release package.json allows and the latest
-# release of every Node.js line that the Node.js project still maintains, with the oldest and the
-# newest of those on Linux arm64. The test-macos job runs the oldest on macOS arm64 and the newest
-# on macOS Intel, except on a draft pull request.
+# release of every Node.js line that the Node.js project still maintains.
 #
 # Which variations are tested (checklist F6), decided 2026-12-20:
-# - Operating system and processor: every one F6 names for code that uses the file system, Linux x64
-#   and arm64, macOS arm64 and Intel. Core uses no file system, process, path or native code, but the
-#   testkit's loadFixtures walks a folder with readdir and builds paths from what it finds, and how a
-#   file system lists and names files differs between systems. FreeBSD and the Linux distributions
-#   are not tested: gimble is a library that runs inside an application and touches nothing else of
-#   the operating system.
+# - Operating system and processor: Linux x64 only. No code depends on them: core uses no file
+#   system, process, signal, path or native code. The testkit's loadFixtures reads a folder, but it
+#   sorts what readdir returns, so the order a file system lists files in does not matter, and the
+#   fixture file names are fixed lower-case names, so case-insensitive file systems read them the same.
 # - Browser: none. Gimble does not run in a browser.
 # - Node.js line: every maintained line (F5), above.
 # Runner labels: https://docs.github.com/en/actions/reference/runners/github-hosted-runners
@@ -53,41 +48,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Every version on Linux x64: the oldest release of each line that engines in
-        # package.json allows, then the latest. 22.12.0 is also the oldest release of 22 that
-        # vitest supports.
+        # The oldest release of each line that engines in package.json allows, then the latest.
+        # 22.12.0 is also the oldest release of 22 that vitest supports.
         runner: [ubuntu-latest]
         node: ['22.12.0', 22, '24.0.0', 24, '26.0.0', 26]
-        # Linux arm64 gets the oldest allowed and the newest release.
-        include:
-          - { runner: ubuntu-24.04-arm, node: '22.12.0' }
-          - { runner: ubuntu-24.04-arm, node: 26 }
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: ${{ matrix.node }}
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-      - run: npm test
-      - run: npm run check:examples
-
-  # macOS gets one job per processor, the oldest release on arm64 and the newest on Intel: GitHub
-  # runs at most 5 macOS jobs at once for the whole organization, and the run from push to merge
-  # has to stay within .github/test-time.json. A draft pull request does not run them (F12).
-  test-macos:
-    name: Test (${{ matrix.runner }}, Node ${{ matrix.node }})
-    if: ${{ !github.event.pull_request.draft }}
-    runs-on: ${{ matrix.runner }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { runner: macos-latest, node: '22.12.0' }
-          - { runner: macos-26-intel, node: 26 }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -103,29 +67,19 @@ jobs:
 
   # The rule set of main requires this one check for the whole matrix, so adding or dropping a
   # Node.js line changes only the matrix. It runs after a cancel too: a skipped required check
-  # would count as passed. A draft fails it, so a draft never merges without the macOS jobs.
+  # would count as passed.
   matrix:
     name: Test matrix
-    needs: [test, test-macos]
+    needs: [test]
     if: ${{ always() }}
     runs-on: ubuntu-latest
     steps:
       - name: Every test job passed
         env:
-          LINUX: ${{ needs.test.result }}
-          MACOS: ${{ needs.test-macos.result }}
-          DRAFT: ${{ github.event.pull_request.draft == true }}
+          RESULT: ${{ needs.test.result }}
         run: |
-          if [ "$LINUX" != success ]; then
-            echo "::error::The Linux test jobs ended with: $LINUX."
-            exit 1
-          fi
-          if [ "$DRAFT" = true ]; then
-            echo "::error::A draft runs the Linux test jobs only. Mark it ready for review to run the macOS jobs."
-            exit 1
-          fi
-          if [ "$MACOS" != success ]; then
-            echo "::error::The macOS test jobs ended with: $MACOS."
+          if [ "$RESULT" != success ]; then
+            echo "::error::The test jobs ended with: $RESULT."
             exit 1
           fi
 
@@ -133,7 +87,7 @@ jobs:
   # in the run's summary. Over the limit is a warning, never a failure.
   time:
     name: Test time
-    needs: [check, test, test-macos]
+    needs: [check, test]
     if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     permissions:

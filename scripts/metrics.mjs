@@ -69,11 +69,13 @@ const measured = measure({
   packs: packReports(packages),
   sources: sourceLists(packages),
 });
-const recorded = readJson(recordedFile);
+// The `repository` block belongs to `npm run metrics:repository`; it is kept as it is.
+const { repository, ...recorded } = readJson(recordedFile);
 const rows = compare(recorded, measured, { otherMachine: process.argv.includes('--other-machine') });
 console.log(table(rows));
 if (process.argv.includes('--update')) {
-  writeFileSync(recordedFile, JSON.stringify(improve(recorded, measured), null, 2) + '\n');
+  const next = repository === undefined ? improve(recorded, measured) : { ...improve(recorded, measured), repository };
+  writeFileSync(recordedFile, JSON.stringify(next, null, 2) + '\n');
   console.log('metrics.json now holds every value that improved.');
 }
 const failed = rows.filter(({ pass }) => !pass).length;

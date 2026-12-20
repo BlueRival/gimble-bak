@@ -217,9 +217,17 @@ median of the last 5 successful runs on main is a whole minute under it. One fas
 a run's time is the wait for runners, which varies from one run to the next. It never fails the run, because waiting for runners depends on GitHub, not on the code.
 Lowering the limit is a change to that file (`scripts/test-time.mjs`).
 
-Known vulnerabilities are held at zero, not recorded as a number: the `audit` job in `security.yml` runs
+The repository has metrics of its own, in the `repository` block of `metrics.json`, measured by
+`npm run metrics:repository` (`scripts/metrics-repository.mjs`): open vulnerabilities (`npm audit --package-lock-only`,
+target zero), the score OpenSSF Scorecard publishes for the repository, and the minutes from the last release's merge
+(the commit time of its tag) to its published GitHub release. The release time fails only past twice the recorded value,
+because most of it is the wait for runners. `notMeasured` names each metric that has no number yet and why, such as
+the Best Practices level until the project is registered. This command needs the network, so it is apart from the
+offline `npm run metrics`. It runs in `scorecard.yml` after each analysis, on push to main and weekly, not on pull
+requests: an advisory published against an existing dependency, or a lower score, is a change outside the pull
+request. The `audit` job in `security.yml` gates pull requests on vulnerabilities: it runs
 `npm audit --package-lock-only --audit-level=moderate` on every pull request and push to main, and is a required check.
-`npm run metrics` stays offline, so it does not query advisories.
+`npm run metrics:repository -- --update` records every repository value that improved.
 
 `npm run metrics -- --update` moves each recorded value to the measured one where it improved, and records a new
 package as measured. Improving a metric updates the file in the same commit.

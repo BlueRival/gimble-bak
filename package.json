@@ -14,6 +14,7 @@
     "test:coverage": "vitest run --coverage",
     "lint": "eslint --max-warnings 0 . && npm run typecheck --workspaces && node scripts/check-ascii.mjs",
     "metrics": "node scripts/metrics.mjs",
+    "metrics:repository": "node scripts/metrics-repository.mjs",
     "check:package": "npm run build && npm exec --workspaces -- publint && npm exec --workspaces -- attw --pack . && npm run check:maps && npm run check:packed && npm run check:examples",
     "check:examples": "node examples/esm/index.mjs && node examples/cjs/index.cjs && tsc -p examples/typescript",
     "check:maps": "node scripts/check-maps.mjs",

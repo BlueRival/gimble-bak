@@ -16,5 +16,13 @@
     "lintProblems": 0,
     "strayFiles": 0,
     "unpackedBytes": 1510882
+  },
+  "repository": {
+    "vulnerabilities": 0,
+    "scorecardScore": 7.1,
+    "releaseMinutes": 4,
+    "notMeasured": {
+      "bestPracticesLevel": "the project is not registered at bestpractices.dev yet (issue #11)"
+    }
   }
 }

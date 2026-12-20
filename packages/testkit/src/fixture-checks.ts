@@ -264,7 +264,10 @@ async function pagesFaults(run: VersionRun, one: Case): Promise<readonly Fixture
   if (all.sent !== responses.length) {
     return [fault('pages', `walking all pages should send ${pages} requests and sent ${String(all.sent)}.`)];
   }
-  const first = responses.slice(0, (await walk(run, one, { responses, go: runCall })).sent);
+  const firstRequests = (await walk(run, one, { responses, go: runCall })).sent;
+  // A one page fixture has no second page: repeating its answers would walk it once and succeed.
+  if (firstRequests >= responses.length) return [];
+  const first = responses.slice(0, firstRequests);
   const repeated = wrongEnd(stopped, (await walk(run, one, { responses: [...first, ...first], go: runAll })).ended);
   return repeated === undefined ? [] : [fault('pages', `walking pages whose cursor repeats: ${repeated}`)];
 }

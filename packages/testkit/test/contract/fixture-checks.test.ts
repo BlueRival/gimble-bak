@@ -315,6 +315,15 @@ const limited = (after: string) => get([{ status: 429, headers: { 'Retry-After':
 const noFields = { source, responses: [{ status: 200, body: [] }], definitions: [] };
 const calls = (cases: Readonly<Record<string, CallFixture>>) =>
   versionOf({ calls: { company: cases }, fields: { company: noFields } });
+/** Reads what the companies of each page link to, after the page. */
+const listThenLinks = async (ctx: CallContext, query: ListQuery) => {
+  const listed = await listCompanies(ctx, query);
+  if (!listed.ok) return listed;
+  const links = { method: 'GET', url: 'https://api.example.com/links', operation: 'company.links' } as const;
+  const linked = await ctx.http.json({ ...links, retrySafe: true, auth: 'grant' }, Links, classify);
+  return linked.ok ? listed : linked;
+};
+const linking = () => httpConnector({ objects: { company: { ...companies(), list: listThenLinks } } });
 const retryFaults = (fixtures: Fixtures, connector = httpConnector()) => faultsIn(retryChecks, fixtures, connector);
 
 describe('checks pages, request, refresh and rate_limit', () => {
@@ -369,19 +378,15 @@ describe('checks pages, request, refresh and rate_limit', () => {
   });
 
   test('pass a connector that sends two requests for each page', async () => {
-    // Reads what the companies of each page link to, after the page.
-    const listLinked = async (ctx: CallContext, query: ListQuery) => {
-      const listed = await listCompanies(ctx, query);
-      if (!listed.ok) return listed;
-      const links = { method: 'GET', url: 'https://api.example.com/links', operation: 'company.links' } as const;
-      const linked = await ctx.http.json({ ...links, retrySafe: true, auth: 'grant' }, Links, classify);
-      return linked.ok ? listed : linked;
-    };
-    const linking = httpConnector({ objects: { company: { ...companies(), list: listLinked } } });
     const links = { status: 200, body: { links: [] } };
-    expect(await retryFaults(calls({ pages: list([page('c-1', 'p2'), links, page('c-2'), links]) }), linking)).toEqual(
-      [],
-    );
+    expect(
+      await retryFaults(calls({ pages: list([page('c-1', 'p2'), links, page('c-2'), links]) }), linking()),
+    ).toEqual([]);
+  });
+
+  test('pass a one page list that takes two requests', async () => {
+    const links = { status: 200, body: { links: [] } };
+    expect(await retryFaults(calls({ pages: list([page('c-1'), links]) }), linking())).toEqual([]);
   });
 
   test('fail errors and pages when a request has no fixture to answer it', async () => {

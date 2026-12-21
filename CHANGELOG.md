@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.102 - 2026-12-21
+
+- Core lists `update` for an object whose only fields writable by an update are custom fields.
+
 ## 0.0.101 - 2026-12-21
 
 - Salesforce: list deleted companies, contacts, leads, deals, tasks, calls, meetings, notes and emails of the last

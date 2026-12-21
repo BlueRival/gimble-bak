@@ -528,8 +528,9 @@ setup? } }`, and checks each file with a zod schema. A file outside the layout, 
 
 ## 10. Live suite and test data generator
 
-`@gimble/testkit` also exports `runLiveSuite({ crm, seed, profile?, clock?, log?, record? })`, `recordingFetch` and
-`generate`. A connector's `test/live/` file opens a `Crm` on a sandbox connection and calls `runLiveSuite` once. The live suite is the generic
+`@gimble/testkit` also exports `runLiveSuite({ crm, seed, profile?, clock?, log?, record? })`, `recordingFetch`,
+`scrubOf`, `runLive` and `generate`. A connector's `test/live/` file opens a `Crm` on a sandbox connection and calls
+`runLiveSuite` once, which `runLive` does for it; see Running against a sandbox below. The live suite is the generic
 client of section 9 check 9, run against the real CRM instead of the mock fetch, with values from the generator. It
 takes no connector-specific argument.
 
@@ -615,3 +616,19 @@ construction; ids that identify the tenant are still scrubbed. The library write
   tenant settings, pipelines before a deal write, a token refresh) is recorded with the call, and section 9 answers it
   from another file, so that fixture does not replay. The caller runs `runConnectorContract` on the saved fixtures
   before keeping them, which names each one that does not.
+
+Running against a sandbox: `runLive({ connector, options, inputs, seed, fixtures?, fetch?, clock?, log? })` is what a
+connector's `test/live/` file calls.
+
+- It runs the connector's setup with `inputs` as the answers to its form, so it needs a grant that a form completes
+  (`api_key`); a sign-in in a browser cannot be answered. It resolves to `{ ok: false, message }` when the setup fails.
+- It connects with a `fieldCacheTtlMs` of one day and calls `runLiveSuite` once.
+- With `fixtures`, the connector's fixture directory, it records the run: `save` writes each fixture to
+  `<fixtures>/<version of the connection>/<file>`, and `scrub` is `scrubOf` of every input value and the connection's
+  tenant id. After the run it calls `runConnectorContract` on the directory.
+- It resolves to `{ ok: true, live, contract? }`: the live suite's report, and the contract report when it recorded.
+- `scrubOf(secrets)` replaces each secret where it stands alone, not inside a longer word or number: the n-th by
+  `secret-<n>`, or by a number of the same length when it is all digits, so the JSON still parses.
+- The `test/live/` file reads the token from an environment variable named in the connector's README, and fails at once
+  without sending a request when it is not set. `npm run test:live -w @gimble/<connector>` runs it; `npm test` and CI
+  never do.

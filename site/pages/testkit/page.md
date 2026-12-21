@@ -1,9 +1,10 @@
 ## What it does
 
 `@gimble/testkit` is for people who write a connector. It holds a mock of `fetch` and a fake clock, so tests send no
-request and never wait. Its contract checks run a connector against recorded vendor responses and report each place
-where the connector breaks the connector contract. Its live suite runs the same checks against a real test account of
-the vendor.
+request and never wait.
+
+Its contract checks run a connector against recorded vendor responses and report each place where the connector breaks
+the connector contract. Its live suite runs the same checks against a real test account of the vendor.
 
 ## Where it stands
 

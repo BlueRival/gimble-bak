@@ -20,3 +20,6 @@ export type { Profile, Refs } from './values.js';
 export { runLiveSuite } from './live-suite.js';
 export type { LiveInput, LiveReport } from './live-suite.js';
 export type { LiveProblem, LiveStep } from './live-run.js';
+export { recordingFetch } from './recording.js';
+export type { Exchange, RecordingFetch } from './recording.js';
+export type { Recorder } from './live-record.js';

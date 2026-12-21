@@ -2,6 +2,7 @@ import type { Capabilities, Crm, ObjectCapabilities, ObjectType, Page, RecordRef
 import { type Clock, systemClock } from 'gimble/connector';
 import { unlistedCalls } from './generic-client.js';
 import { exercise } from './live-object.js';
+import { type Recorder, recordedCrm } from './live-record.js';
 import { apiOf, at, checked, holds, type LiveProblem, problem, type Run, untilFound, walkPages } from './live-run.js';
 import type { WritableType } from './makers.js';
 import { runCall } from './run-call.js';
@@ -20,6 +21,8 @@ export interface LiveInput {
   readonly clock?: Clock;
   /** Receives the seed and every problem. Absent means console.log. */
   readonly log?: (line: string) => void;
+  /** Saves each call that sends a request as a call fixture. Absent means nothing is saved. */
+  readonly record?: Recorder;
 }
 
 export interface LiveReport {
@@ -212,8 +215,10 @@ function describe({ objectType, step, message }: LiveProblem): string {
  * object the connection lists, and deletes whatever it created, also after a failure.
  */
 export async function runLiveSuite(input: LiveInput): Promise<LiveReport> {
-  const { crm, seed, profile = 'plain', clock = systemClock, log = console.log } = input;
+  const { seed, profile = 'plain', clock = systemClock, log = console.log, record } = input;
   const start = clock.now();
+  const source = `sandbox ${new Date(start).toISOString().slice(0, 10)}`;
+  const crm = record === undefined ? input.crm : recordedCrm(input.crm, { recorder: record, source, log });
   const tag = `gimble-live-${String(seed)}-${String(start)}`;
   const run: Run = { crm, seed, profile, clock, start, tag, created: [] };
   log(`Live suite: seed ${String(seed)}, run tag ${run.tag}.`);

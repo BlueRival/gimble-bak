@@ -288,7 +288,9 @@ Every merge into `main` is a release, made by the release queue, one pull reques
 - `.github/workflows/release-queue.yml` runs from `main`. At the pull request's turn it puts the branch on top of
   `main`, adds one commit by the release bot that sets the version (`scripts/release/set-version.mjs`) and writes
   the change log entries into `CHANGELOG.md` and `site/pages/overview/history.md`, sets the check `Version`, waits
-  for the required checks and merges. Only then does the next pull request get its turn.
+  for the required checks and merges. Only then does the next pull request get its turn. A required check that
+  failed in this turn ends the turn. One that failed before the turn began, which GitHub still shows when the turn
+  pushed no new commit, is run again once (`scripts/release/check-rules.mjs`).
 - `.github/workflows/main.yml` tags the merge `v<version>`.
 - `.github/workflows/release.yml` runs on the tag, in one queue: it checks the release order and that the tag is
   the merge of a pull request into `main`, runs lint, tests and package checks, publishes with npm trusted

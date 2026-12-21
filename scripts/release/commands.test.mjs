@@ -117,3 +117,25 @@ describe('admission', () => {
     assert.equal(failed.stdout, '');
   });
 });
+
+describe('checks', () => {
+  const failedBefore = JSON.stringify([
+    {
+      name: 'test',
+      bucket: 'fail',
+      startedAt: '2026-12-21T17:50:00Z',
+      link: 'https://github.com/a/b/actions/runs/7/job/1',
+    },
+  ]);
+
+  it('runs as a command: prints the verdict, and on bad input prints why and exits with 1', () => {
+    assert.deepEqual(run('checks.mjs', HERE, { CHECKS: failedBefore, SINCE: '2026-12-21T18:00:00Z', RERUN: 'false' }), {
+      status: 0,
+      stdout: 'rerun: 7\n',
+      stderr: '',
+    });
+    const failed = run('checks.mjs', HERE, { CHECKS: failedBefore, SINCE: 'now', RERUN: 'false' });
+    assert.equal(failed.status, 1);
+    assert.equal(failed.stdout, '');
+  });
+});

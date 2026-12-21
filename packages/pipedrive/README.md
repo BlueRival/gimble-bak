@@ -32,6 +32,12 @@ own; when you connect with API tokens, pass that limit in `limitsOverride`.
   industry, employee count, owner and address can be read and written; a company has at most one address. Domain,
   description, parent company, emails, phones and annual revenue are not read. Lists of changes take whole seconds,
   oldest first. Search is not case sensitive in Pipedrive; the connector keeps only names that match exactly.
+- Contacts (Pipedrive persons): list, get, create, update, delete, and search by exact email, phone or name. First and
+  last name, owner, company, emails and phones can be read and written. Title, birthday and postal address are read
+  only: Pipedrive takes them only from accounts with contact sync turned on. The full name is read only; a new contact
+  needs a first or last name. Email labels `work` and `home` read as `work` and `personal`, phone labels `work` and
+  `home` as `work` and `home`, and every other label as `other`; other kinds are written without a label. Only the
+  first email and the first phone marked primary are read as primary.
 - Custom fields: the version 2 field lists. Standard fields that back no unified field, such as LinkedIn, can be read
   as custom fields but not written. Address, time and range fields are not converted. An account with more than 500
   fields on one object gets an `unsupported` answer to its field list.
@@ -43,6 +49,8 @@ These are taken from the documentation and wait for the live tests:
 
 - The shape in which each type of custom field value is returned.
 - The currency of annual revenue, which is why it is not read.
-- The field codes of the standard organization fields in the field list.
+- The field codes of the standard organization and person fields in the field lists.
+- The email and phone labels Pipedrive takes besides `work` and `home`.
+- Whether a person's title, birthday and postal address can be written on accounts with contact sync.
 
 Home page: https://bluerival.com/oss/gimble/pipedrive

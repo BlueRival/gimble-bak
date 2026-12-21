@@ -1,4 +1,4 @@
-import { FieldDefinition, Instant, LoggedEmailCreate, RemoteId } from 'gimble';
+import { FieldDefinition, Instant, LoggedEmailCreate, LoggedEmailUpdate, RemoteId } from 'gimble';
 import { type FieldCache, TenantSettings } from 'gimble/connector';
 import { describe, expect, it } from 'vitest';
 import { emails } from '../../src/email.js';
@@ -75,8 +75,31 @@ describe('emails', () => {
     expect(got).toMatchObject({ ok: true, value: { items: [{ subject: 'Your quote' }] } });
   });
 
-  it('has no update, because the vendor keeps a sent email as it is', () => {
-    expect(emails.update).toBeUndefined();
+  it('updates only the custom fields of a sent email, and leaves its status as it is', async () => {
+    const custom = define('Visible__c', 'text', { custom: true });
+    const withCustom: FieldCache = {
+      ...cache,
+      definitions: async () => ({ ok: true, value: [...definitions, custom] }),
+    };
+    const { http, sent } = fakeHttp([one({ Id: id }), {}, one({ ...record, Visible__c: 'yes' })]);
+    const got = await emails.update?.(callContext(http, withCustom), id, {
+      changes: LoggedEmailUpdate.parse({ customFields: { Visible__c: { type: 'text', value: 'yes' } } }),
+      options: {},
+    });
+    expect(sent[0]?.query).toEqual({ q: `SELECT Id FROM EmailMessage WHERE Id = '${id}' AND Status != '5'` });
+    expect(sent[1]).toMatchObject({ method: 'PATCH', url: expect.stringMatching(/\/sobjects\/EmailMessage\/02s/u) });
+    expect(sent[1]?.body).toEqual({ kind: 'json', value: { Visible__c: 'yes' } });
+    expect(got).toMatchObject({
+      ok: true,
+      value: { id, customFields: { Visible__c: { type: 'text', value: 'yes' } } },
+    });
+  });
+
+  it('does not update a draft', async () => {
+    const { http, sent } = fakeHttp([{ totalSize: 0, done: true, records: [] }]);
+    const got = await emails.update?.(callContext(http, cache), id, { changes: {}, options: {} });
+    expect(got).toMatchObject({ ok: false, error: { code: 'not_found' } });
+    expect(sent).toHaveLength(1);
   });
 
   it('deletes an email that is not a draft', async () => {

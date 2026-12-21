@@ -1,0 +1,90 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_update_fields.htm",
+  "operation": "update",
+  "input": {
+    "id": "02s000000000011AAA",
+    "changes": {
+      "customFields": {
+        "IsExternallyVisible": {
+          "type": "boolean",
+          "value": false
+        }
+      }
+    },
+    "options": {}
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/query",
+    "query": {
+      "q": "SELECT Id FROM EmailMessage WHERE Id = '02s000000000011AAA' AND Status != '5'"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 1,
+        "done": true,
+        "records": [
+          {
+            "attributes": {
+              "type": "EmailMessage"
+            },
+            "Id": "02s000000000011AAA"
+          }
+        ]
+      }
+    },
+    {
+      "status": 204,
+      "body": ""
+    },
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 1,
+        "done": true,
+        "records": [
+          {
+            "attributes": {
+              "type": "EmailMessage",
+              "url": "/services/data/v67.0/sobjects/EmailMessage/02s000000000011AAA"
+            },
+            "Id": "02s000000000011AAA",
+            "IsDeleted": false,
+            "Subject": "Your quote",
+            "TextBody": "The quote is attached.",
+            "HtmlBody": "<p>The quote is attached.</p>",
+            "FromAddress": "sam@example.com",
+            "FromName": "Sam Rivera",
+            "ToAddress": "ada@example.org",
+            "CcAddress": null,
+            "MessageDate": "2026-01-05T09:58:00.000+0000",
+            "Incoming": false,
+            "Status": "3",
+            "RelatedToId": "001000000000001AAA",
+            "IsExternallyVisible": false,
+            "CreatedDate": "2026-01-05T10:00:00.000+0000",
+            "SystemModstamp": "2026-02-11T08:00:00.000+0000",
+            "RelatedTo": {
+              "attributes": {
+                "type": "Name"
+              },
+              "Type": "Account"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "customFields": {
+      "IsExternallyVisible": {
+        "type": "boolean",
+        "value": false
+      }
+    }
+  }
+}

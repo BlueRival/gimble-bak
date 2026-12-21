@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { historyFaults, linkFaults, siteFaults } from './site.mjs';
+import { historyFaults, homepageFaults, linkFaults, siteFaults } from './site.mjs';
 
 const project = [
   'schema: 2',
@@ -121,6 +121,29 @@ describe('siteFaults and softened numbers', () => {
     expect(siteFaults(files).filter((fault) => fault.includes('softens'))).toEqual([
       'pages/overview/page.yaml: "Nearly 3" softens a number or a date',
       'pages/overview/overview.md: "about 2" softens a number or a date',
+    ]);
+  });
+});
+
+describe('homepageFaults', () => {
+  const page = (name) => ({ [`pages/${name}/page.yaml`]: '' });
+  const pages = folder({ ...page('alpha'), 'project.yaml': `${project}pages: [alpha]\n` });
+
+  it('accepts the home page and a page of the project that site/ has', () => {
+    const homes = { demo: 'https://bluerival.com/oss/demo', '@demo/alpha': 'https://bluerival.com/oss/demo/alpha' };
+    expect(homepageFaults(pages, homes)).toEqual([]);
+  });
+
+  it('refuses a page that site/ does not have, and an address outside the project', () => {
+    const homes = {
+      '@demo/beta': 'https://bluerival.com/oss/demo/beta',
+      '@demo/gamma': 'https://example.com/demo',
+      '@demo/delta': 'https://bluerival.com/oss/other',
+    };
+    expect(homepageFaults(pages, homes)).toEqual([
+      '@demo/beta: its homepage https://bluerival.com/oss/demo/beta names the page beta, which site/ does not have.',
+      '@demo/gamma: its homepage https://example.com/demo is not https://bluerival.com/oss/demo or a page under it.',
+      '@demo/delta: its homepage https://bluerival.com/oss/other is not https://bluerival.com/oss/demo or a page under it.',
     ]);
   });
 });

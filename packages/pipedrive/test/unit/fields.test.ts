@@ -22,9 +22,11 @@ describe('fields', () => {
     expect(got).toEqual({ ok: true, value: { defaultCurrency: 'EUR', timeZone: 'Europe/Berlin' } });
   });
 
-  it('gives users no fields, and refuses objects this connector does not read yet', async () => {
-    const { http } = fakeHttp([]);
+  it('gives users and pipelines no fields, and refuses objects this connector does not read yet', async () => {
+    const { http, sent } = fakeHttp([]);
     expect(await fields.list(fieldsContext(http), 'user')).toEqual({ ok: true, value: { items: [] } });
+    expect(await fields.list(fieldsContext(http), 'pipeline')).toEqual({ ok: true, value: { items: [] } });
+    expect(sent).toEqual([]);
     const task = await fields.list(fieldsContext(http), 'task');
     expect(task).toMatchObject({ ok: false, error: { code: 'unsupported' } });
   });

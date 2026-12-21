@@ -75,9 +75,11 @@ const callOf = ({ objectType, fixture: { operation, input } }: Case) => ({
 });
 const where = (version: string, { objectType, name }: Case) => `Version "${version}", ${objectType} case "${name}"`;
 
-/** The responses of every fixture file of the version except its call fixtures. */
+/** The responses of every fixture file of the version except its call fixtures, and of its pipeline list. */
 function sharedRoutes({ version, fixtures }: VersionRun): Routes {
   const routes: Record<string, CallFixture['responses']> = {};
+  const pipelines = fixtures.calls.pipeline?.['list'];
+  if (pipelines !== undefined) routes[`${version}/pipeline/list.json`] = pipelines.responses;
   if (fixtures.setup !== undefined) routes[`${version}/setup.json`] = fixtures.setup.responses;
   if (fixtures.settings !== undefined) routes[`${version}/settings.json`] = fixtures.settings.responses;
   if (fixtures.capabilities !== undefined) routes[`${version}/capabilities.json`] = fixtures.capabilities.responses;

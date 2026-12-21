@@ -3,7 +3,7 @@
   "operation": "create",
   "input": {
     "name": "Example renewal",
-    "stageId": "999"
+    "stageId": "2"
   },
   "request": {
     "method": "POST",

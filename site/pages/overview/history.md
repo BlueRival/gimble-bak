@@ -1,3 +1,8 @@
+## 0.0.68 - 2026-12-21
+
+- Pipedrive: read pipelines and their stages.
+- Testkit: answer core's pipeline read during deal writes from the pipeline list fixture.
+
 ## 0.0.67 - 2026-12-21
 
 - Field definitions are read in pages. Pipedrive accounts with more than 500 fields on one object can now be read.

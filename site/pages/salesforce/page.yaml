@@ -1,0 +1,8 @@
+schema: 2
+type: content
+label: Salesforce
+title: The Salesforce connector for gimble - BlueRival
+description: Reads and writes a Salesforce org through the one interface of gimble.
+hero:
+  title: The Salesforce connector for gimble
+  lead: Reads and writes a Salesforce org through the one interface of gimble.

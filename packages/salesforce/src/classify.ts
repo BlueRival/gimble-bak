@@ -8,12 +8,35 @@
 // Allocations Quick Reference), page salesforce_app_limits_cheatsheet/salesforce_app_limits_platform_api.htm
 // (REQUEST_LIMIT_EXCEEDED for the daily and the concurrent request limits)
 // The token endpoint answers errors in the OAuth shape instead: error and error_description.
+// https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/resources_composite_composite_post.htm and
+// resources_composite_allornone.htm (a composite call answers 200 even when it fails; each subrequest has its own
+// status, and the ones rolled back for another's failure say PROCESSING_HALTED)
+// https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/
+// resources_composite_sobjects_collections_create.htm
+// (a collection answers 200 with one result per record: success, and errors with statusCode and message; the records
+// rolled back for another's failure say ALL_OR_NONE_OPERATION_ROLLED_BACK)
 import { type Classification, type Classifier, type HttpResponse, parseJson } from 'gimble/connector';
 import { z } from 'zod';
 
 const ApiError = z.looseObject({ errorCode: z.string(), message: z.string().optional() });
 const OAuthError = z.looseObject({ error: z.string() });
 const ErrorBody = z.union([z.array(ApiError).min(1), OAuthError]);
+const SaveResult = z.looseObject({
+  success: z.boolean(),
+  errors: z.array(z.looseObject({ statusCode: z.string(), message: z.string().optional() })).default([]),
+});
+const Subresult = z.looseObject({
+  httpStatusCode: z.number(),
+  body: z
+    .union([
+      z.array(ApiError).transform((errors) => ({ kind: 'errors' as const, errors })),
+      z.array(SaveResult).transform((records) => ({ kind: 'records' as const, records })),
+    ])
+    .catch({ kind: 'errors', errors: [] }),
+});
+const CompositeBody = z.looseObject({ compositeResponse: z.array(Subresult) });
+/** The codes of a part rolled back because another part failed. */
+const rolledBack: ReadonlySet<string> = new Set(['PROCESSING_HALTED', 'ALL_OR_NONE_OPERATION_ROLLED_BACK']);
 type Code = Extract<Classification, { kind: 'error' }>['error']['code'];
 
 /** The vendor's code and message of an error answer. */
@@ -36,13 +59,19 @@ export const messages = {
   down: 'The CRM could not handle the request.',
 } as const;
 
+/** The vendor's code and message, leaving out an empty message. */
+const vendorError = (code: string, message: string | undefined): Vendor => ({
+  code,
+  ...(message ? { message } : {}),
+});
+
 function vendorOf(response: HttpResponse): Vendor {
   const parsed = parseJson(response.bodyText, ErrorBody);
   if (!parsed.ok) return {};
   const body = parsed.value;
   if (!Array.isArray(body)) return { code: body.error };
   const [first] = body;
-  return first === undefined ? {} : { code: first.errorCode, ...(first.message ? { message: first.message } : {}) };
+  return first === undefined ? {} : vendorError(first.errorCode, first.message);
 }
 
 function diagnostic({ code, message }: Vendor) {
@@ -85,9 +114,7 @@ const simple: Readonly<Record<number, readonly [Code, string]>> = {
   412: ['conflict', messages.conflict],
 };
 
-function failed(response: HttpResponse): Classification {
-  const { status } = response;
-  const vendor = vendorOf(response);
+function failed(status: number, vendor: Vendor): Classification {
   if (status === 403) return forbidden(vendor);
   if (status === 400 && vendor.code === 'invalid_grant') return error('auth_required', messages[401], vendor);
   if (status === 503) return { kind: 'retry', reason: 'unavailable', diagnostic: diagnostic(vendor) };
@@ -96,9 +123,45 @@ function failed(response: HttpResponse): Classification {
   return error(code, message, vendor);
 }
 
+/** A failure of one part of a composite call: its status and the vendor's code and message. */
+interface PartFailure {
+  readonly status: number;
+  readonly vendor: Vendor;
+}
+
+function partFailures({ httpStatusCode: status, body }: z.infer<typeof Subresult>): readonly PartFailure[] {
+  switch (body.kind) {
+    case 'errors':
+      if (status < 400) return [];
+      if (body.errors.length === 0) return [{ status, vendor: {} }];
+      return body.errors.map((item) => ({ status, vendor: vendorError(item.errorCode, item.message) }));
+    case 'records':
+      return body.records
+        .flatMap(({ errors }) => errors)
+        .map((item) => ({ status: 400, vendor: vendorError(item.statusCode, item.message) }));
+    default:
+      return body satisfies never;
+  }
+}
+
+/** The failure of a composite call that answered 200: the part that failed, not the parts rolled back after it. */
+function compositeFailure(response: HttpResponse): PartFailure | undefined {
+  if (!response.bodyText.includes('"compositeResponse"')) return undefined;
+  const parsed = parseJson(response.bodyText, CompositeBody);
+  if (!parsed.ok) return undefined;
+  const failures = parsed.value.compositeResponse.flatMap(partFailures);
+  return failures.find(({ vendor: { code } }) => !rolledBack.has(code ?? '')) ?? failures[0];
+}
+
+function succeeded(response: HttpResponse): Classification {
+  const part = compositeFailure(response);
+  if (part !== undefined) return failed(part.status, part.vendor);
+  return { kind: 'ok', ...quota(response) };
+}
+
 export const classify: Classifier = (response) => {
   const { status } = response;
-  if (status >= 200 && status < 300) return { kind: 'ok', ...quota(response) };
+  if (status >= 200 && status < 300) return succeeded(response);
   if (status >= 300 && status < 400) return error('response_invalid', messages.redirect, {});
-  return failed(response);
+  return failed(status, vendorOf(response));
 };

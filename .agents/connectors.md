@@ -63,11 +63,20 @@ Rules that hold for every connector:
     from `IsConverted`; `convertedCompanyId`, `convertedContactId` and `convertedDealId` from `ConvertedAccountId`,
     `ConvertedContactId` and `ConvertedOpportunityId`, all read only. `convertedAt` is not readable: `ConvertedDate`
     is a date, not an instant, and stays in `customFields`. Status is not readable.
-  - deal: `Opportunity`. `contactIds` from `OpportunityContactRole`. `outcome` from the stage's `IsClosed` and
-    `IsWon`. `amount` is read only when the opportunity has line items (the vendor ignores writes to it then):
-    a write returns `validation_failed`.
-  - pipeline: one pipeline per sales process. Until reading sales processes is settled, one pipeline named
-    "Opportunity stages" with every active `OpportunityStage`, and a README note saying so.
+  - deal: `Opportunity`. `contactIds` from `OpportunityContactRole`, read in the same query by the subquery
+    `(SELECT ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; `contactIds` is read
+    only until writing contact roles is built (#214). `outcome` from the opportunity's `IsClosed` and `IsWon`, which
+    follow its stage. `stageId` is `StageName`, `name` `Name`, `closeDate` `CloseDate` (both required on create and
+    not clearable), `amount` `Amount`, `probability` `Probability`, `companyId` `AccountId`, `ownerId` `OwnerId`,
+    `source` `LeadSource`. `pipelineId` is always the one pipeline and is not sent. A create with no stage reads the
+    stages and starts the deal in the first open one; with none open it is `validation_failed`. `amount` is read only
+    when the opportunity has line items (the vendor ignores writes to it then): an update that changes or clears it
+    first reads `HasOpportunityLineItem`, and a write returns `validation_failed`. `lostReason` and `closedAt` are
+    not readable: there is no standard field for either, and `CloseDate` is a date. Status is not readable.
+  - pipeline: one pipeline per sales process. Until reading sales processes is settled, one pipeline with id
+    `default`, named "Opportunity stages", with every active `OpportunityStage` in `SortOrder`, read in one query (more
+    than one page is `unsupported`), and a README note saying so. A stage's id is its `ApiName`, the value an
+    opportunity's `StageName` holds; its name is `MasterLabel`; its probability is `DefaultProbability`.
   - task: `Task` rows whose subtype is not a call. call: `Task` rows whose subtype is a call. meeting: `Event`.
     note: `Note`; the newer `ContentNote` is unsettled. email: `EmailMessage`.
   - Lead conversion: the vendor documents it as the SOAP `convertLead` call. The connector sends it as a `text`
@@ -99,7 +108,9 @@ Rules that hold for every connector:
   (`TenantSettings.defaultCurrency` is absent until settled); validation, duplicate and permission error codes
   (`DUPLICATES_DETECTED` expected); duplicate rule header default; `If-Match` on record PATCH; Retry-After on limit
   errors; the limit info header format; `convertLead` over SOAP with an OAuth token; sales processes per record type;
-  `Note` versus `ContentNote`; sObject Collections size; how person accounts appear on `Contact` queries; whether
+  `Note` versus `ContentNote`; that `StageName` holds a stage's `ApiName` and not its `MasterLabel`; the shape of an
+  empty contact role subquery (read as no contacts whether it is `null` or an empty list) and whether it pages past
+  its first rows; sObject Collections size; how person accounts appear on `Contact` queries; whether
   describe gives a percent field's scale as its decimals; how long a SOQL query or a `fields` list may grow before a
   request is refused; writing money in another currency of a multi-currency org (refused as `validation_failed`
   until settled).

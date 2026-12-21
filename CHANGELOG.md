@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.104 - 2026-12-21
+
+- Salesforce: update the custom fields of a logged email.
+
 ## 0.0.103 - 2026-12-21
 
 - Fixed: an update of custom fields alone that `capabilities()` lists is no longer refused as unsupported.

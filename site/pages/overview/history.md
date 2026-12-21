@@ -1,3 +1,8 @@
+## 0.0.63 - 2026-12-21
+
+- Pipedrive: contacts (persons) can be listed, read, created, updated, deleted, and searched by email, phone or name.
+- Pipedrive: the person field list gives contact field definitions and custom fields.
+
 ## 0.0.62 - 2026-12-21
 
 - Companies: list (by id, or by update time with whole seconds), get, create, update, delete, and search by exact name. Name, website, industry, employee count, owner and address can be read and written.

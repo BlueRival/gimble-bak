@@ -139,8 +139,8 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
     `5`) are left out. `subject` is `Subject`, `body` is `TextBody`, `bodyHtml` is `HtmlBody`, `from` is `FromAddress`,
     `at` is `MessageDate` (`CreatedDate` when a row has none). `direction` is `Incoming`: true is `inbound`, false is
     `outbound`. The vendor lets an update of a sent email change only `IsExternallyVisible` and custom fields, so every
-    unified field is `create_only` and not clearable, and `update` is not offered until core lists an update of custom
-    fields alone (#246). A new email is created with `Status` `3` (Sent), the one status the vendor allows outside a
+    unified field is `create_only` and not clearable, and `update`, which core now lists for custom fields alone, is
+    not offered yet (#250). A new email is created with `Status` `3` (Sent), the one status the vendor allows outside a
     case. There is no owner: `ownerId` is not readable. `RelatedToId` is the one link: an account is a company, an
     opportunity is a deal (`RelatedTo.Type` says which; any other record is left out). `to` and `cc` are not readable or
     writable: the docs call `ToAddress` and `CcAddress` "a string array" in a string field without saying how addresses

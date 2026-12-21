@@ -113,14 +113,16 @@ export type ObjectFeatures = { readonly [K in ObjectType]?: ObjectFeature };
 Operations are not listed in the features. They are derived from which handler methods exist (section 4), so the two can
 never disagree. `capabilities()` is built from the connection's version: its features, narrowed for the connection, plus
 the derived operations, less any unified field the tenant's field definitions mark read-only (all of them, when it is
-made of several). A field whose vendor field cannot be written, but which the connector writes through the vendor field
-of another unified field (a task's `done` through its `taskStatus`), names that field in `writtenThrough`; core then
-narrows it by the definitions of that field in place of its own, and leaves `writtenThrough` out of `capabilities()`.
-The testkit reports a `writtenThrough` that is not a unified field of the object. Core refuses what is not listed with
-`unsupported`, so a handler is never called for it. The one exception is a field listed as `writable: 'never'` given at
-its empty value (`false` or an empty list), which core lets through, because a schema requires it; the handler writes
-nothing for it. The vendor limits and oddities that capabilities cannot express go in the connector's README, for
-operators.
+made of several). A write is listed when some field can be written by it. For `update`, a custom field counts too: when
+`customFields` is true and the tenant has a definition that is not read-only and backs no unified field, `update` is
+listed even if no unified field can be written by an update. A field whose vendor field cannot be written, but which the
+connector writes through the vendor field of another unified field (a task's `done` through its `taskStatus`), names
+that field in `writtenThrough`; core then narrows it by the definitions of that field in place of its own, and leaves
+`writtenThrough` out of `capabilities()`. The testkit reports a `writtenThrough` that is not a unified field of the
+object. Core refuses what is not listed with `unsupported`, so a handler is never called for it. The one exception is a
+field listed as `writable: 'never'` given at its empty value (`false` or an empty list), which core lets through,
+because a schema requires it; the handler writes nothing for it. The vendor limits and oddities that capabilities cannot
+express go in the connector's README, for operators.
 
 ## 3. Setup and auth
 

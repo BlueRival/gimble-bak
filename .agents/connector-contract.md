@@ -528,14 +528,15 @@ setup? } }`, and checks each file with a zod schema. A file outside the layout, 
 
 ## 10. Live suite and test data generator
 
-`@gimble/testkit` also exports `runLiveSuite({ crm, seed, profile?, clock?, log? })` and `generate`. A connector's
-`test/live/` file opens a `Crm` on a sandbox connection and calls `runLiveSuite` once. The live suite is the generic
+`@gimble/testkit` also exports `runLiveSuite({ crm, seed, profile?, clock?, log?, record? })`, `recordingFetch` and
+`generate`. A connector's `test/live/` file opens a `Crm` on a sandbox connection and calls `runLiveSuite` once. The live suite is the generic
 client of section 9 check 9, run against the real CRM instead of the mock fetch, with values from the generator. It
 takes no connector-specific argument.
 
 - `profile` is the generator profile, `plain` when absent.
 - `clock` paces the waits for eventual search and `listDeleted`; the system clock when absent. Unit tests of the suite
   pass a mock clock.
+- `record` saves each call as a call fixture; see Recording below.
 - `log` receives one line with the seed and run tag at the start, and one line per problem; `console.log` when absent.
 - It resolves to `{ passed, seed, tag, problems }`. Each problem names the object type, the step (`start`, `create`,
   `update`, `search`, `list`, `delete`, `list_deleted`, `unsupported` or `cleanup`) and a message. Expected failures
@@ -590,5 +591,27 @@ Safety of the sandbox:
   records whose run tag is older than one day, which a crashed run left behind. It uses `list`, not `search`, because
   a search by a tag fragment is not a search field every CRM offers.
 
-Recording: a live run can save its responses as fixtures for section 9. The values are fictional by construction;
-ids that identify the tenant are still scrubbed.
+Recording: a live run can save each call it makes as a call fixture for section 9. The values are fictional by
+construction; ids that identify the tenant are still scrubbed. The library writes no files, so the caller wires it:
+
+- `recordingFetch(fetch)` wraps the fetch the caller passes to `connect`, and returns `{ fetch, take }`. `take()` gives
+  the exchanges sent since the last `take`, oldest first, and forgets them. An exchange is the request (method, the URL
+  without its query, the query, the body) and the response (status, headers without `set-cookie`, body). A body that
+  parses as JSON is kept as JSON and any other as text; an empty request body is left out.
+- `runLiveSuite` takes `record: { take, save, scrub }`. Before each call it makes through an object of the `Crm`
+  (`fields`, `capabilities` and `limits` are not recorded), it calls `take` and drops what it gives; after the call it
+  calls `take` again. When the call sent a request, it builds one call fixture: `source` is `sandbox <date of the run>`,
+  `operation` and `input` are the call's in the form of section 9, `request` is the first exchange's, `responses` are
+  every exchange's in order, and `expect` is how the call ended, without `customFields`.
+- `scrub(text)` gets the fixture as JSON text and returns it with the ids that identify the tenant replaced. The caller
+  writes it, because only the caller knows which ids those are. The suite hands the result to `save(file, fixture)`,
+  with `file` `<object>/live-<n>-<operation>.json` and `n` the number of the call in the run, three digits. The caller
+  writes it under the version's folder.
+- A fixture that does not fit the schema of section 9 after `scrub` is not saved, and the log gets one line that names
+  its file.
+- The suite makes one call at a time, so the exchanges of a call are its own. It reads `capabilities()` before its
+  first call, which loads the field definitions of every listed object into core's cache; the caller connects with a
+  `fieldCacheTtlMs` longer than the run, so no call reads them again. A request core sends inside a call for something other than the handler (the
+  tenant settings, pipelines before a deal write, a token refresh) is recorded with the call, and section 9 answers it
+  from another file, so that fixture does not replay. The caller runs `runConnectorContract` on the saved fixtures
+  before keeping them, which names each one that does not.

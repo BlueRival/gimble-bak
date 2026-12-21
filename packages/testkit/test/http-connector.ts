@@ -14,7 +14,7 @@ import { z } from 'zod';
 import { apply, companyFeatures, field, mockConnector, mockVersion } from './mock-connector.js';
 
 const Token = z.strictObject({ access_token: z.string(), tenant: z.string() });
-const Vendor = z.strictObject({ id: z.string(), name: z.string() });
+export const Vendor = z.strictObject({ id: z.string(), name: z.string() });
 
 const codes: Readonly<Record<number, ErrorCode>> = { 401: 'auth_required', 404: 'not_found' };
 
@@ -30,7 +30,7 @@ export const classify: Classifier = ({ status, headers }) => {
   return { kind: 'error', error: { code, message: 'The CRM refused the request.', retryable: false } };
 };
 
-const request = (operation: string, url: string): HttpRequest => ({
+export const request = (operation: string, url: string): HttpRequest => ({
   method: 'GET',
   url,
   operation,
@@ -38,7 +38,7 @@ const request = (operation: string, url: string): HttpRequest => ({
   auth: 'grant',
 });
 
-async function getCompany({ http }: CallContext, id: string) {
+export async function getCompany({ http }: CallContext, id: string) {
   const got = await http.json(request('company.get', `https://api.example.com/companies/${id}`), Vendor, classify);
   if (!got.ok) return got;
   const { id: vendorId, name } = got.value.value;
@@ -49,7 +49,7 @@ async function getCompany({ http }: CallContext, id: string) {
 
 const Listed = z.strictObject({ items: z.array(Vendor), next: z.string().optional() });
 
-const toCompany = ({ id, name }: z.infer<typeof Vendor>) =>
+export const toCompany = ({ id, name }: z.infer<typeof Vendor>) =>
   Company.parse({ id, name, emails: [], phones: [], addresses: [], status: 'active', customFields: {} });
 
 /** Lists companies; `next` in the response is the cursor of the next page, sent back as the query `after`. */
@@ -64,7 +64,7 @@ export async function listCompanies({ http }: CallContext, { cursor }: ListQuery
 }
 
 /** Creates a company with a JSON body of its name. */
-async function createCompany({ http }: CallContext, { name }: CompanyCreate) {
+export async function createCompany({ http }: CallContext, { name }: CompanyCreate) {
   const post = { method: 'POST' as const, retrySafe: false };
   const made = { ...request('company.create', 'https://api.example.com/companies'), ...post };
   const got = await http.json({ ...made, body: { kind: 'json', value: { name } } }, Vendor, classify);
@@ -82,7 +82,7 @@ const used = { name: field(), emails: unwritable, phones: unwritable, addresses:
 const unused = Object.keys(companyFeatures().fields).map((name) => [name, { ...unwritable, readable: false }]);
 
 /** What companies support with get, list and create only. */
-const readCreate = {
+export const readCreate = {
   modifiedSince: 'reliable' as const,
   searchFields: [],
   customFields: true,

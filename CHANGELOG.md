@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.78 - 2026-12-21
+
+- Testkit: `runLiveSuite` can save each call of a live run as a call fixture, with `recordingFetch`.
+
 ## 0.0.77 - 2026-12-21
 
 - HubSpot connector: leads, with person fields from the lead's primary contact.

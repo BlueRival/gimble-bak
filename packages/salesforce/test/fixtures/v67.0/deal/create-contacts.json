@@ -1,0 +1,178 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/resources_composite_composite.htm",
+  "operation": "create",
+  "input": {
+    "name": "Example renewal",
+    "amount": {
+      "amount": "1500.5"
+    },
+    "probability": "10",
+    "closeDate": "2026-06-30",
+    "companyId": "001000000000001AAA",
+    "ownerId": "005000000000001AAA",
+    "source": "Web",
+    "pipelineId": "default",
+    "stageId": "Prospecting",
+    "customFields": {
+      "Type": {
+        "type": "enum",
+        "value": "New Customer"
+      },
+      "Seats__c": {
+        "type": "number",
+        "value": "12"
+      }
+    },
+    "contactIds": [
+      "003000000000002AAA",
+      "003000000000001AAA"
+    ]
+  },
+  "request": {
+    "method": "POST",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/composite",
+    "body": {
+      "allOrNone": true,
+      "collateSubrequests": false,
+      "compositeRequest": [
+        {
+          "method": "POST",
+          "url": "/services/data/v67.0/sobjects/Opportunity",
+          "referenceId": "record",
+          "body": {
+            "Name": "Example renewal",
+            "StageName": "Prospecting",
+            "CloseDate": "2026-06-30",
+            "AccountId": "001000000000001AAA",
+            "OwnerId": "005000000000001AAA",
+            "LeadSource": "Web",
+            "Amount": 1500.5,
+            "Probability": 10,
+            "Type": "New Customer",
+            "Seats__c": 12
+          }
+        },
+        {
+          "method": "POST",
+          "url": "/services/data/v67.0/composite/sobjects",
+          "referenceId": "addedRoles",
+          "body": {
+            "allOrNone": true,
+            "records": [
+              {
+                "attributes": {
+                  "type": "OpportunityContactRole"
+                },
+                "OpportunityId": "@{record.id}",
+                "ContactId": "003000000000002AAA",
+                "IsPrimary": true
+              },
+              {
+                "attributes": {
+                  "type": "OpportunityContactRole"
+                },
+                "OpportunityId": "@{record.id}",
+                "ContactId": "003000000000001AAA",
+                "IsPrimary": false
+              }
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "compositeResponse": [
+          {
+            "body": {
+              "id": "006000000000001AAA",
+              "success": true,
+              "errors": []
+            },
+            "httpHeaders": {
+              "Location": "/services/data/v67.0/sobjects/Opportunity/006000000000001AAA"
+            },
+            "httpStatusCode": 201,
+            "referenceId": "record"
+          },
+          {
+            "body": [
+              {
+                "id": "00K000000000001AAA",
+                "success": true,
+                "errors": []
+              },
+              {
+                "id": "00K000000000002AAA",
+                "success": true,
+                "errors": []
+              }
+            ],
+            "httpHeaders": {},
+            "httpStatusCode": 200,
+            "referenceId": "addedRoles"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 1,
+        "done": true,
+        "records": [
+          {
+            "attributes": {
+              "type": "Opportunity",
+              "url": "/services/data/v67.0/sobjects/Opportunity/006000000000001AAA"
+            },
+            "Id": "006000000000001AAA",
+            "IsDeleted": false,
+            "AccountId": "001000000000001AAA",
+            "Name": "Example renewal",
+            "StageName": "Prospecting",
+            "Amount": 1500.5,
+            "Probability": 10,
+            "CloseDate": "2026-06-30",
+            "Type": "New Customer",
+            "LeadSource": "Web",
+            "IsClosed": false,
+            "IsWon": false,
+            "HasOpportunityLineItem": false,
+            "OwnerId": "005000000000001AAA",
+            "ContactId": "003000000000002AAA",
+            "CreatedDate": "2026-01-05T10:00:00.000+0000",
+            "SystemModstamp": "2026-02-10T12:30:00.000+0000",
+            "Seats__c": 12,
+            "OpportunityContactRoles": {
+              "totalSize": 2,
+              "done": true,
+              "records": [
+                {
+                  "attributes": {
+                    "type": "OpportunityContactRole"
+                  },
+                  "ContactId": "003000000000001AAA",
+                  "IsPrimary": false
+                },
+                {
+                  "attributes": {
+                    "type": "OpportunityContactRole"
+                  },
+                  "ContactId": "003000000000002AAA",
+                  "IsPrimary": true
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.99 - 2026-12-21
+
+- Salesforce: notes can be listed, read, created, updated and deleted.
+
 ## 0.0.98 - 2026-12-21
 
 - Salesforce: a field that a create can set but an update cannot is no longer marked read-only in its field

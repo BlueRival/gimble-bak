@@ -7,6 +7,7 @@ import { dealFeatures, deals } from './deal.js';
 import { taskFeatures, tasks } from './task.js';
 import { callFeatures, calls } from './call.js';
 import { meetingFeatures, meetings } from './meeting.js';
+import { noteFeatures, notes } from './note.js';
 import { fields } from './fields.js';
 import { leadFeatures, leads } from './lead.js';
 import { manifest } from './manifest.js';
@@ -27,6 +28,7 @@ const version = {
     task: taskFeatures,
     call: callFeatures,
     meeting: meetingFeatures,
+    note: noteFeatures,
     pipeline: pipelineFeatures,
   },
   objects: {
@@ -39,6 +41,7 @@ const version = {
     task: tasks,
     call: calls,
     meeting: meetings,
+    note: notes,
   },
   fields,
 };

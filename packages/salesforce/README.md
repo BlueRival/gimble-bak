@@ -78,6 +78,10 @@ a limit is used up reads as `quota_exhausted`.
   all day reads the meeting first and keeps what the change leaves out; a new start with no end keeps the length. A
   meeting links as a task does. Attendees are not read or written yet. Every other field, standard or custom, is in
   `customFields`. A deleted meeting goes to the Recycle Bin.
+- Notes: list, get, create, update and delete, from the classic `Note` object. The title, body and owner are read and
+  written; a title is required. A note is on exactly one company, contact, lead or deal, which is set when the note is
+  created and cannot change. A note on any other kind of record has no link. Whether the note is private is in
+  `customFields`. A deleted note goes to the Recycle Bin.
 - Pipelines: list and get. Salesforce sets the stages a deal can use per sales process; this connector does not read
   sales processes yet, so it gives one pipeline, `default`, named "Opportunity stages", with every active stage in
   order. Each stage's id is its API name.
@@ -105,5 +109,7 @@ These are taken from the documentation and wait for the live tests:
   holds its date.
 - That an event takes its date, time and length from its start and end alone, and what time of day the start of an
   all-day event holds. Group events and event series.
+- Whether an org keeps its notes as `Note` records or as the newer enhanced notes (`ContentNote`), which this
+  connector does not read.
 
 Home page: https://bluerival.com/oss/gimble/salesforce

@@ -130,7 +130,12 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
     vendor updates `ActivityDate`, `ActivityDateTime` and `DurationInMinutes` when only `StartDateTime` and
     `EndDateTime` are sent; whether `DurationInMinutes` of an all-day meeting counts 1440 a day; what time of day
     `StartDateTime` holds for an all-day meeting; group events and event series.
-  - note: `Note`; the newer `ContentNote` is unsettled. email: `EmailMessage`.
+  - note: `Note`; the newer `ContentNote` is unsettled. `subject` is `Title`, which the vendor requires, `body` is
+    `Body`, `ownerId` is `OwnerId` (always a user). `ParentId` is the one link: an account is a company, and a contact,
+    lead or opportunity is itself (`Parent.Type` says which; any other parent is left out). The vendor sets `ParentId`
+    only on create, so `links` is `create_only` and a note is created with exactly one link. `IsPrivate` is in
+    `customFields`. `bodyHtml` is not declared. Deletion is recoverable.
+  - email: `EmailMessage`.
   - Lead conversion: the vendor documents it as the SOAP `convertLead` call. The connector sends it as a `text`
     body with the SOAP envelope, on the same host and token. `convert` stays undeclared until a sandbox call proves it.
 - Sync: SOQL filtered on `SystemModstamp` at whole seconds (`modifiedSince: best_effort`: the vendor documents that

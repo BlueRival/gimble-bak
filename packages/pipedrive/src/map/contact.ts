@@ -93,10 +93,11 @@ export function contactOf(person: Person, view: View): Contact {
   };
 }
 
-/** The body of an update of a person. A name part left out keeps its current value. */
-export function personSent(changes: ContactUpdate, _view: View, clear: readonly string[]): Outcome<JsonObject> {
-  const { firstName, lastName, emails, phones } = changes;
-  const points = {
+/** The names and contact points of a person as Pipedrive takes them. Building them cannot fail. */
+export function personFields({ firstName, lastName, emails, phones }: ContactUpdate): JsonObject {
+  return {
+    ...entry('first_name', firstName),
+    ...entry('last_name', lastName),
     ...entry(
       'emails',
       emails?.map((email) => ({ value: email.address, primary: email.primary, ...labelOf(emailKinds, email.kind) })),
@@ -106,8 +107,12 @@ export function personSent(changes: ContactUpdate, _view: View, clear: readonly 
       phones?.map((phone) => ({ value: phone.number, primary: phone.primary, ...labelOf(phoneKinds, phone.kind) })),
     ),
   };
+}
+
+/** The body of an update of a person. A name part left out keeps its current value. */
+export function personSent(changes: ContactUpdate, _view: View, clear: readonly string[]): Outcome<JsonObject> {
   return joinParts(clearedSent(contactUnified, clear), [
-    { ok: true, value: { ...entry('first_name', firstName), ...entry('last_name', lastName), ...points } },
+    { ok: true, value: personFields(changes) },
     idPart('ownerId', 'owner_id', changes.ownerId),
     idPart('companyId', 'org_id', changes.companyId),
     customSent(changes.customFields),

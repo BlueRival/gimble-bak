@@ -1,3 +1,7 @@
+## 0.0.70 - 2026-12-21
+
+- Pipedrive: read and write notes.
+
 ## 0.0.69 - 2026-12-21
 
 - Pipedrive: tasks, calls and meetings can be listed, read, created, updated and deleted.

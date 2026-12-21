@@ -29,4 +29,28 @@ describe('fields', () => {
     expect(got).toMatchObject({ ok: false, error: { code: 'unsupported' } });
     expect(sent).toEqual([]);
   });
+
+  it('adds the queue field, which no lead holds, to the fields of a lead', async () => {
+    const lastName = { name: 'LastName', label: 'Last Name', type: 'string', custom: false, nillable: false };
+    const { http, sent } = fakeHttp([
+      { name: 'Lead', fields: [{ ...lastName, createable: true, updateable: true, defaultedOnCreate: false }] },
+    ]);
+    const got = await fields.list(callContext(http), 'lead', undefined);
+    expect(sent[0]?.url).toBe(`${instanceUrl}/services/data/v67.0/sobjects/Lead/describe`);
+    expect(got).toMatchObject({
+      ok: true,
+      value: {
+        items: [
+          { key: 'LastName', unifiedField: 'lastName' },
+          { key: 'owner_queue', readOnly: true },
+        ],
+      },
+    });
+  });
+
+  it('gives the error of a describe that fails', async () => {
+    const { http } = fakeHttp([{ name: 'Lead' }]);
+    const got = await fields.list(callContext(http), 'lead', undefined);
+    expect(got).toMatchObject({ ok: false, error: { code: 'response_invalid' } });
+  });
 });

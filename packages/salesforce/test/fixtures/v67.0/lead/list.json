@@ -1,0 +1,171 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_query.htm",
+  "operation": "list",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/query",
+    "query": {
+      "q": "SELECT Id, IsDeleted, LastName, FirstName, Salutation, Name, Title, Company, Street, City, State, PostalCode, Country, CountryCode, Phone, MobilePhone, Fax, Email, Website, LeadSource, Status, Industry, NumberOfEmployees, OwnerId, IsConverted, ConvertedDate, ConvertedAccountId, ConvertedContactId, ConvertedOpportunityId, CreatedDate, SystemModstamp, Budget__c, Interest__c, Owner.Type FROM Lead ORDER BY Id"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 3,
+        "done": false,
+        "nextRecordsUrl": "/services/data/v67.0/query/01g000000000003AAA-2000",
+        "records": [
+          {
+            "attributes": {
+              "type": "Lead",
+              "url": "/services/data/v67.0/sobjects/Lead/00Q000000000001AAA"
+            },
+            "Id": "00Q000000000001AAA",
+            "IsDeleted": false,
+            "LastName": "Example",
+            "FirstName": "Ada",
+            "Salutation": "Dr.",
+            "Name": "Dr. Ada Example",
+            "Title": "Buyer",
+            "Company": "Example Ltd",
+            "Street": "1 Main Street\nSuite 4",
+            "City": "Springfield",
+            "State": "Illinois",
+            "PostalCode": "62701",
+            "Country": "United States",
+            "CountryCode": "US",
+            "Phone": "(555) 010-0100",
+            "MobilePhone": "(555) 010-0102",
+            "Fax": "(555) 010-0101",
+            "Email": "ada@example.com",
+            "Website": "https://example.com",
+            "LeadSource": "Web",
+            "Status": "Open - Not Contacted",
+            "Industry": "Retail",
+            "NumberOfEmployees": 40,
+            "OwnerId": "005000000000001AAA",
+            "IsConverted": false,
+            "ConvertedDate": null,
+            "ConvertedAccountId": null,
+            "ConvertedContactId": null,
+            "ConvertedOpportunityId": null,
+            "CreatedDate": "2026-01-05T10:00:00.000+0000",
+            "SystemModstamp": "2026-02-10T12:30:00.000+0000",
+            "Budget__c": 2000.5,
+            "Interest__c": "Hardware;Service",
+            "Owner": {
+              "attributes": {
+                "type": "Name"
+              },
+              "Type": "User"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 3,
+        "done": true,
+        "records": [
+          {
+            "attributes": {
+              "type": "Lead",
+              "url": "/services/data/v67.0/sobjects/Lead/00Q000000000002AAA"
+            },
+            "Id": "00Q000000000002AAA",
+            "IsDeleted": false,
+            "LastName": "Sample",
+            "FirstName": null,
+            "Salutation": null,
+            "Name": "Sample",
+            "Title": null,
+            "Company": "Sample Co",
+            "Street": null,
+            "City": null,
+            "State": null,
+            "PostalCode": null,
+            "Country": null,
+            "CountryCode": null,
+            "Phone": null,
+            "MobilePhone": null,
+            "Fax": null,
+            "Email": null,
+            "Website": null,
+            "LeadSource": null,
+            "Status": "Open - Not Contacted",
+            "Industry": null,
+            "NumberOfEmployees": null,
+            "OwnerId": "00G000000000001AAA",
+            "IsConverted": false,
+            "ConvertedDate": null,
+            "ConvertedAccountId": null,
+            "ConvertedContactId": null,
+            "ConvertedOpportunityId": null,
+            "CreatedDate": "2026-01-05T10:00:00.000+0000",
+            "SystemModstamp": "2026-02-10T12:30:00.000+0000",
+            "Budget__c": null,
+            "Interest__c": null,
+            "Owner": {
+              "attributes": {
+                "type": "Name"
+              },
+              "Type": "Queue"
+            }
+          },
+          {
+            "attributes": {
+              "type": "Lead",
+              "url": "/services/data/v67.0/sobjects/Lead/00Q000000000002AAA"
+            },
+            "Id": "00Q000000000002AAA",
+            "IsDeleted": false,
+            "LastName": "Sample",
+            "FirstName": null,
+            "Salutation": null,
+            "Name": "Sample",
+            "Title": null,
+            "Company": "Sample Co",
+            "Street": null,
+            "City": null,
+            "State": null,
+            "PostalCode": null,
+            "Country": null,
+            "CountryCode": null,
+            "Phone": null,
+            "MobilePhone": null,
+            "Fax": null,
+            "Email": null,
+            "Website": null,
+            "LeadSource": null,
+            "Status": "Closed - Converted",
+            "Industry": null,
+            "NumberOfEmployees": null,
+            "OwnerId": "005000000000001AAA",
+            "IsConverted": true,
+            "ConvertedDate": "2026-03-04",
+            "ConvertedAccountId": "001000000000001AAA",
+            "ConvertedContactId": "003000000000001AAA",
+            "ConvertedOpportunityId": "006000000000001AAA",
+            "CreatedDate": "2026-01-05T10:00:00.000+0000",
+            "SystemModstamp": "2026-02-10T12:30:00.000+0000",
+            "Budget__c": null,
+            "Interest__c": null,
+            "Owner": {
+              "attributes": {
+                "type": "Name"
+              },
+              "Type": "User"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

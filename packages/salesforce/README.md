@@ -44,6 +44,14 @@ a limit is used up reads as `quota_exhausted`.
   one mailing address and one other address on a contact, so a write with more, or with another kind, is refused.
   The email address is read with the kind `other`. A deleted contact goes to the Recycle Bin. Search is not
   available yet.
+- Leads: list, get, create, update and delete. First and last name, title, company name, website, lead source, lead
+  status, owner, email, phones and the address are read and written; the full name and whether the lead was converted
+  (with the company, contact and deal it became) are read only. A last name and a company name are required to create
+  one. A lead owned by a queue has no owner; the queue's id is in the custom field `owner_queue`. Salesforce keeps one
+  email address, one work, one mobile and one fax number, and one address on a lead, so a write with more, or with
+  another kind, is refused. The email address and the address are read with the kind `other`. The date of a
+  conversion is in `customFields`. A deleted lead goes to the Recycle Bin. Search and conversion are not available
+  yet.
 - Field definitions: from Salesforce's describe of each object, standard and custom fields alike. A field type
   Gimble has no type for (such as a compound address) is listed as `unsupported`.
 - Settings: the org's default time zone.

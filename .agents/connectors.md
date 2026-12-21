@@ -44,16 +44,25 @@ Rules that hold for every connector:
     that has no unified home is in `customFields`, standard fields included. `Phone` is the one work number and
     `Fax` the one fax number; `Billing...` and `Shipping...` fields are the one billing and one shipping address; a
     write with any other kind, or two of one kind, is `validation_failed`. An account has no status, so `status` is
-    not readable. `domain` is read from `Website`. A create or update is read back with a GET, since the vendor
-    answers with the id only.
+    not readable. `domain` is read from `Website`. Records are read with a SOQL query, a get by `WHERE Id = '<id>'`,
+    so a get reads the same columns as a list, relationship fields included. A create or update is read back the same
+    way, since the vendor answers with the id only.
   - contact: `Contact`. `companyId` from `AccountId`, the primary account only. `name` is `Name`, read only;
     `LastName` is required on create. One email (`Email`, kind `other`); `Phone` is `work` and primary,
     `MobilePhone` `mobile`, `HomePhone` `home`, `OtherPhone` `other`, `Fax` `fax`; `Mailing...` and `Other...` fields
     are the one mailing and one other address. A written list sets every field of its kind and empties the kinds it
     leaves out; two of one kind, or another kind, is `validation_failed`. `birthday` from `Birthdate`. Fields with no
-    unified home are in `customFields`, standard ones included; status is not readable; writes are read back with a
-    GET, as for companies.
-  - lead: `Lead`. Queue owners per the shared rule.
+    unified home are in `customFields`, standard ones included; status is not readable; reads and read-backs are
+    SOQL queries, as for companies.
+  - lead: `Lead`. The query also reads `Owner.Type`: when it is not `User`, `ownerId` is absent and the owner id is
+    in `customFields.owner_queue`, a read-only `text` field that Gimble adds to the lead's definitions (the key HubSpot
+    uses). `name` is `Name`, read only; `lastName` (`LastName`) and `companyName` (`Company`) are required on create
+    and cannot be cleared, nor can `leadStatus` (`Status`) or `ownerId`. `website` from `Website`, `source` from
+    `LeadSource`. One email (`Email`, kind `other`); `Phone` is `work` and primary, `MobilePhone` `mobile`, `Fax`
+    `fax`; the address fields with no prefix (`Street`, `City`, ...) are the one address, kind `other`. `converted`
+    from `IsConverted`; `convertedCompanyId`, `convertedContactId` and `convertedDealId` from `ConvertedAccountId`,
+    `ConvertedContactId` and `ConvertedOpportunityId`, all read only. `convertedAt` is not readable: `ConvertedDate`
+    is a date, not an instant, and stays in `customFields`. Status is not readable.
   - deal: `Opportunity`. `contactIds` from `OpportunityContactRole`. `outcome` from the stage's `IsClosed` and
     `IsWon`. `amount` is read only when the opportunity has line items (the vendor ignores writes to it then):
     a write returns `validation_failed`.

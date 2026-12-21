@@ -1,0 +1,1149 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/resources_sobject_describe.htm",
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/sobjects/Lead/describe"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "name": "Lead",
+        "label": "Lead",
+        "custom": false,
+        "fields": [
+          {
+            "name": "Id",
+            "label": "Lead ID",
+            "type": "id",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 18,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "IsDeleted",
+            "label": "Deleted",
+            "type": "boolean",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "LastName",
+            "label": "Last Name",
+            "type": "string",
+            "custom": false,
+            "nillable": false,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 80,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "FirstName",
+            "label": "First Name",
+            "type": "string",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 40,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Salutation",
+            "label": "Salutation",
+            "type": "picklist",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 40,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [
+              {
+                "value": "Mr.",
+                "label": "Mr.",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "Ms.",
+                "label": "Ms.",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "Dr.",
+                "label": "Dr.",
+                "active": true,
+                "defaultValue": false
+              }
+            ],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Name",
+            "label": "Full Name",
+            "type": "string",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": false,
+            "length": 121,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Title",
+            "label": "Title",
+            "type": "string",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 128,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Company",
+            "label": "Company",
+            "type": "string",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 255,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Street",
+            "label": "Lead Street",
+            "type": "textarea",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 255,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "City",
+            "label": "Lead City",
+            "type": "string",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 40,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "State",
+            "label": "Lead State/Province",
+            "type": "string",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 80,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "PostalCode",
+            "label": "Lead Zip/Postal Code",
+            "type": "string",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 20,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Country",
+            "label": "Lead Country",
+            "type": "string",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 80,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "CountryCode",
+            "label": "Lead Country Code",
+            "type": "picklist",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 10,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [
+              {
+                "value": "US",
+                "label": "US",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "CA",
+                "label": "CA",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "GB",
+                "label": "GB",
+                "active": true,
+                "defaultValue": false
+              }
+            ],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Address",
+            "label": "Lead Address",
+            "type": "address",
+            "custom": false,
+            "nillable": true,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": false,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Phone",
+            "label": "Phone",
+            "type": "phone",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 40,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "MobilePhone",
+            "label": "Mobile Phone",
+            "type": "phone",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 40,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Fax",
+            "label": "Fax",
+            "type": "phone",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 40,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Email",
+            "label": "Email",
+            "type": "email",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 80,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Website",
+            "label": "Website",
+            "type": "url",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 255,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "LeadSource",
+            "label": "Lead Source",
+            "type": "picklist",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 255,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [
+              {
+                "value": "Web",
+                "label": "Web",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "Phone Inquiry",
+                "label": "Phone Inquiry",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "Other",
+                "label": "Other",
+                "active": true,
+                "defaultValue": false
+              }
+            ],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Status",
+            "label": "Status",
+            "type": "picklist",
+            "custom": false,
+            "nillable": false,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": true,
+            "length": 255,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [
+              {
+                "value": "Open - Not Contacted",
+                "label": "Open - Not Contacted",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "Working - Contacted",
+                "label": "Working - Contacted",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "Closed - Converted",
+                "label": "Closed - Converted",
+                "active": true,
+                "defaultValue": false
+              }
+            ],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Industry",
+            "label": "Industry",
+            "type": "picklist",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 255,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [
+              {
+                "value": "Retail",
+                "label": "Retail",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "Technology",
+                "label": "Technology",
+                "active": true,
+                "defaultValue": false
+              }
+            ],
+            "inlineHelpText": null
+          },
+          {
+            "name": "NumberOfEmployees",
+            "label": "Employees",
+            "type": "int",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "OwnerId",
+            "label": "Owner ID",
+            "type": "reference",
+            "custom": false,
+            "nillable": false,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": true,
+            "length": 18,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [
+              "Group",
+              "User"
+            ],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "IsConverted",
+            "label": "Converted",
+            "type": "boolean",
+            "custom": false,
+            "nillable": false,
+            "createable": true,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "ConvertedDate",
+            "label": "Converted Date",
+            "type": "date",
+            "custom": false,
+            "nillable": true,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": false,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "ConvertedAccountId",
+            "label": "Converted Account ID",
+            "type": "reference",
+            "custom": false,
+            "nillable": true,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": false,
+            "length": 18,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [
+              "Account"
+            ],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "ConvertedContactId",
+            "label": "Converted Contact ID",
+            "type": "reference",
+            "custom": false,
+            "nillable": true,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": false,
+            "length": 18,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [
+              "Contact"
+            ],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "ConvertedOpportunityId",
+            "label": "Converted Opportunity ID",
+            "type": "reference",
+            "custom": false,
+            "nillable": true,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": false,
+            "length": 18,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [
+              "Opportunity"
+            ],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "CreatedDate",
+            "label": "Created Date",
+            "type": "datetime",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "SystemModstamp",
+            "label": "System Modstamp",
+            "type": "datetime",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Budget__c",
+            "label": "Budget",
+            "type": "currency",
+            "custom": true,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 0,
+            "precision": 0,
+            "scale": 2,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Interest__c",
+            "label": "Interest",
+            "type": "multipicklist",
+            "custom": true,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 255,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [
+              {
+                "value": "Hardware",
+                "label": "Hardware",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "Service",
+                "label": "Service",
+                "active": true,
+                "defaultValue": false
+              }
+            ],
+            "inlineHelpText": null
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "objectType": "lead",
+      "key": "Id",
+      "label": "Lead ID",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "maxLength": 18,
+      "unifiedField": "id"
+    },
+    {
+      "objectType": "lead",
+      "key": "IsDeleted",
+      "label": "Deleted",
+      "type": "boolean",
+      "custom": false,
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "lead",
+      "key": "LastName",
+      "label": "Last Name",
+      "type": "text",
+      "custom": false,
+      "required": true,
+      "readOnly": false,
+      "maxLength": 80,
+      "unifiedField": "lastName"
+    },
+    {
+      "objectType": "lead",
+      "key": "FirstName",
+      "label": "First Name",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 40,
+      "unifiedField": "firstName"
+    },
+    {
+      "objectType": "lead",
+      "key": "Salutation",
+      "label": "Salutation",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "Mr.",
+          "label": "Mr.",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "Ms.",
+          "label": "Ms.",
+          "active": true,
+          "order": 1
+        },
+        {
+          "key": "Dr.",
+          "label": "Dr.",
+          "active": true,
+          "order": 2
+        }
+      ]
+    },
+    {
+      "objectType": "lead",
+      "key": "Name",
+      "label": "Full Name",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "maxLength": 121,
+      "unifiedField": "name"
+    },
+    {
+      "objectType": "lead",
+      "key": "Title",
+      "label": "Title",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 128,
+      "unifiedField": "title"
+    },
+    {
+      "objectType": "lead",
+      "key": "Company",
+      "label": "Company",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "companyName"
+    },
+    {
+      "objectType": "lead",
+      "key": "Street",
+      "label": "Lead Street",
+      "type": "textarea",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "lead",
+      "key": "City",
+      "label": "Lead City",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 40,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "lead",
+      "key": "State",
+      "label": "Lead State/Province",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 80,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "lead",
+      "key": "PostalCode",
+      "label": "Lead Zip/Postal Code",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 20,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "lead",
+      "key": "Country",
+      "label": "Lead Country",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 80,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "lead",
+      "key": "CountryCode",
+      "label": "Lead Country Code",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "US",
+          "label": "US",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "CA",
+          "label": "CA",
+          "active": true,
+          "order": 1
+        },
+        {
+          "key": "GB",
+          "label": "GB",
+          "active": true,
+          "order": 2
+        }
+      ],
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "lead",
+      "key": "Address",
+      "label": "Lead Address",
+      "type": "unsupported",
+      "custom": false,
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "lead",
+      "key": "Phone",
+      "label": "Phone",
+      "type": "phone",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 40,
+      "unifiedField": "phones"
+    },
+    {
+      "objectType": "lead",
+      "key": "MobilePhone",
+      "label": "Mobile Phone",
+      "type": "phone",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 40,
+      "unifiedField": "phones"
+    },
+    {
+      "objectType": "lead",
+      "key": "Fax",
+      "label": "Fax",
+      "type": "phone",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 40,
+      "unifiedField": "phones"
+    },
+    {
+      "objectType": "lead",
+      "key": "Email",
+      "label": "Email",
+      "type": "email",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 80,
+      "unifiedField": "emails"
+    },
+    {
+      "objectType": "lead",
+      "key": "Website",
+      "label": "Website",
+      "type": "url",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "website"
+    },
+    {
+      "objectType": "lead",
+      "key": "LeadSource",
+      "label": "Lead Source",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "Web",
+          "label": "Web",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "Phone Inquiry",
+          "label": "Phone Inquiry",
+          "active": true,
+          "order": 1
+        },
+        {
+          "key": "Other",
+          "label": "Other",
+          "active": true,
+          "order": 2
+        }
+      ],
+      "unifiedField": "source"
+    },
+    {
+      "objectType": "lead",
+      "key": "Status",
+      "label": "Status",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "Open - Not Contacted",
+          "label": "Open - Not Contacted",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "Working - Contacted",
+          "label": "Working - Contacted",
+          "active": true,
+          "order": 1
+        },
+        {
+          "key": "Closed - Converted",
+          "label": "Closed - Converted",
+          "active": true,
+          "order": 2
+        }
+      ],
+      "unifiedField": "leadStatus"
+    },
+    {
+      "objectType": "lead",
+      "key": "Industry",
+      "label": "Industry",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "Retail",
+          "label": "Retail",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "Technology",
+          "label": "Technology",
+          "active": true,
+          "order": 1
+        }
+      ]
+    },
+    {
+      "objectType": "lead",
+      "key": "NumberOfEmployees",
+      "label": "Employees",
+      "type": "number",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "decimals": 0
+    },
+    {
+      "objectType": "lead",
+      "key": "OwnerId",
+      "label": "Owner ID",
+      "type": "reference",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "ownerId"
+    },
+    {
+      "objectType": "lead",
+      "key": "IsConverted",
+      "label": "Converted",
+      "type": "boolean",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "converted"
+    },
+    {
+      "objectType": "lead",
+      "key": "ConvertedDate",
+      "label": "Converted Date",
+      "type": "date",
+      "custom": false,
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "lead",
+      "key": "ConvertedAccountId",
+      "label": "Converted Account ID",
+      "type": "reference",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "referenceTo": [
+        "company"
+      ],
+      "unifiedField": "convertedCompanyId"
+    },
+    {
+      "objectType": "lead",
+      "key": "ConvertedContactId",
+      "label": "Converted Contact ID",
+      "type": "reference",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "referenceTo": [
+        "contact"
+      ],
+      "unifiedField": "convertedContactId"
+    },
+    {
+      "objectType": "lead",
+      "key": "ConvertedOpportunityId",
+      "label": "Converted Opportunity ID",
+      "type": "reference",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "referenceTo": [
+        "deal"
+      ],
+      "unifiedField": "convertedDealId"
+    },
+    {
+      "objectType": "lead",
+      "key": "CreatedDate",
+      "label": "Created Date",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "createdAt"
+    },
+    {
+      "objectType": "lead",
+      "key": "SystemModstamp",
+      "label": "System Modstamp",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "updatedAt"
+    },
+    {
+      "objectType": "lead",
+      "key": "Budget__c",
+      "label": "Budget",
+      "type": "money",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "decimals": 2
+    },
+    {
+      "objectType": "lead",
+      "key": "Interest__c",
+      "label": "Interest",
+      "type": "multi_enum",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "Hardware",
+          "label": "Hardware",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "Service",
+          "label": "Service",
+          "active": true,
+          "order": 1
+        }
+      ]
+    },
+    {
+      "objectType": "lead",
+      "key": "owner_queue",
+      "label": "Owner queue",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": true
+    }
+  ]
+}

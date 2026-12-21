@@ -4,6 +4,7 @@ import { authFor } from './auth.js';
 import { companies, companyFeatures } from './company.js';
 import { contactFeatures, contacts } from './contact.js';
 import { fields } from './fields.js';
+import { leadFeatures, leads } from './lead.js';
 import { manifest } from './manifest.js';
 import { Options } from './options.js';
 import { setup } from './setup.js';
@@ -12,8 +13,8 @@ import { userFeatures, users } from './user.js';
 export { Options } from './options.js';
 
 const version = {
-  features: { user: userFeatures, company: companyFeatures, contact: contactFeatures },
-  objects: { user: users, company: companies, contact: contacts },
+  features: { user: userFeatures, company: companyFeatures, contact: contactFeatures, lead: leadFeatures },
+  objects: { user: users, company: companies, contact: contacts, lead: leads },
   fields,
 };
 

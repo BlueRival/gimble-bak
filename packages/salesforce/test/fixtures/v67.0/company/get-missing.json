@@ -1,18 +1,17 @@
 {
-  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/errorcodes.htm",
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_query.htm",
   "operation": "get",
   "input": {
     "id": "001000000000009AAA"
   },
   "responses": [
     {
-      "status": 404,
-      "body": [
-        {
-          "errorCode": "NOT_FOUND",
-          "message": "The requested resource does not exist"
-        }
-      ]
+      "status": 200,
+      "body": {
+        "totalSize": 0,
+        "done": true,
+        "records": []
+      }
     }
   ],
   "expect": {

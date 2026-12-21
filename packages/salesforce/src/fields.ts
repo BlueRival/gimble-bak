@@ -13,13 +13,22 @@ import { classify } from './classify.js';
 import { accountUnified } from './map/account.js';
 import { contactUnified } from './map/contact.js';
 import { definitionOf, type UnifiedFields } from './map/fields.js';
+import { leadUnified, queueDefinition } from './map/lead.js';
 import { queryFirst, read } from './query.js';
 import { Describe } from './vendor/describe.js';
 
+interface Described {
+  readonly name: string;
+  readonly unified: UnifiedFields;
+  /** Fields Gimble adds that the object does not have, such as the queue that owns a record. */
+  readonly added: readonly FieldDefinition[];
+}
+
 /** The Salesforce object behind each unified object that has field definitions, and the fields that back it. */
-const described: Partial<Record<ObjectType, { readonly name: string; readonly unified: UnifiedFields }>> = {
-  company: { name: 'Account', unified: accountUnified },
-  contact: { name: 'Contact', unified: contactUnified },
+const described: Partial<Record<ObjectType, Described>> = {
+  company: { name: 'Account', unified: accountUnified, added: [] },
+  contact: { name: 'Contact', unified: contactUnified, added: [] },
+  lead: { name: 'Lead', unified: leadUnified, added: [queueDefinition('lead')] },
 };
 
 async function describe(ctx: FieldsContext, objectType: ObjectType): Promise<Outcome<Page<FieldDefinition>>> {
@@ -29,7 +38,7 @@ async function describe(ctx: FieldsContext, objectType: ObjectType): Promise<Out
   const got = await ctx.http.json(read(url, `fields.${objectType}`), Describe, classify);
   if (!got.ok) return got;
   const items = got.value.value.fields.map((field) => definitionOf(objectType, field, object.unified));
-  return { ok: true, value: { items } };
+  return { ok: true, value: { items: [...items, ...object.added] } };
 }
 
 const Organization = z.looseObject({ TimeZoneSidKey: z.string().nullish() });

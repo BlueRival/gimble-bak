@@ -212,6 +212,9 @@ Common: every object page lists "Supported Calls" in SOAP names; REST maps creat
 - Fields: AccountId (reference Account; the primary account), FirstName (40), LastName (80, required), Email (email, idLookup), Phone, Title, Department, OwnerId (reference), ReportsToId (reference Contact), HasOptedOutOfEmail (boolean), IsDeleted, MasterRecordId, mailing address fields.
 - Created or updated also by convertLead.
 - Checked on OBJ sforce_api_objects_contact.htm (262.0): Name is "Concatenation of FirstName, MiddleName, LastName, and Suffix up to 203 characters" and has no Create or Update property; LastName has no Nillable property ("Required"); OwnerId is "Defaulted on create" and not Nillable; Birthdate is a date; phone fields Phone, MobilePhone, HomePhone, OtherPhone, Fax (label Business Fax), AssistantPhone; address fields Mailing* and Other* (Street is a textarea; City, State, PostalCode, Country strings; CountryCode and StateCode picklists; MailingAddress and OtherAddress are compound and read only).
+- Checked on OBJ sforce_api_objects_lead.htm (262.0): LastName is required; Company is a string marked "Required"; Name is read only; Status is a picklist, defaulted on create and not nillable; OwnerId is polymorphic (relationship name Owner), defaulted on create; IsConverted is a boolean set on create only; ConvertedDate is a date; ConvertedAccountId, ConvertedContactId and ConvertedOpportunityId are read only; phone fields Phone, MobilePhone, Fax; the address fields have no prefix (Street, City, State, PostalCode, Country, CountryCode, and the compound Address).
+- Checked on OBJ sforce_api_objects_name.htm (262.0): Type is "A list of the types of sObject that can be an owner of this object", a restricted picklist.
+- Checked on SOQL sforce_api_calls_soql_relationships_and_polymorph_keys.htm (262.0): a polymorphic relationship field can be filtered and read by type, as in `WHERE Owner.Type = 'User'`.
 
 ### d. Leads: Lead (separate object)
 

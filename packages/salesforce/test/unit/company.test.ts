@@ -50,6 +50,8 @@ const example = {
   customFields: { Tier__c: { type: 'text', value: 'Gold' }, Size__c: { type: 'number', value: '3' } },
 };
 const columns = 'Id, Name, Phone, Fax, Tier__c, Size__c';
+const found = { totalSize: 1, done: true, records: [account] };
+const byId = (fields: string) => ({ q: `SELECT ${fields} FROM Account WHERE Id = '${id}'` });
 
 describe('companies.list', () => {
   it('selects the fields the org has, ordered by id, and gives the next records URL as the cursor', async () => {
@@ -98,14 +100,20 @@ describe('companies.list', () => {
 
 describe('companies.get', () => {
   it('reads one account with the fields the org has', async () => {
-    const { http, sent } = fakeHttp([account]);
+    const { http, sent } = fakeHttp([found]);
     expect(await companies.get?.(callContext(http, cache), id, {})).toEqual({ ok: true, value: example });
     expect(sent[0]).toMatchObject({
       method: 'GET',
-      url: `${base}/sobjects/Account/${id}`,
+      url: `${base}/query`,
       operation: 'company.get',
-      query: { fields: columns.replaceAll(' ', '') },
+      query: byId(columns),
     });
+  });
+
+  it('finds nothing when the query finds no account', async () => {
+    const { http } = fakeHttp([{ totalSize: 0, done: true, records: [] }]);
+    const got = await companies.get?.(callContext(http, cache), id, {});
+    expect(got).toMatchObject({ ok: false, error: { code: 'not_found' } });
   });
 
   it('finds nothing for an id that is not a Salesforce id, without a request', async () => {
@@ -118,7 +126,7 @@ describe('companies.get', () => {
 
 describe('companies.create', () => {
   it('posts the account and reads back the new record', async () => {
-    const { http, sent } = fakeHttp([{ id, errors: [], success: true }, account]);
+    const { http, sent } = fakeHttp([{ id, errors: [], success: true }, found]);
     const input = CompanyCreate.parse({
       name: 'Example Ltd',
       customFields: { Tier__c: { type: 'text', value: 'Gold' } },
@@ -131,7 +139,19 @@ describe('companies.create', () => {
       retrySafe: false,
       body: { kind: 'json', value: { Name: 'Example Ltd', Tier__c: 'Gold' } },
     });
-    expect(sent[1]).toMatchObject({ method: 'GET', url: `${base}/sobjects/Account/${id}`, operation: 'company.get' });
+    expect(sent[1]).toMatchObject({
+      method: 'GET',
+      url: `${base}/query`,
+      operation: 'company.get',
+      query: byId(columns),
+    });
+  });
+
+  it('does not read back a new record whose id is not a Salesforce id', async () => {
+    const { http, sent } = fakeHttp([{ id: "x' OR Name != '", errors: [], success: true }]);
+    const got = await companies.create?.(callContext(http, cache), CompanyCreate.parse({ name: 'Example Ltd' }));
+    expect(got).toMatchObject({ ok: false, error: { code: 'response_invalid' } });
+    expect(sent).toHaveLength(1);
   });
 
   it('refuses a body it cannot send, without a request', async () => {
@@ -147,7 +167,7 @@ describe('companies.create', () => {
 
 describe('companies.update', () => {
   it('patches the account, with the fields to clear emptied, and reads it back', async () => {
-    const { http, sent } = fakeHttp([{}, account]);
+    const { http, sent } = fakeHttp([{}, found]);
     const changes = CompanyUpdate.parse({ customFields: { Size__c: { type: 'number', value: '3' } } });
     const got = await companies.update?.(callContext(http, cache), id, { changes, options: { clear: ['phones'] } });
     expect(got).toEqual({ ok: true, value: example });
@@ -206,9 +226,9 @@ const noSettings: FieldCache = {
 
 describe('companies, when a step fails', () => {
   it('reads only the fields asked for, and returns the failure of the settings without a request', async () => {
-    const { http, sent } = fakeHttp([account]);
+    const { http, sent } = fakeHttp([found]);
     await companies.get?.(callContext(http, cache), id, { fields: [FieldKey.parse('Tier__c')] });
-    expect(sent[0]?.query).toEqual({ fields: 'Id,Name,Phone,Fax,Tier__c' });
+    expect(sent[0]?.query).toEqual(byId('Id, Name, Phone, Fax, Tier__c'));
     const got = await companies.get?.(callContext(http, noSettings), id, {});
     expect(got).toMatchObject({ ok: false, error: { code: 'unavailable' } });
     expect(sent).toHaveLength(1);

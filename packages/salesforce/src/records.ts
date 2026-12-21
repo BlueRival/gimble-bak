@@ -1,7 +1,6 @@
 // The handlers every Salesforce record object shares: list, get, create, update and delete. Written from:
-// https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_query.htm (list with SOQL)
-// https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/resources_sobject_retrieve_get.htm
-// (GET sobjects/{object}/{id}?fields=)
+// https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_query.htm (list and get with SOQL; a
+// get is a query on the id, so that it reads the same columns as a list, related fields included)
 // https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_sobject_create.htm (POST
 // sobjects/{object}/, which answers with the new id)
 // https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_update_fields.htm (PATCH
@@ -16,7 +15,7 @@ import { rest, salesforceId } from './api.js';
 import { classify, messages } from './classify.js';
 import type { View } from './map/record.js';
 import { soqlTime } from './map/time.js';
-import { queryPage, read } from './query.js';
+import { queryFirst, queryPage, read } from './query.js';
 import { Created, SObject } from './vendor/sobject.js';
 
 /** One kind of record: the object that holds it and how it becomes a unified record and back. */
@@ -26,6 +25,8 @@ export interface RecordKind<Unified, Changes> {
   readonly sobject: string;
   readonly read: (record: SObject, view: View) => Unified;
   readonly sent: (changes: Changes, view: View, clear: readonly string[]) => Outcome<JsonObject>;
+  /** The columns to query, from the fields to read, when they differ: such as a field that is not a column. */
+  readonly columns?: (fields: readonly string[]) => readonly string[];
 }
 
 async function viewOf(ctx: CallContext, objectType: ObjectType): Promise<Outcome<View>> {
@@ -50,9 +51,17 @@ function columnsOf({ definitions }: View, wanted: readonly FieldKey[] | undefine
 
 const notFound = () => fail('not_found', messages[404]);
 
-function soqlOf(sobject: string, view: View, query: ListQuery): string {
+function selectOf<Unified, Changes>(
+  { sobject, columns = (fields) => fields }: RecordKind<Unified, Changes>,
+  view: View,
+  wanted: readonly FieldKey[] | undefined,
+): string {
+  return `SELECT ${columns(columnsOf(view, wanted)).join(', ')} FROM ${sobject}`;
+}
+
+function soqlOf<Unified, Changes>(kind: RecordKind<Unified, Changes>, view: View, query: ListQuery): string {
   const since = query.modifiedSince === undefined ? '' : ` WHERE SystemModstamp >= ${soqlTime(query.modifiedSince)}`;
-  return `SELECT ${columnsOf(view, query.fields).join(', ')} FROM ${sobject}${since} ORDER BY Id`;
+  return `${selectOf(kind, view, query.fields)}${since} ORDER BY Id`;
 }
 
 async function list<Unified, Changes>(
@@ -64,7 +73,7 @@ async function list<Unified, Changes>(
   if (!view.ok) return view;
   const page = {
     operation: `${kind.objectType}.list`,
-    soql: soqlOf(kind.sobject, view.value, query),
+    soql: soqlOf(kind, view.value, query),
     ...(query.cursor === undefined ? {} : { cursor: query.cursor }),
   };
   return queryPage(ctx, page, { schema: SObject, map: (record) => kind.read(record, view.value) });
@@ -79,10 +88,11 @@ async function readBack<Unified, Changes>(
   ctx: CallContext,
   { id, view, wanted }: { readonly id: RemoteId; readonly view: View; readonly wanted?: readonly FieldKey[] },
 ): Promise<Outcome<Unified>> {
-  const request = read(recordUrl(ctx, kind.sobject, id), `${kind.objectType}.get`);
-  const fields = columnsOf(view, wanted).join(',');
-  const got = await ctx.http.json({ ...request, query: { fields } }, SObject, classify);
-  return got.ok ? { ok: true, value: kind.read(got.value.value, view) } : got;
+  // The id is a Salesforce id: get and update check it, and a create's answer is parsed with the same pattern.
+  const soql = `${selectOf(kind, view, wanted)} WHERE Id = '${id}'`;
+  const got = await queryFirst(ctx, { operation: `${kind.objectType}.get`, soql }, SObject);
+  if (!got.ok) return got;
+  return got.value === undefined ? notFound() : { ok: true, value: kind.read(got.value, view) };
 }
 
 async function get<Unified, Changes>(

@@ -1,0 +1,74 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_query.htm",
+  "operation": "list",
+  "input": {
+    "modifiedSince": "2026-02-01T00:00:00.000Z",
+    "pageSize": 1
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/query",
+    "query": {
+      "q": "SELECT Id, IsDeleted, LastName, FirstName, Salutation, Name, Title, Company, Street, City, State, PostalCode, Country, CountryCode, Phone, MobilePhone, Fax, Email, Website, LeadSource, Status, Industry, NumberOfEmployees, OwnerId, IsConverted, ConvertedDate, ConvertedAccountId, ConvertedContactId, ConvertedOpportunityId, CreatedDate, SystemModstamp, Budget__c, Interest__c, Owner.Type FROM Lead WHERE SystemModstamp >= 2026-02-01T00:00:00Z ORDER BY Id"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 1,
+        "done": true,
+        "records": [
+          {
+            "attributes": {
+              "type": "Lead",
+              "url": "/services/data/v67.0/sobjects/Lead/00Q000000000002AAA"
+            },
+            "Id": "00Q000000000002AAA",
+            "IsDeleted": false,
+            "LastName": "Sample",
+            "FirstName": null,
+            "Salutation": null,
+            "Name": "Sample",
+            "Title": null,
+            "Company": "Sample Co",
+            "Street": null,
+            "City": null,
+            "State": null,
+            "PostalCode": null,
+            "Country": null,
+            "CountryCode": null,
+            "Phone": null,
+            "MobilePhone": null,
+            "Fax": null,
+            "Email": null,
+            "Website": null,
+            "LeadSource": null,
+            "Status": "Closed - Converted",
+            "Industry": null,
+            "NumberOfEmployees": null,
+            "OwnerId": "005000000000001AAA",
+            "IsConverted": true,
+            "ConvertedDate": "2026-03-04",
+            "ConvertedAccountId": "001000000000001AAA",
+            "ConvertedContactId": "003000000000001AAA",
+            "ConvertedOpportunityId": "006000000000001AAA",
+            "CreatedDate": "2026-01-05T10:00:00.000+0000",
+            "SystemModstamp": "2026-02-10T12:30:00.000+0000",
+            "Budget__c": null,
+            "Interest__c": null,
+            "Owner": {
+              "attributes": {
+                "type": "Name"
+              },
+              "Type": "User"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

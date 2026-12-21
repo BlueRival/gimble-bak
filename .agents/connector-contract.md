@@ -370,7 +370,7 @@ Some vendors do a write as a job: one call starts it, and another tells its stat
 
 ```ts
 export function pollJob<T extends object>(
-  ctx: CallContext,
+  ctx: Pick<CallContext, 'clock' | 'signal'>,
   check: () => Promise<Outcome<T | undefined>>, // undefined while the job runs
 ): Promise<Outcome<T>>;
 ```

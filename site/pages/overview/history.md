@@ -1,3 +1,7 @@
+## 0.0.94 - 2026-12-21
+
+- The npm page of gimble shows the full README: what it does, install, a quick start and every function.
+
 ## 0.0.93 - 2026-12-21
 
 - Salesforce: amounts in another currency of an org with several currencies are written, and set the record's currency.

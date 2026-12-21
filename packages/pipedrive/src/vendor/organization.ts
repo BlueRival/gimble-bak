@@ -36,9 +36,6 @@ export const Organization = z.looseObject({
 });
 export type Organization = z.infer<typeof Organization>;
 
-export const OneOrganization = z.looseObject({ data: Organization });
-export const OrganizationPage = z.looseObject({ data: z.array(Organization).nullable(), additional_data: NextCursor });
-
 const Found = z.looseObject({ item: z.looseObject({ id: z.number().int(), name: z.string().nullish() }) });
 export const OrganizationSearch = z.looseObject({
   data: z.looseObject({ items: z.array(Found) }).nullable(),

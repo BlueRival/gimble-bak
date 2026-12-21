@@ -116,6 +116,26 @@ describe('create', () => {
     );
     expect(checkCreate(features({ fields: { due: field() } }), date)).toBeUndefined();
   });
+
+  test('a moment off the unit the connection keeps is invalid on its path; with no unit set, any moment passes', () => {
+    const fields = { at: field(), startAt: field(), endAt: field(), due: field() };
+    const daily = features({ fields, timePrecision: 'day' });
+    const midnight = '2026-02-10T00:00:00Z';
+    expect(checkCreate(daily, { at: midnight, startAt: midnight, endAt: '2026-02-11T00:00:00.000Z' })).toBeUndefined();
+    expect(checkCreate(daily, { at: '2026-02-10T00:01:00Z' })).toMatchObject(refused('validation_failed', 'at'));
+    const shifted = { startAt: '2026-02-10T00:00:00+01:00', endAt: '2026-02-10T12:00:00Z' };
+    expect(checkUpdate(daily, { changes: shifted, options: {}, optional: new Set() })).toMatchObject(
+      refused('validation_failed', 'startAt', 'endAt'),
+    );
+    const minutes = features({ fields, timePrecision: 'minute' });
+    expect(checkCreate(minutes, { at: '2026-02-10T17:05:00Z' })).toBeUndefined();
+    expect(checkCreate(minutes, { at: '2026-02-10T17:05:00.001Z' })).toMatchObject(refused('validation_failed', 'at'));
+    const due = { due: { kind: 'instant', at: '2026-02-10T17:05:30Z' } } as const;
+    expect(checkCreate(minutes, due)).toMatchObject(refused('validation_failed', 'due.at'));
+    const date = { due: { kind: 'date', date: '2026-02-10' } } as const;
+    expect(checkCreate(minutes, date)).toBeUndefined();
+    expect(checkCreate(features({ fields }), { at: '2026-02-10T17:05:30.123Z', ...due })).toBeUndefined();
+  });
 });
 
 describe('update', () => {

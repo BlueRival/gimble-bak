@@ -44,6 +44,7 @@ export interface Context {
 const defaultLength = 255;
 const defaultDecimals = 2;
 const minuteMs = 60_000;
+const dayMs = 24 * 60 * minuteMs;
 const yearMinutes = 365 * 24 * 60;
 
 /** A random entry of a list, or undefined when it is empty. */
@@ -152,9 +153,15 @@ export function count(ctx: Context, below: number): number {
   return 1 + ctx.random.int(below);
 }
 
-/** A moment on a whole minute, within a year either side of the run. */
-export function instantMs({ now }: Context, random: Random): number {
-  return (Math.floor(now / minuteMs) + random.int(2 * yearMinutes) - yearMinutes) * minuteMs;
+/** The length of the unit the connection keeps the moments of this object to. */
+export function unitMs({ capabilities }: Context): number {
+  return capabilities.timePrecision === 'day' ? dayMs : minuteMs;
+}
+
+/** A moment on a whole unit the connection keeps, within a year either side of the run. */
+export function instantMs(ctx: Context, random: Random): number {
+  const ms = (Math.floor(ctx.now / minuteMs) + random.int(2 * yearMinutes) - yearMinutes) * minuteMs;
+  return ms - (ms % unitMs(ctx));
 }
 
 export function instantAt(ms: number): Instant {

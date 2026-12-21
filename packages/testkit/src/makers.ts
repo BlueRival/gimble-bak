@@ -21,6 +21,7 @@ import {
   sentence,
   tagged,
   text,
+  unitMs,
   url,
   user,
 } from './values.js';
@@ -187,7 +188,7 @@ export const makers: MakerTable = {
   meeting: {
     ...activity,
     startAt: (ctx) => instantAt(meetingStart(ctx)),
-    endAt: (ctx) => instantAt(meetingStart(ctx) + meetingMs),
+    endAt: (ctx) => instantAt(meetingStart(ctx) + Math.max(meetingMs, unitMs(ctx))),
     allDay: () => false,
     location: street,
     attendees,

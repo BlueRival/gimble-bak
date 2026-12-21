@@ -16,7 +16,10 @@ type Refused = Failure | undefined;
 interface Write {
   readonly customFields?: object;
   readonly links?: readonly Pick<RecordRef, 'objectType'>[];
-  readonly due?: Pick<Due, 'kind'>;
+  readonly due?: Pick<Due, 'kind'> & { readonly at?: string };
+  readonly at?: string;
+  readonly startAt?: string;
+  readonly endAt?: string;
 }
 
 interface Change {
@@ -84,9 +87,20 @@ function dueOfOtherKind({ dueKinds }: Features, { due }: Write): readonly Issue[
   return [{ path: 'due', message: `This connection keeps a task's due as one of: ${dueKinds.join(', ')}.` }];
 }
 
+const unitMs = { day: dayMs, minute: 60_000 } as const;
+const unitName = { day: 'whole days', minute: 'whole minutes' } as const;
+
+function momentsOffUnit({ timePrecision }: Features, { due, at, startAt, endAt }: Write): readonly Issue[] {
+  if (timePrecision === undefined) return [];
+  const moments = { at, startAt, endAt, 'due.at': due?.kind === 'instant' ? due.at : undefined };
+  return Object.entries(moments)
+    .filter(([, moment]) => moment !== undefined && Date.parse(moment) % unitMs[timePrecision] !== 0)
+    .map(([path]) => ({ path, message: `This connection keeps these times in ${unitName[timePrecision]} of UTC.` }));
+}
+
 /** What makes a write invalid for this connection, on create and on update alike. */
 function writeIssues(features: Features, input: Write): readonly Issue[] {
-  return [...extraLinks(features, input), ...dueOfOtherKind(features, input)];
+  return [...extraLinks(features, input), ...dueOfOtherKind(features, input), ...momentsOffUnit(features, input)];
 }
 
 export function checkOperation(capabilities: ObjectCapabilities | undefined, operation: Operation): Refused {

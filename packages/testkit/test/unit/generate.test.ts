@@ -1,6 +1,7 @@
 import { CustomFieldWrite } from 'gimble';
 import { type JsonObject, optionalFields } from 'gimble/connector';
 import { describe, expect, test } from 'vitest';
+import { z } from 'zod';
 import { generate } from '../../src/generate.js';
 import { customDefinitions, definition, everyField, input, options, refs } from '../generate-input.js';
 import { features, field } from '../mock-connector.js';
@@ -34,6 +35,29 @@ describe('generate', () => {
     expect(due(['instant'])).toEqual(new Set(['instant']));
     expect(due(['date'])).toEqual(new Set(['date']));
     expect(due()).toEqual(new Set(['date', 'instant']));
+  });
+
+  test('moments fall on the unit the connection keeps, and on whole minutes when none is set', () => {
+    const moments = (kind: 'call' | 'meeting' | 'task', timePrecision?: 'day' | 'minute') => {
+      const precision = timePrecision === undefined ? {} : { timePrecision };
+      const fields = { ...everyField(kind), due: field() };
+      const capabilities = { ...features({ fields, dueKinds: ['instant'], ...precision }), operations: [] };
+      return Array.from({ length: 20 }, (_, seed) => {
+        const made = generate(input(kind, { seed, capabilities, fields: [] })).create;
+        const due = z.object({ at: z.string() }).safeParse(made['due']);
+        const at = due.success ? due.data.at : made['at'];
+        return [at, made['startAt'], made['endAt']]
+          .filter((value) => typeof value === 'string')
+          .map((value) => Date.parse(value));
+      }).flat();
+    };
+    const day = 86_400_000;
+    for (const kind of ['call', 'meeting', 'task'] as const) {
+      expect(moments(kind, 'day').length).toBeGreaterThan(0);
+      expect(moments(kind, 'day').every((ms) => ms % day === 0)).toBe(true);
+      expect(moments(kind).every((ms) => ms % 60_000 === 0)).toBe(true);
+      expect(moments(kind).some((ms) => ms % day !== 0)).toBe(true);
+    }
   });
 
   test('custom fields: only writable ones of the object, and none when the object has no custom fields', () => {

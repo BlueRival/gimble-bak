@@ -665,6 +665,7 @@ export const ObjectCapabilities = z
     deletion: z.enum(['recoverable', 'permanent']).optional(), // present when `delete` is supported
     deletedWindowDays: z.number().int().positive().optional(), // how far back listDeleted reaches
     dueKinds: z.tuple([DueKind], DueKind).readonly().optional(), // tasks only: the kinds of due a write may give
+    timePrecision: z.enum(['day', 'minute']).optional(), // activities only: the unit every moment written falls on
     convertRequires: z
       .array(z.enum(['deal', 'deal.closeDate']))
       .readonly()
@@ -687,6 +688,10 @@ export const Capabilities = z
 - `dueKinds` lists the kinds of `due` a task write may give, because a CRM keeps either a date or a moment. Core
   refuses a write whose `due` is of another kind with `validation_failed` on `due`, before the connector is called.
   Absent means any kind.
+- `timePrecision` is the unit, in UTC, that a connection keeps the moments of an activity to: `day` for a CRM that
+  keeps only the date of a call, `minute` for one that keeps hours and minutes. Core refuses a write whose `at`,
+  `startAt`, `endAt` or instant `due.at` is not on a whole unit with `validation_failed` on that path, before the
+  connector is called, so nothing is rounded without the caller knowing. Absent means any moment.
 - A field the schema requires on a write but the connection cannot hold (a meeting's `allDay` or `attendees` on a
   CRM without them) is listed as `writable: 'never'` and `readable: false`. A write may still give it at its empty
   value, `false` or an empty list, and core lets that through; any other value is `unsupported`. A read gives the

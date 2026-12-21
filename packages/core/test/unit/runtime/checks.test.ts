@@ -166,3 +166,11 @@ test('a conversion needs a close date for its deal when the connection says so',
   expect(checkConvert(features(), { ...input, deal })).toBeUndefined();
   expect(checkConvert(strict, { ...input, deal })).toMatchObject(refused('validation_failed', 'deal.closeDate'));
 });
+
+test('a conversion needs a deal when the connection says so', () => {
+  const needsDeal = features({ convertRequires: ['deal'] });
+  const input = { contact: { mode: 'create' }, company: { mode: 'none' } } as const;
+  expect(checkConvert(needsDeal, input)).toMatchObject(refused('validation_failed', 'deal'));
+  expect(checkConvert(needsDeal, { ...input, deal: { name: 'D' } })).toBeUndefined();
+  expect(checkConvert(features(), input)).toBeUndefined();
+});

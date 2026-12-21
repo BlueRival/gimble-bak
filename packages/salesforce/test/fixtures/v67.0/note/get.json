@@ -1,0 +1,59 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_query.htm",
+  "operation": "get",
+  "input": {
+    "id": "002000000000011AAA"
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/query",
+    "query": {
+      "q": "SELECT Id, IsDeleted, ParentId, Title, IsPrivate, Body, OwnerId, CreatedDate, SystemModstamp, Parent.Type FROM Note WHERE Id = '002000000000011AAA'"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 1,
+        "done": true,
+        "records": [
+          {
+            "attributes": {
+              "type": "Note",
+              "url": "/services/data/v67.0/sobjects/Note/002000000000011AAA"
+            },
+            "Id": "002000000000011AAA",
+            "IsDeleted": false,
+            "ParentId": "001000000000001AAA",
+            "Title": "Call summary",
+            "IsPrivate": false,
+            "Body": "Wants a quote by Friday.",
+            "OwnerId": "005000000000001AAA",
+            "CreatedDate": "2026-01-05T10:00:00.000+0000",
+            "SystemModstamp": "2026-02-10T12:30:00.000+0000",
+            "Parent": {
+              "attributes": {
+                "type": "Name"
+              },
+              "Type": "Account"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "customFields": {
+      "IsDeleted": {
+        "type": "boolean",
+        "value": false
+      },
+      "IsPrivate": {
+        "type": "boolean",
+        "value": false
+      }
+    }
+  }
+}

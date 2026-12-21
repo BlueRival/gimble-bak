@@ -16,6 +16,7 @@ import { dealUnified } from './map/deal.js';
 import { taskUnified } from './map/task.js';
 import { callUnified } from './map/call.js';
 import { meetingUnified } from './map/meeting.js';
+import { noteUnified } from './map/note.js';
 import { definitionOf, type UnifiedFields } from './map/fields.js';
 import { leadUnified, queueDefinition } from './map/lead.js';
 import { queryFirst, read } from './query.js';
@@ -37,6 +38,7 @@ const described: Partial<Record<ObjectType, Described>> = {
   task: { name: 'Task', unified: taskUnified, added: [] },
   call: { name: 'Task', unified: callUnified, added: [] },
   meeting: { name: 'Event', unified: meetingUnified, added: [] },
+  note: { name: 'Note', unified: noteUnified, added: [] },
 };
 
 async function describe(ctx: FieldsContext, objectType: ObjectType): Promise<Outcome<Page<FieldDefinition>>> {

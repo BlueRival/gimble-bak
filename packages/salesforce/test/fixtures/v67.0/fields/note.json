@@ -1,0 +1,268 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/resources_sobject_describe.htm",
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/sobjects/Note/describe"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "name": "Note",
+        "label": "Note",
+        "custom": false,
+        "fields": [
+          {
+            "name": "Id",
+            "label": "Note ID",
+            "type": "id",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 18,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "IsDeleted",
+            "label": "Deleted",
+            "type": "boolean",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "ParentId",
+            "label": "Parent ID",
+            "type": "reference",
+            "custom": false,
+            "nillable": false,
+            "createable": true,
+            "updateable": false,
+            "defaultedOnCreate": false,
+            "length": 18,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [
+              "Account",
+              "Contact",
+              "Lead",
+              "Opportunity",
+              "Asset"
+            ],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Title",
+            "label": "Title",
+            "type": "string",
+            "custom": false,
+            "nillable": false,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 255,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "IsPrivate",
+            "label": "Private",
+            "type": "boolean",
+            "custom": false,
+            "nillable": false,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": true,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Body",
+            "label": "Body",
+            "type": "textarea",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 32000,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "OwnerId",
+            "label": "Owner ID",
+            "type": "reference",
+            "custom": false,
+            "nillable": false,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": true,
+            "length": 18,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [
+              "User"
+            ],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "CreatedDate",
+            "label": "Created Date",
+            "type": "datetime",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "SystemModstamp",
+            "label": "System Modstamp",
+            "type": "datetime",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "objectType": "note",
+      "key": "Id",
+      "label": "Note ID",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "maxLength": 18,
+      "unifiedField": "id"
+    },
+    {
+      "objectType": "note",
+      "key": "IsDeleted",
+      "label": "Deleted",
+      "type": "boolean",
+      "custom": false,
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "note",
+      "key": "ParentId",
+      "label": "Parent ID",
+      "type": "reference",
+      "custom": false,
+      "required": true,
+      "readOnly": false,
+      "referenceTo": [
+        "company",
+        "contact",
+        "lead",
+        "deal"
+      ],
+      "unifiedField": "links"
+    },
+    {
+      "objectType": "note",
+      "key": "Title",
+      "label": "Title",
+      "type": "text",
+      "custom": false,
+      "required": true,
+      "readOnly": false,
+      "unifiedField": "subject"
+    },
+    {
+      "objectType": "note",
+      "key": "IsPrivate",
+      "label": "Private",
+      "type": "boolean",
+      "custom": false,
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "note",
+      "key": "Body",
+      "label": "Body",
+      "type": "textarea",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "body"
+    },
+    {
+      "objectType": "note",
+      "key": "OwnerId",
+      "label": "Owner ID",
+      "type": "user",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "ownerId"
+    },
+    {
+      "objectType": "note",
+      "key": "CreatedDate",
+      "label": "Created Date",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "createdAt"
+    },
+    {
+      "objectType": "note",
+      "key": "SystemModstamp",
+      "label": "System Modstamp",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "updatedAt"
+    }
+  ]
+}

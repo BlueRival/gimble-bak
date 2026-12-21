@@ -10,12 +10,12 @@
   },
   "@gimble/pipedrive": {
     "linesPct": 100,
-    "branchesPct": 99.11,
-    "tests": 296,
+    "branchesPct": 99.13,
+    "tests": 308,
     "testMs": 60,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 963666
+    "unpackedBytes": 982320
   },
   "@gimble/testkit": {
     "linesPct": 100,

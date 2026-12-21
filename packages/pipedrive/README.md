@@ -38,14 +38,14 @@ plan's limits in `limitsOverride` to use them.
   needs a first or last name. Email labels `work` and `home` read as `work` and `personal`, phone labels `work` and
   `home` as `work` and `home`, and every other label as `other`; other kinds are written without a label. Only the
   first email and the first phone marked primary are read as primary.
-- Leads: list, get, create, update, delete and convert; no search yet. A Pipedrive lead holds a title, an owner and
-  links to one contact and one company, so a lead's names, emails, phones and title come from its contact and its
-  company name from its company. First and last name, owner, company name, emails and phones can be written: a create
-  makes the company (when a company name is given), the contact and the lead, in that order, and an update changes
-  the linked contact and company, or makes and links them when the lead has none. If a step of a create fails, the
-  error lists what was already made. Name, address, conversion state and the ids of the converted records are read
-  only; website, source, lead status and conversion time are not read. Custom fields are the custom deal fields. With
-  `includeArchived`, the archived leads follow the others in the same list. A list of changes may miss a lead that
+- Leads: list, get, create, update, delete, convert, and search by exact name (the lead's title). A Pipedrive lead holds
+  a title, an owner and links to one contact and one company, so a lead's names, emails, phones and title come from its
+  contact and its company name from its company. First and last name, owner, company name, emails and phones can be
+  written: a create makes the company (when a company name is given), the contact and the lead, in that order, and an
+  update changes the linked contact and company, or makes and links them when the lead has none. If a step of a create
+  fails, the error lists what was already made. Name, address, conversion state and the ids of the converted records are
+  read only; website, source, lead status and conversion time are not read. Custom fields are the custom deal fields.
+  With `includeArchived`, the archived leads follow the others in the same list. A list of changes may miss a lead that
   changes while the list is read; read the list again to catch it.
 - Deals: list, get, create, update, delete, and list deleted; no search. Name, amount, probability, expected close date,
   lost reason, company, owner, pipeline, stage and one contact can be read and written. Source, outcome, close time and

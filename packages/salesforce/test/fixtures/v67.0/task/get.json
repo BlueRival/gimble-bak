@@ -1,0 +1,87 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_query.htm",
+  "operation": "get",
+  "input": {
+    "id": "00T000000000001AAA"
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/query",
+    "query": {
+      "q": "SELECT Id, IsDeleted, WhoId, WhatId, Subject, ActivityDate, Status, Priority, IsHighPriority, OwnerId, Description, IsClosed, TaskSubtype, CompletedDateTime, CreatedDate, SystemModstamp, Effort__c, Owner.Type, Who.Type, What.Type FROM Task WHERE Id = '00T000000000001AAA' AND (TaskSubtype = null OR TaskSubtype != 'Call')"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 1,
+        "done": true,
+        "records": [
+          {
+            "attributes": {
+              "type": "Task",
+              "url": "/services/data/v67.0/sobjects/Task/00T000000000001AAA"
+            },
+            "Id": "00T000000000001AAA",
+            "IsDeleted": false,
+            "WhoId": "003000000000001AAA",
+            "WhatId": "001000000000001AAA",
+            "Subject": "Send the proposal",
+            "ActivityDate": "2026-03-01",
+            "Status": "In Progress",
+            "Priority": "High",
+            "IsHighPriority": true,
+            "OwnerId": "005000000000001AAA",
+            "Description": "Attach the price sheet.",
+            "IsClosed": false,
+            "TaskSubtype": "Task",
+            "CompletedDateTime": null,
+            "CreatedDate": "2026-01-05T10:00:00.000+0000",
+            "SystemModstamp": "2026-02-10T12:30:00.000+0000",
+            "Effort__c": 2,
+            "Owner": {
+              "attributes": {
+                "type": "Name"
+              },
+              "Type": "User"
+            },
+            "Who": {
+              "attributes": {
+                "type": "Name"
+              },
+              "Type": "Contact"
+            },
+            "What": {
+              "attributes": {
+                "type": "Name"
+              },
+              "Type": "Account"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "customFields": {
+      "IsDeleted": {
+        "type": "boolean",
+        "value": false
+      },
+      "IsHighPriority": {
+        "type": "boolean",
+        "value": true
+      },
+      "TaskSubtype": {
+        "type": "enum",
+        "value": "Task"
+      },
+      "Effort__c": {
+        "type": "number",
+        "value": "2"
+      }
+    }
+  }
+}

@@ -4,6 +4,7 @@ import { authFor } from './auth.js';
 import { companies, companyFeatures } from './company.js';
 import { contactFeatures, contacts } from './contact.js';
 import { dealFeatures, deals } from './deal.js';
+import { taskFeatures, tasks } from './task.js';
 import { fields } from './fields.js';
 import { leadFeatures, leads } from './lead.js';
 import { manifest } from './manifest.js';
@@ -21,9 +22,18 @@ const version = {
     contact: contactFeatures,
     lead: leadFeatures,
     deal: dealFeatures,
+    task: taskFeatures,
     pipeline: pipelineFeatures,
   },
-  objects: { user: users, company: companies, contact: contacts, lead: leads, deal: deals, pipeline: pipelines },
+  objects: {
+    user: users,
+    company: companies,
+    contact: contacts,
+    lead: leads,
+    deal: deals,
+    pipeline: pipelines,
+    task: tasks,
+  },
   fields,
 };
 

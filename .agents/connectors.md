@@ -117,8 +117,20 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
     `Priority`, `IsClosed` and `CompletedDateTime` are custom fields of a call. Unsettled: whether the call fields
     exist in an org without Salesforce CRM Call Center, where the reference says they are available; whether a call
     logged in the vendor's interface sets `ActivityDate`.
-  - meeting: `Event`. note: `Note`; the newer `ContentNote` is unsettled.
-    email: `EmailMessage`.
+  - meeting: `Event`. `subject` is `Subject`, `body` `Description`, `location` `Location`, `ownerId` `OwnerId` (as
+    for tasks), links as for tasks. A meeting that is not all day reads `startAt` from `StartDateTime` (else
+    `ActivityDateTime`) and `endAt` from `EndDateTime` (else the start plus `DurationInMinutes`). An all-day meeting
+    (`IsAllDayEvent`) reads `startAt` as midnight UTC of `ActivityDate` and `endAt` as midnight UTC of the day after
+    `EndDate` (else one day after the start). A write that changes `startAt`, `endAt` or `allDay` first reads the
+    meeting, fills in what the change leaves out (an end not given keeps the meeting's length), and sends the whole
+    timing: `IsAllDayEvent`, then `StartDateTime` and `EndDateTime`, or for an all-day meeting `ActivityDate` and
+    `DurationInMinutes` of 1440 a day. An all-day start that is not midnight UTC, or an end that is not whole days
+    after it, is `validation_failed`. `bodyHtml` and `attendees` are not declared: attendees are `EventRelation` rows,
+    and whether `IsInvitee` can be queried in an org without Shared Activities is unsettled. Unsettled: whether the
+    vendor updates `ActivityDate`, `ActivityDateTime` and `DurationInMinutes` when only `StartDateTime` and
+    `EndDateTime` are sent; whether `DurationInMinutes` of an all-day meeting counts 1440 a day; what time of day
+    `StartDateTime` holds for an all-day meeting; group events and event series.
+  - note: `Note`; the newer `ContentNote` is unsettled. email: `EmailMessage`.
   - Lead conversion: the vendor documents it as the SOAP `convertLead` call. The connector sends it as a `text`
     body with the SOAP envelope, on the same host and token. `convert` stays undeclared until a sandbox call proves it.
 - Sync: SOQL filtered on `SystemModstamp` at whole seconds (`modifiedSince: best_effort`: the vendor documents that

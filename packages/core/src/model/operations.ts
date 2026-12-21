@@ -94,6 +94,8 @@ export const ObjectCapabilities = z
     deletedWindowDays: z.number().int().positive().exactOptional(),
     /** Tasks only: the kinds of `due` a write may give. Absent: any kind. */
     dueKinds: z.tuple([DueKind], DueKind).readonly().exactOptional(),
+    /** Activities only: the unit every moment a write gives must fall on, in UTC. Absent: any moment. */
+    timePrecision: z.enum(['day', 'minute']).exactOptional(),
     /** Leads only: what `convert` requires. */
     convertRequires: z
       .array(z.enum(['deal', 'deal.closeDate']))

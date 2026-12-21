@@ -1,3 +1,7 @@
+## 0.0.87 - 2026-12-21
+
+- Capabilities can say that a connection keeps activity times to the whole day or the whole minute; a write with a
+
 ## 0.0.86 - 2026-12-21
 
 - Salesforce connector: tasks (list, get, create, update, delete), with links to contacts, leads, companies and deals.

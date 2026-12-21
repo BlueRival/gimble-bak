@@ -69,3 +69,20 @@ test('a unified field made of several fields can be written while one of them ca
   const definitions = [definition('first', 'name', true), definition('second', 'name', false)];
   expect(capabilitiesOf(every, features(), definitions).fields).toEqual(features().fields);
 });
+
+test('a field written through another can be written while that one can, though what backs it on read cannot', () => {
+  const through = features({ fields: { name: field(), ownerId: field({ writtenThrough: 'name' }) } });
+  const definitions = [definition('owner', 'ownerId', true), definition('deal_name', 'name', false)];
+  expect(capabilitiesOf(every, through, definitions).fields).toEqual({ name: field(), ownerId: field() });
+});
+
+test('a field written through another cannot be written once the tenant made that one read-only', () => {
+  const through = features({ fields: { name: field(), ownerId: field({ writtenThrough: 'name' }) } });
+  const made = capabilitiesOf(every, through, [definition('deal_name', 'name', true)]);
+  expect(made.fields['ownerId']).toEqual({
+    readable: true,
+    writable: 'never',
+    requiredOnCreate: false,
+    clearable: false,
+  });
+});

@@ -1,8 +1,9 @@
+import type { ObjectFeature } from '../contract/connector.js';
 import type { FieldDefinition } from '../model/fields.js';
 import type { FieldCapability, ObjectCapabilities, Operation } from '../model/operations.js';
 
 /** What a connector declares for one object. The operations are not in it: they come from the methods it has. */
-export type Features = Omit<ObjectCapabilities, 'operations'>;
+export type Features = ObjectFeature;
 
 const methodOf = {
   list: 'list',
@@ -48,16 +49,24 @@ function hasFeature(operation: Operation, { fields, deletion, searchFields }: Fe
   }
 }
 
-/** Takes the right to write from each unified field that the tenant has made read-only. */
-function withReadOnly(fields: Features['fields'], definitions: readonly FieldDefinition[]): Features['fields'] {
+/**
+ * Takes the right to write from each unified field that the tenant has made read-only: the field a write goes
+ * through, which is the field itself unless its feature names another.
+ */
+function withReadOnly(
+  fields: Features['fields'],
+  definitions: readonly FieldDefinition[],
+): ObjectCapabilities['fields'] {
   const writable = new Set(definitions.filter(({ readOnly }) => !readOnly).map(({ unifiedField }) => unifiedField));
   const readOnly = new Set(
     definitions.map(({ unifiedField }) => unifiedField).filter((name) => name !== undefined && !writable.has(name)),
   );
   return Object.fromEntries(
-    Object.entries(fields).map(([name, field]) => [
+    Object.entries(fields).map(([name, { writtenThrough, ...field }]) => [
       name,
-      readOnly.has(name) ? { ...field, writable: 'never', requiredOnCreate: false, clearable: false } : field,
+      readOnly.has(writtenThrough ?? name)
+        ? { ...field, writable: 'never', requiredOnCreate: false, clearable: false }
+        : field,
     ]),
   );
 }
@@ -68,7 +77,7 @@ export function capabilitiesOf(
   features: Features,
   definitions: readonly FieldDefinition[],
 ): ObjectCapabilities {
-  const open: Features = { ...features, fields: withReadOnly(features.fields, definitions) };
+  const open = { ...features, fields: withReadOnly(features.fields, definitions) };
   return {
     ...open,
     operations: operations.filter(

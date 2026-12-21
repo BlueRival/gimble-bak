@@ -54,6 +54,21 @@ describe('checkConnector', () => {
     ]);
   });
 
+  it('reports a field written through a name that is not a unified field of the object', () => {
+    const company = features({
+      ...companyFeatures(),
+      fields: { ...companyFeatures().fields, name: field({ writtenThrough: 'size' }) },
+    });
+    const wrong = version({ features: { company } });
+    expect(checkConnector(connector({ versions: { v1: wrong } }), {})).toEqual([
+      {
+        ...inCompany,
+        check: 'fields',
+        message: `${prefix}the field "name" is written through "size", which is not a unified field.`,
+      },
+    ]);
+  });
+
   it('reports a delete handler without a deletion kind, and the reverse', () => {
     const { delete: _gone, ...noDelete } = companies();
     const { deletion: _kind, ...withoutDeletion } = companyFeatures();

@@ -23,3 +23,7 @@ export const rest = (credentials: Credentials, path: string) =>
 
 /** The address of a path the API gave back, such as a `nextRecordsUrl`, which starts at `/services/data`. */
 export const given = (credentials: Credentials, path: string) => `${instanceOf(credentials)}${path}`;
+
+/** A record id: 15 letters and digits, or 18 with the check letters, from
+ * https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/field_types.htm */
+export const salesforceId = /^[A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?$/;

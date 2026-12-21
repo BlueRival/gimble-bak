@@ -1,0 +1,160 @@
+// The handlers every Salesforce record object shares: list, get, create, update and delete. Written from:
+// https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_query.htm (list with SOQL)
+// https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/resources_sobject_retrieve_get.htm
+// (GET sobjects/{object}/{id}?fields=)
+// https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_sobject_create.htm (POST
+// sobjects/{object}/, which answers with the new id)
+// https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_update_fields.htm (PATCH
+// sobjects/{object}/{id}, which answers with no body)
+// https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_delete_record.htm (DELETE
+// sobjects/{object}/{id}, which answers with no body)
+// https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/system_fields.htm
+// (SystemModstamp misses some changes, so modified-since is best effort)
+import type { FieldKey, JsonObject, ListQuery, ObjectType, Page, RemoteId } from 'gimble';
+import { type CallContext, fail, type HttpRequest, type Outcome } from 'gimble/connector';
+import { rest, salesforceId } from './api.js';
+import { classify, messages } from './classify.js';
+import type { View } from './map/record.js';
+import { soqlTime } from './map/time.js';
+import { queryPage, read } from './query.js';
+import { Created, SObject } from './vendor/sobject.js';
+
+/** One kind of record: the object that holds it and how it becomes a unified record and back. */
+export interface RecordKind<Unified, Changes> {
+  readonly objectType: ObjectType;
+  /** The API name of the object, such as `Account`. */
+  readonly sobject: string;
+  readonly read: (record: SObject, view: View) => Unified;
+  readonly sent: (changes: Changes, view: View, clear: readonly string[]) => Outcome<JsonObject>;
+}
+
+async function viewOf(ctx: CallContext, objectType: ObjectType): Promise<Outcome<View>> {
+  const definitions = await ctx.fields.definitions(objectType);
+  if (!definitions.ok) return definitions;
+  const settings = await ctx.fields.settings();
+  if (!settings.ok) return settings;
+  return { ok: true, value: { definitions: definitions.value, settings: settings.value } };
+}
+
+/**
+ * The fields to read: every field the org has that Gimble can read, with only the custom fields asked for when
+ * `wanted` names some. A field that backs a unified field is always read.
+ */
+function columnsOf({ definitions }: View, wanted: readonly FieldKey[] | undefined): readonly string[] {
+  const kept = definitions.filter(
+    ({ key, type, unifiedField }) =>
+      type !== 'unsupported' && (unifiedField !== undefined || wanted === undefined || wanted.includes(key)),
+  );
+  return ['Id', ...kept.map(({ key }) => key).filter((key) => key !== 'Id')];
+}
+
+const notFound = () => fail('not_found', messages[404]);
+
+function soqlOf(sobject: string, view: View, query: ListQuery): string {
+  const since = query.modifiedSince === undefined ? '' : ` WHERE SystemModstamp >= ${soqlTime(query.modifiedSince)}`;
+  return `SELECT ${columnsOf(view, query.fields).join(', ')} FROM ${sobject}${since} ORDER BY Id`;
+}
+
+async function list<Unified, Changes>(
+  kind: RecordKind<Unified, Changes>,
+  ctx: CallContext,
+  query: ListQuery,
+): Promise<Outcome<Page<Unified>>> {
+  const view = await viewOf(ctx, kind.objectType);
+  if (!view.ok) return view;
+  const page = {
+    operation: `${kind.objectType}.list`,
+    soql: soqlOf(kind.sobject, view.value, query),
+    ...(query.cursor === undefined ? {} : { cursor: query.cursor }),
+  };
+  return queryPage(ctx, page, { schema: SObject, map: (record) => kind.read(record, view.value) });
+}
+
+/** The address of one record, or of the object when there is no id. */
+const recordUrl = (ctx: CallContext, sobject: string, id?: RemoteId) =>
+  rest(ctx.credentials, id === undefined ? `sobjects/${sobject}` : `sobjects/${sobject}/${id}`);
+
+async function readBack<Unified, Changes>(
+  kind: RecordKind<Unified, Changes>,
+  ctx: CallContext,
+  { id, view, wanted }: { readonly id: RemoteId; readonly view: View; readonly wanted?: readonly FieldKey[] },
+): Promise<Outcome<Unified>> {
+  const request = read(recordUrl(ctx, kind.sobject, id), `${kind.objectType}.get`);
+  const fields = columnsOf(view, wanted).join(',');
+  const got = await ctx.http.json({ ...request, query: { fields } }, SObject, classify);
+  return got.ok ? { ok: true, value: kind.read(got.value.value, view) } : got;
+}
+
+async function get<Unified, Changes>(
+  kind: RecordKind<Unified, Changes>,
+  ctx: CallContext,
+  { id, fields }: { readonly id: RemoteId; readonly fields: readonly FieldKey[] | undefined },
+): Promise<Outcome<Unified>> {
+  if (salesforceId.exec(id) === null) return notFound();
+  const view = await viewOf(ctx, kind.objectType);
+  if (!view.ok) return view;
+  return readBack(kind, ctx, { id, view: view.value, ...(fields === undefined ? {} : { wanted: fields }) });
+}
+
+const sending = (request: HttpRequest, body: JsonObject): HttpRequest => ({
+  ...request,
+  body: { kind: 'json', value: body },
+});
+
+async function create<Unified, Changes>(
+  kind: RecordKind<Unified, Changes>,
+  ctx: CallContext,
+  changes: Changes,
+): Promise<Outcome<Unified>> {
+  const view = await viewOf(ctx, kind.objectType);
+  if (!view.ok) return view;
+  const body = kind.sent(changes, view.value, []);
+  if (!body.ok) return body;
+  const request = { ...read(recordUrl(ctx, kind.sobject), `${kind.objectType}.create`), method: 'POST' } as const;
+  const made = await ctx.http.json(sending({ ...request, retrySafe: false }, body.value), Created, classify);
+  if (!made.ok) return made;
+  return readBack(kind, ctx, { id: made.value.value.id, view: view.value });
+}
+
+interface Edit<Changes> {
+  readonly changes: Changes;
+  readonly clear: readonly string[];
+}
+
+async function update<Unified, Changes>(
+  kind: RecordKind<Unified, Changes>,
+  ctx: CallContext,
+  { id, changes, clear }: Edit<Changes> & { readonly id: RemoteId },
+): Promise<Outcome<Unified>> {
+  if (salesforceId.exec(id) === null) return notFound();
+  const view = await viewOf(ctx, kind.objectType);
+  if (!view.ok) return view;
+  const body = kind.sent(changes, view.value, clear);
+  if (!body.ok) return body;
+  const request = { ...read(recordUrl(ctx, kind.sobject, id), `${kind.objectType}.update`), method: 'PATCH' } as const;
+  const done = await ctx.http.text(sending(request, body.value), classify);
+  if (!done.ok) return done;
+  return readBack(kind, ctx, { id, view: view.value });
+}
+
+async function remove<Unified, Changes>(
+  kind: RecordKind<Unified, Changes>,
+  ctx: CallContext,
+  id: RemoteId,
+): Promise<Outcome<void>> {
+  if (salesforceId.exec(id) === null) return notFound();
+  const request = { ...read(recordUrl(ctx, kind.sobject, id), `${kind.objectType}.delete`), method: 'DELETE' } as const;
+  const done = await ctx.http.text(request, classify);
+  return done.ok ? { ok: true, value: undefined } : done;
+}
+
+/** The handlers of one kind of record, with the operations named `<objectType>.<operation>`. */
+export function recordHandlers<Unified, Changes>(kind: RecordKind<Unified, Changes>) {
+  return {
+    list: (ctx: CallContext, query: ListQuery) => list(kind, ctx, query),
+    get: (ctx: CallContext, id: RemoteId, fields: readonly FieldKey[] | undefined) => get(kind, ctx, { id, fields }),
+    create: (ctx: CallContext, changes: Changes) => create(kind, ctx, changes),
+    update: (ctx: CallContext, id: RemoteId, edit: Edit<Changes>) => update(kind, ctx, { id, ...edit }),
+    remove: (ctx: CallContext, id: RemoteId) => remove(kind, ctx, id),
+  };
+}

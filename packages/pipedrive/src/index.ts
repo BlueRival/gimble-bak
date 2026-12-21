@@ -6,6 +6,7 @@ import { companies, companyFeatures } from './company.js';
 import { contactFeatures, contacts } from './contact.js';
 import { dealFeatures, deals } from './deal.js';
 import { fields } from './fields.js';
+import { leadFeatures, leads } from './lead.js';
 import { manifest } from './manifest.js';
 import { noteFeatures, notes } from './note.js';
 import { pipelineFeatures, pipelines } from './pipeline.js';
@@ -21,6 +22,7 @@ const version = {
     company: companyFeatures,
     contact: contactFeatures,
     deal: dealFeatures,
+    lead: leadFeatures,
     pipeline: pipelineFeatures,
     task: taskFeatures,
     call: callFeatures,
@@ -32,6 +34,7 @@ const version = {
     company: companies,
     contact: contacts,
     deal: deals,
+    lead: leads,
     pipeline: pipelines,
     task: tasks,
     call: calls,

@@ -1,0 +1,108 @@
+{
+  "source": "https://developers.pipedrive.com/docs/api/v1/openapi.yaml",
+  "operation": "get",
+  "input": {
+    "id": "5c3d9021-6b7e-11ef-8b4d-1b2c3d4e5f60"
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.pipedrive.com/api/v1/leads/5c3d9021-6b7e-11ef-8b4d-1b2c3d4e5f60"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": {
+          "id": "5c3d9021-6b7e-11ef-8b4d-1b2c3d4e5f60",
+          "title": "Ann Example",
+          "owner_id": 77,
+          "creator_id": 77,
+          "label_ids": [],
+          "person_id": 601,
+          "organization_id": 512,
+          "source_name": "API",
+          "origin": "API",
+          "channel": null,
+          "channel_id": null,
+          "is_archived": false,
+          "was_seen": false,
+          "value": null,
+          "expected_close_date": null,
+          "next_activity_id": null,
+          "add_time": "2026-01-02T03:04:05.000Z",
+          "update_time": "2026-02-03T04:05:06.000Z",
+          "visible_to": "3",
+          "cc_email": "lead@example.com",
+          "deal_id": 701,
+          "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3": 2
+        }
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": [
+          {
+            "id": 601,
+            "name": "Ann Example",
+            "first_name": "Ann",
+            "last_name": "Example",
+            "owner_id": 77,
+            "org_id": 512,
+            "add_time": "2026-01-02T03:04:05Z",
+            "update_time": "2026-02-03T04:05:06Z",
+            "emails": [
+              {
+                "value": "ann@example.com",
+                "primary": true,
+                "label": "work"
+              }
+            ],
+            "phones": [
+              {
+                "value": "+1 555 0100",
+                "primary": true,
+                "label": "work"
+              }
+            ],
+            "is_deleted": false,
+            "visible_to": 3,
+            "label_ids": [],
+            "picture_id": null,
+            "job_title": "Buyer"
+          }
+        ],
+        "additional_data": {
+          "next_cursor": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": [
+          {
+            "id": 512,
+            "name": "Example Org",
+            "owner_id": 77,
+            "add_time": "2026-01-02T03:04:05Z",
+            "update_time": "2026-02-03T04:05:06Z",
+            "is_deleted": false,
+            "visible_to": 3,
+            "label_ids": [],
+            "address": null
+          }
+        ],
+        "additional_data": {
+          "next_cursor": null
+        }
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

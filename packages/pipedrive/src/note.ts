@@ -3,50 +3,28 @@
 // updated_since "RFC3339 format without fractional seconds"; POST /notes; GET, PUT, DELETE /notes/{id})
 import type { ListQuery, Note, NoteCreate, NoteUpdate, ObjectCapabilities, Page, RemoteId } from 'gimble';
 import { type CallContext, fail, type HttpRequest, type ObjectHandler, type Outcome } from 'gimble/connector';
-import { v1 } from './api.js';
 import { classify, messages } from './classify.js';
 import { readWrite, unreadable } from './features.js';
 import { noteOf, noteSent } from './map/note.js';
 import { entry } from './map/record.js';
 import { changedSince, numeric } from './records.js';
-import { NotePage, type NotePagination, OneNote, type VendorNote } from './vendor/note.js';
+import { foreignCursor, nextStart, offsetQuery, v1Request } from './v1.js';
+import { NotePage, OneNote, type VendorNote } from './vendor/note.js';
 
-const request = (ctx: CallContext, operation: string, path: string): HttpRequest => ({
-  method: 'GET',
-  url: v1(ctx.credentials, path),
-  operation,
-  retrySafe: true,
-  auth: 'grant',
-});
+const request = v1Request;
 
 const active = (note: VendorNote) => note.active_flag !== false;
 
-/** The query of a list: offset pages, oldest change first from the start of the second when asked for changes. */
-function listQuery({ modifiedSince, cursor, pageSize }: ListQuery): Readonly<Record<string, string>> {
-  return {
-    start: cursor ?? '0',
-    limit: String(pageSize ?? 100),
-    sort: modifiedSince === undefined ? 'id ASC' : 'update_time ASC',
-    ...(modifiedSince === undefined ? {} : { updated_since: `${modifiedSince.slice(0, 19)}Z` }),
-  };
-}
-
 async function list(ctx: CallContext, query: ListQuery): Promise<Outcome<Page<Note>>> {
   if (query.cursor !== undefined && numeric.exec(query.cursor) === null) {
-    return fail('validation_failed', 'This cursor did not come from this connection. Start the list without a cursor.');
+    return foreignCursor();
   }
-  const sent = { ...request(ctx, 'note.list', 'notes'), query: listQuery(query) };
+  const sent = { ...request(ctx, 'note.list', 'notes'), query: offsetQuery(query) };
   const got = await ctx.http.json(sent, NotePage, classify);
   if (!got.ok) return got;
   const { data, additional_data: more } = got.value.value;
   const items = (data ?? []).filter(active).map(noteOf).filter(changedSince(query.modifiedSince));
-  return { ok: true, value: { items, ...entry('nextCursor', nextStart(more?.pagination)) } };
-}
-
-/** The start of the next page, given only when Pipedrive says there are more notes. */
-function nextStart(pagination: NotePagination | null | undefined): string | undefined {
-  const next = pagination?.more_items_in_collection === true ? pagination.next_start : undefined;
-  return next === null || next === undefined ? undefined : String(next);
+  return { ok: true, value: { items, ...entry('nextCursor', nextStart(more)) } };
 }
 
 async function get(ctx: CallContext, id: RemoteId): Promise<Outcome<Note>> {

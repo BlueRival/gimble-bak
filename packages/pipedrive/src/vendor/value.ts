@@ -16,6 +16,16 @@ export type FieldValues = z.infer<typeof FieldValues>;
 /** The page marker of a version 2 list. */
 export const NextCursor = z.looseObject({ next_cursor: z.string().nullish() }).nullish();
 
+/** The page marker of a version 1 list: the offset of the next page, when there are more records. */
+export const OffsetPages = z
+  .looseObject({
+    pagination: z
+      .looseObject({ more_items_in_collection: z.boolean().nullish(), next_start: z.number().int().nullish() })
+      .nullish(),
+  })
+  .nullish();
+export type OffsetPages = z.infer<typeof OffsetPages>;
+
 const part = z.string().nullish();
 
 /** An address as Pipedrive stores it: the full text in `value` and its parts beside it. */

@@ -28,8 +28,8 @@ describe('fields', () => {
       expect(await fields.list(fieldsContext(http), objectType)).toEqual({ ok: true, value: { items: [] } });
     }
     expect(sent).toEqual([]);
-    const lead = await fields.list(fieldsContext(http), 'lead');
-    expect(lead).toMatchObject({ ok: false, error: { code: 'unsupported' } });
+    const email = await fields.list(fieldsContext(http), 'email');
+    expect(email).toMatchObject({ ok: false, error: { code: 'unsupported' } });
   });
 
   it('reads the fields of tasks, calls and meetings from the activity fields, each with its own mapping', async () => {
@@ -57,6 +57,25 @@ describe('fields', () => {
     field_code: code,
     field_type: type,
     is_custom_field: custom,
+  });
+
+  it('gives leads the custom deal fields only, as leads take the custom fields of deals', async () => {
+    const page = {
+      success: true,
+      data: [field('value', 'monetary', false), field('b'.repeat(40), 'varchar', true)],
+      additional_data: { next_cursor: null },
+    };
+    const { http, sent } = fakeHttp([page]);
+    const got = await fields.list(fieldsContext(http), 'lead');
+    expect(sent[0]).toMatchObject({
+      url: 'https://example-co.pipedrive.com/api/v2/dealFields',
+      operation: 'fields.lead',
+    });
+    expect(got).toMatchObject({
+      ok: true,
+      value: { items: [{ objectType: 'lead', key: 'b'.repeat(40), custom: true }] },
+    });
+    expect(got.ok && got.value.items).toHaveLength(1);
   });
 
   it('reads the organization fields of version 2, up to 500 a page', async () => {

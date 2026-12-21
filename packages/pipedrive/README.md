@@ -38,6 +38,15 @@ plan's limits in `limitsOverride` to use them.
   needs a first or last name. Email labels `work` and `home` read as `work` and `personal`, phone labels `work` and
   `home` as `work` and `home`, and every other label as `other`; other kinds are written without a label. Only the
   first email and the first phone marked primary are read as primary.
+- Leads: list, get, create, update and delete; no search or convert yet. A Pipedrive lead holds a title, an owner and
+  links to one contact and one company, so a lead's names, emails, phones and title come from its contact and its
+  company name from its company. First and last name, owner, company name, emails and phones can be written: a create
+  makes the company (when a company name is given), the contact and the lead, in that order, and an update changes
+  the linked contact and company, or makes and links them when the lead has none. If a step of a create fails, the
+  error lists what was already made. Name, address, conversion state and the ids of the converted records are read
+  only; website, source, lead status and conversion time are not read. Custom fields are the custom deal fields. With
+  `includeArchived`, the archived leads follow the others in the same list. A list of changes may miss a lead that
+  changes while the list is read; read the list again to catch it.
 - Deals: list, get, create, update, delete, and list deleted; no search. Name, amount, probability, expected close date,
   lost reason, company, owner, pipeline, stage and one contact can be read and written. Source, outcome, close time and
   archived status are read only. Each pipeline lists a won and a lost stage, `won:<pipeline id>` and
@@ -79,5 +88,7 @@ These are taken from the documentation and wait for the live tests:
 - That activity due times are in UTC, which the documentation states for version 1 only.
 - How many notes one page can hold, whether a note's links can be removed, whether a deleted note can be restored,
   and whether notes can have custom fields.
+- How lead custom field values are returned (taken to be the same as for deals), how many leads one page can hold,
+  whether a deleted lead can be restored, and whether converting a lead changes its update time.
 
 Home page: https://bluerival.com/oss/gimble/pipedrive

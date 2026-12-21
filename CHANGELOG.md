@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.72 - 2026-12-21
+
+- Pipedrive leads: list, get, create, update and delete.
+
 ## 0.0.71 - 2026-12-21
 
 - Testkit: generated call lengths are whole minutes.

@@ -3,6 +3,7 @@
 // "in HTML format", active_flag "Whether the note is active or deleted", additional_data.pagination next_start and
 // more_items_in_collection)
 import { z } from 'zod';
+import { OffsetPages } from './value.js';
 
 const id = z.number().int().nullish();
 
@@ -23,14 +24,5 @@ export const VendorNote = z.looseObject({
 });
 export type VendorNote = z.infer<typeof VendorNote>;
 
-export const NotePagination = z.looseObject({
-  more_items_in_collection: z.boolean().nullish(),
-  next_start: z.number().int().nullish(),
-});
-
-export const NotePage = z.looseObject({
-  data: z.array(VendorNote).nullable(),
-  additional_data: z.looseObject({ pagination: NotePagination.nullish() }).nullish(),
-});
-export type NotePagination = z.infer<typeof NotePagination>;
+export const NotePage = z.looseObject({ data: z.array(VendorNote).nullable(), additional_data: OffsetPages });
 export const OneNote = z.looseObject({ data: VendorNote });

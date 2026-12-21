@@ -1,0 +1,24 @@
+{
+  "source": "https://developers.pipedrive.com/docs/api/v2/openapi.yaml",
+  "operation": "get",
+  "input": {
+    "id": "999"
+  },
+  "responses": [
+    {
+      "status": 404,
+      "body": {
+        "success": false,
+        "error": "Deal not found",
+        "error_info": "Please check developers.pipedrive.com for more information about Pipedrive API.",
+        "data": null,
+        "additional_data": null
+      }
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "not_found",
+    "retryable": false
+  }
+}

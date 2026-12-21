@@ -1,13 +1,14 @@
 // Field definitions and tenant settings, written from:
 // https://developers.pipedrive.com/docs/api/v1/openapi.yaml (GET /users/me: default_currency, timezone_name)
-// https://developers.pipedrive.com/docs/api/v2/openapi.yaml (GET /organizationFields, /personFields: limit up to
-// 500, cursor)
+// https://developers.pipedrive.com/docs/api/v2/openapi.yaml (GET /organizationFields, /personFields, /dealFields:
+// limit up to 500, cursor)
 import type { FieldDefinition } from 'gimble';
 import { type FieldsContext, fail, type FieldsHandler, type Outcome, TenantSettings } from 'gimble/connector';
 import { v1, v2 } from './api.js';
 import { classify } from './classify.js';
 import { companyUnified } from './map/company.js';
 import { contactUnified } from './map/contact.js';
+import { dealUnified } from './map/deal.js';
 import { definitionOf } from './map/fields.js';
 import { Me } from './vendor/auth.js';
 import { FieldPage } from './vendor/field.js';
@@ -16,6 +17,7 @@ import { FieldPage } from './vendor/field.js';
 const sources = {
   company: { path: 'organizationFields', unified: companyUnified },
   contact: { path: 'personFields', unified: contactUnified },
+  deal: { path: 'dealFields', unified: dealUnified },
 } as const;
 
 /** The most fields Pipedrive returns at once. */
@@ -24,7 +26,7 @@ const maxFields = 500;
 /** The field definitions of one object, read from its fields endpoint in one page. */
 async function fieldsOf(
   { http, credentials }: FieldsContext,
-  objectType: 'company' | 'contact',
+  objectType: keyof typeof sources,
 ): Promise<Outcome<readonly FieldDefinition[]>> {
   const { path, unified } = sources[objectType];
   const request = {
@@ -47,7 +49,7 @@ async function fieldsOf(
 
 export const fields: FieldsHandler = {
   list: (ctx, objectType) => {
-    if (objectType === 'company' || objectType === 'contact') return fieldsOf(ctx, objectType);
+    if (objectType === 'company' || objectType === 'contact' || objectType === 'deal') return fieldsOf(ctx, objectType);
     if (objectType === 'user') return Promise.resolve({ ok: true, value: [] });
     return Promise.resolve(fail('unsupported', `This connection has no fields for ${objectType}.`));
   },

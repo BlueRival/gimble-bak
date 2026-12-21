@@ -1,0 +1,72 @@
+{
+  "source": "https://developers.pipedrive.com/docs/api/v2/openapi.yaml",
+  "operation": "list",
+  "input": {
+    "pageSize": 1
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.pipedrive.com/api/v2/deals",
+    "query": {
+      "limit": "1",
+      "sort_by": "id",
+      "sort_direction": "asc"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": [
+          {
+            "id": 701,
+            "title": "Example renewal",
+            "creator_user_id": 77,
+            "owner_id": 77,
+            "value": 1500,
+            "person_id": 601,
+            "org_id": 512,
+            "stage_id": 3,
+            "pipeline_id": 1,
+            "currency": "USD",
+            "archive_time": null,
+            "add_time": "2026-01-02T03:04:05Z",
+            "update_time": "2026-02-03T04:05:06Z",
+            "stage_change_time": "2026-02-03T04:05:06Z",
+            "status": "open",
+            "is_archived": false,
+            "is_deleted": false,
+            "probability": 40,
+            "lost_reason": null,
+            "visible_to": 3,
+            "close_time": null,
+            "won_time": null,
+            "lost_time": null,
+            "local_won_date": null,
+            "local_lost_date": null,
+            "local_close_date": null,
+            "expected_close_date": "2026-03-31",
+            "label_ids": [],
+            "origin": "API",
+            "origin_id": null,
+            "channel": null,
+            "channel_id": null,
+            "acv": null,
+            "arr": null,
+            "mrr": null,
+            "custom_fields": {
+              "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3": 2
+            }
+          }
+        ],
+        "additional_data": {
+          "next_cursor": null
+        }
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

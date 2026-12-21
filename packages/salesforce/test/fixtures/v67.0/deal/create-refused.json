@@ -1,0 +1,34 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_sobject_create.htm",
+  "operation": "create",
+  "input": {
+    "name": "Example renewal",
+    "closeDate": "2026-06-30",
+    "stageId": "Prospecting",
+    "customFields": {
+      "Seats__c": {
+        "type": "number",
+        "value": "-5"
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 400,
+      "body": [
+        {
+          "message": "Seats: value outside of valid range on numeric field: -5",
+          "errorCode": "NUMBER_OUTSIDE_VALID_RANGE",
+          "fields": [
+            "Seats__c"
+          ]
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "validation_failed",
+    "retryable": false
+  }
+}

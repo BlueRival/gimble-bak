@@ -52,6 +52,16 @@ a limit is used up reads as `quota_exhausted`.
   another kind, is refused. The email address and the address are read with the kind `other`. The date of a
   conversion is in `customFields`. A deleted lead goes to the Recycle Bin. Search and conversion are not available
   yet.
+- Deals: list, get, create, update and delete, from opportunities. Name, amount, probability, close date, company
+  (the opportunity's account), owner, lead source and stage are read and written; whether the deal is open, won or
+  lost follows its stage and is read only, as are its contacts (from the opportunity's contact roles, the primary
+  contact first). A name and a close date are required to create one; a deal created with no stage starts in the
+  first open stage. The amount of an opportunity with products is the total of its products, so a write to it is
+  refused. Every other field of the opportunity, standard or custom, is in `customFields`. A deleted deal goes to the
+  Recycle Bin. Search is not available yet.
+- Pipelines: list and get. Salesforce sets the stages a deal can use per sales process; this connector does not read
+  sales processes yet, so it gives one pipeline, `default`, named "Opportunity stages", with every active stage in
+  order. Each stage's id is its API name.
 - Field definitions: from Salesforce's describe of each object, standard and custom fields alike. A field type
   Gimble has no type for (such as a compound address) is listed as `unsupported`.
 - Settings: the org's default time zone.
@@ -64,5 +74,7 @@ These are taken from the documentation and wait for the live tests:
 - The login host of sandboxes, and whether a refresh token is rotated.
 - How many decimals a percent field keeps, and how long a list of fields may grow before Salesforce refuses a request.
 - Writing an amount in another currency of an org that uses several.
+- That an opportunity holds the API name of its stage, and how an opportunity with no contact roles, or with many,
+  comes back.
 
 Home page: https://bluerival.com/oss/gimble/salesforce

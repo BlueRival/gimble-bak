@@ -1,0 +1,54 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_query.htm",
+  "operation": "list",
+  "input": {
+    "modifiedSince": "2026-02-01T00:00:00.000Z",
+    "pageSize": 1
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/query",
+    "query": {
+      "q": "SELECT Id, IsDeleted, AccountId, Name, StageName, Amount, Probability, CloseDate, Type, LeadSource, IsClosed, IsWon, HasOpportunityLineItem, OwnerId, ContactId, CreatedDate, SystemModstamp, Seats__c, (SELECT ContactId, IsPrimary FROM OpportunityContactRoles) FROM Opportunity WHERE SystemModstamp >= 2026-02-01T00:00:00Z ORDER BY Id"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 1,
+        "done": true,
+        "records": [
+          {
+            "attributes": {
+              "type": "Opportunity",
+              "url": "/services/data/v67.0/sobjects/Opportunity/006000000000002AAA"
+            },
+            "Id": "006000000000002AAA",
+            "IsDeleted": false,
+            "AccountId": null,
+            "Name": "Sample upgrade",
+            "StageName": "Closed Won",
+            "Amount": 300,
+            "Probability": 100,
+            "CloseDate": "2026-06-30",
+            "Type": null,
+            "LeadSource": null,
+            "IsClosed": true,
+            "IsWon": true,
+            "HasOpportunityLineItem": true,
+            "OwnerId": "005000000000001AAA",
+            "ContactId": null,
+            "CreatedDate": "2026-01-05T10:00:00.000+0000",
+            "SystemModstamp": "2026-02-10T12:30:00.000+0000",
+            "Seats__c": null,
+            "OpportunityContactRoles": null
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

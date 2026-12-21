@@ -3,18 +3,27 @@ import { API_VERSION } from './api.js';
 import { authFor } from './auth.js';
 import { companies, companyFeatures } from './company.js';
 import { contactFeatures, contacts } from './contact.js';
+import { dealFeatures, deals } from './deal.js';
 import { fields } from './fields.js';
 import { leadFeatures, leads } from './lead.js';
 import { manifest } from './manifest.js';
 import { Options } from './options.js';
+import { pipelineFeatures, pipelines } from './pipeline.js';
 import { setup } from './setup.js';
 import { userFeatures, users } from './user.js';
 
 export { Options } from './options.js';
 
 const version = {
-  features: { user: userFeatures, company: companyFeatures, contact: contactFeatures, lead: leadFeatures },
-  objects: { user: users, company: companies, contact: contacts, lead: leads },
+  features: {
+    user: userFeatures,
+    company: companyFeatures,
+    contact: contactFeatures,
+    lead: leadFeatures,
+    deal: dealFeatures,
+    pipeline: pipelineFeatures,
+  },
+  objects: { user: users, company: companies, contact: contacts, lead: leads, deal: deals, pipeline: pipelines },
   fields,
 };
 

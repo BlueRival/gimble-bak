@@ -60,3 +60,17 @@ export async function queryFirst<Raw>(
   const got = await ctx.http.json(request, queryOf(schema), classify);
   return got.ok ? { ok: true, value: got.value.value.records[0] } : got;
 }
+
+/** Every record a SOQL query finds, read in one call, or `unsupported` when there are more than one call returns. */
+export async function queryEvery<Raw>(
+  ctx: FieldsContext,
+  { operation, soql, what }: { readonly operation: string; readonly soql: string; readonly what: string },
+  schema: z.ZodType<Raw>,
+): Promise<Outcome<readonly Raw[]>> {
+  const request = { ...read(rest(ctx.credentials, 'query'), operation), query: { q: soql } };
+  const got = await ctx.http.json(request, queryOf(schema), classify);
+  if (!got.ok) return got;
+  const { records, nextRecordsUrl } = got.value.value;
+  if (nextRecordsUrl) return fail('unsupported', `This account has more ${what} than this connection reads at once.`);
+  return { ok: true, value: records };
+}

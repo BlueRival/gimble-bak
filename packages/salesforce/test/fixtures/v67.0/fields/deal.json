@@ -1,0 +1,619 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/resources_sobject_describe.htm",
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/sobjects/Opportunity/describe"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "name": "Opportunity",
+        "label": "Opportunity",
+        "custom": false,
+        "fields": [
+          {
+            "name": "Id",
+            "label": "Opportunity ID",
+            "type": "id",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 18,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "IsDeleted",
+            "label": "Deleted",
+            "type": "boolean",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "AccountId",
+            "label": "Account ID",
+            "type": "reference",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 18,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [
+              "Account"
+            ],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Name",
+            "label": "Name",
+            "type": "string",
+            "custom": false,
+            "nillable": false,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 120,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "StageName",
+            "label": "Stage",
+            "type": "picklist",
+            "custom": false,
+            "nillable": false,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 255,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [
+              {
+                "value": "Prospecting",
+                "label": "Prospecting",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "Negotiation/Review",
+                "label": "Negotiation/Review",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "Closed Won",
+                "label": "Closed Won",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "Closed Lost",
+                "label": "Closed Lost",
+                "active": true,
+                "defaultValue": false
+              }
+            ],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Amount",
+            "label": "Amount",
+            "type": "currency",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 0,
+            "precision": 0,
+            "scale": 2,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Probability",
+            "label": "Probability (%)",
+            "type": "percent",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": true,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "CloseDate",
+            "label": "Close Date",
+            "type": "date",
+            "custom": false,
+            "nillable": false,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Type",
+            "label": "Opportunity Type",
+            "type": "picklist",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 255,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [
+              {
+                "value": "New Customer",
+                "label": "New Customer",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "Existing Customer - Upgrade",
+                "label": "Existing Customer - Upgrade",
+                "active": true,
+                "defaultValue": false
+              }
+            ],
+            "inlineHelpText": null
+          },
+          {
+            "name": "LeadSource",
+            "label": "Lead Source",
+            "type": "picklist",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 255,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [
+              {
+                "value": "Web",
+                "label": "Web",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "Phone Inquiry",
+                "label": "Phone Inquiry",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "Other",
+                "label": "Other",
+                "active": true,
+                "defaultValue": false
+              }
+            ],
+            "inlineHelpText": null
+          },
+          {
+            "name": "IsClosed",
+            "label": "Closed",
+            "type": "boolean",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "IsWon",
+            "label": "Won",
+            "type": "boolean",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "HasOpportunityLineItem",
+            "label": "Has Line Item",
+            "type": "boolean",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "OwnerId",
+            "label": "Owner ID",
+            "type": "reference",
+            "custom": false,
+            "nillable": false,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": true,
+            "length": 18,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [
+              "User"
+            ],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "ContactId",
+            "label": "Contact ID",
+            "type": "reference",
+            "custom": false,
+            "nillable": true,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": false,
+            "length": 18,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [
+              "Contact"
+            ],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "CreatedDate",
+            "label": "Created Date",
+            "type": "datetime",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "SystemModstamp",
+            "label": "System Modstamp",
+            "type": "datetime",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Seats__c",
+            "label": "Seats",
+            "type": "double",
+            "custom": true,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "objectType": "deal",
+      "key": "Id",
+      "label": "Opportunity ID",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "maxLength": 18,
+      "unifiedField": "id"
+    },
+    {
+      "objectType": "deal",
+      "key": "IsDeleted",
+      "label": "Deleted",
+      "type": "boolean",
+      "custom": false,
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "deal",
+      "key": "AccountId",
+      "label": "Account ID",
+      "type": "reference",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "referenceTo": [
+        "company"
+      ],
+      "unifiedField": "companyId"
+    },
+    {
+      "objectType": "deal",
+      "key": "Name",
+      "label": "Name",
+      "type": "text",
+      "custom": false,
+      "required": true,
+      "readOnly": false,
+      "maxLength": 120,
+      "unifiedField": "name"
+    },
+    {
+      "objectType": "deal",
+      "key": "StageName",
+      "label": "Stage",
+      "type": "enum",
+      "custom": false,
+      "required": true,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "Prospecting",
+          "label": "Prospecting",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "Negotiation/Review",
+          "label": "Negotiation/Review",
+          "active": true,
+          "order": 1
+        },
+        {
+          "key": "Closed Won",
+          "label": "Closed Won",
+          "active": true,
+          "order": 2
+        },
+        {
+          "key": "Closed Lost",
+          "label": "Closed Lost",
+          "active": true,
+          "order": 3
+        }
+      ],
+      "unifiedField": "stageId"
+    },
+    {
+      "objectType": "deal",
+      "key": "Amount",
+      "label": "Amount",
+      "type": "money",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "decimals": 2,
+      "unifiedField": "amount"
+    },
+    {
+      "objectType": "deal",
+      "key": "Probability",
+      "label": "Probability (%)",
+      "type": "percent",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "decimals": 0,
+      "unifiedField": "probability"
+    },
+    {
+      "objectType": "deal",
+      "key": "CloseDate",
+      "label": "Close Date",
+      "type": "date",
+      "custom": false,
+      "required": true,
+      "readOnly": false,
+      "unifiedField": "closeDate"
+    },
+    {
+      "objectType": "deal",
+      "key": "Type",
+      "label": "Opportunity Type",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "New Customer",
+          "label": "New Customer",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "Existing Customer - Upgrade",
+          "label": "Existing Customer - Upgrade",
+          "active": true,
+          "order": 1
+        }
+      ]
+    },
+    {
+      "objectType": "deal",
+      "key": "LeadSource",
+      "label": "Lead Source",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "Web",
+          "label": "Web",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "Phone Inquiry",
+          "label": "Phone Inquiry",
+          "active": true,
+          "order": 1
+        },
+        {
+          "key": "Other",
+          "label": "Other",
+          "active": true,
+          "order": 2
+        }
+      ],
+      "unifiedField": "source"
+    },
+    {
+      "objectType": "deal",
+      "key": "IsClosed",
+      "label": "Closed",
+      "type": "boolean",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "outcome"
+    },
+    {
+      "objectType": "deal",
+      "key": "IsWon",
+      "label": "Won",
+      "type": "boolean",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "outcome"
+    },
+    {
+      "objectType": "deal",
+      "key": "HasOpportunityLineItem",
+      "label": "Has Line Item",
+      "type": "boolean",
+      "custom": false,
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "deal",
+      "key": "OwnerId",
+      "label": "Owner ID",
+      "type": "user",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "ownerId"
+    },
+    {
+      "objectType": "deal",
+      "key": "ContactId",
+      "label": "Contact ID",
+      "type": "reference",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "referenceTo": [
+        "contact"
+      ],
+      "unifiedField": "contactIds"
+    },
+    {
+      "objectType": "deal",
+      "key": "CreatedDate",
+      "label": "Created Date",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "createdAt"
+    },
+    {
+      "objectType": "deal",
+      "key": "SystemModstamp",
+      "label": "System Modstamp",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "updatedAt"
+    },
+    {
+      "objectType": "deal",
+      "key": "Seats__c",
+      "label": "Seats",
+      "type": "number",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "decimals": 0
+    }
+  ]
+}

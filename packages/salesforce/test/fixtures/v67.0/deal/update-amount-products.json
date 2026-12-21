@@ -1,0 +1,43 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/sforce_api_objects_opportunity.htm",
+  "operation": "update",
+  "input": {
+    "id": "006000000000002AAA",
+    "changes": {
+      "amount": {
+        "amount": "10"
+      }
+    },
+    "options": {}
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/query",
+    "query": {
+      "q": "SELECT Id, HasOpportunityLineItem FROM Opportunity WHERE Id = '006000000000002AAA'"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 1,
+        "done": true,
+        "records": [
+          {
+            "attributes": {
+              "type": "Opportunity"
+            },
+            "Id": "006000000000002AAA",
+            "HasOpportunityLineItem": true
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "validation_failed",
+    "retryable": false
+  }
+}

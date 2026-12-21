@@ -22,13 +22,14 @@ describe('fields', () => {
     expect(got).toEqual({ ok: true, value: { defaultCurrency: 'EUR', timeZone: 'Europe/Berlin' } });
   });
 
-  it('gives users and pipelines no fields, and refuses objects this connector does not read yet', async () => {
+  it('gives users, pipelines and notes no fields, and refuses objects this connector does not read yet', async () => {
     const { http, sent } = fakeHttp([]);
-    expect(await fields.list(fieldsContext(http), 'user')).toEqual({ ok: true, value: { items: [] } });
-    expect(await fields.list(fieldsContext(http), 'pipeline')).toEqual({ ok: true, value: { items: [] } });
+    for (const objectType of ['user', 'pipeline', 'note'] as const) {
+      expect(await fields.list(fieldsContext(http), objectType)).toEqual({ ok: true, value: { items: [] } });
+    }
     expect(sent).toEqual([]);
-    const note = await fields.list(fieldsContext(http), 'note');
-    expect(note).toMatchObject({ ok: false, error: { code: 'unsupported' } });
+    const lead = await fields.list(fieldsContext(http), 'lead');
+    expect(lead).toMatchObject({ ok: false, error: { code: 'unsupported' } });
   });
 
   it('reads the fields of tasks, calls and meetings from the activity fields, each with its own mapping', async () => {

@@ -4,6 +4,11 @@ Milestones run in order. Each ends with working, tested software, a report to th
 decided inside the design, open questions, metrics before and after), and the owner's review before the next one
 starts. A milestone with an unsettled specific is reported as partly done, naming it.
 
+Exception for connectors (M5 to M10): while a milestone waits for a vendor sandbox, the next connector milestone may
+start. Its connector is built and released against sample responses from the vendor's docs, and every feature that
+depends on an unsettled specific stays out of it. Each milestone stays open until its own "done when" is met, the live
+suite included.
+
 ## M0. Scaffold
 
 - Do: root `package.json` with workspaces, `tsconfig.base.json`, ESLint config with the rules in

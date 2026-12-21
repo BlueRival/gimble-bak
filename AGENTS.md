@@ -17,7 +17,9 @@ of which spec file to read for which work.
 ## Status
 
 The scaffold (M0), the unified model (M1), the custom field checks (M2), the core runtime (M3) and the testkit with
-its fake connector (M4) are done. Work follows `.agents/roadmap.md` milestone by milestone, in order.
+its fake connector (M4) are done. The HubSpot connector (M5) is released for every object whose specifics are settled,
+and waits for a sandbox. Work follows `.agents/roadmap.md` milestone by milestone, in order, except that a connector
+milestone may start while the one before it waits for a sandbox.
 
 ## Manifest: read before acting
 

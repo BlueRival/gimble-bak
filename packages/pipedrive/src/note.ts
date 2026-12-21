@@ -8,28 +8,18 @@ import { readWrite, unreadable } from './features.js';
 import { noteOf, noteSent } from './map/note.js';
 import { entry } from './map/record.js';
 import { changedSince, numeric } from './records.js';
-import { foreignCursor, nextStart, v1Request } from './v1.js';
+import { foreignCursor, nextStart, offsetQuery, v1Request } from './v1.js';
 import { NotePage, OneNote, type VendorNote } from './vendor/note.js';
 
 const request = v1Request;
 
 const active = (note: VendorNote) => note.active_flag !== false;
 
-/** The query of a list: offset pages, oldest change first from the start of the second when asked for changes. */
-function listQuery({ modifiedSince, cursor, pageSize }: ListQuery): Readonly<Record<string, string>> {
-  return {
-    start: cursor ?? '0',
-    limit: String(pageSize ?? 100),
-    sort: modifiedSince === undefined ? 'id ASC' : 'update_time ASC',
-    ...(modifiedSince === undefined ? {} : { updated_since: `${modifiedSince.slice(0, 19)}Z` }),
-  };
-}
-
 async function list(ctx: CallContext, query: ListQuery): Promise<Outcome<Page<Note>>> {
   if (query.cursor !== undefined && numeric.exec(query.cursor) === null) {
     return foreignCursor();
   }
-  const sent = { ...request(ctx, 'note.list', 'notes'), query: listQuery(query) };
+  const sent = { ...request(ctx, 'note.list', 'notes'), query: offsetQuery(query) };
   const got = await ctx.http.json(sent, NotePage, classify);
   if (!got.ok) return got;
   const { data, additional_data: more } = got.value.value;

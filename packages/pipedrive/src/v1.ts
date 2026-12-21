@@ -1,6 +1,7 @@
 // What the version 1 handlers share: the request and the offset pages. Written from:
 // https://developers.pipedrive.com/docs/api/v1/openapi.yaml (GET /notes and /leads: start, limit,
 // additional_data.pagination with more_items_in_collection and next_start)
+import type { ListQuery } from 'gimble';
 import { type CallContext, fail, type HttpRequest } from 'gimble/connector';
 import { v1 } from './api.js';
 import type { OffsetPages } from './vendor/value.js';
@@ -23,3 +24,13 @@ export function nextStart(pages: OffsetPages): string | undefined {
 /** The answer to a cursor that is not an offset, so it cannot have come from a version 1 list. */
 export const foreignCursor = () =>
   fail('validation_failed', 'This cursor did not come from this connection. Start the list without a cursor.');
+
+/** The query of a list: offset pages, oldest change first from the start of the second when asked for changes. */
+export function offsetQuery({ modifiedSince, cursor, pageSize }: ListQuery): Readonly<Record<string, string>> {
+  return {
+    start: cursor ?? '0',
+    limit: String(pageSize ?? 100),
+    sort: modifiedSince === undefined ? 'id ASC' : 'update_time ASC',
+    ...(modifiedSince === undefined ? {} : { updated_since: `${modifiedSince.slice(0, 19)}Z` }),
+  };
+}

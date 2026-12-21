@@ -1,18 +1,41 @@
 // Field definitions and tenant settings, written from:
+// https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_sobject_describe.htm (GET
+// sobjects/{object}/describe: every field of the object the user can see, in one answer)
 // https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/ (the Object Reference),
 // page sforce_api_objects_organization.htm (TimeZoneSidKey: the default time zone of the org; it names no currency)
 // The currency of an org is not read yet: CurrencyType names the corporate currency, but only in orgs with more than
 // one currency, and what a query of it answers in other orgs is not stated.
-import { fail, type FieldsHandler, TenantSettings } from 'gimble/connector';
+import type { FieldDefinition, ObjectType, Page } from 'gimble';
+import { type FieldsContext, fail, type FieldsHandler, type Outcome, TenantSettings } from 'gimble/connector';
 import { z } from 'zod';
-import { queryFirst } from './query.js';
+import { rest } from './api.js';
+import { classify } from './classify.js';
+import { accountUnified } from './map/account.js';
+import { definitionOf, type UnifiedFields } from './map/fields.js';
+import { queryFirst, read } from './query.js';
+import { Describe } from './vendor/describe.js';
+
+/** The Salesforce object behind each unified object that has field definitions, and the fields that back it. */
+const described: Partial<Record<ObjectType, { readonly name: string; readonly unified: UnifiedFields }>> = {
+  company: { name: 'Account', unified: accountUnified },
+};
+
+async function describe(ctx: FieldsContext, objectType: ObjectType): Promise<Outcome<Page<FieldDefinition>>> {
+  const object = described[objectType];
+  if (object === undefined) return fail('unsupported', `This connection has no fields for ${objectType}.`);
+  const url = rest(ctx.credentials, `sobjects/${object.name}/describe`);
+  const got = await ctx.http.json(read(url, `fields.${objectType}`), Describe, classify);
+  if (!got.ok) return got;
+  const items = got.value.value.fields.map((field) => definitionOf(objectType, field, object.unified));
+  return { ok: true, value: { items } };
+}
 
 const Organization = z.looseObject({ TimeZoneSidKey: z.string().nullish() });
 
 export const fields: FieldsHandler = {
-  list: (_ctx, objectType) => {
+  list: (ctx, objectType) => {
     if (objectType === 'user') return Promise.resolve({ ok: true, value: { items: [] } });
-    return Promise.resolve(fail('unsupported', `This connection has no fields for ${objectType}.`));
+    return describe(ctx, objectType);
   },
   settings: async (ctx) => {
     const soql = 'SELECT TimeZoneSidKey FROM Organization';

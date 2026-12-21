@@ -1,0 +1,80 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_sobject_create.htm",
+  "operation": "create",
+  "input": {
+    "subject": "Your quote",
+    "body": "The quote is attached.",
+    "bodyHtml": "<p>The quote is attached.</p>",
+    "from": "sam@example.com",
+    "at": "2026-01-05T09:58:00.000Z",
+    "direction": "outbound",
+    "to": [],
+    "cc": [],
+    "links": [
+      {
+        "objectType": "company",
+        "id": "001000000000001AAA"
+      }
+    ],
+    "customFields": {
+      "IsExternallyVisible": {
+        "type": "boolean",
+        "value": true
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/sobjects/EmailMessage"
+  },
+  "responses": [
+    {
+      "status": 201,
+      "body": {
+        "id": "02s000000000011AAA",
+        "errors": [],
+        "success": true
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 1,
+        "done": true,
+        "records": [
+          {
+            "attributes": {
+              "type": "EmailMessage",
+              "url": "/services/data/v67.0/sobjects/EmailMessage/02s000000000011AAA"
+            },
+            "Id": "02s000000000011AAA",
+            "IsDeleted": false,
+            "Subject": "Your quote",
+            "TextBody": "The quote is attached.",
+            "HtmlBody": "<p>The quote is attached.</p>",
+            "FromAddress": "sam@example.com",
+            "FromName": "Sam Rivera",
+            "ToAddress": "ada@example.org",
+            "CcAddress": null,
+            "MessageDate": "2026-01-05T09:58:00.000+0000",
+            "Incoming": false,
+            "Status": "3",
+            "RelatedToId": "001000000000001AAA",
+            "IsExternallyVisible": true,
+            "CreatedDate": "2026-01-05T10:00:00.000+0000",
+            "SystemModstamp": "2026-02-10T12:30:00.000+0000",
+            "RelatedTo": {
+              "attributes": {
+                "type": "Name"
+              },
+              "Type": "Account"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

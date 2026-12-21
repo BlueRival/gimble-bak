@@ -6,7 +6,7 @@
 // The currency of an org is not read yet: CurrencyType names the corporate currency, but only in orgs with more than
 // one currency, and what a query of it answers in other orgs is not stated.
 import type { FieldDefinition, ObjectType, Page } from 'gimble';
-import { type FieldsContext, fail, type FieldsHandler, type Outcome, TenantSettings } from 'gimble/connector';
+import { type FieldsContext, type FieldsHandler, type Outcome, TenantSettings } from 'gimble/connector';
 import { z } from 'zod';
 import { rest } from './api.js';
 import { classify } from './classify.js';
@@ -17,6 +17,7 @@ import { taskUnified } from './map/task.js';
 import { callUnified } from './map/call.js';
 import { meetingUnified } from './map/meeting.js';
 import { noteUnified } from './map/note.js';
+import { emailUnified } from './map/email.js';
 import { definitionOf, type UnifiedFields } from './map/fields.js';
 import { leadUnified, queueDefinition } from './map/lead.js';
 import { queryFirst, read } from './query.js';
@@ -29,8 +30,11 @@ interface Described {
   readonly added: readonly FieldDefinition[];
 }
 
-/** The Salesforce object behind each unified object that has field definitions, and the fields that back it. */
-const described: Partial<Record<ObjectType, Described>> = {
+/** The objects that keep no custom fields. */
+type Plain = 'user' | 'pipeline';
+
+/** The Salesforce object behind each other unified object, and the fields that back it. */
+const described: Readonly<Record<Exclude<ObjectType, Plain>, Described>> = {
   company: { name: 'Account', unified: accountUnified, added: [] },
   contact: { name: 'Contact', unified: contactUnified, added: [] },
   lead: { name: 'Lead', unified: leadUnified, added: [queueDefinition('lead')] },
@@ -39,11 +43,14 @@ const described: Partial<Record<ObjectType, Described>> = {
   call: { name: 'Task', unified: callUnified, added: [] },
   meeting: { name: 'Event', unified: meetingUnified, added: [] },
   note: { name: 'Note', unified: noteUnified, added: [] },
+  email: { name: 'EmailMessage', unified: emailUnified, added: [] },
 };
 
-async function describe(ctx: FieldsContext, objectType: ObjectType): Promise<Outcome<Page<FieldDefinition>>> {
+async function describe(
+  ctx: FieldsContext,
+  objectType: Exclude<ObjectType, Plain>,
+): Promise<Outcome<Page<FieldDefinition>>> {
   const object = described[objectType];
-  if (object === undefined) return fail('unsupported', `This connection has no fields for ${objectType}.`);
   const url = rest(ctx.credentials, `sobjects/${object.name}/describe`);
   const got = await ctx.http.json(read(url, `fields.${objectType}`), Describe, classify);
   if (!got.ok) return got;

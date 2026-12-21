@@ -1,0 +1,87 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_query.htm",
+  "operation": "list",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/query",
+    "query": {
+      "q": "SELECT Id, IsDeleted, Subject, TextBody, HtmlBody, FromAddress, FromName, ToAddress, CcAddress, MessageDate, Incoming, Status, RelatedToId, IsExternallyVisible, CreatedDate, SystemModstamp, RelatedTo.Type FROM EmailMessage WHERE Status != '5' ORDER BY Id"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 2,
+        "done": false,
+        "nextRecordsUrl": "/services/data/v67.0/query/01g000000000007AAA-2000",
+        "records": [
+          {
+            "attributes": {
+              "type": "EmailMessage",
+              "url": "/services/data/v67.0/sobjects/EmailMessage/02s000000000011AAA"
+            },
+            "Id": "02s000000000011AAA",
+            "IsDeleted": false,
+            "Subject": "Your quote",
+            "TextBody": "The quote is attached.",
+            "HtmlBody": "<p>The quote is attached.</p>",
+            "FromAddress": "sam@example.com",
+            "FromName": "Sam Rivera",
+            "ToAddress": "ada@example.org",
+            "CcAddress": null,
+            "MessageDate": "2026-01-05T09:58:00.000+0000",
+            "Incoming": false,
+            "Status": "3",
+            "RelatedToId": "001000000000001AAA",
+            "IsExternallyVisible": true,
+            "CreatedDate": "2026-01-05T10:00:00.000+0000",
+            "SystemModstamp": "2026-02-10T12:30:00.000+0000",
+            "RelatedTo": {
+              "attributes": {
+                "type": "Name"
+              },
+              "Type": "Account"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 2,
+        "done": true,
+        "records": [
+          {
+            "attributes": {
+              "type": "EmailMessage",
+              "url": "/services/data/v67.0/sobjects/EmailMessage/02s000000000012AAA"
+            },
+            "Id": "02s000000000012AAA",
+            "IsDeleted": false,
+            "Subject": "Re: Your quote",
+            "TextBody": "The quote is attached.",
+            "HtmlBody": null,
+            "FromAddress": "ada@example.org",
+            "FromName": "Ada Park",
+            "ToAddress": "sam@example.com",
+            "CcAddress": null,
+            "MessageDate": null,
+            "Incoming": true,
+            "Status": "3",
+            "RelatedToId": null,
+            "IsExternallyVisible": true,
+            "CreatedDate": "2026-01-05T10:00:00.000+0000",
+            "SystemModstamp": "2026-02-10T12:30:00.000+0000",
+            "RelatedTo": null
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

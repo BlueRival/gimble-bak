@@ -286,8 +286,20 @@ Rules that hold for every connector:
     read at once: one call for all pipelines and one for all stages, 500 each at most; an account with more is
     `unsupported`. A get reads the same two lists. A deleted pipeline is archived, and so are its stages.
   - task, call, meeting: `activities`, split by the activity type key: `call` is call, `meeting` is meeting, every
-    other type (task, deadline, email, lunch, custom types) is task. note: `notes` (v1). email: not declared (the
-    mailbox API is unsettled).
+    other type (task, deadline, email, lunch, custom types) is task. The vendor has no filter by type, so each list
+    reads every activity and keeps those of its own kind; a page may come back short. A get or write of an id of
+    another kind, or of a deleted activity, is `not_found`, so an update or delete reads the activity first. A create
+    sends the type key `task`, `call` or `meeting`. `note` is `body`; `participants` (else `person_id`), `org_id`,
+    `deal_id` and `lead_id` are `links`, at most one company, deal and lead. `due_date` and `due_time` are read as UTC
+    and written in whole minutes, `duration` in whole minutes too; other times are `validation_failed`. Task: `due`
+    is an instant with a time, a date without; `completedAt` from `marked_as_done_time`. Call: `at` from the due date
+    and time, `durationSeconds` from `duration`. Meeting: `endAt` is the start plus `duration`; with no due time the
+    meeting is all day and lasts one day, so a longer all-day meeting is `validation_failed`. A change to only one of
+    `startAt`, `endAt` and `allDay` keeps the others from the current activity. `location` is the address `value`.
+    Attendees are read with `include_fields=attendees`: `person_id` is a contact, `user_id` a user; `accepted`,
+    `declined` and `tentative` are themselves, `noreply` and `needsAction` are `none`, and `none` is written as
+    `noreply`. Custom fields from `activityFields`. note: `notes` (v1). email: not declared (the mailbox API is
+    unsettled).
 - Sync: version 2 lists take `updated_since`, sorted by update time ascending, cursor pages of up to 500
   (`modifiedSince: reliable`; the filter has whole seconds, so the cursor carries the last timestamp and id).
   Leads (v1) filter on their update time too. Notes have no documented filter: `modifiedSince: none`.
@@ -316,7 +328,9 @@ Rules that hold for every connector:
   endpoint (company id, currency, time zone); duplicate detection and its error; the error for a write to a
   contact-sync-only person field; whether `pipelines` and `stages` list deleted ones; the scope for lead conversion;
   whether `null` clears every field type; listing deleted persons, organizations and activities; the mailbox API for
-  email; deal participants.
+  email; deal participants; the field codes in `activityFields`; whether an activity `note` is HTML; attendee status
+  values besides `accepted` and `noreply`, and which ones a write takes; that `due_time` is UTC in version 2 (stated
+  for version 1 only); that the type keys `task`, `call` and `meeting` exist in every account.
 
 ## 4. Zoho CRM (`zoho-crm`)
 

@@ -113,6 +113,14 @@ export default tseslint.config(
     },
   },
   {
+    // A live test is where a run against a sandbox starts: it reads the token and the seed from the environment.
+    files: ['packages/*/test/live/**/*.ts'],
+    rules: {
+      'no-restricted-syntax': ['error', noUnknown],
+      'no-restricted-globals': ['error', ...edgeOnlyGlobals.filter(({ name }) => name !== 'process')],
+    },
+  },
+  {
     // Type tests are compiled, never run. Their lines are written to fail the type check, or to compare types.
     files: ['packages/*/test/types/**/*.ts'],
     rules: {

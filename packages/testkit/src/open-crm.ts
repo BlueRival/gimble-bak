@@ -1,4 +1,13 @@
-import { type Crm, type InputField, change, connect, continueSetup, type SetupStep, startSetup } from 'gimble';
+import {
+  type Crm,
+  type InputField,
+  type UpdateConnection,
+  change,
+  connect,
+  continueSetup,
+  type SetupStep,
+  startSetup,
+} from 'gimble';
 import type { Clock, Connector, JsonObject } from 'gimble/connector';
 import type { SetupFixture } from './fixtures.js';
 
@@ -34,9 +43,18 @@ function firstChoice({ options = [] }: InputField): string {
   return options[0]?.value ?? '';
 }
 
-async function signIn(input: OpenInput): Promise<{ readonly ok: true; readonly connection: string } | Failed> {
-  const { connector, options, fetch, clock, setup } = input;
-  const target = { connector, options, fetch, clock };
+/** What `signIn` needs: the connector, and the answers the setup asks for. Absent fetch and clock mean the system's. */
+export interface SignInInput {
+  readonly connector: Connector;
+  readonly options: JsonObject;
+  readonly setup: Partial<SetupFixture> | undefined;
+  readonly fetch?: typeof globalThis.fetch;
+  readonly clock?: Clock;
+}
+
+/** Runs the setup the way an application does, answering each step from `setup`, and gives the saved connection. */
+export async function signIn(input: SignInInput): Promise<{ readonly ok: true; readonly connection: string } | Failed> {
+  const { setup, ...target } = input;
   // Core's setup moves forward at each step (inputs, sign-in, account) or fails, so this loop ends.
   let step = await startSetup({ ...target, returnUrl });
   while (step.ok) {
@@ -47,19 +65,25 @@ async function signIn(input: OpenInput): Promise<{ readonly ok: true; readonly c
   return { ok: false, message: `The setup failed: ${step.error.message}` };
 }
 
+/** The `update` of a connection that an application keeps in memory. */
+export function heldConnection(first: string): UpdateConnection {
+  let saved = first;
+  return async (work) => {
+    saved = await work(saved);
+    return saved;
+  };
+}
+
 /** Opens a connection the way an application does: the setup loop, the version, then `connect`. */
 export async function openCrm(input: OpenInput): Promise<Opened> {
   const { connector, options, version, fetch, clock } = input;
   const signed = await signIn(input);
   if (!signed.ok) return signed;
   const moved = change({ connector, options, connection: signed.connection, version });
-  let saved: string = moved.ok ? moved.value : signed.connection;
-  const update = async (work: (current: string) => Promise<string>): Promise<string> => {
-    saved = await work(saved);
-    return saved;
-  };
+  const connection = moved.ok ? moved.value : signed.connection;
+  const update = heldConnection(connection);
   // connect fails only for what change already checked, so one message covers both.
-  const opened = moved.ok ? await connect({ connector, options, connection: saved, update, fetch, clock }) : moved;
+  const opened = moved.ok ? await connect({ connector, options, connection, update, fetch, clock }) : moved;
   if (!opened.ok) return { ok: false, message: `Version "${version}" could not be opened: ${opened.error.message}` };
   return { ok: true, crm: opened.value };
 }

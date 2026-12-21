@@ -135,7 +135,10 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
 - Custom fields: describe per object. The key is the field's API name (custom names end in `__c`). Picklist values
   come from describe and become `FieldOption`s.
 - Money: `currency` fields with `CurrencyIsoCode` when the org has multi-currency; otherwise the org's currency from
-  `TenantSettings.defaultCurrency`.
+  `TenantSettings.defaultCurrency`. A write whose amounts name a currency sends it as `CurrencyIsoCode` when describe
+  lists that field: Salesforce converts the record's other amounts and takes the amounts of the same call in the new
+  currency (Object Reference, Field Types, Currency). The amounts of one write must name one currency. Without
+  `CurrencyIsoCode`, only `defaultCurrency` can be named.
 - Limits: `daily_quota` per tenant from the edition (15,000 for Developer Edition; production orgs vary by licenses, so
   the host sets it); `concurrency` per tenant 25 (5 on Developer Edition), which the vendor counts only for requests
   over 20 seconds, so it is a safe upper bound. Quota readings from the limit info response header. `crm.limits()`
@@ -153,8 +156,7 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   empty contact role subquery (read as no contacts whether it is `null` or an empty list) and whether it pages past its
   first rows; whether a composite reference such as `@{record.id}` works inside an sObject Collections body; how person
   accounts appear on `Contact` queries; whether describe gives a percent field's scale as its decimals; how long a SOQL
-  query or a `fields` list may grow before a request is refused; writing money in another currency of a multi-currency
-  org (refused as `validation_failed` until settled).
+  query or a `fields` list may grow before a request is refused.
 
 ## 2. HubSpot (`hubspot`)
 

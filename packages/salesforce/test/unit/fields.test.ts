@@ -25,7 +25,7 @@ describe('fields', () => {
   it('gives users no custom fields, and every other object unsupported', async () => {
     const { http, sent } = fakeHttp([]);
     expect(await fields.list(callContext(http), 'user', undefined)).toEqual({ ok: true, value: { items: [] } });
-    const got = await fields.list(callContext(http), 'contact', undefined);
+    const got = await fields.list(callContext(http), 'deal', undefined);
     expect(got).toMatchObject({ ok: false, error: { code: 'unsupported' } });
     expect(sent).toEqual([]);
   });

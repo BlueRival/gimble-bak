@@ -1,0 +1,116 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_query.htm",
+  "operation": "list",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/query",
+    "query": {
+      "q": "SELECT Id, IsDeleted, AccountId, LastName, FirstName, Name, OtherStreet, OtherCity, OtherState, OtherPostalCode, OtherCountry, OtherCountryCode, MailingStreet, MailingCity, MailingState, MailingPostalCode, MailingCountry, MailingCountryCode, Phone, Fax, MobilePhone, HomePhone, OtherPhone, ReportsToId, Email, Title, Department, Birthdate, OwnerId, CreatedDate, SystemModstamp, Languages__c, Shoe_Size__c, Level__c FROM Contact ORDER BY Id"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 2,
+        "done": false,
+        "nextRecordsUrl": "/services/data/v67.0/query/01g000000000002AAA-2000",
+        "records": [
+          {
+            "attributes": {
+              "type": "Contact",
+              "url": "/services/data/v67.0/sobjects/Contact/003000000000001AAA"
+            },
+            "Id": "003000000000001AAA",
+            "IsDeleted": false,
+            "AccountId": "001000000000001AAA",
+            "LastName": "Example",
+            "FirstName": "Ada",
+            "Name": "Ada Example",
+            "OtherStreet": "2 Side Road",
+            "OtherCity": "Shelbyville",
+            "OtherState": null,
+            "OtherPostalCode": null,
+            "OtherCountry": null,
+            "OtherCountryCode": "US",
+            "MailingStreet": "1 Main Street\nSuite 4",
+            "MailingCity": "Springfield",
+            "MailingState": "Illinois",
+            "MailingPostalCode": "62701",
+            "MailingCountry": "United States",
+            "MailingCountryCode": "US",
+            "Phone": "(555) 010-0100",
+            "Fax": "(555) 010-0101",
+            "MobilePhone": "(555) 010-0102",
+            "HomePhone": "(555) 010-0104",
+            "OtherPhone": "(555) 010-0103",
+            "ReportsToId": "003000000000002AAA",
+            "Email": "ada@example.com",
+            "Title": "Buyer",
+            "Department": "Purchasing",
+            "Birthdate": "1990-04-05",
+            "OwnerId": "005000000000001AAA",
+            "CreatedDate": "2026-01-05T10:00:00.000+0000",
+            "SystemModstamp": "2026-02-10T12:30:00.000+0000",
+            "Languages__c": "English; French",
+            "Shoe_Size__c": 9.5,
+            "Level__c": "Primary"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 2,
+        "done": true,
+        "records": [
+          {
+            "attributes": {
+              "type": "Contact",
+              "url": "/services/data/v67.0/sobjects/Contact/003000000000002AAA"
+            },
+            "Id": "003000000000002AAA",
+            "IsDeleted": false,
+            "AccountId": null,
+            "LastName": "Sample",
+            "FirstName": null,
+            "Name": "Sample",
+            "OtherStreet": null,
+            "OtherCity": null,
+            "OtherState": null,
+            "OtherPostalCode": null,
+            "OtherCountry": null,
+            "OtherCountryCode": null,
+            "MailingStreet": null,
+            "MailingCity": null,
+            "MailingState": null,
+            "MailingPostalCode": null,
+            "MailingCountry": null,
+            "MailingCountryCode": null,
+            "Phone": null,
+            "Fax": null,
+            "MobilePhone": null,
+            "HomePhone": null,
+            "OtherPhone": null,
+            "ReportsToId": null,
+            "Email": null,
+            "Title": null,
+            "Department": null,
+            "Birthdate": null,
+            "OwnerId": "005000000000001AAA",
+            "CreatedDate": "2026-01-05T10:00:00.000+0000",
+            "SystemModstamp": "2026-02-10T12:30:00.000+0000",
+            "Languages__c": null,
+            "Shoe_Size__c": null,
+            "Level__c": null
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

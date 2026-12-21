@@ -1,0 +1,146 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_sobject_create.htm",
+  "operation": "create",
+  "input": {
+    "firstName": "Ada",
+    "lastName": "Example",
+    "title": "Buyer",
+    "companyId": "001000000000001AAA",
+    "ownerId": "005000000000001AAA",
+    "birthday": "1990-04-05",
+    "emails": [
+      {
+        "address": "ada@example.com",
+        "kind": "work",
+        "primary": true
+      }
+    ],
+    "phones": [
+      {
+        "number": "(555) 010-0100",
+        "kind": "work",
+        "primary": true
+      },
+      {
+        "number": "(555) 010-0102",
+        "kind": "mobile",
+        "primary": false
+      }
+    ],
+    "addresses": [
+      {
+        "kind": "mailing",
+        "line1": "1 Main Street",
+        "line2": "Suite 4",
+        "city": "Springfield",
+        "region": "Illinois",
+        "postalCode": "62701",
+        "country": "United States",
+        "countryCode": "US"
+      }
+    ],
+    "customFields": {
+      "Languages__c": {
+        "type": "text",
+        "value": "English; French"
+      },
+      "Shoe_Size__c": {
+        "type": "number",
+        "value": "9.5"
+      },
+      "Level__c": {
+        "type": "enum",
+        "value": "Primary"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/sobjects/Contact",
+    "body": {
+      "FirstName": "Ada",
+      "LastName": "Example",
+      "Title": "Buyer",
+      "AccountId": "001000000000001AAA",
+      "OwnerId": "005000000000001AAA",
+      "Birthdate": "1990-04-05",
+      "Email": "ada@example.com",
+      "Phone": "(555) 010-0100",
+      "MobilePhone": "(555) 010-0102",
+      "HomePhone": null,
+      "OtherPhone": null,
+      "Fax": null,
+      "MailingStreet": "1 Main Street\nSuite 4",
+      "MailingCity": "Springfield",
+      "MailingState": "Illinois",
+      "MailingPostalCode": "62701",
+      "MailingCountry": "United States",
+      "MailingCountryCode": "US",
+      "OtherStreet": null,
+      "OtherCity": null,
+      "OtherState": null,
+      "OtherPostalCode": null,
+      "OtherCountry": null,
+      "OtherCountryCode": null,
+      "Languages__c": "English; French",
+      "Shoe_Size__c": 9.5,
+      "Level__c": "Primary"
+    }
+  },
+  "responses": [
+    {
+      "status": 201,
+      "body": {
+        "id": "003000000000001AAA",
+        "errors": [],
+        "success": true
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "attributes": {
+          "type": "Contact",
+          "url": "/services/data/v67.0/sobjects/Contact/003000000000001AAA"
+        },
+        "Id": "003000000000001AAA",
+        "IsDeleted": false,
+        "AccountId": "001000000000001AAA",
+        "LastName": "Example",
+        "FirstName": "Ada",
+        "Name": "Ada Example",
+        "OtherStreet": "2 Side Road",
+        "OtherCity": "Shelbyville",
+        "OtherState": null,
+        "OtherPostalCode": null,
+        "OtherCountry": null,
+        "OtherCountryCode": "US",
+        "MailingStreet": "1 Main Street\nSuite 4",
+        "MailingCity": "Springfield",
+        "MailingState": "Illinois",
+        "MailingPostalCode": "62701",
+        "MailingCountry": "United States",
+        "MailingCountryCode": "US",
+        "Phone": "(555) 010-0100",
+        "Fax": "(555) 010-0101",
+        "MobilePhone": "(555) 010-0102",
+        "HomePhone": "(555) 010-0104",
+        "OtherPhone": "(555) 010-0103",
+        "ReportsToId": "003000000000002AAA",
+        "Email": "ada@example.com",
+        "Title": "Buyer",
+        "Department": "Purchasing",
+        "Birthdate": "1990-04-05",
+        "OwnerId": "005000000000001AAA",
+        "CreatedDate": "2026-01-05T10:00:00.000+0000",
+        "SystemModstamp": "2026-02-10T12:30:00.000+0000",
+        "Languages__c": "English; French",
+        "Shoe_Size__c": 9.5,
+        "Level__c": "Primary"
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

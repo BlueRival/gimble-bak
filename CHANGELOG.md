@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.73 - 2026-12-21
+
+- `pollJob` for connectors that wait on a vendor job.
+
 ## 0.0.72 - 2026-12-21
 
 - Pipedrive leads: list, get, create, update and delete.

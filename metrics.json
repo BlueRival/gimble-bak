@@ -27,13 +27,13 @@
     "unpackedBytes": 754618
   },
   "gimble": {
-    "linesPct": 99.39,
-    "branchesPct": 95.71,
-    "tests": 345,
+    "linesPct": 99.4,
+    "branchesPct": 95.74,
+    "tests": 351,
     "testMs": 592,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 1727334
+    "unpackedBytes": 1736842
   },
   "repository": {
     "vulnerabilities": 0,

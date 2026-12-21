@@ -277,10 +277,9 @@ Rules that hold for every connector:
     then a `PATCH` of the lead's own fields; the title is not changed. A delete is `permanent`. Custom fields are the
     custom deal fields, as top-level keys of the lead (money as the key plus `<key>_currency`).
   - lead convert: declared. The vendor converts asynchronously: the connector starts the job, then polls its status
-    with the backoff of the retry policy until `completed`, `failed` or `rejected`, or until the call's deadline
-    (`timeout`). The vendor always makes a deal and keeps the lead's person and organization, so `deal` absent, or a
-    `contact` or `company` other than the lead's own (`create` returns the linked ones), is `validation_failed`
-    before any call.
+    with core's `pollJob` until `completed`, `failed` or `rejected` (`timeout` after 2 minutes). The vendor always
+    makes a deal and keeps the lead's person and organization, so `deal` absent, or a `contact` or `company` other
+    than the lead's own (`create` returns the linked ones), is `validation_failed` before any call.
   - deal: `deals`. `amount` from `value` and `currency`. `contactIds` is `[person_id]`; deal participants are not
     read in version 1. `outcome` from the deal `status` (`open`, `won`, `lost`). `closeDate` is
     `expected_close_date` while open and the local close date once closed; it is written to `expected_close_date`.

@@ -363,6 +363,25 @@ connector or operation, or from a version the connector no longer has, returns `
 A connector whose position has several parts packs them with `encodeCursor(fields)` and reads them with
 `decodeCursor(cursor, schema)`, which returns an `Outcome`. Both are exported by `gimble/connector`.
 
+### Jobs
+
+Some vendors do a write as a job: one call starts it, and another tells its status. A connector waits for the job with
+`pollJob(ctx, check)`, exported by `gimble/connector`, and never with a loop or a sleep of its own.
+
+```ts
+export function pollJob<T extends object>(
+  ctx: CallContext,
+  check: () => Promise<Outcome<T | undefined>>, // undefined while the job runs
+): Promise<Outcome<T>>;
+```
+
+- `pollJob` calls `check` at once, and again after each wait, until `check` returns a value or a failure, and returns
+  that.
+- The waits are the delays of the retry policy (architecture 4.2) without jitter: 500 ms, doubling, at most 30 s.
+- When the next wait would end more than 2 minutes after the first call, it returns `timeout`, retryable, whose
+  message says the change may have been made.
+- When the handle closes during a wait, it returns `aborted`.
+
 ## 8. Connector checks
 
 The contract suite (section 9) fails a connector when any of these is true. They are faults in a connector's code, so

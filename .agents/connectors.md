@@ -97,8 +97,8 @@ Rules that hold for every connector:
     the owners scope among those an app would hold. A new object adds its scope here only when none of these is
     accepted.
 - Tenancy: `one_per_grant`. `tenant.tenantId` is `portalId` from account details, read after every sign-in, so both
-  grant kinds take it from the same place. `TenantSettings` from account details: `companyCurrency`, `additionalCurrencies` (multi-currency
-  when non-empty), `timeZone`.
+  grant kinds take it from the same place. `TenantSettings` from account details: `companyCurrency`,
+  `additionalCurrencies` (multi-currency when non-empty), `timeZone`.
 - allowedHosts: `api.hubapi.com`, `api.hubspot.com`. `apiBase` is `https://api.hubapi.com`.
 - Objects:
   - user: owners (`/crm/owners/2026-09`), read only. `User.id` is the owner id, because records reference owners by
@@ -202,10 +202,10 @@ Rules that hold for every connector:
 - Search: vendor filters narrow the results, then the connector keeps only exact matches. The vendor's string filters
   ignore case, so its result can hold more than an exact match. Company `domain`: `IN` on the normalized domain with
   and without `www.`, then the normalized domains compared. Names: `EQ` on the trimmed name, then the trimmed names
-  compared, case included. Contact email: `EQ` on the normalized address, then the normalized `email` property compared, so a contact found
-  only through an additional email is left out. Phone search uses the vendor's
-  searchable phone property, which drops the country code, then core's exact filter. 200 per page, the vendor's
-  maximum. `searchConsistency: eventual` everywhere.
+  compared, case included. Contact email: `EQ` on the normalized address, then the normalized `email` property compared,
+  so a contact found only through an additional email is left out. Phone search uses the vendor's searchable phone
+  property, which drops the country code, then core's exact filter. 200 per page, the vendor's maximum.
+  `searchConsistency: eventual` everywhere.
 - Concurrency: `optimisticConcurrency: false`. Clearing a field sends an empty string.
 - Custom fields: Properties API. The key is the property's internal name. Enum values are written by internal value;
   multi-select values are joined with semicolons. Numbers travel as strings, which map straight to `Decimal`.
@@ -278,10 +278,13 @@ Rules that hold for every connector:
     `expected_close_date` while open and the local close date once closed; it is written to `expected_close_date`.
     Archived deals come from `deals/archived`; with `includeArchived` they follow the others through a cursor that
     starts with `archived:`.
-  - pipeline: `pipelines` with their `stages`, `probability` from `deal_probability`. Won and lost are deal statuses,
-    not stages, so each pipeline lists two more stages after its own: `won:<pipelineId>` and `lost:<pipelineId>`,
-    outcomes `won` and `lost`. An update to one of them sets the deal status and keeps the deal's real stage; a read
-    always reports the real stage, with `outcome` from the status.
+  - pipeline: `pipelines` with their `stages`, `probability` from `deal_probability` when the pipeline has deal
+    probability turned on. Won and lost are deal statuses, not stages, so each pipeline lists two more stages after
+    its own, named `Won` and `Lost`: `won:<pipelineId>` and `lost:<pipelineId>`, outcomes `won` and `lost`. An update
+    to one of them sets the deal status and keeps the deal's real stage; a read always reports the real stage, with
+    `outcome` from the status. The default pipeline is the live one with the lowest `order_nr`, so every pipeline is
+    read at once: one call for all pipelines and one for all stages, 500 each at most; an account with more is
+    `unsupported`. A get reads the same two lists. A deleted pipeline is archived, and so are its stages.
   - task, call, meeting: `activities`, split by the activity type key: `call` is call, `meeting` is meeting, every
     other type (task, deadline, email, lunch, custom types) is task. note: `notes` (v1). email: not declared (the
     mailbox API is unsettled).
@@ -296,11 +299,11 @@ Rules that hold for every connector:
   leads by title. Phone matches are then filtered by core's normalizer. Company domain search is not declared (the
   website field is not searchable). Search is index-served: `searchConsistency: eventual`.
 - Concurrency: `optimisticConcurrency: false`. Clearing a field sends `null`.
-- Custom fields: the version 2 field endpoints, read in pages of 500 (`limit`, `cursor`). The key is the vendor's 40-character field hash; leads use the deal
-  fields. Values are in the record's `custom_fields` object. Type mapping: `varchar`, `varchar_auto` text; `text`
-  textarea; `double` number; `monetary` money; `enum` enum and `set` multi_enum, with option ids as keys; `date` date;
-  `phone` phone; `user` user; `org` reference to company; `people` reference to contact; `time`, `timerange`,
-  `daterange`, `address` unknown.
+- Custom fields: the version 2 field endpoints, read in pages of 500 (`limit`, `cursor`). The key is the vendor's
+  40-character field hash; leads use the deal fields. Values are in the record's `custom_fields` object. Type mapping:
+  `varchar`, `varchar_auto` text; `text` textarea; `double` number; `monetary` money; `enum` enum and `set` multi_enum,
+  with option ids as keys; `date` date; `phone` phone; `user` user; `org` reference to company; `people` reference to
+  contact; `time`, `timerange`, `daterange`, `address` unknown.
 - Limits: the daily budget is counted in cost units per call, which the limiter does not count, so there is no
   `daily_quota` rule; the budget shows up as `quota_exhausted` errors. Burst rules per grant, the lowest plan's values
   by default (hosts on higher plans override): `rate` 80 per 2 seconds for OAuth, 20 per 2 seconds for an API key;
@@ -311,8 +314,9 @@ Rules that hold for every connector:
   is `rejected`.
 - Unsettled: how a daily budget `429` differs from a burst `429`; Retry-After; PKCE; the fields of the current-user
   endpoint (company id, currency, time zone); duplicate detection and its error; the error for a write to a
-  contact-sync-only person field; the scope for lead conversion; whether `null` clears every field type; listing
-  deleted persons, organizations and activities; the mailbox API for email; deal participants.
+  contact-sync-only person field; whether `pipelines` and `stages` list deleted ones; the scope for lead conversion;
+  whether `null` clears every field type; listing deleted persons, organizations and activities; the mailbox API for
+  email; deal participants.
 
 ## 4. Zoho CRM (`zoho-crm`)
 

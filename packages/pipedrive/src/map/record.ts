@@ -6,6 +6,7 @@ import {
   type CustomFields,
   RemoteId,
   type CustomFieldWrite,
+  Decimal,
   type FieldDefinition,
   type JsonObject,
 } from 'gimble';
@@ -71,6 +72,10 @@ export function joinParts(base: JsonObject, parts: readonly Part[]): Outcome<Jso
 /** The text, or nothing for an empty one. */
 export const filled = (value: string | null | undefined) =>
   value === null || value === undefined || value.trim() === '' ? undefined : value;
+
+/** A number as a decimal, or nothing when there is none. */
+export const decimalOf = (value: number | null | undefined) =>
+  value === null || value === undefined ? undefined : Decimal.safeParse(String(value)).data;
 
 export const idText = (value: number | null | undefined) =>
   value === null || value === undefined ? undefined : String(value);

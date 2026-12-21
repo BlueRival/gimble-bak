@@ -50,7 +50,7 @@ export const fields: FieldsHandler = {
     if (objectType === 'company' || objectType === 'contact' || objectType === 'deal') {
       return fieldsOf(ctx, objectType, cursor);
     }
-    if (objectType === 'user') return Promise.resolve({ ok: true, value: { items: [] } });
+    if (objectType === 'user' || objectType === 'pipeline') return Promise.resolve({ ok: true, value: { items: [] } });
     return Promise.resolve(fail('unsupported', `This connection has no fields for ${objectType}.`));
   },
   /** The currency and time zone of the signed-in user. The docs name no company-wide values. */

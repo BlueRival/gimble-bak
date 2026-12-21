@@ -6,6 +6,7 @@ import { contactFeatures, contacts } from './contact.js';
 import { dealFeatures, deals } from './deal.js';
 import { fields } from './fields.js';
 import { manifest } from './manifest.js';
+import { pipelineFeatures, pipelines } from './pipeline.js';
 import { Options } from './options.js';
 import { setupFor } from './setup.js';
 import { userFeatures, users } from './user.js';
@@ -13,8 +14,14 @@ import { userFeatures, users } from './user.js';
 export { Options } from './options.js';
 
 const version = {
-  features: { user: userFeatures, company: companyFeatures, contact: contactFeatures, deal: dealFeatures },
-  objects: { user: users, company: companies, contact: contacts, deal: deals },
+  features: {
+    user: userFeatures,
+    company: companyFeatures,
+    contact: contactFeatures,
+    deal: dealFeatures,
+    pipeline: pipelineFeatures,
+  },
+  objects: { user: users, company: companies, contact: contacts, deal: deals, pipeline: pipelines },
   fields,
 };
 

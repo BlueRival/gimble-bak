@@ -1,22 +1,14 @@
 // How Pipedrive deals become unified deals and back, written from:
 // https://developers.pipedrive.com/docs/api/v2/openapi.yaml (GET, POST, PATCH /deals/{id}: the fields; status "open",
 // "won", "lost"; close_time and lost_reason "can only be set" on a closed or lost deal; person_id is one person)
-import {
-  CurrencyCode,
-  type Deal,
-  type DealUpdate,
-  Decimal,
-  type JsonObject,
-  LocalDate,
-  type Money,
-  RemoteId,
-} from 'gimble';
+import { CurrencyCode, type Deal, type DealUpdate, type JsonObject, LocalDate, type Money, RemoteId } from 'gimble';
 import type { Outcome } from 'gimble/connector';
 import type { VendorDeal } from '../vendor/deal.js';
 import type { UnifiedFields } from './fields.js';
 import {
   clearedSent,
   customSent,
+  decimalOf,
   entry,
   filled,
   idPart,
@@ -57,9 +49,6 @@ export const dealUnified: UnifiedFields = {
   add_time: 'createdAt',
   update_time: 'updatedAt',
 };
-
-const decimalOf = (value: number | null | undefined) =>
-  value === null || value === undefined ? undefined : Decimal.safeParse(String(value)).data;
 
 const dateOf = (value: string | null | undefined) => LocalDate.safeParse(value?.slice(0, 10)).data;
 

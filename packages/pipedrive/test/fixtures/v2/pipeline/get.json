@@ -1,0 +1,86 @@
+{
+  "source": "https://developers.pipedrive.com/docs/api/v2/openapi.yaml",
+  "operation": "get",
+  "input": {
+    "id": "1"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": [
+          {
+            "id": 1,
+            "name": "Pipeline Name",
+            "order_nr": 1,
+            "is_deleted": false,
+            "is_deal_probability_enabled": true,
+            "add_time": "2024-01-01T00:00:00Z",
+            "update_time": "2024-01-01T00:00:00Z"
+          }
+        ],
+        "additional_data": {
+          "next_cursor": null
+        }
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": [
+          {
+            "id": 1,
+            "order_nr": 1,
+            "name": "Stage Name",
+            "is_deleted": false,
+            "deal_probability": 100,
+            "pipeline_id": 1,
+            "is_deal_rot_enabled": true,
+            "days_to_rotten": 2,
+            "add_time": "2024-01-01T00:00:00Z",
+            "update_time": "2024-01-01T00:00:00Z"
+          },
+          {
+            "id": 2,
+            "order_nr": 2,
+            "name": "Stage Name 2",
+            "is_deleted": false,
+            "deal_probability": 50,
+            "pipeline_id": 1,
+            "is_deal_rot_enabled": true,
+            "days_to_rotten": 2,
+            "add_time": "2024-01-01T00:00:00Z",
+            "update_time": "2024-01-01T00:00:00Z"
+          },
+          {
+            "id": 3,
+            "order_nr": 3,
+            "name": "Stage Name 3",
+            "is_deleted": false,
+            "deal_probability": 50,
+            "pipeline_id": 1,
+            "is_deal_rot_enabled": true,
+            "days_to_rotten": 2,
+            "add_time": "2024-01-01T00:00:00Z",
+            "update_time": "2024-01-01T00:00:00Z"
+          }
+        ],
+        "additional_data": {
+          "next_cursor": null
+        }
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.pipedrive.com/api/v2/pipelines",
+    "query": {
+      "limit": "500"
+    }
+  }
+}

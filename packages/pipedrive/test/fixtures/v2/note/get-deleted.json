@@ -1,0 +1,59 @@
+{
+  "source": "https://developers.pipedrive.com/docs/api/v1/openapi.yaml",
+  "operation": "get",
+  "input": {
+    "id": "902"
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.pipedrive.com/api/v1/notes/902"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": {
+          "id": 902,
+          "active_flag": false,
+          "add_time": "2026-01-02 03:04:05",
+          "update_time": "2026-02-03 04:05:06",
+          "content": "<p>Asked about the renewal</p>",
+          "deal_id": 701,
+          "lead_id": null,
+          "org_id": 512,
+          "person_id": 601,
+          "project_id": null,
+          "task_id": null,
+          "last_update_user_id": 77,
+          "user_id": 77,
+          "pinned_to_deal_flag": false,
+          "pinned_to_organization_flag": false,
+          "pinned_to_person_flag": false,
+          "deal": {
+            "title": "Example deal"
+          },
+          "organization": {
+            "name": "Example Org"
+          },
+          "person": {
+            "name": "Ann Example"
+          },
+          "project": null,
+          "task": null,
+          "user": {
+            "email": "owner@example.com",
+            "icon_url": null,
+            "is_you": true,
+            "name": "Owner Example"
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "not_found",
+    "retryable": false
+  }
+}

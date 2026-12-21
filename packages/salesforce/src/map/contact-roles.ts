@@ -16,7 +16,7 @@ import { invalid } from './record.js';
 
 /** One contact role of a deal. */
 export const RoleRow = z.looseObject({ Id: z.string(), ContactId: z.string(), IsPrimary: z.boolean() });
-type RoleRow = z.infer<typeof RoleRow>;
+export type RoleRow = z.infer<typeof RoleRow>;
 
 /** The most records one sObject Collections call takes. */
 const collectionLimit = 200;

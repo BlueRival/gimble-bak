@@ -132,6 +132,11 @@ describe('dealOf', () => {
 const sent = (changes: object, clear: readonly string[] = []) => dealSent(DealUpdate.parse(changes), view, clear);
 
 describe('dealSent', () => {
+  it('sends no opportunity field for the contacts: their roles are written apart', () => {
+    const got = sent({ contactIds: ['003000000000001AAA'] }, ['contactIds', 'source']);
+    expect(got).toEqual({ ok: true, value: { LeadSource: null } });
+  });
+
   it('sends every writable field to the field behind it, and leaves the pipeline out', () => {
     const got = sent({
       name: 'Example renewal',

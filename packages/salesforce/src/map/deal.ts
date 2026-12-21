@@ -2,7 +2,8 @@
 // https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/ (the Object Reference),
 // page sforce_api_objects_opportunity.htm (Name, StageName and CloseDate are required; Amount, Probability,
 // AccountId, OwnerId, LeadSource; IsClosed and IsWon are set by the stage only; ContactId is the primary contact,
-// read only), and page sforce_api_objects_opportunitycontactrole.htm (ContactId, IsPrimary: one primary contact)
+// read only, so it is never sent), and page sforce_api_objects_opportunitycontactrole.htm (ContactId, IsPrimary:
+// one primary contact)
 // https://developer.salesforce.com/docs/atlas.en-us.soql_sosl.meta/soql_sosl/ (the SOQL and SOSL Reference), page
 // sforce_api_calls_soql_relationships_query_using.htm (a subquery reads the child records of each record; the
 // relationship of a standard object is the plural of the child object's name)
@@ -132,11 +133,12 @@ function detailsSent(changes: DealUpdate, view: View): Part {
 
 /**
  * The opportunity fields to send for a create or an update of a deal. The pipeline is not sent: there is one. The
- * fields to clear are emptied first.
+ * fields to clear are emptied first. The contacts are not an opportunity field: their roles are written apart.
  */
 export function dealSent(changes: DealUpdate, view: View, clear: readonly string[]): Outcome<JsonObject> {
+  const cleared = clear.filter((field) => field !== 'contactIds');
   return joinParts([
-    { ok: true, value: clearedSent(dealUnified, clear, view) },
+    { ok: true, value: clearedSent(dealUnified, cleared, view) },
     detailsSent(changes, view),
     customSent(changes.customFields, view),
   ]);

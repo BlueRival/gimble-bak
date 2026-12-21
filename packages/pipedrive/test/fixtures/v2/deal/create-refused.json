@@ -1,0 +1,29 @@
+{
+  "source": "https://developers.pipedrive.com/docs/api/v2/openapi.yaml",
+  "operation": "create",
+  "input": {
+    "name": "Example renewal",
+    "stageId": "999"
+  },
+  "request": {
+    "method": "POST",
+    "url": "https://example-co.pipedrive.com/api/v2/deals"
+  },
+  "responses": [
+    {
+      "status": 400,
+      "body": {
+        "success": false,
+        "error": "Validation failed: stage_id: Stage not found",
+        "error_info": "Please check developers.pipedrive.com for more information about Pipedrive API.",
+        "data": null,
+        "additional_data": null
+      }
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "validation_failed",
+    "retryable": false
+  }
+}

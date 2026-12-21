@@ -82,7 +82,8 @@ function idsSent(keys: readonly string[]): Written {
 export const idSent = (key: string): Written =>
   integer.exec(key) === null ? { ok: false, message: notAnId } : { ok: true, value: Number(key) };
 
-const moneySent = ({ amount, currency }: { readonly amount: string; readonly currency?: string }) => ({
+/** The value and currency Pipedrive stores for an amount. */
+export const moneySent = ({ amount, currency }: { readonly amount: string; readonly currency?: string }) => ({
   value: Number(amount),
   ...(currency === undefined ? {} : { currency }),
 });

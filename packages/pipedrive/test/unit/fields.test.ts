@@ -25,8 +25,8 @@ describe('fields', () => {
   it('gives users no fields, and refuses objects this connector does not read yet', async () => {
     const { http } = fakeHttp([]);
     expect(await fields.list(fieldsContext(http), 'user')).toEqual({ ok: true, value: [] });
-    const deal = await fields.list(fieldsContext(http), 'deal');
-    expect(deal).toMatchObject({ ok: false, error: { code: 'unsupported' } });
+    const task = await fields.list(fieldsContext(http), 'task');
+    expect(task).toMatchObject({ ok: false, error: { code: 'unsupported' } });
   });
 
   const field = (code: string, type: string, custom: boolean) => ({
@@ -72,6 +72,23 @@ describe('fields', () => {
         { objectType: 'contact', key: 'first_name', unifiedField: 'firstName', readOnly: false },
         { key: 'org_id', type: 'reference', referenceTo: ['company'], unifiedField: 'companyId' },
         { key: 'notes', type: 'textarea', readOnly: true },
+      ],
+    });
+  });
+
+  it('reads the deal fields, with the value field backing the amount', async () => {
+    const data = [field('value', 'monetary', false), field('stage_id', 'stage', false)];
+    const { http, sent } = fakeHttp([{ success: true, data }]);
+    const got = await fields.list(fieldsContext(http), 'deal');
+    expect(sent[0]).toMatchObject({
+      url: 'https://example-co.pipedrive.com/api/v2/dealFields',
+      operation: 'fields.deal',
+    });
+    expect(got).toMatchObject({
+      ok: true,
+      value: [
+        { objectType: 'deal', key: 'value', type: 'money', unifiedField: 'amount' },
+        { objectType: 'deal', key: 'stage_id', unifiedField: 'stageId' },
       ],
     });
   });

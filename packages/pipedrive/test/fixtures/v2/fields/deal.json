@@ -1,0 +1,126 @@
+{
+  "source": "https://developers.pipedrive.com/docs/api/v2/openapi.yaml",
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.pipedrive.com/api/v2/dealFields",
+    "query": {
+      "limit": "500"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": [
+          {
+            "field_name": "Deal Title",
+            "field_code": "title",
+            "field_type": "varchar",
+            "options": null,
+            "subfields": null,
+            "is_custom_field": false,
+            "is_optional_response_field": false
+          },
+          {
+            "field_name": "Value",
+            "field_code": "value",
+            "field_type": "monetary",
+            "options": null,
+            "subfields": [
+              {
+                "field_code": "value",
+                "field_name": "Amount of Value",
+                "field_type": "double"
+              },
+              {
+                "field_code": "currency",
+                "field_name": "Currency of Value",
+                "field_type": "varchar"
+              }
+            ],
+            "is_custom_field": false,
+            "is_optional_response_field": false
+          },
+          {
+            "field_name": "Priority",
+            "field_code": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+            "field_type": "enum",
+            "options": [
+              {
+                "id": 1,
+                "label": "Low",
+                "color": "green"
+              },
+              {
+                "id": 2,
+                "label": "Medium",
+                "color": "yellow"
+              },
+              {
+                "id": 3,
+                "label": "High",
+                "color": "red"
+              }
+            ],
+            "subfields": null,
+            "is_custom_field": true,
+            "is_optional_response_field": false
+          }
+        ],
+        "additional_data": {
+          "next_cursor": null
+        }
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "objectType": "deal",
+      "key": "title",
+      "label": "Deal Title",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 255,
+      "unifiedField": "name"
+    },
+    {
+      "objectType": "deal",
+      "key": "value",
+      "label": "Value",
+      "type": "money",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "amount"
+    },
+    {
+      "objectType": "deal",
+      "key": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+      "label": "Priority",
+      "type": "enum",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "1",
+          "label": "Low",
+          "active": true
+        },
+        {
+          "key": "2",
+          "label": "Medium",
+          "active": true
+        },
+        {
+          "key": "3",
+          "label": "High",
+          "active": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,3 +1,8 @@
+## 0.0.64 - 2026-12-21
+
+- Pipedrive: deals can be listed (archived ones included on request), read, created, updated and deleted.
+- Pipedrive: the deal field list gives deal field definitions and custom fields.
+
 ## 0.0.63 - 2026-12-21
 
 - Pipedrive: contacts (persons) can be listed, read, created, updated, deleted, and searched by email, phone or name.

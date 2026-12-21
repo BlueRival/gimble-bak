@@ -3,7 +3,8 @@
 Per-vendor decisions made for version 1. The research behind them, with source URLs, is in `vendors/`. Every fact
 below must be confirmed against the vendor's official docs before it is coded (AGENTS.md, "Read the vendor's
 manual"). Items under "Unsettled" are settled by sandbox calls during that connector's milestone; until settled, the
-feature that depends on one is reported as not done.
+feature that depends on one is reported as not done. It may still be built when the docs state the specific
+(`roadmap.md`, the exception for connectors).
 
 Default limits below are starting values in each manifest. The operator overrides per connection.
 

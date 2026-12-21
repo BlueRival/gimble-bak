@@ -5,9 +5,10 @@ decided inside the design, open questions, metrics before and after), and the ow
 starts. A milestone with an unsettled specific is reported as partly done, naming it.
 
 Exception for connectors (M5 to M10): while a milestone waits for a vendor sandbox, the next connector milestone may
-start. Its connector is built and released against sample responses from the vendor's docs, and every feature that
-depends on an unsettled specific stays out of it. Each milestone stays open until its own "done when" is met, the live
-suite included.
+start. Its connector is built and released against sample responses from the vendor's docs. A specific the docs state
+(in a schema, an example or the text) is built from the docs, and the live suite confirms it. A specific the docs do
+not state stays out until a sandbox call settles it. Each milestone stays open until its own "done when" is met, the
+live suite included.
 
 ## M0. Scaffold
 

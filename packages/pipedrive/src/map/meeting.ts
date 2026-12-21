@@ -106,7 +106,7 @@ function timingSent(timing: Timing | undefined): Part {
   if (timing === undefined) return { ok: true, value: {} };
   if (Number.isNaN(timing.start)) return invalid('startAt', 'Send a start for the meeting.');
   if (timing.allDay) return allDaySent(timing);
-  const parts = [momentSent('startAt', timing.start)];
+  const parts = [momentSent(timing.start)];
   if (timing.end !== undefined) parts.push(durationSent('endAt', timing.end - timing.start));
   return joinParts({}, parts);
 }

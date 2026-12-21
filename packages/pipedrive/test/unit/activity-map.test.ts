@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { CustomFieldWrite, FieldDefinition, Instant, LocalDate, RemoteId } from 'gimble';
 import { TenantSettings } from 'gimble/connector';
+import { callFeatures, meetingFeatures, taskFeatures } from '../../src/activity.js';
 import { kindOf } from '../../src/map/activity.js';
 import { callOf, callSent } from '../../src/map/call.js';
 import { meetingOf, meetingSent } from '../../src/map/meeting.js';
@@ -212,9 +213,9 @@ describe('activities: writing', () => {
     });
   });
 
-  it('refuses a moment that is not on a whole minute, which Pipedrive cannot keep', () => {
-    const sent = taskSent({ due: { kind: 'instant', at: at('2026-02-03T09:05:30Z') } }, view, { clear: [] });
-    expect(sent).toMatchObject({ ok: false, error: { code: 'validation_failed', issues: [{ path: 'due' }] } });
+  it('declares whole minutes for every kind of activity, so core refuses a moment off the minute', () => {
+    const precisions = [taskFeatures, callFeatures, meetingFeatures].map(({ timePrecision }) => timePrecision);
+    expect(precisions).toEqual(['minute', 'minute', 'minute']);
   });
 
   it('sends a call moment and its duration in hours and minutes', () => {

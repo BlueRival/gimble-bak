@@ -41,7 +41,7 @@ export function taskOf(activity: VendorActivity, view: View): Task {
 function dueSent(due: Due | undefined): Part {
   if (due === undefined) return { ok: true, value: {} };
   if (due.kind === 'date') return { ok: true, value: { due_date: due.date, due_time: null } };
-  return momentSent('due', Date.parse(due.at));
+  return momentSent(Date.parse(due.at));
 }
 
 /** The body of a create or an update of a task. */

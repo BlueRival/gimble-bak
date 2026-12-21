@@ -154,6 +154,7 @@ const shared = {
   customFields: true,
   optimisticConcurrency: false,
   deletion: 'recoverable',
+  timePrecision: 'minute',
   maxLinks,
 } as const;
 

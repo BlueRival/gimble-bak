@@ -71,7 +71,7 @@ function choicesOf({ picklistValues, referenceTo }: DescribedField, type: FieldT
 
 /**
  * The field definition of one Salesforce field. A field is required when a create must set it, and read only when no
- * update can change it.
+ * write can set it: neither a create nor an update.
  */
 export function definitionOf(objectType: ObjectType, field: DescribedField, unified: UnifiedFields): FieldDefinition {
   const type = typeOf(field);
@@ -84,7 +84,7 @@ export function definitionOf(objectType: ObjectType, field: DescribedField, unif
     type,
     custom: field.custom,
     required: field.createable && !field.nillable && !field.defaultedOnCreate,
-    readOnly: !field.updateable,
+    readOnly: !field.createable && !field.updateable,
     ...limitsOf(field, type),
     ...choicesOf(field, type),
     ...(help ? { description: help } : {}),

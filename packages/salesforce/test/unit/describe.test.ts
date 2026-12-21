@@ -83,11 +83,13 @@ describe('definitionOf', () => {
     expect(none).not.toHaveProperty('referenceTo');
   });
 
-  it('requires a field only when a create must set it, and makes one no update can change read only', () => {
+  it('requires a field only when a create must set it, and makes one no write can set read only', () => {
     expect(definitionOf('company', field({ nillable: false }), {}).required).toBe(true);
     expect(definitionOf('company', field({ nillable: false, defaultedOnCreate: true }), {}).required).toBe(false);
     expect(definitionOf('company', field({ nillable: false, createable: false }), {}).required).toBe(false);
-    expect(definitionOf('company', field({ updateable: false }), {}).readOnly).toBe(true);
+    expect(definitionOf('company', field({ createable: false, updateable: false }), {}).readOnly).toBe(true);
+    expect(definitionOf('company', field({ updateable: false }), {}).readOnly).toBe(false);
+    expect(definitionOf('company', field({ createable: false }), {}).readOnly).toBe(false);
   });
 
   it('names the unified field a standard field backs, and gives the help text as the description', () => {

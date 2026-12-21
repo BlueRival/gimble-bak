@@ -530,7 +530,7 @@
       "type": "enum",
       "custom": false,
       "required": false,
-      "readOnly": true,
+      "readOnly": false,
       "options": [
         {
           "key": "Task",

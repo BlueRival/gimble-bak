@@ -1,0 +1,116 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_query.htm",
+  "operation": "list",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/query",
+    "query": {
+      "q": "SELECT Id, IsDeleted, WhoId, WhatId, Subject, ActivityDate, Status, Priority, IsHighPriority, OwnerId, Description, IsClosed, TaskSubtype, CompletedDateTime, CreatedDate, SystemModstamp, CallType, CallDurationInSeconds, CallDisposition, CallObject, Effort__c, Owner.Type, Who.Type, What.Type FROM Task WHERE TaskSubtype = 'Call' ORDER BY Id"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 2,
+        "done": false,
+        "nextRecordsUrl": "/services/data/v67.0/query/01g000000000006AAA-2000",
+        "records": [
+          {
+            "attributes": {
+              "type": "Task",
+              "url": "/services/data/v67.0/sobjects/Task/00T000000000011AAA"
+            },
+            "Id": "00T000000000011AAA",
+            "IsDeleted": false,
+            "WhoId": "003000000000001AAA",
+            "WhatId": "001000000000001AAA",
+            "Subject": "Call about the renewal",
+            "ActivityDate": "2026-03-01",
+            "Status": "Completed",
+            "Priority": "Normal",
+            "IsHighPriority": false,
+            "OwnerId": "005000000000001AAA",
+            "Description": "They want a two year term.",
+            "IsClosed": true,
+            "TaskSubtype": "Call",
+            "CompletedDateTime": "2026-03-01T15:00:00.000+0000",
+            "CreatedDate": "2026-01-05T10:00:00.000+0000",
+            "SystemModstamp": "2026-02-10T12:30:00.000+0000",
+            "CallType": "Outbound",
+            "CallDurationInSeconds": 420,
+            "CallDisposition": "Call back next week",
+            "CallObject": null,
+            "Effort__c": 2,
+            "Owner": {
+              "attributes": {
+                "type": "Name"
+              },
+              "Type": "User"
+            },
+            "Who": {
+              "attributes": {
+                "type": "Name"
+              },
+              "Type": "Contact"
+            },
+            "What": {
+              "attributes": {
+                "type": "Name"
+              },
+              "Type": "Account"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 2,
+        "done": true,
+        "records": [
+          {
+            "attributes": {
+              "type": "Task",
+              "url": "/services/data/v67.0/sobjects/Task/00T000000000012AAA"
+            },
+            "Id": "00T000000000012AAA",
+            "IsDeleted": false,
+            "WhoId": null,
+            "WhatId": null,
+            "Subject": "Team sync",
+            "ActivityDate": null,
+            "Status": "Completed",
+            "Priority": "Normal",
+            "IsHighPriority": false,
+            "OwnerId": "005000000000001AAA",
+            "Description": null,
+            "IsClosed": true,
+            "TaskSubtype": "Call",
+            "CompletedDateTime": "2026-02-09T16:00:00.000+0000",
+            "CreatedDate": "2026-01-05T10:00:00.000+0000",
+            "SystemModstamp": "2026-02-10T12:30:00.000+0000",
+            "CallType": "Internal",
+            "CallDurationInSeconds": null,
+            "CallDisposition": null,
+            "CallObject": null,
+            "Effort__c": null,
+            "Owner": {
+              "attributes": {
+                "type": "Name"
+              },
+              "Type": "User"
+            },
+            "Who": null,
+            "What": null
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

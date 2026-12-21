@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.96 - 2026-12-21
+
+- Internal: the release queue runs a required check that failed before its turn again once, instead of dropping a
+
 ## 0.0.95 - 2026-12-21
 
 - The README shows the Socket score of the latest release.

@@ -18,6 +18,8 @@ export interface RecordKind<Raw, Unified, Changes> {
   readonly schema: z.ZodType<Raw>;
   readonly read: (raw: Raw, view: View) => Unified;
   readonly sent: (changes: Changes, view: View, clear: readonly string[]) => Outcome<JsonObject>;
+  /** The body of a create, when it differs from that of an update. */
+  readonly sentNew?: (changes: Changes, view: View, clear: readonly string[]) => Outcome<JsonObject>;
 }
 
 interface Readable {
@@ -116,6 +118,7 @@ async function get<Raw, Unified extends Readable, Changes>(
 
 interface Edit<Changes> {
   readonly sent: HttpRequest;
+  readonly creating: boolean;
   readonly changes: Changes;
   readonly clear: readonly string[];
 }
@@ -124,11 +127,11 @@ interface Edit<Changes> {
 async function write<Raw, Unified, Changes>(
   { kind, one }: Bound<Raw, Unified, Changes>,
   ctx: CallContext,
-  { sent, changes, clear }: Edit<Changes>,
+  { sent, creating, changes, clear }: Edit<Changes>,
 ): Promise<Outcome<Unified>> {
   const view = await viewOf(ctx, kind.objectType);
   if (!view.ok) return view;
-  const body = kind.sent(changes, view.value, clear);
+  const body = ((creating ? kind.sentNew : undefined) ?? kind.sent)(changes, view.value, clear);
   if (!body.ok) return body;
   const got = await ctx.http.json({ ...sent, body: { kind: 'json', value: body.value } }, one, classify);
   return got.ok ? { ok: true, value: kind.read(got.value.value.data, view.value) } : got;
@@ -177,7 +180,7 @@ export function recordHandlers<Raw, Unified extends Readable, Changes>(kind: Rec
         method: 'POST',
         retrySafe: false,
       } as const;
-      return write(bound, ctx, { sent, changes, clear: [] });
+      return write(bound, ctx, { sent, creating: true, changes, clear: [] });
     },
     update: (
       ctx: CallContext,
@@ -187,6 +190,7 @@ export function recordHandlers<Raw, Unified extends Readable, Changes>(kind: Rec
       if (numeric.exec(id) === null) return Promise.resolve(fail('not_found', messages[404]));
       return write(bound, ctx, {
         ...edit,
+        creating: false,
         sent: { ...request(ctx, `${kind.objectType}.update`, `${kind.path}/${id}`), method: 'PATCH' },
       });
     },

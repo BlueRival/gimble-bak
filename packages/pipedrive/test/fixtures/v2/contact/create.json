@@ -1,0 +1,116 @@
+{
+  "source": "https://developers.pipedrive.com/docs/api/v2/openapi.yaml",
+  "operation": "create",
+  "input": {
+    "firstName": "Ann",
+    "lastName": "Example",
+    "ownerId": "77",
+    "companyId": "512",
+    "emails": [
+      {
+        "address": "ann@example.com",
+        "kind": "work",
+        "primary": true
+      }
+    ],
+    "phones": [
+      {
+        "number": "+1 555 0100",
+        "kind": "work",
+        "primary": true
+      }
+    ],
+    "customFields": {
+      "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1": {
+        "type": "text",
+        "value": "Mornings"
+      },
+      "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2": {
+        "type": "number",
+        "value": "12"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "url": "https://example-co.pipedrive.com/api/v2/persons",
+    "body": {
+      "first_name": "Ann",
+      "last_name": "Example",
+      "emails": [
+        {
+          "value": "ann@example.com",
+          "primary": true,
+          "label": "work"
+        }
+      ],
+      "phones": [
+        {
+          "value": "+1 555 0100",
+          "primary": true,
+          "label": "work"
+        }
+      ],
+      "owner_id": 77,
+      "org_id": 512,
+      "custom_fields": {
+        "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1": "Mornings",
+        "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2": 12
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 201,
+      "body": {
+        "success": true,
+        "data": {
+          "id": 601,
+          "name": "Ann Example",
+          "first_name": "Ann",
+          "last_name": "Example",
+          "owner_id": 77,
+          "org_id": 512,
+          "add_time": "2026-01-02T03:04:05Z",
+          "update_time": "2026-02-03T04:05:06Z",
+          "emails": [
+            {
+              "value": "ann@example.com",
+              "primary": true,
+              "label": "work"
+            }
+          ],
+          "phones": [
+            {
+              "value": "+1 555 0100",
+              "primary": true,
+              "label": "work"
+            }
+          ],
+          "is_deleted": false,
+          "visible_to": 3,
+          "label_ids": [],
+          "picture_id": null,
+          "birthday": "1990-04-05",
+          "job_title": "Buyer",
+          "postal_address": {
+            "value": "1 Main Street, Springfield",
+            "country": "United States",
+            "admin_area_level_1": "OR",
+            "locality": "Springfield",
+            "route": "Main Street",
+            "street_number": "1",
+            "postal_code": "97477"
+          },
+          "custom_fields": {
+            "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1": "Mornings",
+            "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2": 12
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

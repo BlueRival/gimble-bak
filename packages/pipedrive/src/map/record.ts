@@ -1,7 +1,14 @@
 // What the mappings of every Pipedrive object share, written from:
 // https://developers.pipedrive.com/docs/api/v2/openapi.yaml (GET /organizations/{id}: standard fields at the top,
 // custom fields in custom_fields by field code)
-import { Address, type CustomFields, type CustomFieldWrite, type FieldDefinition, type JsonObject } from 'gimble';
+import {
+  Address,
+  type CustomFields,
+  RemoteId,
+  type CustomFieldWrite,
+  type FieldDefinition,
+  type JsonObject,
+} from 'gimble';
 import { fail, type Outcome, type TenantSettings } from 'gimble/connector';
 import { FieldValue, FieldValues, type PostalAddress } from '../vendor/value.js';
 import type { UnifiedFields } from './fields.js';
@@ -67,6 +74,10 @@ export const filled = (value: string | null | undefined) =>
 
 export const idText = (value: number | null | undefined) =>
   value === null || value === undefined ? undefined : String(value);
+
+/** The unified id of a Pipedrive id, or nothing for none. */
+export const remoteIdOf = (value: number | null | undefined) =>
+  value === null || value === undefined ? undefined : RemoteId.parse(String(value));
 
 /** The unified address of a Pipedrive address, or none when it holds nothing. */
 export function addressOf(kind: Address['kind'], address: PostalAddress | null | undefined): readonly Address[] {

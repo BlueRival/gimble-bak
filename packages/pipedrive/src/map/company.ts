@@ -18,6 +18,7 @@ import {
   joinParts,
   type Part,
   readCustom,
+  remoteIdOf,
   type View,
 } from './record.js';
 import { v2Instant } from './time.js';
@@ -46,7 +47,7 @@ export function companyOf(organization: Organization, view: View): Company {
     ...entry('website', filled(website)),
     ...entry('industry', idText(industry)),
     ...entry('employeeCount', employees ?? undefined),
-    ...entry('ownerId', owner === null || owner === undefined ? undefined : RemoteId.parse(String(owner))),
+    ...entry('ownerId', remoteIdOf(owner)),
     emails: [],
     phones: [],
     addresses: addressOf('other', organization.address),

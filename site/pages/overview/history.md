@@ -1,3 +1,7 @@
+## 0.0.107 - 2026-12-21
+
+- Internal: Socket scans the dependency changes of every pull request.
+
 ## 0.0.106 - 2026-12-21
 
 - The package pages on bluerival.com are published: their paragraphs now fit the website's limit.

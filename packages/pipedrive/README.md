@@ -38,12 +38,13 @@ own; when you connect with API tokens, pass that limit in `limitsOverride`.
   needs a first or last name. Email labels `work` and `home` read as `work` and `personal`, phone labels `work` and
   `home` as `work` and `home`, and every other label as `other`; other kinds are written without a label. Only the
   first email and the first phone marked primary are read as primary.
-- Deals: list, get, create, update and delete; no search. Name, amount, probability, expected close date, lost
+- Deals: list, get, create, update, delete, and list deleted; no search. Name, amount, probability, expected close date, lost
   reason, company, owner, pipeline, stage and one contact can be read and written. Source, outcome, close time and
   archived status are read only. Each pipeline lists a won and a lost stage, `won:<pipeline id>` and
   `lost:<pipeline id>`: moving a deal to one of them closes it as won or lost and keeps its real stage, and moving it to
   a real stage opens it again. While a deal is open its close date is the expected one; once closed it is the day it
-  closed. With `includeArchived`, the archived deals follow the others in the same list.
+  closed. With `includeArchived`, the archived deals follow the others in the same list. Deleted deals are listed for
+  30 days after the delete; each one is listed by id, without the time of the delete.
 - Custom fields: the version 2 field lists. Standard fields that back no unified field, such as LinkedIn, can be read
   as custom fields but not written. Address, time and range fields are not converted. An account with more than 500
   fields on one object gets an `unsupported` answer to its field list.
@@ -57,6 +58,7 @@ These are taken from the documentation and wait for the live tests:
 - The currency of annual revenue, which is why it is not read.
 - The field codes of the standard organization and person fields in the field lists.
 - The email and phone labels Pipedrive takes besides `work` and `home`.
+- Whether deleting a deal changes its update time, which would let a list of deleted deals start at a time.
 - Whether a person's title, birthday and postal address can be written on accounts with contact sync.
 
 Home page: https://bluerival.com/oss/gimble/pipedrive

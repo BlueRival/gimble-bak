@@ -1,3 +1,7 @@
+## 0.0.61 - 2026-12-21
+
+- The roadmap says which vendor specifics a connector may be built on before its sandbox.
+
 ## 0.0.60 - 2026-12-21
 
 - New package `@gimble/pipedrive` (not published): sign-in by OAuth or API token, tenant settings, and users (list and get, read only).

@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.59 - 2026-12-21
+
+- Internal: the roadmap lets connector milestones run while an earlier one waits for a sandbox.
+
 ## 0.0.58 - 2026-12-20
 
 - Internal: the site/ check and the change log check refuse a softened number or date, as bluerival.com does.

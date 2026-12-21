@@ -74,7 +74,7 @@ export function readValue(
 export type Written =
   { readonly ok: true; readonly value: JsonValue } | { readonly ok: false; readonly message: string };
 
-const noSemicolon = 'Salesforce separates the options of a multi-select with semicolons. Give keys without one.';
+const noSemicolon = 'This CRM separates the options of a multi-select with semicolons. Give keys without one.';
 
 function listSent(keys: readonly string[]): Written {
   if (keys.some((key) => key.includes(';'))) return { ok: false, message: noSemicolon };

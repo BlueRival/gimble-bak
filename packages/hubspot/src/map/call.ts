@@ -115,5 +115,5 @@ export function callProperties(changes: CallUpdate, view: View, clear: readonly 
 
 /** What the create of a call sends besides its fields: its links. */
 export function callCreated({ links = [] }: CallUpdate): Outcome<Created<readonly Link[]>> {
-  return linksCreated(links, targets, 'A HubSpot call links only to contacts, companies and deals.');
+  return linksCreated(links, targets, 'A call in this CRM links only to contacts, companies and deals.');
 }

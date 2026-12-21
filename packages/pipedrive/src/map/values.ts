@@ -69,9 +69,8 @@ export type Written =
   { readonly ok: true; readonly value: JsonValue } | { readonly ok: false; readonly message: string };
 
 const integer = /^\d+$/;
-const notAnId =
-  'Pipedrive keeps option keys and record ids as whole numbers. Give the key or id as Pipedrive lists it.';
-const noType = 'Pipedrive has no field of this type. Give a value of the type the field definition names.';
+const notAnId = 'This CRM keeps option keys and record ids as whole numbers. Give the key or id as this CRM lists it.';
+const noType = 'This CRM has no field of this type. Give a value of the type the field definition names.';
 
 function idsSent(keys: readonly string[]): Written {
   if (keys.some((key) => integer.exec(key) === null)) return { ok: false, message: notAnId };

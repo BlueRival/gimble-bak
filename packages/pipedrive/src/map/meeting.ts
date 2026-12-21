@@ -96,7 +96,7 @@ function timingOf(changes: MeetingUpdate, current: Meeting | undefined): Timing 
 function allDaySent({ start, end }: Timing): Part {
   if (start % dayMs !== 0) return invalid('startAt', 'An all-day meeting starts at midnight UTC. Send such a start.');
   if (end !== undefined && end - start !== dayMs) {
-    return invalid('endAt', 'Pipedrive keeps an all-day meeting to one day. Send an end one day after the start.');
+    return invalid('endAt', 'This CRM keeps an all-day meeting to one day. Send an end one day after the start.');
   }
   const date = new Date(start).toISOString().slice(0, 10);
   return { ok: true, value: { due_date: date, due_time: null, duration: null } };
@@ -121,7 +121,7 @@ const statuses: Readonly<Record<NonNullable<MeetingAttendee['response']>, string
 function attendeeRefSent(path: string, ref: MeetingAttendee['ref']): Part {
   if (ref === undefined) return { ok: true, value: {} };
   const key = ref.objectType === 'contact' ? 'person_id' : ref.objectType === 'user' ? 'user_id' : undefined;
-  if (key === undefined) return invalid(path, 'Pipedrive links an attendee to a contact or a user. Send one of those.');
+  if (key === undefined) return invalid(path, 'This CRM links an attendee to a contact or a user. Send one of those.');
   const sent = idSent(ref.id);
   return sent.ok ? { ok: true, value: { [key]: sent.value } } : invalid(path, sent.message);
 }

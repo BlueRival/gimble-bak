@@ -50,7 +50,7 @@ export const hubspot: Connector = {
     const parsed = Options.safeParse(given);
     if (!parsed.success) {
       const problems = parsed.error.issues.map(({ path, message }) => `${path.join('.') || 'options'}: ${message}`);
-      throw new UsageError(`The HubSpot options are not valid. ${problems.join(' ')}`);
+      throw new UsageError(`The connector options are not valid. ${problems.join(' ')}`);
     }
     const options = parsed.data;
     return {

@@ -98,5 +98,5 @@ export function taskProperties(changes: TaskUpdate, view: View, clear: readonly 
 
 /** What the create of a task sends besides its fields: its links. */
 export function taskCreated({ links = [] }: TaskUpdate): Outcome<Created<readonly Link[]>> {
-  return linksCreated(links, targets, 'A HubSpot task links only to contacts, companies and deals.');
+  return linksCreated(links, targets, 'A task in this CRM links only to contacts, companies and deals.');
 }

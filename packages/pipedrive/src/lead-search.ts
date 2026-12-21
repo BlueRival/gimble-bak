@@ -43,7 +43,7 @@ async function leadsById(ctx: CallContext, ids: readonly string[]): Promise<Outc
 }
 
 export async function search(ctx: CallContext, query: SearchQuery): Promise<Outcome<Page<Lead>>> {
-  if (query.field !== 'name') return fail('unsupported', 'Pipedrive leads can be searched by name only.');
+  if (query.field !== 'name') return fail('unsupported', 'This CRM searches leads by name only.');
   const matched = await titlesMatching(ctx, query);
   if (!matched.ok) return matched;
   const { ids, next } = matched.value;

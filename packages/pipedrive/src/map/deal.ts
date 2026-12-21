@@ -110,7 +110,7 @@ function stageSent(stageId: string | undefined, pipelineId: string | undefined):
 function contactSent(contactIds: readonly string[] | undefined): Part {
   if (contactIds === undefined) return { ok: true, value: {} };
   const [first, ...rest] = contactIds;
-  if (rest.length > 0) return invalid('contactIds', 'Pipedrive links one contact to a deal. Send at most one.');
+  if (rest.length > 0) return invalid('contactIds', 'This CRM links one contact to a deal. Send at most one.');
   return first === undefined ? { ok: true, value: { person_id: null } } : idPart('contactIds', 'person_id', first);
 }
 

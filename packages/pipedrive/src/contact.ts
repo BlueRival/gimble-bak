@@ -62,8 +62,7 @@ async function matching(ctx: CallContext, query: SearchQuery, field: Searched) {
 }
 
 async function search(ctx: CallContext, query: SearchQuery): Promise<Outcome<Page<Contact>>> {
-  if (query.field === 'domain')
-    return fail('unsupported', 'Pipedrive contacts can be searched by email, phone or name.');
+  if (query.field === 'domain') return fail('unsupported', 'This CRM searches contacts by email, phone or name.');
   const matched = await matching(ctx, query, query.field);
   return matched.ok ? handlers.found(ctx, matched.value) : matched;
 }

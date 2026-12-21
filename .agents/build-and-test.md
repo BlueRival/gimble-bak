@@ -129,6 +129,9 @@ when one is approved (#14).
   scope. A callback passed to `then`, `catch`, `finally`, `addEventListener` or a timer runs later from the event loop
   and does not count; neither does a function that is returned or stored. Recursion across files is an import cycle.
 - A local rule `gimble/package-boundary`: a relative import may not leave the package of the importing file.
+- A local rule `gimble/no-vendor-name`: a string or template in the source of core or a connector may not contain a
+  vendor's name, because such text can reach the client. Comments and identifiers may. `manifest.ts` and `setup.ts`
+  name the CRM on purpose and are left out. A message says "this CRM" instead.
 - `no-restricted-imports`: core may not import any connector; nothing imports a package's inner paths, only its
   published entry points (`gimble`, `gimble/connector`, `@gimble/<name>`).
 - Tests differ in four rules: `max-lines-per-function` is off, `max-nested-callbacks` is 4, `require-await` is off

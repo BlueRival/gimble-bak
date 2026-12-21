@@ -106,7 +106,7 @@ const hoursAndMinutes = (minutes: number) => `${String(Math.floor(minutes / 60))
 
 /** The date and the time in UTC to send for a moment, or why Pipedrive cannot keep it. */
 export function momentSent(path: string, ms: number): Part {
-  if (ms % minuteMs !== 0) return invalid(path, 'Pipedrive keeps times to the minute. Send a time on a whole minute.');
+  if (ms % minuteMs !== 0) return invalid(path, 'This CRM keeps times to the minute. Send a time on a whole minute.');
   const minutes = Math.floor((ms % dayMs) / minuteMs);
   const time = `${twoDigits(Math.floor(minutes / 60))}:${twoDigits(minutes % 60)}`;
   return { ok: true, value: { due_date: new Date(ms).toISOString().slice(0, 10), due_time: time } };
@@ -115,7 +115,7 @@ export function momentSent(path: string, ms: number): Part {
 /** The duration to send for a length of time, or why Pipedrive cannot keep it. */
 export function durationSent(path: string, ms: number): Part {
   if (ms < 0) return invalid(path, 'The end is before the start. Send an end at or after the start.');
-  if (ms % minuteMs !== 0) return invalid(path, 'Pipedrive keeps durations in whole minutes. Send whole minutes.');
+  if (ms % minuteMs !== 0) return invalid(path, 'This CRM keeps durations in whole minutes. Send whole minutes.');
   return { ok: true, value: { duration: hoursAndMinutes(ms / minuteMs) } };
 }
 

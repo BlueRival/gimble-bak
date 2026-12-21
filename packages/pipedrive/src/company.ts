@@ -39,7 +39,7 @@ async function namesMatching(ctx: CallContext, { value, cursor, pageSize }: Sear
 }
 
 async function search(ctx: CallContext, query: SearchQuery): Promise<Outcome<Page<Company>>> {
-  if (query.field !== 'name') return fail('unsupported', 'Pipedrive companies can be searched by name only.');
+  if (query.field !== 'name') return fail('unsupported', 'This CRM searches companies by name only.');
   const matched = await namesMatching(ctx, query);
   return matched.ok ? handlers.found(ctx, matched.value) : matched;
 }

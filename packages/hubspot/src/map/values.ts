@@ -41,7 +41,7 @@ export function readValue(
 
 export type Written = { readonly ok: true; readonly text: string } | { readonly ok: false; readonly message: string };
 
-const sameCurrency = 'HubSpot keeps amounts in the currency of the account. Give the amount in that currency.';
+const sameCurrency = 'This CRM keeps amounts in the currency of the account. Give the amount in that currency.';
 
 /** The text HubSpot stores for a change. An empty string empties the property. */
 export function writeValue(change: CustomFieldChange, currency: CurrencyCode | undefined): Written {

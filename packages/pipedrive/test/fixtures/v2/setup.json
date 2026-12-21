@@ -1,0 +1,48 @@
+{
+  "source": "https://pipedrive.readme.io/docs/marketplace-oauth-authorization",
+  "callbackParams": {
+    "code": "code-1"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "access_token": "access-1",
+        "token_type": "Bearer",
+        "refresh_token": "refresh-1",
+        "scope": "base,users:read",
+        "expires_in": 3599,
+        "api_domain": "https://example-co.pipedrive.com"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": {
+          "id": 1,
+          "name": "Ada Example",
+          "email": "ada@example.com",
+          "default_currency": "EUR",
+          "timezone_name": "Europe/Berlin",
+          "company_id": 5001,
+          "company_name": "Example Co",
+          "company_domain": "example-co",
+          "active_flag": true,
+          "is_admin": 1
+        }
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "access_token": "access-2",
+        "token_type": "Bearer",
+        "refresh_token": "refresh-1",
+        "scope": "base,users:read",
+        "expires_in": 3599,
+        "api_domain": "https://example-co.pipedrive.com"
+      }
+    }
+  ]
+}

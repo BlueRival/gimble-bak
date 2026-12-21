@@ -1,0 +1,34 @@
+{
+  "source": "https://developers.pipedrive.com/docs/api/v1/openapi.yaml",
+  "operation": "list",
+  "input": {
+    "pageSize": 1
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": [
+          {
+            "id": 1,
+            "name": "Ada Example",
+            "email": "ada@example.com",
+            "created": "2018-11-13 09:16:26",
+            "modified": "2019-11-21 08:45:56",
+            "active_flag": true,
+            "timezone_name": "Europe/Berlin",
+            "is_deleted": false
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.pipedrive.com/api/v1/users"
+  }
+}

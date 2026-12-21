@@ -5,10 +5,14 @@
 // https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/system_fields.htm
 // (Id, CreatedDate, SystemModstamp)
 import type { UnifiedFields } from './fields.js';
+import { type Points, pointsUnified } from './points.js';
 
-const billing = ['BillingStreet', 'BillingCity', 'BillingState', 'BillingPostalCode', 'BillingCountry'];
-const shipping = ['ShippingStreet', 'ShippingCity', 'ShippingState', 'ShippingPostalCode', 'ShippingCountry'];
-const codes = ['BillingCountryCode', 'ShippingCountryCode'];
+/** The numbers and addresses of an account. */
+export const accountPoints: Points = {
+  noun: 'an account',
+  phones: { work: 'Phone', fax: 'Fax' },
+  addresses: { billing: 'Billing', shipping: 'Shipping' },
+};
 
 export const accountUnified: UnifiedFields = {
   Id: 'id',
@@ -22,7 +26,5 @@ export const accountUnified: UnifiedFields = {
   AnnualRevenue: 'annualRevenue',
   ParentId: 'parentCompanyId',
   OwnerId: 'ownerId',
-  Phone: 'phones',
-  Fax: 'phones',
-  ...Object.fromEntries([...billing, ...shipping, ...codes].map((name) => [name, 'addresses'])),
+  ...pointsUnified(accountPoints),
 };

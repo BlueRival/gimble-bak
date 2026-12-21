@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.105 - 2026-12-21
+
+- Each @gimble package has a page on bluerival.com that says what it does and where it stands.
+
 ## 0.0.104 - 2026-12-21
 
 - Salesforce: update the custom fields of a logged email.

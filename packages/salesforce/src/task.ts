@@ -3,8 +3,8 @@
 // page sforce_api_objects_task.htm (Status is required and sets IsClosed; ActivityDate is a date; a task with
 // TaskSubtype Call is a call; WhoId and WhatId can be created and updated), and page sforce_api_objects_taskstatus.htm
 // (TaskStatus supports query, and lists the statuses with IsClosed, IsDefault and SortOrder)
-import type { ObjectCapabilities, Task, TaskCreate, TaskUpdate } from 'gimble';
-import type { CallContext, ObjectHandler, Outcome } from 'gimble/connector';
+import type { Task, TaskCreate, TaskUpdate } from 'gimble';
+import type { CallContext, ObjectFeature, ObjectHandler, Outcome } from 'gimble/connector';
 import { readOnly, readWrite, unreadable } from './features.js';
 import { statusFor, taskColumns, taskFilter, taskOf, taskSent } from './map/task.js';
 import { queryEvery } from './query.js';
@@ -57,11 +57,11 @@ const none = 0;
 
 /**
  * What tasks support. A task links to one contact or lead, and one company or deal. Its due is a date. Done is read
- * from IsClosed, which the CRM sets from the status and which cannot be written: a task is closed by writing a closed
- * taskStatus. A done of false, which core lets through, is written as an open status, and a taskStatus that disagrees
- * with done is refused.
+ * from IsClosed, which the CRM sets from the status and which cannot be written, so done is written through
+ * taskStatus: as the given status when it agrees with done, or else as the default status that does. A taskStatus
+ * that disagrees with done is refused.
  */
-export const taskFeatures: Omit<ObjectCapabilities, 'operations'> = {
+export const taskFeatures: ObjectFeature = {
   modifiedSince: 'best_effort',
   searchFields: [],
   customFields: true,
@@ -75,7 +75,7 @@ export const taskFeatures: Omit<ObjectCapabilities, 'operations'> = {
     bodyHtml: unreadable,
     ownerId: kept,
     due: readWrite,
-    done: readOnly,
+    done: { ...kept, writtenThrough: 'taskStatus' },
     priority: kept,
     taskStatus: kept,
     completedAt: readOnly,

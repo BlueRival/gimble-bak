@@ -24,25 +24,25 @@
     "testMs": 36,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 650746
+    "unpackedBytes": 650750
   },
   "@gimble/testkit": {
     "linesPct": 100,
     "branchesPct": 100,
-    "tests": 210,
+    "tests": 211,
     "testMs": 1349,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 832153
+    "unpackedBytes": 833788
   },
   "gimble": {
     "linesPct": 99.49,
-    "branchesPct": 96.04,
-    "tests": 353,
+    "branchesPct": 96.05,
+    "tests": 355,
     "testMs": 592,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 1743321
+    "unpackedBytes": 1748635
   },
   "repository": {
     "vulnerabilities": 0,

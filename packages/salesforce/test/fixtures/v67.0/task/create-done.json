@@ -1,0 +1,107 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/sforce_api_objects_taskstatus.htm",
+  "operation": "create",
+  "input": {
+    "subject": "Log the signed order",
+    "done": true,
+    "links": [
+      {
+        "objectType": "contact",
+        "id": "003000000000001AAA"
+      }
+    ]
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/query",
+    "query": {
+      "q": "SELECT ApiName, IsClosed, IsDefault FROM TaskStatus ORDER BY SortOrder"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 3,
+        "done": true,
+        "records": [
+          {
+            "attributes": {
+              "type": "TaskStatus"
+            },
+            "ApiName": "Not Started",
+            "IsClosed": false,
+            "IsDefault": true
+          },
+          {
+            "attributes": {
+              "type": "TaskStatus"
+            },
+            "ApiName": "In Progress",
+            "IsClosed": false,
+            "IsDefault": false
+          },
+          {
+            "attributes": {
+              "type": "TaskStatus"
+            },
+            "ApiName": "Completed",
+            "IsClosed": true,
+            "IsDefault": false
+          }
+        ]
+      }
+    },
+    {
+      "status": 201,
+      "body": {
+        "id": "00T000000000002AAA",
+        "errors": [],
+        "success": true
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 1,
+        "done": true,
+        "records": [
+          {
+            "attributes": {
+              "type": "Task",
+              "url": "/services/data/v67.0/sobjects/Task/00T000000000002AAA"
+            },
+            "Id": "00T000000000002AAA",
+            "IsDeleted": false,
+            "WhoId": null,
+            "WhatId": null,
+            "Subject": "Book the follow-up",
+            "ActivityDate": null,
+            "Status": "Completed",
+            "Priority": "Normal",
+            "IsHighPriority": false,
+            "OwnerId": "005000000000001AAA",
+            "Description": null,
+            "IsClosed": true,
+            "TaskSubtype": "Task",
+            "CompletedDateTime": "2026-02-09T16:00:00.000+0000",
+            "CreatedDate": "2026-01-05T10:00:00.000+0000",
+            "SystemModstamp": "2026-02-10T12:30:00.000+0000",
+            "Effort__c": null,
+            "Owner": {
+              "attributes": {
+                "type": "Name"
+              },
+              "Type": "User"
+            },
+            "Who": null,
+            "What": null
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

@@ -8,6 +8,19 @@ code that knows HubSpot's API.
 In development and not published. It will be published once it passes the connector checks against a HubSpot test
 account.
 
+## Live test
+
+`npm run test:live -w @gimble/hubspot` runs the connector checks against a real HubSpot account. It is never part of
+`npm test` or CI. It reads these environment variables:
+
+| Variable               | What it holds                                                                                                                                                    |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GIMBLE_HUBSPOT_TOKEN` | Required: the access token of a private app in a HubSpot test account, with the scopes listed under Scopes. Without it the run stops before sending any request. |
+| `GIMBLE_LIVE_SEED`     | Optional: the number that picks the test data. Each run logs the seed it used, so a failing run can be repeated.                                                 |
+| `GIMBLE_LIVE_RECORD`   | Optional: `1` saves every call of the run under `test/fixtures/`, with the token and the account id replaced, for `npm test` to replay.                          |
+
+The run creates records in the account and deletes them at the end.
+
 ## Scopes
 
 Your HubSpot app needs these scopes, which the connector asks for by default:

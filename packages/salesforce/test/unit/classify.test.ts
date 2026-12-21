@@ -1,0 +1,75 @@
+import { describe, expect, it } from 'vitest';
+import { classify } from '../../src/classify.js';
+
+const json = (status: number, body: object, headers: Record<string, string> = {}) =>
+  classify({ status, headers, bodyText: JSON.stringify(body) });
+const failure = (errorCode: string, message = 'Refused.') => [{ errorCode, message, fields: [] }];
+const code = (status: number, errorCode = 'SOMETHING') => {
+  const got = json(status, failure(errorCode));
+  return got.kind === 'error' ? got.error.code : got.kind;
+};
+
+describe('classify', () => {
+  it('passes a success and reads the daily API usage header as the daily quota', () => {
+    const headers = { 'sforce-limit-info': 'api-usage=10018/100000; api-bursts=1/750' };
+    expect(json(200, {}, headers)).toEqual({
+      kind: 'ok',
+      quota: { rule: 'daily_quota', remaining: 89982, limit: 100000 },
+    });
+  });
+
+  it('passes a success without a usable usage header as it is', () => {
+    expect(json(204, {})).toEqual({ kind: 'ok' });
+    expect(json(200, {}, { 'sforce-limit-info': 'api-usage=lots' })).toEqual({ kind: 'ok' });
+  });
+
+  it('reads a 403 over the request limit as the daily budget used up', () => {
+    const got = json(403, failure('REQUEST_LIMIT_EXCEEDED', 'TotalRequests Limit exceeded.'));
+    expect(got).toMatchObject({ kind: 'error', error: { code: 'quota_exhausted', retryable: true } });
+  });
+
+  it('reads a 403 for an org without API access as a plan restriction, and any other 403 as no permission', () => {
+    expect([code(403, 'API_DISABLED_FOR_ORG'), code(403, 'INSUFFICIENT_ACCESS')]).toEqual([
+      'plan_restricted',
+      'permission_denied',
+    ]);
+  });
+
+  it('reads 401, 404, 410 and 400', () => {
+    expect([code(401, 'INVALID_SESSION_ID'), code(404, 'NOT_FOUND'), code(410), code(400, 'MALFORMED_QUERY')]).toEqual([
+      'auth_required',
+      'not_found',
+      'not_found',
+      'validation_failed',
+    ]);
+  });
+
+  it('reads a refused grant at the token endpoint as a new sign-in needed', () => {
+    const got = json(400, { error: 'invalid_grant', error_description: 'expired access/refresh token' });
+    expect(got).toMatchObject({
+      kind: 'error',
+      error: { code: 'auth_required' },
+      diagnostic: { message: 'invalid_grant' },
+    });
+  });
+
+  it('reads 409 and 412 as conflicts', () => {
+    expect([code(409), code(412)]).toEqual(['conflict', 'conflict']);
+  });
+
+  it('retries a 503 and reports other server errors as unavailable', () => {
+    expect([code(503), code(500), code(502)]).toEqual(['retry', 'unavailable', 'unavailable']);
+  });
+
+  it('refuses a redirect, and reads a status the docs do not name as rejected', () => {
+    expect([code(300), code(418)]).toEqual(['response_invalid', 'rejected']);
+  });
+
+  it('passes the vendor error code and message to the diagnostic, and copes with a body that is not JSON', () => {
+    expect(json(404, failure('NOT_FOUND', 'The requested resource does not exist'))).toMatchObject({
+      diagnostic: { message: 'NOT_FOUND: The requested resource does not exist' },
+    });
+    const got = classify({ status: 500, headers: {}, bodyText: '<html>down</html>' });
+    expect(got).toMatchObject({ kind: 'error', error: { code: 'unavailable' }, diagnostic: {} });
+  });
+});

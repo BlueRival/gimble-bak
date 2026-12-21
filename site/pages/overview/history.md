@@ -1,3 +1,8 @@
+## 0.0.60 - 2026-12-21
+
+- New package `@gimble/pipedrive` (not published): sign-in by OAuth or API token, tenant settings, and users (list and get, read only).
+- The project overview names Pipedrive as in development.
+
 ## 0.0.59 - 2026-12-21
 
 - Internal: the roadmap lets connector milestones run while an earlier one waits for a sandbox.

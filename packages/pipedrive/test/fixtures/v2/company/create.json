@@ -1,0 +1,96 @@
+{
+  "source": "https://developers.pipedrive.com/docs/api/v2/openapi.yaml",
+  "operation": "create",
+  "input": {
+    "name": "Example Ltd",
+    "website": "https://example.com",
+    "industry": "2",
+    "employeeCount": 42,
+    "ownerId": "77",
+    "addresses": [
+      {
+        "kind": "other",
+        "line1": "1 Main Street",
+        "city": "Springfield",
+        "region": "OR",
+        "postalCode": "97477",
+        "country": "United States"
+      }
+    ],
+    "customFields": {
+      "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1": {
+        "type": "text",
+        "value": "Gold partner"
+      },
+      "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2": {
+        "type": "number",
+        "value": "25"
+      },
+      "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4": {
+        "type": "enum",
+        "value": "11"
+      },
+      "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5": {
+        "type": "multi_enum",
+        "value": [
+          "21",
+          "22"
+        ]
+      },
+      "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3": {
+        "type": "date",
+        "value": "2026-06-30"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "url": "https://example-co.pipedrive.com/api/v2/organizations"
+  },
+  "responses": [
+    {
+      "status": 201,
+      "body": {
+        "success": true,
+        "data": {
+          "id": 512,
+          "name": "Example Ltd",
+          "owner_id": 77,
+          "add_time": "2026-01-02T03:04:05Z",
+          "update_time": "2026-02-03T04:05:06Z",
+          "address": {
+            "value": "1 Main Street, Springfield",
+            "country": "United States",
+            "admin_area_level_1": "OR",
+            "locality": "Springfield",
+            "route": "Main Street",
+            "street_number": "1",
+            "subpremise": "Suite 2",
+            "postal_code": "97477"
+          },
+          "is_deleted": false,
+          "visible_to": 3,
+          "label_ids": [],
+          "website": "https://example.com",
+          "linkedin": "https://example.com/in/example-ltd",
+          "industry": 2,
+          "annual_revenue": 0,
+          "employee_count": 42,
+          "custom_fields": {
+            "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1": "Gold partner",
+            "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2": 25,
+            "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3": "2026-06-30",
+            "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4": 11,
+            "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5": [
+              21,
+              22
+            ]
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

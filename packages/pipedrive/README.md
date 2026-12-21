@@ -19,15 +19,30 @@ sign-in.
 
 ## Request limits
 
-The connector paces requests to 80 per 2 seconds for each connected company, the limit of an OAuth app on Pipedrive's
-lowest plan. Higher plans allow more. API tokens have a lower limit of their own; when you connect with API tokens,
-pass that limit in `limitsOverride`.
+The connector paces requests to 80 per 2 seconds for each sign-in, the limit of an OAuth app on Pipedrive's lowest
+plan, and searches to 10 per 2 seconds on every plan. Higher plans allow more. API tokens have a lower limit of their
+own; when you connect with API tokens, pass that limit in `limitsOverride`.
 
 ## Objects
 
 - Users: list and get, read only. A list holds every user in one page. A user who is not active is an archived user,
   and is listed only when `includeArchived` is set. Pipedrive keeps a user's full name only, so `firstName` and
   `lastName` are not read.
+- Companies (Pipedrive organizations): list, get, create, update, delete, and search by exact name. Name, website,
+  industry, employee count, owner and address can be read and written; a company has at most one address. Domain,
+  description, parent company, emails, phones and annual revenue are not read. Lists of changes take whole seconds,
+  oldest first. Search is not case sensitive in Pipedrive; the connector keeps only names that match exactly.
+- Custom fields: the version 2 field lists. Standard fields that back no unified field, such as LinkedIn, can be read
+  as custom fields but not written. Address, time and range fields are not converted. An account with more than 500
+  fields on one object gets an `unsupported` answer to its field list.
 - Settings: the default currency and time zone are those of the user who signed in.
+
+## Not yet checked against a Pipedrive account
+
+These are taken from the documentation and wait for the live tests:
+
+- The shape in which each type of custom field value is returned.
+- The currency of annual revenue, which is why it is not read.
+- The field codes of the standard organization fields in the field list.
 
 Home page: https://bluerival.com/oss/gimble/pipedrive

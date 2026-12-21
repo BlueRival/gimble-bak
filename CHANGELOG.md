@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.86 - 2026-12-21
+
+- Salesforce connector: tasks (list, get, create, update, delete), with links to contacts, leads, companies and deals.
+
 ## 0.0.85 - 2026-12-21
 
 - Salesforce: deals (opportunities) can be listed, read, created, updated and deleted.

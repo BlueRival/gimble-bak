@@ -49,6 +49,27 @@ test('a write is an operation only when some field can be written that way', () 
   expect(only('never')).toEqual([]);
 });
 
+test('an update is an operation when only custom fields can be written by it', () => {
+  const custom = (readOnly: boolean, unifiedField?: string) =>
+    FieldDefinition.parse({
+      objectType: 'deal',
+      key: 'visible__c',
+      label: 'Visible',
+      type: 'text',
+      custom: true,
+      ...(unifiedField === undefined ? {} : { unifiedField }),
+      required: false,
+      readOnly,
+    });
+  const createOnly = { fields: { name: field({ writable: 'create_only' }) } } as const;
+  const writes = (definitions: readonly FieldDefinition[], customFields = true) =>
+    capabilitiesOf({ create: run, update: run }, features({ ...createOnly, customFields }), definitions).operations;
+  expect(writes([custom(false)])).toEqual(['create', 'update']);
+  expect(writes([custom(true)])).toEqual(['create']);
+  expect(writes([custom(false, 'name')])).toEqual(['create']);
+  expect(writes([custom(false)], false)).toEqual(['create']);
+});
+
 test('delete and search need their feature', () => {
   const { deletion: _deletion, ...kept } = features({ searchFields: [] });
   expect(capabilitiesOf({ delete: run, search: run }, kept, []).operations).toEqual([]);

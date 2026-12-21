@@ -35,11 +35,20 @@ export function isWritable(field: FieldCapability | undefined, by: 'create' | 'u
   return field?.writable === 'always' || field?.writable === `${by}_only`;
 }
 
-function hasFeature(operation: Operation, { fields, deletion, searchFields }: Features): boolean {
+/** Whether the tenant has a custom field the connector can write: not read-only, and backing no unified field. */
+function hasWritableCustom({ customFields }: Features, definitions: readonly FieldDefinition[]): boolean {
+  return customFields && definitions.some(({ readOnly, unifiedField }) => !readOnly && unifiedField === undefined);
+}
+
+function hasFeature(operation: Operation, features: Features, definitions: readonly FieldDefinition[]): boolean {
+  const { fields, deletion, searchFields } = features;
   switch (operation) {
     case 'create':
-    case 'update':
       return Object.values(fields).some((field) => isWritable(field, operation));
+    case 'update':
+      return (
+        Object.values(fields).some((field) => isWritable(field, operation)) || hasWritableCustom(features, definitions)
+      );
     case 'delete':
       return deletion !== undefined;
     case 'search':
@@ -81,7 +90,7 @@ export function capabilitiesOf(
   return {
     ...open,
     operations: operations.filter(
-      (operation) => methods?.[methodOf[operation]] !== undefined && hasFeature(operation, open),
+      (operation) => methods?.[methodOf[operation]] !== undefined && hasFeature(operation, open, definitions),
     ),
   };
 }

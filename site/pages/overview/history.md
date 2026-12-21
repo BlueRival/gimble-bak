@@ -1,3 +1,7 @@
+## 0.0.106 - 2026-12-21
+
+- The package pages on bluerival.com are published: their paragraphs now fit the website's limit.
+
 ## 0.0.105 - 2026-12-21
 
 - Each @gimble package has a page on bluerival.com that says what it does and where it stands.

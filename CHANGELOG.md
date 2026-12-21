@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.77 - 2026-12-21
+
+- HubSpot connector: leads, with person fields from the lead's primary contact.
+
 ## 0.0.76 - 2026-12-21
 
 - Pipedrive: search leads by exact name.

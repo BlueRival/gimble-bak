@@ -264,10 +264,18 @@ Rules that hold for every connector:
     and other labels read as `other`.
   - lead: `leads` (v1, UUID ids). A vendor lead holds a title and links to a person and an organization, not its own
     name and contact details. Read: `name` from the title; `emails`, `phones` and names from the linked person;
-    `companyName` from the linked organization (fetched in one batch per page with the `ids` filter). Create: the
-    connector creates the person (and the organization when `companyName` is set), then the lead; if a later call
-    fails, the error carries `partial` with the ids already created, as for `convert`. `converted` and
-    `convertedDealId` from the lead's `deal_id`.
+    `companyName` from the linked organization (fetched in one batch per page with the `ids` filter); a title that is
+    empty falls back to the person's name, then to the lead id. `title` from the person's `job_title`. `ownerId` from
+    `owner_id`. `converted` and `convertedDealId` from the lead's `deal_id`, `convertedContactId` and
+    `convertedCompanyId` from its links once converted. `website`, `source`, `leadStatus` and `convertedAt` are not
+    read. Lists are offset pages, as for notes, of at most 100, with `converted=true` so converted leads are listed too;
+    `includeArchived` lists `leads/archived` after them through a cursor that starts with `archived:`, as for deals.
+    An id that is not a UUID is `not_found` before any call. Create: the connector creates the organization when
+    `companyName` is set, then the person, then the lead, titled with the person's name; if a later call fails, the
+    error carries `partial` with the ids already created, as for `convert`. Update: the organization step (rename the
+    linked one, or make and link a new one), the person step (`PATCH` the linked person, or make and link a new one),
+    then a `PATCH` of the lead's own fields; the title is not changed. A delete is `permanent`. Custom fields are the
+    custom deal fields, as top-level keys of the lead (money as the key plus `<key>_currency`).
   - lead convert: declared. The vendor converts asynchronously: the connector starts the job, then polls its status
     with the backoff of the retry policy until `completed`, `failed` or `rejected`, or until the call's deadline
     (`timeout`). The vendor always makes a deal and keeps the lead's person and organization, so `deal` absent, or a
@@ -309,7 +317,8 @@ Rules that hold for every connector:
   - email: not declared (the mailbox API is unsettled).
 - Sync: version 2 lists take `updated_since`, sorted by update time ascending, cursor pages of up to 500
   (`modifiedSince: reliable`; the filter has whole seconds, so the cursor carries the last timestamp and id).
-  Leads (v1) filter on their update time too. Notes have no documented filter: `modifiedSince: none`.
+  Leads (v1) filter on their update time too (`updated_since`, sorted by `update_time`), but in offset pages, so
+  `modifiedSince` is `best_effort` as for notes. Notes have no documented filter: `modifiedSince: none`.
 - Deletes: deleted records are kept 30 days. Only deals can be listed deleted (`status=deleted`), so only deal
   declares `listDeleted`; the others learn of deletes from webhooks (M11). `mergedInto` is not available from lists
   (webhooks carry it). The docs do not say whether a delete changes `update_time`, so every deleted deal is listed,
@@ -339,7 +348,10 @@ Rules that hold for every connector:
   values besides `accepted` and `noreply`, and which ones a write takes; that `due_time` is UTC in version 2 (stated
   for version 1 only); that the type keys `task`, `call` and `meeting` exist in every account; the most notes per page;
   whether a note link can be cleared with `null`; whether a deleted note can be recovered; what `noteFields` returns,
-  and whether a note can have custom fields.
+  and whether a note can have custom fields; the shape of lead custom field values in version 1 (top-level keys, money
+  with `<key>_currency`, inferred from the deal fields); the most leads per page; whether a deleted lead can be
+  recovered; whether a lead's `update_time` changes when it is converted; whether a lead's title should follow a name
+  change.
 
 ## 4. Zoho CRM (`zoho-crm`)
 

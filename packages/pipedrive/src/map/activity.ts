@@ -5,12 +5,12 @@
 // format"; note)
 // https://developers.pipedrive.com/docs/api/v1/openapi.yaml (GET /activities: due_time "The due time of the activity in
 // UTC")
-import { Instant, type JsonObject, LocalDate, type RecordRef, RemoteId } from 'gimble';
-import type { CustomFieldWrite } from 'gimble';
+import { type CustomFieldWrite, Instant, type JsonObject, LocalDate, type RecordRef, RemoteId } from 'gimble';
+import type { Outcome } from 'gimble/connector';
 import type { VendorActivity } from '../vendor/activity.js';
 import type { UnifiedFields } from './fields.js';
 import { customSent, entry, filled, idPart, invalid, joinParts, type Part, readCustom, remoteIdOf } from './record.js';
-import { type View } from './record.js';
+import type { View } from './record.js';
 import { v2Instant } from './time.js';
 import { idSent } from './values.js';
 
@@ -157,7 +157,7 @@ interface BaseChanges {
 }
 
 /** The body of a write of an activity: the shared fields, then the parts of its kind. */
-export function activitySent(base: JsonObject, changes: BaseChanges, parts: readonly Part[]) {
+export function activitySent(base: JsonObject, changes: BaseChanges, parts: readonly Part[]): Outcome<JsonObject> {
   return joinParts(base, [
     { ok: true, value: { ...entry('subject', changes.subject), ...entry('note', changes.body) } },
     idPart('ownerId', 'owner_id', changes.ownerId),

@@ -9,7 +9,7 @@ const PicklistEntry = z.looseObject({ value: z.string(), label: z.string().nulli
 
 export const DescribedField = z.looseObject({
   /** The API name: the key of the value in a record. Custom names end in `__c`. */
-  name: z.string().min(1),
+  name: z.string().min(1).max(256),
   label: z.string(),
   type: z.string(),
   custom: z.boolean(),

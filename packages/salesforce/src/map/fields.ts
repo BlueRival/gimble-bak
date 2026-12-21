@@ -50,7 +50,7 @@ function typeOf({ type, referenceTo }: DescribedField): FieldType {
 function limitsOf({ length, scale }: DescribedField, type: FieldType) {
   const maxLength = length ?? 0;
   const limited = lengthTypes.has(type) && maxLength > 0 && maxLength < longest;
-  const scaled = decimalTypes.has(type) && typeof scale === 'number';
+  const scaled = decimalTypes.has(type) && typeof scale === 'number' && scale >= 0;
   return { ...(limited ? { maxLength } : {}), ...(scaled ? { decimals: scale } : {}) };
 }
 

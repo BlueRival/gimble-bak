@@ -299,8 +299,9 @@ The steps to check a release are in `.agents/procedures.md`, section 4.
 
 ## 10. Documentation
 
-- Root `README.md`: what Gimble is, a short host example in TypeScript and in plain JavaScript, the connector list
-  with a capability table generated from each connector version's features by a script (`npm run docs:capabilities`),
-  and the license.
+- Root `README.md`: the README of the `gimble` package, laid out as the OSS standard's C16 requires, with every link
+  and picture as a full `https://` address. Packing `gimble` copies it into the package (`prepack`), so it is
+  written in one place and shown on both GitHub and npm. A connector list with a capability table generated from each
+  connector version's features (`npm run docs:capabilities`) joins it once a connector is on npm.
 - Each connector's `README.md`: app registration steps at the vendor, connector options, scopes, limits, known gaps.
 - TSDoc on every public export.

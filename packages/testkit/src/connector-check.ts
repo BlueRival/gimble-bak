@@ -5,6 +5,7 @@ import {
   type ConnectorAuth,
   ConnectorManifest,
   type ConnectorVersion,
+  type Credentials,
   type JsonObject,
   unifiedFields,
 } from 'gimble/connector';
@@ -27,6 +28,7 @@ export const connectorChecks = [
   'deletion',
   'search',
   'grants',
+  'limits',
   'concurrency',
 ] as const;
 
@@ -64,6 +66,26 @@ function grantFaults(grantTypes: readonly GrantType[], auth: ConnectorAuth): rea
       .filter((name) => auth[name] === undefined)
       .map((name) => ({ check: 'grants' as const, message: `The grant type ${grantType} needs auth.${name}.` })),
   );
+}
+
+type CredentialKind = Credentials['kind'];
+
+const credentialsOf: Readonly<Record<GrantType, CredentialKind>> = {
+  authorization_code: 'oauth',
+  api_key: 'api_key',
+  client_credentials: 'oauth',
+  jwt_bearer: 'oauth',
+};
+
+/** A limit rule for a kind of credentials that no grant type of the manifest gives would never count. */
+function limitFaults({ grantTypes, limits }: ConnectorManifest): readonly Fault[] {
+  const given = new Set(grantTypes.map((grantType) => credentialsOf[grantType]));
+  return [...new Set(limits.flatMap(({ credentialKinds }) => credentialKinds ?? []))]
+    .filter((kind) => !given.has(kind))
+    .map((kind) => ({
+      check: 'limits',
+      message: `A limit rule is for ${kind} credentials, which no grant type of the manifest gives.`,
+    }));
 }
 
 type Finding = Pick<Fault, 'check'> & { readonly problem: string };
@@ -130,6 +152,7 @@ export function checkConnector(connector: Connector, options: JsonObject): reado
     ...manifestFaults(connector.manifest),
     ...versionFaults(configured),
     ...grantFaults(connector.manifest.grantTypes, configured.auth),
+    ...limitFaults(connector.manifest),
     ...Object.entries(configured.versions).flatMap(([name, version]) => versionObjectFaults(name, version)),
   ];
 }

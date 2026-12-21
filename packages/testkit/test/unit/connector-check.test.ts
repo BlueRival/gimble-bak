@@ -84,6 +84,17 @@ describe('checkConnector', () => {
     ]);
   });
 
+  it('reports a limit rule for a kind of credentials that no grant type gives', () => {
+    const rule = { kind: 'rate', scope: 'grant', limit: 20, windowMs: 2000, credentialKinds: ['api_key'] } as const;
+    const oauthOnly = mockConnector({ manifest: { grantTypes: ['client_credentials'], limits: [rule] } });
+    expect(checkConnector(oauthOnly, {})).toEqual([
+      {
+        check: 'limits',
+        message: 'A limit rule is for api_key credentials, which no grant type of the manifest gives.',
+      },
+    ]);
+  });
+
   it('reports optimistic concurrency on an object that cannot be updated', () => {
     const { update: _gone, ...noUpdate } = companies();
     expect(

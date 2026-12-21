@@ -86,11 +86,11 @@ Rules that hold for every connector:
     `Owner.Type` is `User`. Links: `WhoId` is a contact or a lead and `WhatId` a company or a deal, chosen by
     `Who.Type` and `What.Type`; links to other objects are left out on read, and a write with more than one of each
     is `validation_failed`. A write of links sends both fields, null for the one left out. `done` is `IsClosed`,
-    which the vendor sets from the status and which no one can write, so core declares `done` read only, as for a
-    deal's `outcome`: a task is closed by writing a closed `taskStatus`. A write that gives `done` (core lets only
-    `false` through, which every create gives) reads the `TaskStatus` rows (`ApiName`, `IsClosed`, `IsDefault`, in
-    `SortOrder`) and sends the default status that agrees with `done`, or the first one when the default does not;
-    a `taskStatus` that disagrees with `done` is `validation_failed`, and an account with no fitting status is too.
+    which the vendor sets from the status and which no one can write, so the features declare `done` written
+    through `taskStatus` (connector contract section 2). A write that gives `done` reads the `TaskStatus` rows
+    (`ApiName`, `IsClosed`, `IsDefault`, in `SortOrder`) and sends the given `taskStatus` when it agrees with `done`,
+    or else the default status that agrees, or the first one when the default does not; a `taskStatus` that
+    disagrees with `done` is `validation_failed`, and an account with no fitting status is too.
     Unsettled: whether `!=` matches null; whether `Status` holds the `ApiName` of a `TaskStatus` row; Shared
     Activities (`TaskWhoIds`, more than one person per task); recurring tasks, whose `ActivityDate` cannot be set;
     links to `What` objects other than accounts and opportunities.

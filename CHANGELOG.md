@@ -1,5 +1,10 @@
 # Change log
 
+## 0.0.90 - 2026-12-21
+
+- Connectors can declare a field that is written through another unified field (`writtenThrough`).
+- Salesforce: `done` on tasks can be written; it is sent as a status that agrees with it.
+
 ## 0.0.89 - 2026-12-21
 
 - Pipedrive: the capabilities of tasks, calls and meetings say that times are kept in whole minutes.

@@ -62,7 +62,7 @@ a limit is used up reads as `quota_exhausted`.
 - Tasks: list, get, create, update and delete, from tasks that are not calls. Subject, description, due date,
   status, priority, owner and links are read and written; when the task was completed is read only. A task links to
   at most one contact or lead and at most one company or deal; links to other records are left out. The due date has
-  no time. Whether a task is done follows its status and is read only: close a task by writing a closed status. A
+  no time. Whether a task is done follows its status: writing done sends a status that agrees with it. A
   task owned by a queue has no owner. Every other field of the task, standard or custom, is in `customFields`. A
   deleted task goes to the Recycle Bin.
 - Calls: list, get, create, update and delete, from tasks that are calls. Subject, description, owner, links, the

@@ -4,18 +4,21 @@ import {
   type Connector,
   type ConnectorManifest,
   type ConnectorVersion,
+  type FieldFeature,
+  type ObjectFeature,
   type ObjectHandlers,
 } from 'gimble/connector';
-import { ConnectorId, type FieldCapability, type ObjectCapabilities } from 'gimble';
+import { ConnectorId } from 'gimble';
 
-export const field = (): FieldCapability => ({
+export const field = (changes: Partial<FieldFeature> = {}): FieldFeature => ({
   readable: true,
   writable: 'always',
   requiredOnCreate: false,
   clearable: true,
+  ...changes,
 });
 
-export function features(changes: Partial<Omit<ObjectCapabilities, 'operations'>> = {}) {
+export function features(changes: Partial<ObjectFeature> = {}) {
   return {
     modifiedSince: 'reliable' as const,
     searchFields: ['name' as const],

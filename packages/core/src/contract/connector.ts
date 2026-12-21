@@ -7,13 +7,14 @@ import {
   type TenantSummary,
 } from '../model/connection.js';
 import type { FieldDefinition } from '../model/fields.js';
-import type {
-  DeletedRecord,
-  ListQuery,
-  ObjectCapabilities,
-  ObjectType,
-  Page,
-  SearchQuery,
+import {
+  type DeletedRecord,
+  FieldCapability,
+  type ListQuery,
+  type ObjectCapabilities,
+  type ObjectType,
+  type Page,
+  type SearchQuery,
 } from '../model/operations.js';
 import type { Lead, LeadConvert, LeadConvertResult, LeadCreate, LeadUpdate } from '../model/people.js';
 import { ConnectorId, CurrencyCode, type Instant, type RemoteId } from '../model/primitives.js';
@@ -48,8 +49,26 @@ export const ConnectorManifest = z
   .readonly();
 export type ConnectorManifest = z.infer<typeof ConnectorManifest>;
 
-/** What each object supports in one connector version. The operations follow from the handlers. */
-export type ObjectFeatures = Readonly<Partial<Record<ObjectType, Omit<ObjectCapabilities, 'operations'>>>>;
+/** What a connector declares for one unified field: its capability, before core narrows it for the tenant. */
+export const FieldFeature = FieldCapability.unwrap()
+  .extend({
+    /**
+     * The unified field whose vendor field takes a write of this one, when that is not the vendor field that backs
+     * this one on read. Core then narrows this field by the tenant's definitions of that field.
+     */
+    writtenThrough: z.string().exactOptional(),
+  })
+  .readonly();
+export type FieldFeature = z.infer<typeof FieldFeature>;
+
+/** What one object supports in one connector version. The operations follow from the handlers. */
+export type ObjectFeature = Omit<ObjectCapabilities, 'operations' | 'fields'> & {
+  /** One entry for each unified field of the object, by its name. */
+  readonly fields: Readonly<Record<string, FieldFeature>>;
+};
+
+/** What each object supports in one connector version. */
+export type ObjectFeatures = Readonly<Partial<Record<ObjectType, ObjectFeature>>>;
 
 /** Settings of the tenant that mappings need. */
 export const TenantSettings = z

@@ -1,4 +1,4 @@
-import { type ObjectCapabilities, ObjectType } from 'gimble';
+import { ObjectType } from 'gimble';
 import {
   type ConfiguredConnector,
   type Connector,
@@ -7,6 +7,7 @@ import {
   type ConnectorVersion,
   type Credentials,
   type JsonObject,
+  type ObjectFeature,
   unifiedFields,
 } from 'gimble/connector';
 
@@ -32,7 +33,6 @@ export const connectorChecks = [
   'concurrency',
 ] as const;
 
-type Features = Omit<ObjectCapabilities, 'operations'>;
 type Handler = Readonly<Partial<Record<'update' | 'delete' | 'search', object>>>;
 type GrantType = ConnectorManifest['grantTypes'][number];
 
@@ -90,13 +90,19 @@ function limitFaults({ grantTypes, limits }: ConnectorManifest): readonly Fault[
 
 type Finding = Pick<Fault, 'check'> & { readonly problem: string };
 
-function fieldFaults(objectType: ObjectType, { fields }: Features): readonly Finding[] {
+function fieldFaults(objectType: ObjectType, { fields }: ObjectFeature): readonly Finding[] {
   const unified = unifiedFields(objectType);
   const missing = unified.filter((name) => !Object.hasOwn(fields, name));
   const unknown = Object.keys(fields).filter((name) => !unified.includes(name));
+  const through = Object.entries(fields).flatMap(([name, { writtenThrough }]) =>
+    writtenThrough === undefined || unified.includes(writtenThrough) ? [] : [[name, writtenThrough] as const],
+  );
   return [
     ...missing.map((name) => `the features leave out the field "${name}".`),
     ...unknown.map((name) => `the features name "${name}", which is not a unified field.`),
+    ...through.map(
+      ([name, other]) => `the field "${name}" is written through "${other}", which is not a unified field.`,
+    ),
   ].map((problem) => ({ check: 'fields', problem }));
 }
 
@@ -107,20 +113,20 @@ function pairFault(check: Fault['check'], [handler, feature]: readonly [boolean,
   return [{ check, problem }];
 }
 
-function pairFaults(handler: Handler, features: Features): readonly Finding[] {
+function pairFaults(handler: Handler, features: ObjectFeature): readonly Finding[] {
   return [
     ...pairFault('deletion', [handler.delete !== undefined, features.deletion !== undefined], 'delete'),
     ...pairFault('search', [handler.search !== undefined, features.searchFields.length > 0], 'search'),
   ];
 }
 
-function concurrencyFaults(handler: Handler, features: Features): readonly Finding[] {
+function concurrencyFaults(handler: Handler, features: ObjectFeature): readonly Finding[] {
   return features.optimisticConcurrency && handler.update === undefined
     ? [{ check: 'concurrency', problem: 'it has optimistic concurrency but no update handler.' }]
     : [];
 }
 
-function objectFaults(objectType: ObjectType, handler: Handler | undefined, features: Features | undefined) {
+function objectFaults(objectType: ObjectType, handler: Handler | undefined, features: ObjectFeature | undefined) {
   if (handler === undefined && features === undefined) return [];
   if (features === undefined) return [{ check: 'features', problem: 'it has handlers but no features.' } as const];
   if (handler === undefined) return [{ check: 'features', problem: 'it has features but no handlers.' } as const];

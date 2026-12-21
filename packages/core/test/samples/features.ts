@@ -1,8 +1,8 @@
-import type { FieldCapability } from '../../src/model/operations.js';
+import type { FieldFeature } from '../../src/contract/connector.js';
 import type { Features } from '../../src/runtime/support.js';
 
 /** The capability of a field that can be read, written at any time and emptied. `changes` replaces parts of it. */
-export const field = (changes: Partial<FieldCapability> = {}): FieldCapability => ({
+export const field = (changes: Partial<FieldFeature> = {}): FieldFeature => ({
   readable: true,
   writable: 'always',
   requiredOnCreate: false,

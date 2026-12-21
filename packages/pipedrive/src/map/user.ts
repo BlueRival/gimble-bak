@@ -2,11 +2,8 @@
 // https://developers.pipedrive.com/docs/api/v1/openapi.yaml (GET /users)
 import { User } from 'gimble';
 import type { PipedriveUser } from '../vendor/user.js';
+import { entry, filled } from './record.js';
 import { v1Instant } from './time.js';
-
-const filled = (value: string | null | undefined) =>
-  value === null || value === undefined || value.trim() === '' ? undefined : value;
-const entry = <T>(key: string, value: T | undefined) => (value === undefined ? {} : { [key]: value });
 
 /** The unified user. A user who is not active is an archived user. */
 export function userOf(user: PipedriveUser): User {

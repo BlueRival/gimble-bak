@@ -1,10 +1,11 @@
 // What the mappings of every Pipedrive object share, written from:
 // https://developers.pipedrive.com/docs/api/v2/openapi.yaml (GET /organizations/{id}: standard fields at the top,
 // custom fields in custom_fields by field code)
-import type { CustomFields, FieldDefinition, JsonObject } from 'gimble';
+import { Address, type CustomFields, type CustomFieldWrite, type FieldDefinition, type JsonObject } from 'gimble';
 import { fail, type Outcome, type TenantSettings } from 'gimble/connector';
-import { FieldValue, FieldValues } from '../vendor/value.js';
-import { readValue } from './values.js';
+import { FieldValue, FieldValues, type PostalAddress } from '../vendor/value.js';
+import type { UnifiedFields } from './fields.js';
+import { idSent, readValue, writeValue } from './values.js';
 
 /** The field definitions and settings of the tenant that the mapping needs. */
 export interface View {
@@ -58,4 +59,51 @@ export function joinParts(base: JsonObject, parts: readonly Part[]): Outcome<Jso
     body = { ...body, ...part.value };
   }
   return { ok: true, value: body };
+}
+
+/** The text, or nothing for an empty one. */
+export const filled = (value: string | null | undefined) =>
+  value === null || value === undefined || value.trim() === '' ? undefined : value;
+
+export const idText = (value: number | null | undefined) =>
+  value === null || value === undefined ? undefined : String(value);
+
+/** The unified address of a Pipedrive address, or none when it holds nothing. */
+export function addressOf(kind: Address['kind'], address: PostalAddress | null | undefined): readonly Address[] {
+  if (address === null || address === undefined) return [];
+  const street = [address.street_number, address.route].map(filled).filter((part) => part !== undefined);
+  const parsed = Address.safeParse({
+    kind,
+    ...entry('line1', street.length > 0 ? street.join(' ') : filled(address.value)),
+    ...entry('line2', filled(address.subpremise)),
+    ...entry('city', filled(address.locality)),
+    ...entry('region', filled(address.admin_area_level_1)),
+    ...entry('postalCode', filled(address.postal_code)),
+    ...entry('country', filled(address.country)),
+  });
+  return parsed.success && Object.keys(parsed.data).length > 1 ? [parsed.data] : [];
+}
+
+/** A Pipedrive id to send under `key`, or why the unified id at `path` cannot be one. */
+export function idPart(path: string, key: string, id: string | undefined): Part {
+  if (id === undefined) return { ok: true, value: {} };
+  const sent = idSent(id);
+  return sent.ok ? { ok: true, value: { [key]: sent.value } } : invalid(path, sent.message);
+}
+
+export function customSent(customFields: CustomFieldWrite | undefined): Part {
+  if (customFields === undefined) return { ok: true, value: {} };
+  const sent: [string, JsonObject[string]][] = [];
+  for (const [key, change] of Object.entries(customFields)) {
+    const written = writeValue(change);
+    if (!written.ok) return invalid(`customFields.${key}`, written.message);
+    sent.push([key, written.value]);
+  }
+  return { ok: true, value: { custom_fields: Object.fromEntries(sent) } };
+}
+
+/** The fields to empty for the unified fields named in `clear`: null, or the value `empty` gives for the field. */
+export function clearedSent(unified: UnifiedFields, clear: readonly string[], empty: JsonObject = {}): JsonObject {
+  const backing = Object.entries(unified).filter(([, field]) => clear.includes(field));
+  return Object.fromEntries(backing.map(([key]) => [key, empty[key] ?? null]));
 }

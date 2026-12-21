@@ -1,0 +1,60 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_query.htm",
+  "operation": "list",
+  "input": {
+    "modifiedSince": "2026-02-01T00:00:00.000Z",
+    "pageSize": 1
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/query",
+    "query": {
+      "q": "SELECT Id, IsDeleted, WhoId, WhatId, Subject, ActivityDate, Status, Priority, IsHighPriority, OwnerId, Description, IsClosed, TaskSubtype, CompletedDateTime, CreatedDate, SystemModstamp, Effort__c, Owner.Type, Who.Type, What.Type FROM Task WHERE (TaskSubtype = null OR TaskSubtype != 'Call') AND SystemModstamp >= 2026-02-01T00:00:00Z ORDER BY Id"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 1,
+        "done": true,
+        "records": [
+          {
+            "attributes": {
+              "type": "Task",
+              "url": "/services/data/v67.0/sobjects/Task/00T000000000002AAA"
+            },
+            "Id": "00T000000000002AAA",
+            "IsDeleted": false,
+            "WhoId": null,
+            "WhatId": null,
+            "Subject": "Book the follow-up",
+            "ActivityDate": null,
+            "Status": "Completed",
+            "Priority": "Normal",
+            "IsHighPriority": false,
+            "OwnerId": "005000000000001AAA",
+            "Description": null,
+            "IsClosed": true,
+            "TaskSubtype": "Task",
+            "CompletedDateTime": "2026-02-09T16:00:00.000+0000",
+            "CreatedDate": "2026-01-05T10:00:00.000+0000",
+            "SystemModstamp": "2026-02-10T12:30:00.000+0000",
+            "Effort__c": null,
+            "Owner": {
+              "attributes": {
+                "type": "Name"
+              },
+              "Type": "User"
+            },
+            "Who": null,
+            "What": null
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

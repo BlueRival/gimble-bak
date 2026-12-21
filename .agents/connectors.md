@@ -77,8 +77,25 @@ Rules that hold for every connector:
     `default`, named "Opportunity stages", with every active `OpportunityStage` in `SortOrder`, read in one query (more
     than one page is `unsupported`), and a README note saying so. A stage's id is its `ApiName`, the value an
     opportunity's `StageName` holds; its name is `MasterLabel`; its probability is `DefaultProbability`.
-  - task: `Task` rows whose subtype is not a call. call: `Task` rows whose subtype is a call. meeting: `Event`.
-    note: `Note`; the newer `ContentNote` is unsettled. email: `EmailMessage`.
+  - task: `Task` rows matching `(TaskSubtype = null OR TaskSubtype != 'Call')`, with the null branch written out
+    because the SOQL reference does not say whether `!=` matches null. Every query, read-back, update and delete is
+    limited to those rows: an update or a delete first runs `SELECT Id FROM Task WHERE Id = ... AND <filter>`, and
+    no row is `not_found`. `subject` is `Subject`, `body` `Description`, `due` `ActivityDate` (`dueKinds: ['date']`;
+    an instant is `validation_failed`), `taskStatus` `Status`, `priority` `Priority` (`High`, `Normal`, `Low`; any
+    other value is left out), `completedAt` `CompletedDateTime` (read only). `ownerId` is `OwnerId`, read only when
+    `Owner.Type` is `User`. Links: `WhoId` is a contact or a lead and `WhatId` a company or a deal, chosen by
+    `Who.Type` and `What.Type`; links to other objects are left out on read, and a write with more than one of each
+    is `validation_failed`. A write of links sends both fields, null for the one left out. `done` is `IsClosed`,
+    which the vendor sets from the status and which no one can write, so core declares `done` read only, as for a
+    deal's `outcome`: a task is closed by writing a closed `taskStatus`. A write that gives `done` (core lets only
+    `false` through, which every create gives) reads the `TaskStatus` rows (`ApiName`, `IsClosed`, `IsDefault`, in
+    `SortOrder`) and sends the default status that agrees with `done`, or the first one when the default does not;
+    a `taskStatus` that disagrees with `done` is `validation_failed`, and an account with no fitting status is too.
+    Unsettled: whether `!=` matches null; whether `Status` holds the `ApiName` of a `TaskStatus` row; Shared
+    Activities (`TaskWhoIds`, more than one person per task); recurring tasks, whose `ActivityDate` cannot be set;
+    links to `What` objects other than accounts and opportunities.
+  - call: `Task` rows whose subtype is a call. meeting: `Event`. note: `Note`; the newer `ContentNote` is unsettled.
+    email: `EmailMessage`.
   - Lead conversion: the vendor documents it as the SOAP `convertLead` call. The connector sends it as a `text`
     body with the SOAP envelope, on the same host and token. `convert` stays undeclared until a sandbox call proves it.
 - Sync: SOQL filtered on `SystemModstamp` at whole seconds (`modifiedSince: best_effort`: the vendor documents that

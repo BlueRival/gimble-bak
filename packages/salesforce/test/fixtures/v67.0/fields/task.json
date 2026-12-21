@@ -1,0 +1,596 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/resources_sobject_describe.htm",
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/sobjects/Task/describe"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "name": "Task",
+        "label": "Task",
+        "custom": false,
+        "fields": [
+          {
+            "name": "Id",
+            "label": "Activity ID",
+            "type": "id",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 18,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "IsDeleted",
+            "label": "Deleted",
+            "type": "boolean",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "WhoId",
+            "label": "Name ID",
+            "type": "reference",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 18,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [
+              "Contact",
+              "Lead"
+            ],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "WhatId",
+            "label": "Related To ID",
+            "type": "reference",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 18,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [
+              "Account",
+              "Opportunity",
+              "Case"
+            ],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Subject",
+            "label": "Subject",
+            "type": "combobox",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 255,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "ActivityDate",
+            "label": "Due Date Only",
+            "type": "date",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Status",
+            "label": "Status",
+            "type": "picklist",
+            "custom": false,
+            "nillable": false,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": true,
+            "length": 255,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [
+              {
+                "value": "Not Started",
+                "label": "Not Started",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "In Progress",
+                "label": "In Progress",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "Completed",
+                "label": "Completed",
+                "active": true,
+                "defaultValue": false
+              }
+            ],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Priority",
+            "label": "Priority",
+            "type": "picklist",
+            "custom": false,
+            "nillable": false,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": true,
+            "length": 40,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [
+              {
+                "value": "High",
+                "label": "High",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "Normal",
+                "label": "Normal",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "Low",
+                "label": "Low",
+                "active": true,
+                "defaultValue": false
+              }
+            ],
+            "inlineHelpText": null
+          },
+          {
+            "name": "IsHighPriority",
+            "label": "High Priority",
+            "type": "boolean",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "OwnerId",
+            "label": "Assigned To ID",
+            "type": "reference",
+            "custom": false,
+            "nillable": false,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": true,
+            "length": 18,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [
+              "Group",
+              "User"
+            ],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Description",
+            "label": "Description",
+            "type": "textarea",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 32000,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "IsClosed",
+            "label": "Closed",
+            "type": "boolean",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "TaskSubtype",
+            "label": "Task Subtype",
+            "type": "picklist",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": false,
+            "defaultedOnCreate": false,
+            "length": 40,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [
+              {
+                "value": "Task",
+                "label": "Task",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "Email",
+                "label": "Email",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "Call",
+                "label": "Call",
+                "active": true,
+                "defaultValue": false
+              }
+            ],
+            "inlineHelpText": null
+          },
+          {
+            "name": "CompletedDateTime",
+            "label": "Completed Date/Time",
+            "type": "datetime",
+            "custom": false,
+            "nillable": true,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": false,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "CreatedDate",
+            "label": "Created Date",
+            "type": "datetime",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "SystemModstamp",
+            "label": "System Modstamp",
+            "type": "datetime",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Effort__c",
+            "label": "Effort",
+            "type": "double",
+            "custom": true,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "objectType": "task",
+      "key": "Id",
+      "label": "Activity ID",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "maxLength": 18,
+      "unifiedField": "id"
+    },
+    {
+      "objectType": "task",
+      "key": "IsDeleted",
+      "label": "Deleted",
+      "type": "boolean",
+      "custom": false,
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "task",
+      "key": "WhoId",
+      "label": "Name ID",
+      "type": "reference",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "referenceTo": [
+        "contact",
+        "lead"
+      ],
+      "unifiedField": "links"
+    },
+    {
+      "objectType": "task",
+      "key": "WhatId",
+      "label": "Related To ID",
+      "type": "reference",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "referenceTo": [
+        "company",
+        "deal"
+      ],
+      "unifiedField": "links"
+    },
+    {
+      "objectType": "task",
+      "key": "Subject",
+      "label": "Subject",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "subject"
+    },
+    {
+      "objectType": "task",
+      "key": "ActivityDate",
+      "label": "Due Date Only",
+      "type": "date",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "due"
+    },
+    {
+      "objectType": "task",
+      "key": "Status",
+      "label": "Status",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "Not Started",
+          "label": "Not Started",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "In Progress",
+          "label": "In Progress",
+          "active": true,
+          "order": 1
+        },
+        {
+          "key": "Completed",
+          "label": "Completed",
+          "active": true,
+          "order": 2
+        }
+      ],
+      "unifiedField": "taskStatus"
+    },
+    {
+      "objectType": "task",
+      "key": "Priority",
+      "label": "Priority",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "High",
+          "label": "High",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "Normal",
+          "label": "Normal",
+          "active": true,
+          "order": 1
+        },
+        {
+          "key": "Low",
+          "label": "Low",
+          "active": true,
+          "order": 2
+        }
+      ],
+      "unifiedField": "priority"
+    },
+    {
+      "objectType": "task",
+      "key": "IsHighPriority",
+      "label": "High Priority",
+      "type": "boolean",
+      "custom": false,
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "task",
+      "key": "OwnerId",
+      "label": "Assigned To ID",
+      "type": "reference",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "ownerId"
+    },
+    {
+      "objectType": "task",
+      "key": "Description",
+      "label": "Description",
+      "type": "textarea",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "body"
+    },
+    {
+      "objectType": "task",
+      "key": "IsClosed",
+      "label": "Closed",
+      "type": "boolean",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "done"
+    },
+    {
+      "objectType": "task",
+      "key": "TaskSubtype",
+      "label": "Task Subtype",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "options": [
+        {
+          "key": "Task",
+          "label": "Task",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "Email",
+          "label": "Email",
+          "active": true,
+          "order": 1
+        },
+        {
+          "key": "Call",
+          "label": "Call",
+          "active": true,
+          "order": 2
+        }
+      ]
+    },
+    {
+      "objectType": "task",
+      "key": "CompletedDateTime",
+      "label": "Completed Date/Time",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "completedAt"
+    },
+    {
+      "objectType": "task",
+      "key": "CreatedDate",
+      "label": "Created Date",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "createdAt"
+    },
+    {
+      "objectType": "task",
+      "key": "SystemModstamp",
+      "label": "System Modstamp",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "updatedAt"
+    },
+    {
+      "objectType": "task",
+      "key": "Effort__c",
+      "label": "Effort",
+      "type": "number",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "decimals": 0
+    }
+  ]
+}

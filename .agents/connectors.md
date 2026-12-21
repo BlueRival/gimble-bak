@@ -328,9 +328,11 @@ Rules that hold for every connector:
   declares `listDeleted`; the others learn of deletes from webhooks (M11). `mergedInto` is not available from lists
   (webhooks carry it). The docs do not say whether a delete changes `update_time`, so every deleted deal is listed,
   without `deletedAt`, from `deals` and then `deals/archived`.
-- Search: the vendor search endpoints with `exact_match`: persons by email, phone and name; organizations by name;
-  leads by title. Phone matches are then filtered by core's normalizer. Company domain search is not declared (the
-  website field is not searchable). Search is index-served: `searchConsistency: eventual`.
+- Search: the vendor search endpoints with `exact_match`: persons by email, phone and name; organizations by name; leads
+  by title, the unified `name`. Name matches keep only exact ones, case included. Phone matches are then filtered by
+  core's normalizer. A lead hit carries only the id and title, and leads have no list by ids, so each hit is read with
+  its own call; a lead search page holds at most 20 hits, and a hit whose lead is gone is left out. Company domain
+  search is not declared (the website field is not searchable). Search is index-served: `searchConsistency: eventual`.
 - Concurrency: `optimisticConcurrency: false`. Clearing a field sends `null`.
 - Custom fields: the version 2 field endpoints, read in pages of 500 (`limit`, `cursor`). The key is the vendor's
   40-character field hash; leads use the deal fields. Values are in the record's `custom_fields` object. Type mapping:

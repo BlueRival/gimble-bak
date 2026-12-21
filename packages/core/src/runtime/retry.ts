@@ -24,11 +24,16 @@ export interface Refused {
   readonly afterMs: number | undefined;
 }
 
+/** The delay before attempt `attempt + 1`, before jitter: 500 ms, doubling, at most 30 s. The first attempt is 1. */
+export function backoffMs(attempt: number): number {
+  return Math.min(longestDelayMs, firstDelayMs * 2 ** (attempt - 1));
+}
+
 /** How long to wait before the next attempt, or undefined when there is none. */
 export function retryDelay({ attempt, retrySafe, afterMs }: Refused, fraction: () => number): number | undefined {
   if (!retrySafe || attempt >= maxAttempts) return undefined;
   if (afterMs !== undefined) return afterMs > longestVendorDelayMs ? undefined : afterMs;
-  return Math.round(fraction() * Math.min(longestDelayMs, firstDelayMs * 2 ** (attempt - 1)));
+  return Math.round(fraction() * backoffMs(attempt));
 }
 
 /** The error for a request that is not tried again. */

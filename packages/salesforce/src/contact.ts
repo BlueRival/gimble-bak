@@ -4,13 +4,14 @@
 // is the parent account; a contact has no status; a deleted contact goes to the Recycle Bin and can be undeleted)
 import type { Contact, ContactCreate, ContactUpdate, ObjectCapabilities } from 'gimble';
 import type { ObjectHandler } from 'gimble/connector';
-import { readOnly, readWrite, unreadable } from './features.js';
+import { deletedWindowDays, readOnly, readWrite, unreadable } from './features.js';
 import { contactOf, contactSent } from './map/contact.js';
 import { recordHandlers } from './records.js';
 
 const handlers = recordHandlers<Contact, ContactUpdate>({
   objectType: 'contact',
   sobject: 'Contact',
+  mergeColumn: 'MasterRecordId',
   read: contactOf,
   sent: contactSent,
 });
@@ -21,6 +22,7 @@ export const contacts: ObjectHandler<Contact, ContactCreate, ContactUpdate> = {
   create: handlers.create,
   update: (ctx, id, { changes, options }) => handlers.update(ctx, id, { changes, clear: options.clear ?? [] }),
   delete: (ctx, id) => handlers.remove(ctx, id),
+  listDeleted: handlers.listDeleted,
 };
 
 export const contactFeatures: Omit<ObjectCapabilities, 'operations'> = {
@@ -30,6 +32,7 @@ export const contactFeatures: Omit<ObjectCapabilities, 'operations'> = {
   customFields: true,
   optimisticConcurrency: false,
   deletion: 'recoverable',
+  deletedWindowDays,
   fields: {
     name: readOnly,
     firstName: readWrite,

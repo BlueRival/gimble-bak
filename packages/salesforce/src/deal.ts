@@ -11,7 +11,7 @@ import { z } from 'zod';
 import { salesforceId } from './api.js';
 import { messages } from './classify.js';
 import { createdId } from './composite.js';
-import { readOnly, readWrite, unreadable } from './features.js';
+import { deletedWindowDays, readOnly, readWrite, unreadable } from './features.js';
 import { RoleRow, roleWrites } from './map/contact-roles.js';
 import { dealColumns, dealOf, dealSent } from './map/deal.js';
 import { firstOpenStage } from './map/pipeline.js';
@@ -99,6 +99,7 @@ export const deals: ObjectHandler<Deal, DealCreate, DealUpdate> = {
   create,
   update,
   delete: (ctx, id) => handlers.remove(ctx, id),
+  listDeleted: handlers.listDeleted,
 };
 
 const required = { ...readWrite, requiredOnCreate: true, clearable: false };
@@ -111,6 +112,7 @@ export const dealFeatures: Omit<ObjectCapabilities, 'operations'> = {
   customFields: true,
   optimisticConcurrency: false,
   deletion: 'recoverable',
+  deletedWindowDays,
   fields: {
     name: required,
     amount: readWrite,

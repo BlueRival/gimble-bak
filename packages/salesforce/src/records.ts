@@ -7,16 +7,18 @@
 // sobjects/{object}/{id}, which answers with no body)
 // https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_delete_record.htm (DELETE
 // sobjects/{object}/{id}, which answers with no body)
+// Deleted records are read from the delete log of the object (deleted.ts).
 // https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/system_fields.htm
 // (SystemModstamp misses some changes, so modified-since is best effort)
 // A search is a query with the object's condition, such as one on the name (company.ts).
 // A write that comes with other writes, such as a deal with its contact roles, is one composite call (composite.ts).
 import type { FieldKey, JsonObject, ListQuery, ObjectType, Page, RemoteId } from 'gimble';
-import { type CallContext, fail, type HttpRequest, type Outcome } from 'gimble/connector';
+import { type CallContext, type DeletedQuery, fail, type HttpRequest, type Outcome } from 'gimble/connector';
 import { z } from 'zod';
 import { rest, restPath, salesforceId } from './api.js';
 import { classify, messages } from './classify.js';
 import { CompositeCreated, compositeRequest, recordReference, type Subrequest } from './composite.js';
+import { deletedPage } from './deleted.js';
 import type { View } from './map/record.js';
 import { soqlTime } from './map/time.js';
 import { queryFirst, queryPage, read } from './query.js';
@@ -33,6 +35,8 @@ export interface RecordKind<Unified, Changes> {
   readonly columns?: (fields: readonly string[]) => readonly string[];
   /** The SOQL condition a row of the object meets to be one of these records, when not every row is. */
   readonly where?: string;
+  /** The column that names the record a deleted record was merged into, when the object can be merged. */
+  readonly mergeColumn?: string;
 }
 
 async function viewOf(ctx: CallContext, objectType: ObjectType): Promise<Outcome<View>> {
@@ -280,5 +284,6 @@ export function recordHandlers<Unified, Changes>(kind: RecordKind<Unified, Chang
       create(kind, ctx, { changes, alongside }),
     update: (ctx: CallContext, id: RemoteId, edit: Edit<Changes>) => update(kind, ctx, { id, ...edit }),
     remove: (ctx: CallContext, id: RemoteId) => remove(kind, ctx, id),
+    listDeleted: (ctx: CallContext, query: DeletedQuery) => deletedPage(kind, ctx, query),
   };
 }

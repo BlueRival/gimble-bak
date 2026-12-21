@@ -5,7 +5,7 @@
 // (TaskStatus supports query, and lists the statuses with IsClosed, IsDefault and SortOrder)
 import type { Task, TaskCreate, TaskUpdate } from 'gimble';
 import type { CallContext, ObjectFeature, ObjectHandler, Outcome } from 'gimble/connector';
-import { readOnly, readWrite, unreadable } from './features.js';
+import { deletedWindowDays, readOnly, readWrite, unreadable } from './features.js';
 import { statusFor, taskColumns, taskFilter, taskOf, taskSent } from './map/task.js';
 import { queryEvery } from './query.js';
 import { recordHandlers } from './records.js';
@@ -50,6 +50,7 @@ export const tasks: ObjectHandler<Task, TaskCreate, TaskUpdate> = {
     return handlers.update(ctx, id, { changes: changes.value, clear: edit.options.clear ?? [] });
   },
   delete: (ctx, id) => handlers.remove(ctx, id),
+  listDeleted: handlers.listDeleted,
 };
 
 const kept = { ...readWrite, clearable: false };
@@ -67,6 +68,7 @@ export const taskFeatures: ObjectFeature = {
   customFields: true,
   optimisticConcurrency: false,
   deletion: 'recoverable',
+  deletedWindowDays,
   dueKinds: ['date'],
   maxLinks: { user: none, pipeline: none, task: none, call: none, meeting: none, note: none, email: none },
   fields: {

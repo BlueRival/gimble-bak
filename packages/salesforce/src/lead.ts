@@ -5,13 +5,14 @@
 // undeleted)
 import type { Lead, LeadCreate, LeadUpdate, ObjectCapabilities } from 'gimble';
 import type { ObjectHandler } from 'gimble/connector';
-import { readOnly, readWrite, unreadable } from './features.js';
+import { deletedWindowDays, readOnly, readWrite, unreadable } from './features.js';
 import { leadColumns, leadOf, leadSent } from './map/lead.js';
 import { recordHandlers } from './records.js';
 
 const handlers = recordHandlers<Lead, LeadUpdate>({
   objectType: 'lead',
   sobject: 'Lead',
+  mergeColumn: 'MasterRecordId',
   read: leadOf,
   sent: leadSent,
   columns: leadColumns,
@@ -23,6 +24,7 @@ export const leads: ObjectHandler<Lead, LeadCreate, LeadUpdate> = {
   create: handlers.create,
   update: (ctx, id, { changes, options }) => handlers.update(ctx, id, { changes, clear: options.clear ?? [] }),
   delete: (ctx, id) => handlers.remove(ctx, id),
+  listDeleted: handlers.listDeleted,
 };
 
 const required = { ...readWrite, requiredOnCreate: true, clearable: false };
@@ -34,6 +36,7 @@ export const leadFeatures: Omit<ObjectCapabilities, 'operations'> = {
   customFields: true,
   optimisticConcurrency: false,
   deletion: 'recoverable',
+  deletedWindowDays,
   fields: {
     name: readOnly,
     firstName: readWrite,

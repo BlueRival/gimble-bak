@@ -5,12 +5,13 @@
 /** The outcomes Pipedrive keeps as a deal status, not as a stage. */
 export type ClosedOutcome = 'won' | 'lost';
 
-const closed = /^(won|lost):(\d+)$/;
+const outcomes: readonly ClosedOutcome[] = ['won', 'lost'];
+const integer = /^\d+$/;
 
 /** The outcome and pipeline of a won or lost stage id, such as `won:1`, or nothing for a real stage. */
 export function closedStageOf(stageId: string) {
-  const parts = closed.exec(stageId);
-  if (parts === null) return undefined;
-  const outcome: ClosedOutcome = parts[1] === 'won' ? 'won' : 'lost';
-  return { outcome, pipelineId: parts[2] ?? '' };
+  const outcome = outcomes.find((candidate) => stageId.startsWith(`${candidate}:`));
+  if (outcome === undefined) return undefined;
+  const pipelineId = stageId.slice(outcome.length + 1);
+  return integer.test(pipelineId) ? { outcome, pipelineId } : undefined;
 }

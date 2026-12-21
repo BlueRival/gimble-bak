@@ -101,6 +101,10 @@ describe('dealOf', () => {
     expect(deal).not.toHaveProperty('probability');
     expect(deal).not.toHaveProperty('lostReason');
   });
+
+  it('reads a deal without a title as an empty name', () => {
+    expect(read({ title: null }).name).toBe('');
+  });
 });
 
 describe('dealSent', () => {

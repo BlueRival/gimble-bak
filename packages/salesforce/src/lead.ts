@@ -1,0 +1,57 @@
+// Salesforce leads as unified leads. Written from:
+// https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/ (the Object Reference),
+// page sforce_api_objects_lead.htm (Name is read only; LastName and Company are required; Status cannot be empty;
+// the conversion fields are read only; a lead has no status; a deleted lead goes to the Recycle Bin and can be
+// undeleted)
+import type { Lead, LeadCreate, LeadUpdate, ObjectCapabilities } from 'gimble';
+import type { ObjectHandler } from 'gimble/connector';
+import { readOnly, readWrite, unreadable } from './features.js';
+import { leadColumns, leadOf, leadSent } from './map/lead.js';
+import { recordHandlers } from './records.js';
+
+const handlers = recordHandlers<Lead, LeadUpdate>({
+  objectType: 'lead',
+  sobject: 'Lead',
+  read: leadOf,
+  sent: leadSent,
+  columns: leadColumns,
+});
+
+export const leads: ObjectHandler<Lead, LeadCreate, LeadUpdate> = {
+  list: handlers.list,
+  get: (ctx, id, { fields }) => handlers.get(ctx, id, fields),
+  create: handlers.create,
+  update: (ctx, id, { changes, options }) => handlers.update(ctx, id, { changes, clear: options.clear ?? [] }),
+  delete: (ctx, id) => handlers.remove(ctx, id),
+};
+
+const required = { ...readWrite, requiredOnCreate: true, clearable: false };
+
+export const leadFeatures: Omit<ObjectCapabilities, 'operations'> = {
+  modifiedSince: 'best_effort',
+  searchFields: [],
+  searchConsistency: 'eventual',
+  customFields: true,
+  optimisticConcurrency: false,
+  deletion: 'recoverable',
+  fields: {
+    name: readOnly,
+    firstName: readWrite,
+    lastName: required,
+    title: readWrite,
+    ownerId: { ...readWrite, clearable: false },
+    companyName: required,
+    website: readWrite,
+    source: readWrite,
+    leadStatus: { ...readWrite, clearable: false },
+    emails: readWrite,
+    phones: readWrite,
+    addresses: readWrite,
+    converted: readOnly,
+    convertedAt: unreadable,
+    convertedContactId: readOnly,
+    convertedCompanyId: readOnly,
+    convertedDealId: readOnly,
+    status: unreadable,
+  },
+};

@@ -184,7 +184,8 @@ describe('leadSent', () => {
     });
   });
 
-  it('refuses a second email address', () => {
+  it('empties the email for an empty list, and refuses a second address', () => {
+    expect(sent({ emails: [] })).toEqual({ ok: true, value: { Email: null } });
     const two = sent({
       emails: [
         { address: 'a@example.com', kind: 'work', primary: true },

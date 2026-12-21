@@ -1,0 +1,173 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_sobject_create.htm",
+  "operation": "create",
+  "input": {
+    "firstName": "Ada",
+    "lastName": "Example",
+    "title": "Buyer",
+    "companyName": "Example Ltd",
+    "ownerId": "005000000000001AAA",
+    "website": "https://example.com",
+    "source": "Web",
+    "leadStatus": "Open - Not Contacted",
+    "emails": [
+      {
+        "address": "ada@example.com",
+        "kind": "work",
+        "primary": true
+      }
+    ],
+    "phones": [
+      {
+        "number": "(555) 010-0100",
+        "kind": "work",
+        "primary": true
+      },
+      {
+        "number": "(555) 010-0102",
+        "kind": "mobile",
+        "primary": false
+      },
+      {
+        "number": "(555) 010-0101",
+        "kind": "fax",
+        "primary": false
+      }
+    ],
+    "addresses": [
+      {
+        "kind": "other",
+        "line1": "1 Main Street",
+        "line2": "Suite 4",
+        "city": "Springfield",
+        "region": "Illinois",
+        "postalCode": "62701",
+        "country": "United States",
+        "countryCode": "US"
+      }
+    ],
+    "customFields": {
+      "Salutation": {
+        "type": "enum",
+        "value": "Dr."
+      },
+      "Industry": {
+        "type": "enum",
+        "value": "Retail"
+      },
+      "NumberOfEmployees": {
+        "type": "number",
+        "value": "40"
+      },
+      "Budget__c": {
+        "type": "money",
+        "value": {
+          "amount": "2000.5"
+        }
+      },
+      "Interest__c": {
+        "type": "multi_enum",
+        "value": [
+          "Hardware",
+          "Service"
+        ]
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/sobjects/Lead",
+    "body": {
+      "FirstName": "Ada",
+      "LastName": "Example",
+      "Title": "Buyer",
+      "Company": "Example Ltd",
+      "Website": "https://example.com",
+      "LeadSource": "Web",
+      "Status": "Open - Not Contacted",
+      "OwnerId": "005000000000001AAA",
+      "Email": "ada@example.com",
+      "Phone": "(555) 010-0100",
+      "MobilePhone": "(555) 010-0102",
+      "Fax": "(555) 010-0101",
+      "Street": "1 Main Street\nSuite 4",
+      "City": "Springfield",
+      "State": "Illinois",
+      "PostalCode": "62701",
+      "Country": "United States",
+      "CountryCode": "US",
+      "Salutation": "Dr.",
+      "Industry": "Retail",
+      "NumberOfEmployees": 40,
+      "Budget__c": 2000.5,
+      "Interest__c": "Hardware;Service"
+    }
+  },
+  "responses": [
+    {
+      "status": 201,
+      "body": {
+        "id": "00Q000000000001AAA",
+        "errors": [],
+        "success": true
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 1,
+        "done": true,
+        "records": [
+          {
+            "attributes": {
+              "type": "Lead",
+              "url": "/services/data/v67.0/sobjects/Lead/00Q000000000001AAA"
+            },
+            "Id": "00Q000000000001AAA",
+            "IsDeleted": false,
+            "LastName": "Example",
+            "FirstName": "Ada",
+            "Salutation": "Dr.",
+            "Name": "Dr. Ada Example",
+            "Title": "Buyer",
+            "Company": "Example Ltd",
+            "Street": "1 Main Street\nSuite 4",
+            "City": "Springfield",
+            "State": "Illinois",
+            "PostalCode": "62701",
+            "Country": "United States",
+            "CountryCode": "US",
+            "Phone": "(555) 010-0100",
+            "MobilePhone": "(555) 010-0102",
+            "Fax": "(555) 010-0101",
+            "Email": "ada@example.com",
+            "Website": "https://example.com",
+            "LeadSource": "Web",
+            "Status": "Open - Not Contacted",
+            "Industry": "Retail",
+            "NumberOfEmployees": 40,
+            "OwnerId": "005000000000001AAA",
+            "IsConverted": false,
+            "ConvertedDate": null,
+            "ConvertedAccountId": null,
+            "ConvertedContactId": null,
+            "ConvertedOpportunityId": null,
+            "CreatedDate": "2026-01-05T10:00:00.000+0000",
+            "SystemModstamp": "2026-02-10T12:30:00.000+0000",
+            "Budget__c": 2000.5,
+            "Interest__c": "Hardware;Service",
+            "Owner": {
+              "attributes": {
+                "type": "Name"
+              },
+              "Type": "User"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

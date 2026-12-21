@@ -25,6 +25,8 @@ export interface RecordKind<Unified, Changes> {
   readonly sobject: string;
   readonly read: (record: SObject, view: View) => Unified;
   readonly sent: (changes: Changes, view: View, clear: readonly string[]) => Outcome<JsonObject>;
+  /** The columns to query, from the fields to read, when they differ: such as a field that is not a column. */
+  readonly columns?: (fields: readonly string[]) => readonly string[];
 }
 
 async function viewOf(ctx: CallContext, objectType: ObjectType): Promise<Outcome<View>> {
@@ -49,12 +51,17 @@ function columnsOf({ definitions }: View, wanted: readonly FieldKey[] | undefine
 
 const notFound = () => fail('not_found', messages[404]);
 
-const selectOf = (sobject: string, view: View, wanted: readonly FieldKey[] | undefined) =>
-  `SELECT ${columnsOf(view, wanted).join(', ')} FROM ${sobject}`;
+function selectOf<Unified, Changes>(
+  { sobject, columns = (fields) => fields }: RecordKind<Unified, Changes>,
+  view: View,
+  wanted: readonly FieldKey[] | undefined,
+): string {
+  return `SELECT ${columns(columnsOf(view, wanted)).join(', ')} FROM ${sobject}`;
+}
 
-function soqlOf(sobject: string, view: View, query: ListQuery): string {
+function soqlOf<Unified, Changes>(kind: RecordKind<Unified, Changes>, view: View, query: ListQuery): string {
   const since = query.modifiedSince === undefined ? '' : ` WHERE SystemModstamp >= ${soqlTime(query.modifiedSince)}`;
-  return `${selectOf(sobject, view, query.fields)}${since} ORDER BY Id`;
+  return `${selectOf(kind, view, query.fields)}${since} ORDER BY Id`;
 }
 
 async function list<Unified, Changes>(
@@ -66,7 +73,7 @@ async function list<Unified, Changes>(
   if (!view.ok) return view;
   const page = {
     operation: `${kind.objectType}.list`,
-    soql: soqlOf(kind.sobject, view.value, query),
+    soql: soqlOf(kind, view.value, query),
     ...(query.cursor === undefined ? {} : { cursor: query.cursor }),
   };
   return queryPage(ctx, page, { schema: SObject, map: (record) => kind.read(record, view.value) });
@@ -82,7 +89,7 @@ async function readBack<Unified, Changes>(
   { id, view, wanted }: { readonly id: RemoteId; readonly view: View; readonly wanted?: readonly FieldKey[] },
 ): Promise<Outcome<Unified>> {
   // The id is a Salesforce id: get and update check it, and a create's answer is parsed with the same pattern.
-  const soql = `${selectOf(kind.sobject, view, wanted)} WHERE Id = '${id}'`;
+  const soql = `${selectOf(kind, view, wanted)} WHERE Id = '${id}'`;
   const got = await queryFirst(ctx, { operation: `${kind.objectType}.get`, soql }, SObject);
   if (!got.ok) return got;
   return got.value === undefined ? notFound() : { ok: true, value: kind.read(got.value, view) };

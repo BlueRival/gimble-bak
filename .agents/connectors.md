@@ -46,7 +46,13 @@ Rules that hold for every connector:
     write with any other kind, or two of one kind, is `validation_failed`. An account has no status, so `status` is
     not readable. `domain` is read from `Website`. A create or update is read back with a GET, since the vendor
     answers with the id only.
-  - contact: `Contact`. `companyId` from `AccountId`, the primary account only.
+  - contact: `Contact`. `companyId` from `AccountId`, the primary account only. `name` is `Name`, read only;
+    `LastName` is required on create. One email (`Email`, kind `other`); `Phone` is `work` and primary,
+    `MobilePhone` `mobile`, `HomePhone` `home`, `OtherPhone` `other`, `Fax` `fax`; `Mailing...` and `Other...` fields
+    are the one mailing and one other address. A written list sets every field of its kind and empties the kinds it
+    leaves out; two of one kind, or another kind, is `validation_failed`. `birthday` from `Birthdate`. Fields with no
+    unified home are in `customFields`, standard ones included; status is not readable; writes are read back with a
+    GET, as for companies.
   - lead: `Lead`. Queue owners per the shared rule.
   - deal: `Opportunity`. `contactIds` from `OpportunityContactRole`. `outcome` from the stage's `IsClosed` and
     `IsWon`. `amount` is read only when the opportunity has line items (the vendor ignores writes to it then):

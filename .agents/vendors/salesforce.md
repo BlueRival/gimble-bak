@@ -211,6 +211,7 @@ Common: every object page lists "Supported Calls" in SOAP names; REST maps creat
 - Endpoint /sobjects/Contact. Calls: create, delete, describeLayout, describeSObjects, getDeleted, getUpdated, merge, query, retrieve, search, undelete, update, upsert.
 - Fields: AccountId (reference Account; the primary account), FirstName (40), LastName (80, required), Email (email, idLookup), Phone, Title, Department, OwnerId (reference), ReportsToId (reference Contact), HasOptedOutOfEmail (boolean), IsDeleted, MasterRecordId, mailing address fields.
 - Created or updated also by convertLead.
+- Checked on OBJ sforce_api_objects_contact.htm (262.0): Name is "Concatenation of FirstName, MiddleName, LastName, and Suffix up to 203 characters" and has no Create or Update property; LastName has no Nillable property ("Required"); OwnerId is "Defaulted on create" and not Nillable; Birthdate is a date; phone fields Phone, MobilePhone, HomePhone, OtherPhone, Fax (label Business Fax), AssistantPhone; address fields Mailing* and Other* (Street is a textarea; City, State, PostalCode, Country strings; CountryCode and StateCode picklists; MailingAddress and OtherAddress are compound and read only).
 
 ### d. Leads: Lead (separate object)
 

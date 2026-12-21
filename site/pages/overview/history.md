@@ -1,3 +1,7 @@
+## 0.0.75 - 2026-12-21
+
+- Pipedrive: convert a lead into a deal.
+
 ## 0.0.74 - 2026-12-21
 
 - Lead capabilities can say that converting needs a deal.

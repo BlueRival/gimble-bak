@@ -1,3 +1,7 @@
+## 0.0.71 - 2026-12-21
+
+- Testkit: generated call lengths are whole minutes.
+
 ## 0.0.70 - 2026-12-21
 
 - Pipedrive: read and write notes.

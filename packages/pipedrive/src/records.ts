@@ -22,20 +22,20 @@ export interface RecordKind<Raw, Unified, Changes> {
   readonly sentNew?: (changes: Changes, view: View, clear: readonly string[]) => Outcome<JsonObject>;
 }
 
-interface Readable {
+export interface Readable {
   readonly customFields: CustomFields;
   readonly updatedAt?: Instant;
 }
 
 /** The most records on one page of a list. */
 const maxPage = 500;
-const numeric = /^\d+$/;
+export const numeric = /^\d+$/;
 
 export function request(ctx: CallContext, operation: string, path: string): HttpRequest {
   return { method: 'GET', url: v2(ctx.credentials, path), operation, retrySafe: true, auth: 'grant' };
 }
 
-async function viewOf(ctx: CallContext, objectType: ObjectType): Promise<Outcome<View>> {
+export async function viewOf(ctx: CallContext, objectType: ObjectType): Promise<Outcome<View>> {
   const definitions = await ctx.fields.definitions(objectType);
   if (!definitions.ok) return definitions;
   const settings = await ctx.fields.settings();
@@ -44,7 +44,7 @@ async function viewOf(ctx: CallContext, objectType: ObjectType): Promise<Outcome
 }
 
 /** Reads records with only the custom fields asked for (all when absent). */
-function reader<Raw, Unified extends Readable>(
+export function reader<Raw, Unified extends Readable>(
   read: (raw: Raw, view: View) => Unified,
   view: View,
   wanted: readonly FieldKey[] | undefined,
@@ -61,7 +61,7 @@ function reader<Raw, Unified extends Readable>(
 export const nextOf = (cursor: string | null | undefined) => (cursor ? { nextCursor: cursor } : {});
 
 /** The query of a list. Changes come oldest first from the start of the second, as the filter takes whole seconds. */
-function listQuery({ modifiedSince, cursor, pageSize }: ListQuery): Readonly<Record<string, string>> {
+export function listQuery({ modifiedSince, cursor, pageSize }: ListQuery): Readonly<Record<string, string>> {
   return {
     limit: String(Math.min(pageSize ?? 100, maxPage)),
     sort_by: modifiedSince === undefined ? 'id' : 'update_time',
@@ -72,11 +72,11 @@ function listQuery({ modifiedSince, cursor, pageSize }: ListQuery): Readonly<Rec
 }
 
 /** False for a record changed before `since`, which the whole-second filter lets through. */
-const changedSince = (since: string | undefined) => (record: Readable) =>
+export const changedSince = (since: string | undefined) => (record: Readable) =>
   since === undefined || record.updatedAt === undefined || Date.parse(record.updatedAt) >= Date.parse(since);
 
-const oneOf = <Raw>(schema: z.ZodType<Raw>) => z.looseObject({ data: schema });
-const pageOf = <Raw>(schema: z.ZodType<Raw>) =>
+export const oneOf = <Raw>(schema: z.ZodType<Raw>) => z.looseObject({ data: schema });
+export const pageOf = <Raw>(schema: z.ZodType<Raw>) =>
   z.looseObject({ data: z.array(schema).nullable(), additional_data: NextCursor });
 
 /** A kind with its response schemas built once. */

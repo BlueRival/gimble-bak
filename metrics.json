@@ -8,6 +8,15 @@
     "strayFiles": 0,
     "unpackedBytes": 690070
   },
+  "@gimble/pipedrive": {
+    "linesPct": 100,
+    "branchesPct": 95.83,
+    "tests": 58,
+    "testMs": 60,
+    "lintProblems": 0,
+    "strayFiles": 0,
+    "unpackedBytes": 129416
+  },
   "@gimble/testkit": {
     "linesPct": 100,
     "branchesPct": 100,

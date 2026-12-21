@@ -1,5 +1,10 @@
 # Change log
 
+## 0.0.66 - 2026-12-21
+
+- Limit rules can apply to OAuth or API-key connections only (`credentialKinds`).
+- Pipedrive: API-token connections are paced to 20 requests per 2 seconds by default.
+
 ## 0.0.65 - 2026-12-21
 
 - Pipedrive: deleted deals of the last 30 days can be listed.

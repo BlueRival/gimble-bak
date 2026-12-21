@@ -44,7 +44,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
-    "gimble": "^0.0.65",
+    "gimble": "^0.0.66",
     "zod": "^4.6.7"
   }
 }

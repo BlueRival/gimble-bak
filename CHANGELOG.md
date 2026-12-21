@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.74 - 2026-12-21
+
+- Lead capabilities can say that converting needs a deal.
+
 ## 0.0.73 - 2026-12-21
 
 - `pollJob` for connectors that wait on a vendor job.

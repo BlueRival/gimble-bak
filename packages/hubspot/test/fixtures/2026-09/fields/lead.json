@@ -1,0 +1,200 @@
+{
+  "source": "https://developers.hubspot.com/docs/api-reference/latest/crm/properties/get-properties",
+  "request": {
+    "method": "GET",
+    "url": "https://api.hubapi.com/crm/properties/2026-09/leads"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "name": "hs_lead_name",
+            "label": "Lead name",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "hs_lead_label",
+            "label": "Lead label",
+            "type": "enumeration",
+            "fieldType": "select",
+            "description": "",
+            "options": [
+              {
+                "label": "Warm",
+                "value": "WARM",
+                "hidden": false,
+                "displayOrder": 0
+              },
+              {
+                "label": "Cold",
+                "value": "COLD",
+                "hidden": false,
+                "displayOrder": 1
+              }
+            ],
+            "hubspotDefined": true
+          },
+          {
+            "name": "hs_lead_type",
+            "label": "Lead type",
+            "type": "enumeration",
+            "fieldType": "select",
+            "description": "",
+            "options": [
+              {
+                "label": "New business",
+                "value": "NEW BUSINESS",
+                "hidden": false,
+                "displayOrder": 0
+              }
+            ],
+            "hubspotDefined": true
+          },
+          {
+            "name": "createdate",
+            "label": "Create date",
+            "type": "datetime",
+            "fieldType": "date",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "modificationMetadata": {
+              "readOnlyValue": true
+            }
+          },
+          {
+            "name": "hs_lastmodifieddate",
+            "label": "Last modified date",
+            "type": "datetime",
+            "fieldType": "date",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "modificationMetadata": {
+              "readOnlyValue": true
+            }
+          },
+          {
+            "name": "hs_object_id",
+            "label": "Record ID",
+            "type": "number",
+            "fieldType": "number",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "modificationMetadata": {
+              "readOnlyValue": true
+            }
+          },
+          {
+            "name": "budget_note",
+            "label": "Budget note",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": false
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "objectType": "lead",
+      "key": "hs_lead_name",
+      "label": "Lead name",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "name"
+    },
+    {
+      "objectType": "lead",
+      "key": "hs_lead_label",
+      "label": "Lead label",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "leadStatus",
+      "options": [
+        {
+          "key": "WARM",
+          "label": "Warm",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "COLD",
+          "label": "Cold",
+          "active": true,
+          "order": 1
+        }
+      ]
+    },
+    {
+      "objectType": "lead",
+      "key": "hs_lead_type",
+      "label": "Lead type",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "NEW BUSINESS",
+          "label": "New business",
+          "active": true,
+          "order": 0
+        }
+      ]
+    },
+    {
+      "objectType": "lead",
+      "key": "createdate",
+      "label": "Create date",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "createdAt"
+    },
+    {
+      "objectType": "lead",
+      "key": "hs_lastmodifieddate",
+      "label": "Last modified date",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "updatedAt"
+    },
+    {
+      "objectType": "lead",
+      "key": "hs_object_id",
+      "label": "Record ID",
+      "type": "number",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "id"
+    },
+    {
+      "objectType": "lead",
+      "key": "budget_note",
+      "label": "Budget note",
+      "type": "text",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    }
+  ]
+}

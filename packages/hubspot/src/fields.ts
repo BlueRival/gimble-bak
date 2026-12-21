@@ -12,6 +12,7 @@ import { emailUnified } from './map/email.js';
 import { meetingUnified } from './map/meeting.js';
 import { companyUnified } from './map/company.js';
 import { contactUnified } from './map/contact.js';
+import { leadUnified } from './map/lead.js';
 import { noteUnified } from './map/note.js';
 import { definitionOf, type UnifiedProperties, settingsOf } from './map/fields.js';
 import { taskUnified } from './map/task.js';
@@ -24,6 +25,7 @@ import { Properties } from './vendor/property.js';
 const objects: Partial<Record<ObjectType, { readonly name: string; readonly unified: UnifiedProperties }>> = {
   company: { name: 'companies', unified: companyUnified },
   contact: { name: 'contacts', unified: contactUnified },
+  lead: { name: 'leads', unified: leadUnified },
   note: { name: 'notes', unified: noteUnified },
   task: { name: 'tasks', unified: taskUnified },
   call: { name: 'calls', unified: callUnified },

@@ -21,6 +21,7 @@ export const manifest: ConnectorManifest = {
       operations: [
         'company.search',
         'contact.search',
+        'lead.search',
         'note.search',
         'task.search',
         'call.search',

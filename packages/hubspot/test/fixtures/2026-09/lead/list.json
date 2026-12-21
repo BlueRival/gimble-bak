@@ -1,0 +1,175 @@
+{
+  "source": "https://developers.hubspot.com/docs/api-reference/latest/crm/objects/leads/get-leads",
+  "operation": "list",
+  "input": {
+    "pageSize": 1
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "id": "801",
+            "properties": {
+              "hs_lead_name": "Ada Example",
+              "hs_lead_label": "WARM",
+              "hs_lead_type": "NEW BUSINESS",
+              "budget_note": "Q3",
+              "createdate": "2026-01-02T03:04:05.000Z",
+              "hs_lastmodifieddate": "2026-02-03T04:05:06.000Z",
+              "hs_object_id": "801"
+            },
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "updatedAt": "2026-02-03T04:05:06.000Z",
+            "archived": false
+          }
+        ],
+        "paging": {
+          "next": {
+            "after": "802"
+          }
+        }
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "status": "COMPLETE",
+        "results": [
+          {
+            "from": {
+              "id": "801"
+            },
+            "to": [
+              {
+                "toObjectId": "901",
+                "associationTypes": [
+                  {
+                    "category": "HUBSPOT_DEFINED",
+                    "typeId": 578,
+                    "label": "Primary"
+                  },
+                  {
+                    "category": "HUBSPOT_DEFINED",
+                    "typeId": 608,
+                    "label": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "status": "COMPLETE",
+        "results": [
+          {
+            "id": "901",
+            "properties": {
+              "firstname": "Ada",
+              "lastname": "Example",
+              "jobtitle": "Engineer",
+              "email": "ada@example.com",
+              "phone": "+1 555 0100",
+              "city": "Springfield",
+              "country": "United States"
+            },
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "updatedAt": "2026-02-03T04:05:06.000Z",
+            "archived": false
+          }
+        ],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "id": "802",
+            "properties": {
+              "hs_lead_name": "Grace Example",
+              "hs_object_id": "802",
+              "createdate": "2026-01-05T00:00:00.000Z",
+              "hs_lastmodifieddate": "2026-01-06T00:00:00.000Z"
+            },
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "updatedAt": "2026-01-06T00:00:00.000Z",
+            "archived": false
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "status": "COMPLETE",
+        "results": [
+          {
+            "from": {
+              "id": "802"
+            },
+            "to": [
+              {
+                "toObjectId": "902",
+                "associationTypes": [
+                  {
+                    "category": "HUBSPOT_DEFINED",
+                    "typeId": 578,
+                    "label": "Primary"
+                  },
+                  {
+                    "category": "HUBSPOT_DEFINED",
+                    "typeId": 608,
+                    "label": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "status": "COMPLETE",
+        "results": [
+          {
+            "id": "902",
+            "properties": {
+              "firstname": "Grace",
+              "lastname": "Example"
+            },
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "updatedAt": "2026-02-03T04:05:06.000Z",
+            "archived": false
+          }
+        ],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://api.hubapi.com/crm/objects/2026-09/leads",
+    "query": {
+      "limit": "1",
+      "properties": "hs_lead_name,hs_lead_label,hs_lead_type,createdate,hs_lastmodifieddate,hs_object_id,budget_note"
+    }
+  }
+}

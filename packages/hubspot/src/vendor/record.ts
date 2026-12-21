@@ -18,3 +18,6 @@ export const RecordPage = z.looseObject({
   results: z.array(VendorRecord),
   paging: z.looseObject({ next: z.looseObject({ after: z.string().min(1) }).optional() }).optional(),
 });
+
+/** The answer to a batch read. A record that could not be read is left out of `results`. */
+export const RecordBatch = z.looseObject({ results: z.array(VendorRecord) });

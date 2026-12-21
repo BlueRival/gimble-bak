@@ -94,7 +94,17 @@ Rules that hold for every connector:
     Unsettled: whether `!=` matches null; whether `Status` holds the `ApiName` of a `TaskStatus` row; Shared
     Activities (`TaskWhoIds`, more than one person per task); recurring tasks, whose `ActivityDate` cannot be set;
     links to `What` objects other than accounts and opportunities.
-  - call: `Task` rows whose subtype is a call. meeting: `Event`. note: `Note`; the newer `ContentNote` is unsettled.
+  - call: `Task` rows matching `TaskSubtype = 'Call'`, limited as for tasks. `subject` is `Subject`, `body`
+    `Description`, `ownerId` `OwnerId` (as for tasks), `at` `ActivityDate` as midnight UTC (`timePrecision: 'day'`;
+    a call with no `ActivityDate` reads the UTC day of `CreatedDate`), `direction` `CallType` (`Inbound`,
+    `Outbound`; `Internal` is left out), `durationSeconds` `CallDurationInSeconds`, `outcome` `CallDisposition` (free
+    text of 255 characters). Links as for tasks. `phone` and `bodyHtml` are not declared. A create sends
+    `TaskSubtype: 'Call'`, which cannot be updated, and a closed `Status`, the default closed `TaskStatus` row or the
+    first closed one, because a logged call has happened; an account with no closed status is `rejected`. `Status`,
+    `Priority`, `IsClosed` and `CompletedDateTime` are custom fields of a call. Unsettled: whether the call fields
+    exist in an org without Salesforce CRM Call Center, where the reference says they are available; whether a call
+    logged in the vendor's interface sets `ActivityDate`.
+  - meeting: `Event`. note: `Note`; the newer `ContentNote` is unsettled.
     email: `EmailMessage`.
   - Lead conversion: the vendor documents it as the SOAP `convertLead` call. The connector sends it as a `text`
     body with the SOAP envelope, on the same host and token. `convert` stays undeclared until a sandbox call proves it.

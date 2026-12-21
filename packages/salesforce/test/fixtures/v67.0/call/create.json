@@ -1,0 +1,136 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/sforce_api_objects_taskstatus.htm",
+  "operation": "create",
+  "input": {
+    "subject": "Call about the renewal",
+    "body": "They want a two year term.",
+    "ownerId": "005000000000001AAA",
+    "at": "2026-03-01T00:00:00.000Z",
+    "direction": "outbound",
+    "durationSeconds": 420,
+    "outcome": "Call back next week",
+    "links": [
+      {
+        "objectType": "contact",
+        "id": "003000000000001AAA"
+      },
+      {
+        "objectType": "company",
+        "id": "001000000000001AAA"
+      }
+    ],
+    "customFields": {
+      "Effort__c": {
+        "type": "number",
+        "value": "2"
+      }
+    }
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/query",
+    "query": {
+      "q": "SELECT ApiName, IsClosed, IsDefault FROM TaskStatus ORDER BY SortOrder"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 3,
+        "done": true,
+        "records": [
+          {
+            "attributes": {
+              "type": "TaskStatus"
+            },
+            "ApiName": "Not Started",
+            "IsClosed": false,
+            "IsDefault": true
+          },
+          {
+            "attributes": {
+              "type": "TaskStatus"
+            },
+            "ApiName": "In Progress",
+            "IsClosed": false,
+            "IsDefault": false
+          },
+          {
+            "attributes": {
+              "type": "TaskStatus"
+            },
+            "ApiName": "Completed",
+            "IsClosed": true,
+            "IsDefault": false
+          }
+        ]
+      }
+    },
+    {
+      "status": 201,
+      "body": {
+        "id": "00T000000000011AAA",
+        "errors": [],
+        "success": true
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 1,
+        "done": true,
+        "records": [
+          {
+            "attributes": {
+              "type": "Task",
+              "url": "/services/data/v67.0/sobjects/Task/00T000000000011AAA"
+            },
+            "Id": "00T000000000011AAA",
+            "IsDeleted": false,
+            "WhoId": "003000000000001AAA",
+            "WhatId": "001000000000001AAA",
+            "Subject": "Call about the renewal",
+            "ActivityDate": "2026-03-01",
+            "Status": "Completed",
+            "Priority": "Normal",
+            "IsHighPriority": false,
+            "OwnerId": "005000000000001AAA",
+            "Description": "They want a two year term.",
+            "IsClosed": true,
+            "TaskSubtype": "Call",
+            "CompletedDateTime": "2026-03-01T15:00:00.000+0000",
+            "CreatedDate": "2026-01-05T10:00:00.000+0000",
+            "SystemModstamp": "2026-02-10T12:30:00.000+0000",
+            "CallType": "Outbound",
+            "CallDurationInSeconds": 420,
+            "CallDisposition": "Call back next week",
+            "CallObject": null,
+            "Effort__c": 2,
+            "Owner": {
+              "attributes": {
+                "type": "Name"
+              },
+              "Type": "User"
+            },
+            "Who": {
+              "attributes": {
+                "type": "Name"
+              },
+              "Type": "Contact"
+            },
+            "What": {
+              "attributes": {
+                "type": "Name"
+              },
+              "Type": "Account"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

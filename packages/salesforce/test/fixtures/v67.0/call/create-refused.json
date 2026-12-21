@@ -1,0 +1,72 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_sobject_create.htm",
+  "operation": "create",
+  "input": {
+    "subject": "Call about the renewal",
+    "at": "2026-03-01T00:00:00.000Z",
+    "links": [
+      {
+        "objectType": "contact",
+        "id": "003000000000001AAA"
+      }
+    ],
+    "customFields": {
+      "Effort__c": {
+        "type": "number",
+        "value": "-5"
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 3,
+        "done": true,
+        "records": [
+          {
+            "attributes": {
+              "type": "TaskStatus"
+            },
+            "ApiName": "Not Started",
+            "IsClosed": false,
+            "IsDefault": true
+          },
+          {
+            "attributes": {
+              "type": "TaskStatus"
+            },
+            "ApiName": "In Progress",
+            "IsClosed": false,
+            "IsDefault": false
+          },
+          {
+            "attributes": {
+              "type": "TaskStatus"
+            },
+            "ApiName": "Completed",
+            "IsClosed": true,
+            "IsDefault": false
+          }
+        ]
+      }
+    },
+    {
+      "status": 400,
+      "body": [
+        {
+          "message": "Effort: value outside of valid range on numeric field: -5",
+          "errorCode": "NUMBER_OUTSIDE_VALID_RANGE",
+          "fields": [
+            "Effort__c"
+          ]
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "validation_failed",
+    "retryable": false
+  }
+}

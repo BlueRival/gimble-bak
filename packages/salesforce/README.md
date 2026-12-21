@@ -65,6 +65,11 @@ a limit is used up reads as `quota_exhausted`.
   no time. Whether a task is done follows its status and is read only: close a task by writing a closed status. A
   task owned by a queue has no owner. Every other field of the task, standard or custom, is in `customFields`. A
   deleted task goes to the Recycle Bin.
+- Calls: list, get, create, update and delete, from tasks that are calls. Subject, description, owner, links, the
+  day of the call, its direction (inbound or outbound), its length in seconds and its result are read and written.
+  Salesforce keeps the day of a call and no time, so a call's time is midnight UTC and a write must give one. A call
+  links as a task does. An internal call has no direction. A new call is saved closed, with the org's default closed
+  task status. Every other field, standard or custom, is in `customFields`. A deleted call goes to the Recycle Bin.
 - Pipelines: list and get. Salesforce sets the stages a deal can use per sales process; this connector does not read
   sales processes yet, so it gives one pipeline, `default`, named "Opportunity stages", with every active stage in
   order. Each stage's id is its API name.
@@ -84,5 +89,7 @@ These are taken from the documentation and wait for the live tests:
   comes back.
 - That a task holds the API name of its status, and that the filter that leaves out calls keeps tasks with no subtype.
 - Tasks shared with several people, and recurring tasks.
+- That the call fields are there in an org without Salesforce CRM Call Center, and that a call logged in Salesforce
+  holds its date.
 
 Home page: https://bluerival.com/oss/gimble/salesforce

@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.88 - 2026-12-21
+
+- Salesforce: calls can be listed, read, created, updated and deleted.
+
 ## 0.0.87 - 2026-12-21
 
 - Capabilities can say that a connection keeps activity times to the whole day or the whole minute; a write with a

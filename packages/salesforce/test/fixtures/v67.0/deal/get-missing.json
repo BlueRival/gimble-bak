@@ -1,0 +1,22 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_query.htm",
+  "operation": "get",
+  "input": {
+    "id": "006000000000009AAA"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 0,
+        "done": true,
+        "records": []
+      }
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "not_found",
+    "retryable": false
+  }
+}

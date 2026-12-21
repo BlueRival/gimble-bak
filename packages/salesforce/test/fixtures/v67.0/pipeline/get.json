@@ -1,0 +1,80 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/sforce_api_objects_opportunitystage.htm",
+  "operation": "get",
+  "input": {
+    "id": "default"
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/query",
+    "query": {
+      "q": "SELECT Id, ApiName, MasterLabel, IsClosed, IsWon, DefaultProbability, SortOrder FROM OpportunityStage WHERE IsActive = true ORDER BY SortOrder"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 4,
+        "done": true,
+        "records": [
+          {
+            "attributes": {
+              "type": "OpportunityStage",
+              "url": "/services/data/v67.0/sobjects/OpportunityStage/01J000000000001AAA"
+            },
+            "Id": "01J000000000001AAA",
+            "ApiName": "Prospecting",
+            "MasterLabel": "Prospecting",
+            "IsClosed": false,
+            "IsWon": false,
+            "DefaultProbability": 10,
+            "SortOrder": 1
+          },
+          {
+            "attributes": {
+              "type": "OpportunityStage",
+              "url": "/services/data/v67.0/sobjects/OpportunityStage/01J000000000002AAA"
+            },
+            "Id": "01J000000000002AAA",
+            "ApiName": "Negotiation/Review",
+            "MasterLabel": "Negotiation/Review",
+            "IsClosed": false,
+            "IsWon": false,
+            "DefaultProbability": 90,
+            "SortOrder": 2
+          },
+          {
+            "attributes": {
+              "type": "OpportunityStage",
+              "url": "/services/data/v67.0/sobjects/OpportunityStage/01J000000000003AAA"
+            },
+            "Id": "01J000000000003AAA",
+            "ApiName": "Closed Won",
+            "MasterLabel": "Closed Won",
+            "IsClosed": true,
+            "IsWon": true,
+            "DefaultProbability": 100,
+            "SortOrder": 3
+          },
+          {
+            "attributes": {
+              "type": "OpportunityStage",
+              "url": "/services/data/v67.0/sobjects/OpportunityStage/01J000000000004AAA"
+            },
+            "Id": "01J000000000004AAA",
+            "ApiName": "Closed Lost",
+            "MasterLabel": "Closed Lost",
+            "IsClosed": true,
+            "IsWon": false,
+            "DefaultProbability": 0,
+            "SortOrder": 4
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

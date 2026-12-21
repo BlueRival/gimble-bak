@@ -1,0 +1,87 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_update_fields.htm",
+  "operation": "update",
+  "input": {
+    "id": "006000000000001AAA",
+    "changes": {
+      "stageId": "Negotiation/Review",
+      "probability": "25"
+    },
+    "options": {
+      "clear": [
+        "source"
+      ]
+    }
+  },
+  "request": {
+    "method": "PATCH",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/sobjects/Opportunity/006000000000001AAA",
+    "body": {
+      "LeadSource": null,
+      "StageName": "Negotiation/Review",
+      "Probability": 25
+    }
+  },
+  "responses": [
+    {
+      "status": 204,
+      "body": ""
+    },
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 1,
+        "done": true,
+        "records": [
+          {
+            "attributes": {
+              "type": "Opportunity",
+              "url": "/services/data/v67.0/sobjects/Opportunity/006000000000001AAA"
+            },
+            "Id": "006000000000001AAA",
+            "IsDeleted": false,
+            "AccountId": "001000000000001AAA",
+            "Name": "Example renewal",
+            "StageName": "Prospecting",
+            "Amount": 1500.5,
+            "Probability": 10,
+            "CloseDate": "2026-06-30",
+            "Type": "New Customer",
+            "LeadSource": "Web",
+            "IsClosed": false,
+            "IsWon": false,
+            "HasOpportunityLineItem": false,
+            "OwnerId": "005000000000001AAA",
+            "ContactId": "003000000000002AAA",
+            "CreatedDate": "2026-01-05T10:00:00.000+0000",
+            "SystemModstamp": "2026-02-10T12:30:00.000+0000",
+            "Seats__c": 12,
+            "OpportunityContactRoles": {
+              "totalSize": 2,
+              "done": true,
+              "records": [
+                {
+                  "attributes": {
+                    "type": "OpportunityContactRole"
+                  },
+                  "ContactId": "003000000000001AAA",
+                  "IsPrimary": false
+                },
+                {
+                  "attributes": {
+                    "type": "OpportunityContactRole"
+                  },
+                  "ContactId": "003000000000002AAA",
+                  "IsPrimary": true
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

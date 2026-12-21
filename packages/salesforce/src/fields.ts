@@ -12,6 +12,7 @@ import { rest } from './api.js';
 import { classify } from './classify.js';
 import { accountUnified } from './map/account.js';
 import { contactUnified } from './map/contact.js';
+import { dealUnified } from './map/deal.js';
 import { definitionOf, type UnifiedFields } from './map/fields.js';
 import { leadUnified, queueDefinition } from './map/lead.js';
 import { queryFirst, read } from './query.js';
@@ -29,6 +30,7 @@ const described: Partial<Record<ObjectType, Described>> = {
   company: { name: 'Account', unified: accountUnified, added: [] },
   contact: { name: 'Contact', unified: contactUnified, added: [] },
   lead: { name: 'Lead', unified: leadUnified, added: [queueDefinition('lead')] },
+  deal: { name: 'Opportunity', unified: dealUnified, added: [] },
 };
 
 async function describe(ctx: FieldsContext, objectType: ObjectType): Promise<Outcome<Page<FieldDefinition>>> {
@@ -45,7 +47,7 @@ const Organization = z.looseObject({ TimeZoneSidKey: z.string().nullish() });
 
 export const fields: FieldsHandler = {
   list: (ctx, objectType) => {
-    if (objectType === 'user') return Promise.resolve({ ok: true, value: { items: [] } });
+    if (objectType === 'user' || objectType === 'pipeline') return Promise.resolve({ ok: true, value: { items: [] } });
     return describe(ctx, objectType);
   },
   settings: async (ctx) => {

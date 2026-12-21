@@ -107,6 +107,10 @@ describe('dealOf', () => {
     expect(dealOf(deal({ CurrencyIsoCode: 'EUR' }), view).amount).toEqual({ amount: '1500.5', currency: 'EUR' });
   });
 
+  it('names a deal with no name by its id', () => {
+    expect(dealOf(deal({ Name: null }), view).name).toBe('006000000000001AAA');
+  });
+
   it('leaves out what the deal does not have', () => {
     const bare = dealOf(
       SObject.parse({ Id: '006000000000002AAA', Name: 'Bare', StageName: 'Prospecting', Amount: null }),

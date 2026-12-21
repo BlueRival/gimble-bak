@@ -22,10 +22,11 @@ describe('fields', () => {
     expect(await fields.settings(callContext(http))).toEqual({ ok: true, value: {} });
   });
 
-  it('gives users no custom fields, and every other object unsupported', async () => {
+  it('gives users and pipelines no custom fields, and every other object unsupported', async () => {
     const { http, sent } = fakeHttp([]);
     expect(await fields.list(callContext(http), 'user', undefined)).toEqual({ ok: true, value: { items: [] } });
-    const got = await fields.list(callContext(http), 'deal', undefined);
+    expect(await fields.list(callContext(http), 'pipeline', undefined)).toEqual({ ok: true, value: { items: [] } });
+    const got = await fields.list(callContext(http), 'task', undefined);
     expect(got).toMatchObject({ ok: false, error: { code: 'unsupported' } });
     expect(sent).toEqual([]);
   });
@@ -46,6 +47,16 @@ describe('fields', () => {
         ],
       },
     });
+  });
+
+  it('reads the fields of a deal from the opportunity, with the stage behind the stage of the deal', async () => {
+    const stage = { name: 'StageName', label: 'Stage', type: 'picklist', custom: false, nillable: false };
+    const { http, sent } = fakeHttp([
+      { name: 'Opportunity', fields: [{ ...stage, createable: true, updateable: true, defaultedOnCreate: false }] },
+    ]);
+    const got = await fields.list(callContext(http), 'deal', undefined);
+    expect(sent[0]?.url).toBe(`${instanceUrl}/services/data/v67.0/sobjects/Opportunity/describe`);
+    expect(got).toMatchObject({ ok: true, value: { items: [{ key: 'StageName', unifiedField: 'stageId' }] } });
   });
 
   it('gives the error of a describe that fails', async () => {

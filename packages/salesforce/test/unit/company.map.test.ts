@@ -161,6 +161,12 @@ describe('accountSent', () => {
     });
   });
 
+  it('sets the currency of the account with its amounts when the org has several currencies', () => {
+    const multi = { definitions: [...definitions, define('CurrencyIsoCode', 'enum')], settings: usd };
+    const got = sent({ annualRevenue: { amount: '7', currency: 'EUR' } }, [], multi);
+    expect(got).toEqual({ ok: true, value: { AnnualRevenue: 7, CurrencyIsoCode: 'EUR' } });
+  });
+
   it('refuses an amount in a currency other than that of the org, and a second address of one kind', () => {
     const euros = sent({ annualRevenue: { amount: '1', currency: CurrencyCode.parse('EUR') } });
     expect(euros).toMatchObject({ ok: false, error: { issues: [{ path: 'annualRevenue' }] } });

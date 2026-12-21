@@ -4,6 +4,10 @@
 // https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/ (the Object Reference),
 // page sforce_api_objects_currencytype.htm (CurrencyIsoCode: the currency of a record's amounts in an org with more
 // than one currency)
+// https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/field_types.htm (Currency
+// Field Type: CurrencyIsoCode exists only in an org with several currencies; setting it converts the record's amounts,
+// and amounts sent in the same call are taken in the new currency without conversion; a code the org does not have is
+// refused)
 import type { CurrencyCode, CustomFields, CustomFieldWrite, FieldDefinition, JsonObject, JsonValue } from 'gimble';
 import { CurrencyCode as Currency } from 'gimble';
 import { fail, type Outcome, type TenantSettings } from 'gimble/connector';
@@ -71,18 +75,53 @@ export function joinParts(parts: readonly Part[]): Part {
 export const sameCurrency =
   'Gimble writes amounts in the currency of the CRM account only. Give the amount without a currency, or in that one.';
 
-/** True when an amount can be written: it names no currency, or that of the org. */
-export const writableAmount = (currency: string | undefined, { defaultCurrency }: TenantSettings) =>
-  currency === undefined || currency === defaultCurrency;
+/** An amount of a write: where it is in the write, and the currency it names. */
+export type AmountAt = readonly [path: string, currency: string | undefined];
 
-export function customSent(customFields: CustomFieldWrite | undefined, { definitions, settings }: View): Part {
+const currencyKey = 'CurrencyIsoCode';
+
+const oneCurrency =
+  'A record keeps all its amounts in one currency. Give every amount of the write in the same currency.';
+
+/** The currencies a write names, with where: in its amounts, and in a value written to CurrencyIsoCode itself. */
+function currenciesOf(
+  unified: readonly AmountAt[],
+  customFields: CustomFieldWrite | undefined,
+): readonly (readonly [string, string])[] {
+  const custom = Object.entries(customFields ?? {}).map(([key, change]): AmountAt => {
+    const path = `customFields.${key}`;
+    if (change.type === 'money') return [path, change.value.currency];
+    return [path, key === currencyKey && change.type === 'enum' ? change.value : undefined];
+  });
+  return [...unified, ...custom].flatMap(([path, currency]) => (currency === undefined ? [] : [[path, currency]]));
+}
+
+/**
+ * The currency of the record to send with its amounts. In an org with several currencies the record takes the one the
+ * amounts name, so that they are kept as given. In an org with one, only that currency can be named.
+ */
+export function currencySent(
+  { definitions, settings }: View,
+  unified: readonly AmountAt[],
+  customFields: CustomFieldWrite | undefined,
+): Part {
+  const named = currenciesOf(unified, customFields);
+  const first = named[0];
+  if (first === undefined) return { ok: true, value: {} };
+  const [path, currency] = first;
+  const other = named.find(([, code]) => code !== currency);
+  if (other !== undefined) return invalid(other[0], oneCurrency);
+  if (definitions.some(({ key }) => key === currencyKey)) return { ok: true, value: { [currencyKey]: currency } };
+  return currency === settings.defaultCurrency ? { ok: true, value: {} } : invalid(path, sameCurrency);
+}
+
+export function customSent(customFields: CustomFieldWrite | undefined, { definitions }: View): Part {
   const sent: [string, JsonValue][] = [];
   for (const [key, change] of Object.entries(customFields ?? {})) {
     const path = `customFields.${key}`;
     if (!definitions.some((definition) => definition.key === key)) {
       return invalid(path, 'This CRM account has no field with this key. Read the field definitions for the keys.');
     }
-    if (change.type === 'money' && !writableAmount(change.value.currency, settings)) return invalid(path, sameCurrency);
     const written = writeValue(change);
     if (!written.ok) return invalid(path, written.message);
     sent.push([key, written.value]);

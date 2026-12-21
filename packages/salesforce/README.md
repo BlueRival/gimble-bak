@@ -35,7 +35,7 @@ a limit is used up reads as `quota_exhausted`.
   employees, annual revenue, parent company, owner, phone and fax, and the billing and shipping addresses are read
   and written. Every other field of the account, standard or custom, is in `customFields`. Salesforce keeps one work
   number, one fax number, one billing address and one shipping address on an account, so a write with more, or with
-  another kind, is refused. Amounts are written in the org's currency only. A deleted account goes to the Recycle Bin.
+  another kind, is refused. A deleted account goes to the Recycle Bin.
   Search finds accounts by exact name, and by domain: the accounts whose website has that domain, with or without
   `www.`, in any case. Search reads the records directly, so a change is found at once.
 - Contacts: list, get, create, update and delete. First and last name, title, company (the contact's account), owner,
@@ -78,6 +78,10 @@ a limit is used up reads as `quota_exhausted`.
 - Field definitions: from Salesforce's describe of each object, standard and custom fields alike. A field type
   Gimble has no type for (such as a compound address) is listed as `unsupported`.
 - Settings: the org's default time zone.
+- Amounts, on accounts, opportunities and in custom fields: an amount with no currency is written in the currency
+  of the record. In an org with several currencies, an amount with a currency sets the record to that currency, and
+  Salesforce converts the record's other amounts to it, so all the amounts of one write must name the same currency.
+  In an org with one currency, an amount in any other currency is refused.
 
 ## Not yet checked against a Salesforce org
 
@@ -86,7 +90,6 @@ These are taken from the documentation and wait for the live tests:
 - The currency of an org with a single currency, which is why settings do not include a currency yet.
 - The login host of sandboxes, and whether a refresh token is rotated.
 - How many decimals a percent field keeps, and how long a list of fields may grow before Salesforce refuses a request.
-- Writing an amount in another currency of an org that uses several.
 - That an opportunity holds the API name of its stage, and how an opportunity with no contact roles, or with many,
   comes back.
 - That one call can create an opportunity and its contact roles together, the roles naming the new opportunity.

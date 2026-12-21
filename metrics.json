@@ -6,7 +6,7 @@
     "testMs": 273,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 778109
+    "unpackedBytes": 779420
   },
   "@gimble/pipedrive": {
     "linesPct": 100,
@@ -15,20 +15,20 @@
     "testMs": 60,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 982320
+    "unpackedBytes": 983522
   },
   "@gimble/testkit": {
     "linesPct": 100,
     "branchesPct": 100,
-    "tests": 194,
+    "tests": 209,
     "testMs": 1349,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 796007
+    "unpackedBytes": 829744
   },
   "gimble": {
     "linesPct": 99.4,
-    "branchesPct": 95.76,
+    "branchesPct": 95.89,
     "tests": 352,
     "testMs": 592,
     "lintProblems": 0,

@@ -169,6 +169,12 @@ describe('dealSent', () => {
     });
   });
 
+  it('sets the currency of the opportunity with its amount when the org has several currencies', () => {
+    const multi = { ...view, definitions: [...definitions, define('CurrencyIsoCode', 'enum')] };
+    const got = dealSent(DealUpdate.parse({ amount: { amount: '7', currency: 'EUR' } }), multi, []);
+    expect(got).toEqual({ ok: true, value: { Amount: 7, CurrencyIsoCode: 'EUR' } });
+  });
+
   it('refuses an amount in another currency than the org', () => {
     const got = sent({ amount: { amount: '1', currency: CurrencyCode.parse('EUR') } });
     expect(got).toMatchObject({ ok: false, error: { code: 'validation_failed', issues: [{ path: 'amount' }] } });

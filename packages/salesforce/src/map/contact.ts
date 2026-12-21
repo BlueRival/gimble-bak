@@ -12,6 +12,7 @@ import type { UnifiedFields } from './fields.js';
 import { addressesOf, addressesSent, phonesOf, phonesSent, type Points, pointsUnified } from './points.js';
 import {
   clearedSent,
+  currencySent,
   customSent,
   entry,
   invalid,
@@ -102,5 +103,6 @@ export function contactSent(changes: ContactUpdate, view: View, clear: readonly 
     phonesSent(changes.phones, contactPoints, view),
     addressesSent(changes.addresses, contactPoints, view),
     customSent(changes.customFields, view),
+    currencySent(view, [], changes.customFields),
   ]);
 }

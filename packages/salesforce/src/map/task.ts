@@ -17,6 +17,7 @@ import { activityColumns, linksOf, linksSent, ownerOf } from './activity.js';
 import type { UnifiedFields } from './fields.js';
 import {
   clearedSent,
+  currencySent,
   customSent,
   entry,
   invalid,
@@ -108,6 +109,7 @@ export function taskSent(changes: TaskUpdate, view: View, clear: readonly string
     detailsSent(changes),
     linksSent(changes.links),
     customSent(changes.customFields, view),
+    currencySent(view, [], changes.customFields),
   ]);
 }
 

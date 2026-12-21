@@ -12,17 +12,15 @@ import { accountPoints, accountUnified } from './account.js';
 import {
   clearedSent,
   currencyOf,
+  currencySent,
   customSent,
   entry,
-  invalid,
   joinParts,
   numberAt,
   type Part,
   readCustom,
-  sameCurrency,
   text,
   type View,
-  writableAmount,
 } from './record.js';
 import { addressesOf, addressesSent, phonesOf, phonesSent } from './points.js';
 import { instantOf } from './time.js';
@@ -74,11 +72,8 @@ export function companyOf(record: SObject, view: View): Company {
   });
 }
 
-function detailsSent(changes: CompanyUpdate, view: View): Part {
+function detailsSent(changes: CompanyUpdate): Part {
   const { annualRevenue, employeeCount } = changes;
-  if (annualRevenue !== undefined && !writableAmount(annualRevenue.currency, view.settings)) {
-    return invalid('annualRevenue', sameCurrency);
-  }
   const texts = Object.entries(textFields).flatMap(([field, key]) => {
     const value = Object.entries(changes).find(([name]) => name === field)?.[1];
     return typeof value === 'string' ? [[key, value] as const] : [];
@@ -95,9 +90,10 @@ function detailsSent(changes: CompanyUpdate, view: View): Part {
 export function accountSent(changes: CompanyUpdate, view: View, clear: readonly string[] = []): Outcome<JsonObject> {
   return joinParts([
     { ok: true, value: clearedSent(accountUnified, clear, view) },
-    detailsSent(changes, view),
+    detailsSent(changes),
     phonesSent(changes.phones, accountPoints, view),
     addressesSent(changes.addresses, accountPoints, view),
     customSent(changes.customFields, view),
+    currencySent(view, [['annualRevenue', changes.annualRevenue?.currency]], changes.customFields),
   ]);
 }

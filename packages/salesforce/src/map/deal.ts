@@ -18,17 +18,15 @@ import { pipelineId } from './pipeline.js';
 import {
   clearedSent,
   currencyOf,
+  currencySent,
   customSent,
   entry,
-  invalid,
   joinParts,
   numberAt,
   type Part,
   readCustom,
-  sameCurrency,
   text,
   type View,
-  writableAmount,
 } from './record.js';
 import { instantOf } from './time.js';
 
@@ -115,9 +113,8 @@ export function dealOf(record: SObject, view: View): Deal {
   });
 }
 
-function detailsSent(changes: DealUpdate, view: View): Part {
+function detailsSent(changes: DealUpdate): Part {
   const { amount, probability } = changes;
-  if (amount !== undefined && !writableAmount(amount.currency, view.settings)) return invalid('amount', sameCurrency);
   const texts = Object.entries(textFields).flatMap(([field, key]) => {
     const value = Object.entries(changes).find(([name]) => name === field)?.[1];
     return typeof value === 'string' ? [[key, value] as const] : [];
@@ -137,7 +134,8 @@ function detailsSent(changes: DealUpdate, view: View): Part {
 export function dealSent(changes: DealUpdate, view: View, clear: readonly string[]): Outcome<JsonObject> {
   return joinParts([
     { ok: true, value: clearedSent(dealUnified, clear, view) },
-    detailsSent(changes, view),
+    detailsSent(changes),
     customSent(changes.customFields, view),
+    currencySent(view, [['amount', changes.amount?.currency]], changes.customFields),
   ]);
 }

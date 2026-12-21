@@ -6,6 +6,7 @@
 [![Security](https://github.com/BlueRival/gimble/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/BlueRival/gimble/actions/workflows/security.yml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/BlueRival/gimble/badge)](https://scorecard.dev/viewer/?uri=github.com/BlueRival/gimble)
 [![npm](https://img.shields.io/npm/v/gimble)](https://www.npmjs.com/package/gimble)
+[![Socket Badge](https://badge.socket.dev/npm/package/gimble)](https://badge.socket.dev/npm/package/gimble)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/BlueRival/gimble/blob/main/LICENSE)
 
 **gimble reads and writes your customers' CRM data through one set of types, so the same code works whichever CRM

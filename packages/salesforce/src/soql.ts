@@ -9,11 +9,14 @@
 
 const unicode = (character: string) => `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`;
 
-/** The text with its quotes and backslashes escaped and its control characters as unicode escapes. */
-const escaped = (text: string) => text.replace(/["'\\]/g, '\\$&').replace(/[\u0000-\u001f]/g, unicode);
+/**
+ * The text with each special character escaped by a backslash, in one pass, and its control characters as unicode
+ * escapes.
+ */
+const escaped = (text: string, special: RegExp) => text.replace(special, '\\$&').replace(/[\u0000-\u001f]/g, unicode);
 
 /** The text as a SOQL string literal, for an equality. */
-export const soqlText = (text: string) => `'${escaped(text)}'`;
+export const soqlText = (text: string) => `'${escaped(text, /["'\\]/g)}'`;
 
 /** A LIKE pattern that matches the text anywhere, with its wildcards matched as themselves. */
-export const soqlContaining = (text: string) => `'%${escaped(text).replace(/[%_]/g, '\\$&')}%'`;
+export const soqlContaining = (text: string) => `'%${escaped(text, /["%'\\_]/g)}%'`;

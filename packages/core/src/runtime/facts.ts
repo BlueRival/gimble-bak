@@ -1,4 +1,3 @@
-import { z } from 'zod';
 import {
   type ConnectorVersion,
   type FieldCache,
@@ -9,7 +8,7 @@ import {
 import { fail, type Outcome } from '../contract/outcome.js';
 import { Pipeline } from '../model/deals.js';
 import { FieldDefinition } from '../model/fields.js';
-import { type ObjectType, page } from '../model/operations.js';
+import { type ObjectType, type Page, page } from '../model/operations.js';
 import { type Cache, createCache } from './cache.js';
 import type { Environment } from './environment.js';
 import { received, reported } from './output.js';
@@ -36,7 +35,7 @@ export interface Facts {
   readonly fields: FieldCache;
 }
 
-const Definitions = z.array(FieldDefinition).readonly();
+const Definitions = page(FieldDefinition);
 const Pipelines = page(Pipeline);
 
 /** The failure for a list that never ends. */
@@ -49,10 +48,29 @@ interface Source {
   readonly site: (operation: string) => Site;
 }
 
-async function loadDefinitions({ version, open, site }: Source, objectType: ObjectType) {
+/** Every item of every page, or the first failure. */
+async function everyPage<T>(
+  load: (cursor: string | undefined) => Promise<Outcome<Page<T>>>,
+  site: Site,
+): Promise<Outcome<readonly T[]>> {
+  const found: T[] = [];
+  for await (const one of walkPages(load, () => reported(site, endlessList))) {
+    if (!one.ok) return one;
+    found.push(one.value);
+  }
+  return { ok: true, value: found };
+}
+
+/** Loads one page of the field definitions of one object. */
+async function loadDefinitionPage({ version, open, site }: Source, objectType: ObjectType, cursor: string | undefined) {
   const ctx = await open();
-  const listed = ctx.ok ? await version.fields.list(ctx.value, objectType) : ctx;
+  const listed = ctx.ok ? await version.fields.list(ctx.value, objectType, cursor) : ctx;
   return received(site('fields.list'), Definitions, listed);
+}
+
+function loadDefinitions(source: Source, objectType: ObjectType): Promise<Outcome<readonly FieldDefinition[]>> {
+  const loadPage = (cursor: string | undefined) => loadDefinitionPage(source, objectType, cursor);
+  return everyPage(loadPage, source.site('fields.list'));
 }
 
 async function loadSettings({ version, open, site }: Source) {
@@ -78,14 +96,9 @@ async function loadPipelinePage({ version, open, site }: Source, fields: FieldCa
   return received(site('pipeline.list'), Pipelines, listed ?? { ok: true, value: { items: [] } });
 }
 
-async function loadPipelines(source: Source, fields: FieldCache): Promise<Outcome<readonly Pipeline[]>> {
-  const found: Pipeline[] = [];
+function loadPipelines(source: Source, fields: FieldCache): Promise<Outcome<readonly Pipeline[]>> {
   const loadPage = (cursor: string | undefined) => loadPipelinePage(source, fields, cursor);
-  for await (const one of walkPages(loadPage, () => reported(source.site('pipeline.list'), endlessList))) {
-    if (!one.ok) return one;
-    found.push(one.value);
-  }
-  return { ok: true, value: found };
+  return everyPage(loadPage, source.site('pipeline.list'));
 }
 
 export function createFacts({ env, origin, ttlMs, version, open }: FactsSettings): Facts {

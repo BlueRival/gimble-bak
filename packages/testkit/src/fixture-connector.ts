@@ -49,7 +49,8 @@ function signIn(auth: ConnectorAuth, file: string): ConnectorAuth {
 
 function fieldsOf(fields: FieldsHandler, version: string): FieldsHandler {
   return {
-    list: (ctx, objectType) => fields.list(within(ctx, `${version}/fields/${objectType}.json`), objectType),
+    list: (ctx, objectType, cursor) =>
+      fields.list(within(ctx, `${version}/fields/${objectType}.json`), objectType, cursor),
     settings: (ctx) => fields.settings(within(ctx, `${version}/settings.json`)),
   };
 }

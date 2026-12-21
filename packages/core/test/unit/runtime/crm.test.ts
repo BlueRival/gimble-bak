@@ -56,7 +56,7 @@ describe('connect', () => {
 
 describe('a Crm', () => {
   it('lists the fields of one object, and looks them up again when told to', async () => {
-    const list = vi.fn(async () => ({ ok: true as const, value: [definition()] }));
+    const list = vi.fn(async () => ({ ok: true as const, value: { items: [definition()] } }));
     const fields = { list, settings: async () => ({ ok: true as const, value: {} }) };
     const { crm } = await openCrm({ objects: online, version: { fields } });
     expect(await crm.fields.list('deal')).toEqual({ ok: true, value: [definition()] });
@@ -67,6 +67,25 @@ describe('a Crm', () => {
     crm.fields.refresh('deal');
     await crm.fields.list('deal');
     expect(list).toHaveBeenCalledTimes(2);
+  });
+
+  it('reads field definitions page by page, and stops at pages that repeat', async () => {
+    let last: string | undefined = 'p2';
+    const list = vi.fn(async (_ctx: object, _type: string, cursor?: string) => {
+      const items = [definition({ key: cursor ?? 'first' })];
+      return {
+        ok: true as const,
+        value: { items, ...((cursor === undefined ? 'p2' : last) === undefined ? {} : { nextCursor: 'p2' }) },
+      };
+    });
+    const fields = { list, settings: async () => ({ ok: true as const, value: {} }) };
+    const { crm } = await openCrm({ objects: online, version: { fields } });
+    expect(await crm.fields.list('deal')).toMatchObject({ error: { code: 'internal', operation: 'fields.list' } });
+    expect(list.mock.calls.map(([, , cursor]) => cursor)).toEqual([undefined, 'p2']);
+    last = undefined;
+    crm.fields.refresh('deal');
+    const both = [definition({ key: 'first' }), definition({ key: 'p2' })];
+    expect(await crm.fields.list('deal')).toEqual({ ok: true, value: both });
   });
 
   it('tells what works, and only for the objects the tenant has', async () => {
@@ -138,7 +157,7 @@ describe('a Crm', () => {
   });
 
   it('keeps nothing for the next handle', async () => {
-    const list = vi.fn(async () => ({ ok: true as const, value: [definition()] }));
+    const list = vi.fn(async () => ({ ok: true as const, value: { items: [definition()] } }));
     const fields = { list, settings: async () => ({ ok: true as const, value: {} }) };
     const { crm, input } = await openCrm({ objects: online, version: { fields } });
     await crm.fields.list('deal');

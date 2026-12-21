@@ -93,7 +93,10 @@ const readCreate = {
 export function httpVersion(changes: Partial<ConnectorVersion> = {}): ConnectorVersion {
   return mockVersion({
     fields: {
-      list: (ctx, objectType) => read(ctx, `fields/${objectType}`, z.array(FieldDefinition)),
+      list: async (ctx, objectType) => {
+        const got = await read(ctx, `fields/${objectType}`, z.array(FieldDefinition));
+        return got.ok ? { ok: true as const, value: { items: got.value } } : got;
+      },
       settings: (ctx) => read(ctx, 'settings', TenantSettings),
     },
     features: { company: readCreate },

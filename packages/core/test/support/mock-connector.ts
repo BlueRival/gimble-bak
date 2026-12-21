@@ -14,7 +14,7 @@ export function mockVersion(changes: Partial<ConnectorVersion> = {}): ConnectorV
     features: {},
     objects: {},
     fields: {
-      list: async () => ({ ok: true, value: [] }),
+      list: async () => ({ ok: true, value: { items: [] } }),
       settings: async () => ({ ok: true, value: {} }),
     },
     ...changes,

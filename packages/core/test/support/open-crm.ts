@@ -36,7 +36,7 @@ export function connectInput(parts: Parts = {}) {
     objects,
     features: supported,
     fields: {
-      list: async (_ctx, objectType) => ({ ok: true, value: objectType === 'deal' ? [definition()] : [] }),
+      list: async (_ctx, objectType) => ({ ok: true, value: { items: objectType === 'deal' ? [definition()] : [] } }),
       settings: async () => ({ ok: true, value: {} }),
     },
     ...version,

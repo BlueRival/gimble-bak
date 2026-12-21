@@ -296,7 +296,7 @@ Rules that hold for every connector:
   leads by title. Phone matches are then filtered by core's normalizer. Company domain search is not declared (the
   website field is not searchable). Search is index-served: `searchConsistency: eventual`.
 - Concurrency: `optimisticConcurrency: false`. Clearing a field sends `null`.
-- Custom fields: the version 2 field endpoints. The key is the vendor's 40-character field hash; leads use the deal
+- Custom fields: the version 2 field endpoints, read in pages of 500 (`limit`, `cursor`). The key is the vendor's 40-character field hash; leads use the deal
   fields. Values are in the record's `custom_fields` object. Type mapping: `varchar`, `varchar_auto` text; `text`
   textarea; `double` number; `monetary` money; `enum` enum and `set` multi_enum, with option ids as keys; `date` date;
   `phone` phone; `user` user; `org` reference to company; `people` reference to contact; `time`, `timerange`,

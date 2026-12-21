@@ -31,7 +31,7 @@ export function mockVersion(changes: Partial<ConnectorVersion>): ConnectorVersio
   return {
     features: {},
     objects: {},
-    fields: { list: async () => ({ ok: true, value: [] }), settings: async () => ({ ok: true, value: {} }) },
+    fields: { list: async () => ({ ok: true, value: { items: [] } }), settings: async () => ({ ok: true, value: {} }) },
     ...changes,
   };
 }

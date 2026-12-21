@@ -38,6 +38,12 @@ own; when you connect with API tokens, pass that limit in `limitsOverride`.
   needs a first or last name. Email labels `work` and `home` read as `work` and `personal`, phone labels `work` and
   `home` as `work` and `home`, and every other label as `other`; other kinds are written without a label. Only the
   first email and the first phone marked primary are read as primary.
+- Deals: list, get, create, update and delete; no search. Name, amount, probability, expected close date, lost
+  reason, company, owner, pipeline, stage and one contact can be read and written. Source, outcome, close time and
+  archived status are read only. Each pipeline lists a won and a lost stage, `won:<pipeline id>` and
+  `lost:<pipeline id>`: moving a deal to one of them closes it as won or lost and keeps its real stage, and moving it to
+  a real stage opens it again. While a deal is open its close date is the expected one; once closed it is the day it
+  closed. With `includeArchived`, the archived deals follow the others in the same list.
 - Custom fields: the version 2 field lists. Standard fields that back no unified field, such as LinkedIn, can be read
   as custom fields but not written. Address, time and range fields are not converted. An account with more than 500
   fields on one object gets an `unsupported` answer to its field list.

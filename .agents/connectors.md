@@ -274,7 +274,10 @@ Rules that hold for every connector:
     `contact` or `company` other than the lead's own (`create` returns the linked ones), is `validation_failed`
     before any call.
   - deal: `deals`. `amount` from `value` and `currency`. `contactIds` is `[person_id]`; deal participants are not
-    read in version 1. `outcome` from the deal `status` (`open`, `won`, `lost`).
+    read in version 1. `outcome` from the deal `status` (`open`, `won`, `lost`). `closeDate` is
+    `expected_close_date` while open and the local close date once closed; it is written to `expected_close_date`.
+    Archived deals come from `deals/archived`; with `includeArchived` they follow the others through a cursor that
+    starts with `archived:`.
   - pipeline: `pipelines` with their `stages`, `probability` from `deal_probability`. Won and lost are deal statuses,
     not stages, so each pipeline lists two more stages after its own: `won:<pipelineId>` and `lost:<pipelineId>`,
     outcomes `won` and `lost`. An update to one of them sets the deal status and keeps the deal's real stage; a read

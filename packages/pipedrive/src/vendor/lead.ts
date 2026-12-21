@@ -24,3 +24,18 @@ export type VendorLead = z.infer<typeof VendorLead>;
 
 export const LeadPage = z.looseObject({ data: z.array(VendorLead).nullable(), additional_data: OffsetPages });
 export const OneLead = z.looseObject({ data: VendorLead });
+
+// The conversion of a lead, from https://developers.pipedrive.com/docs/api/v2/openapi.yaml (POST
+// /leads/{id}/convert/deal: data.conversion_id, a UUID; GET /leads/{id}/convert/status/{conversion_id}: status
+// not_started, running, completed, failed or rejected; "After successful conversion the converted entity ID is also
+// present", as deal_id)
+const conversionId = z.uuid();
+
+export const ConversionStarted = z.looseObject({ data: z.looseObject({ conversion_id: conversionId }) });
+export const ConversionStatus = z.looseObject({
+  data: z.looseObject({
+    conversion_id: conversionId,
+    status: z.enum(['not_started', 'running', 'completed', 'failed', 'rejected']),
+    deal_id: id,
+  }),
+});

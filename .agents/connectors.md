@@ -276,10 +276,16 @@ Rules that hold for every connector:
     linked one, or make and link a new one), the person step (`PATCH` the linked person, or make and link a new one),
     then a `PATCH` of the lead's own fields; the title is not changed. A delete is `permanent`. Custom fields are the
     custom deal fields, as top-level keys of the lead (money as the key plus `<key>_currency`).
-  - lead convert: declared. The vendor converts asynchronously: the connector starts the job, then polls its status
-    with core's `pollJob` until `completed`, `failed` or `rejected` (`timeout` after 2 minutes). The vendor always
-    makes a deal and keeps the lead's person and organization, so `deal` absent, or a `contact` or `company` other
-    than the lead's own (`create` returns the linked ones), is `validation_failed` before any call.
+  - lead convert: declared, with `convertRequires: ['deal']`; the scope is `leads:full`. The vendor makes the deal
+    from the lead as it stands, so the connector first sets the lead (one PATCH, only the keys that differ) to what
+    the deal should have: `title` from `deal.name`, `person_id` and `organization_id` from `contact` and `company`,
+    `owner_id` from `ownerId`, `expected_close_date` from `deal.closeDate`. `create` takes the lead's own person or
+    organization; a lead without one is `validation_failed`, because there is nothing to make one from. Company
+    `none` unlinks the organization. It then starts the job (`POST /api/v2/leads/{id}/convert/deal` with `stage_id`,
+    or `pipeline_id` when no stage is given; a `won:` or `lost:` stage is `validation_failed`) and polls its status
+    with core's `pollJob` until `completed`, `failed` or `rejected` (`timeout` after 2 minutes). `failed` and
+    `rejected` are `rejected`, as is a lead that was converted already. If the conversion fails after the PATCH, the
+    lead keeps the changes; no record was made.
   - deal: `deals`. `amount` from `value` and `currency`. `contactIds` is `[person_id]`; deal participants are not
     read in version 1. `outcome` from the deal `status` (`open`, `won`, `lost`). `closeDate` is
     `expected_close_date` while open and the local close date once closed; it is written to `expected_close_date`.
@@ -341,7 +347,7 @@ Rules that hold for every connector:
   is `rejected`.
 - Unsettled: how a daily budget `429` differs from a burst `429`; Retry-After; PKCE; the fields of the current-user
   endpoint (company id, currency, time zone); duplicate detection and its error; the error for a write to a
-  contact-sync-only person field; whether `pipelines` and `stages` list deleted ones; the scope for lead conversion;
+  contact-sync-only person field; whether `pipelines` and `stages` list deleted ones;
   whether `null` clears every field type; listing deleted persons, organizations and activities; the mailbox API for
   email; deal participants; the field codes in `activityFields`; whether an activity `note` is HTML; attendee status
   values besides `accepted` and `noreply`, and which ones a write takes; that `due_time` is UTC in version 2 (stated
@@ -350,7 +356,8 @@ Rules that hold for every connector:
   and whether a note can have custom fields; the shape of lead custom field values in version 1 (top-level keys, money
   with `<key>_currency`, inferred from the deal fields); the most leads per page; whether a deleted lead can be
   recovered; whether a lead's `update_time` changes when it is converted; whether a lead's title should follow a name
-  change.
+  change; whether a converted deal takes the lead's title, owner, person and organization (the docs state it only for
+  `expected_close_date`); how long a conversion takes.
 
 ## 4. Zoho CRM (`zoho-crm`)
 

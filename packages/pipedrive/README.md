@@ -38,7 +38,7 @@ plan's limits in `limitsOverride` to use them.
   needs a first or last name. Email labels `work` and `home` read as `work` and `personal`, phone labels `work` and
   `home` as `work` and `home`, and every other label as `other`; other kinds are written without a label. Only the
   first email and the first phone marked primary are read as primary.
-- Leads: list, get, create, update and delete; no search or convert yet. A Pipedrive lead holds a title, an owner and
+- Leads: list, get, create, update, delete and convert; no search yet. A Pipedrive lead holds a title, an owner and
   links to one contact and one company, so a lead's names, emails, phones and title come from its contact and its
   company name from its company. First and last name, owner, company name, emails and phones can be written: a create
   makes the company (when a company name is given), the contact and the lead, in that order, and an update changes
@@ -90,5 +90,7 @@ These are taken from the documentation and wait for the live tests:
   and whether notes can have custom fields.
 - How lead custom field values are returned (taken to be the same as for deals), how many leads one page can hold,
   whether a deleted lead can be restored, and whether converting a lead changes its update time.
+- Whether the deal made from a lead takes the lead's title, owner, contact and company, and how long a conversion
+  takes.
 
 Home page: https://bluerival.com/oss/gimble/pipedrive

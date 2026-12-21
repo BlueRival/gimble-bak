@@ -163,6 +163,9 @@ export function checkUpdate(features: Features, { changes, options, optional }: 
 }
 
 export function checkConvert({ convertRequires = [] }: Features, { deal }: LeadConvert): Refused {
+  if (deal === undefined && convertRequires.includes('deal')) {
+    return invalid([{ path: 'deal', message: 'This connection makes a deal for every conversion. Give the deal.' }]);
+  }
   const needsDate = convertRequires.includes('deal.closeDate');
   if (!needsDate || deal === undefined || deal.closeDate !== undefined) return undefined;
   return invalid([{ path: 'deal.closeDate', message: 'This connection needs a close date to make a deal.' }]);

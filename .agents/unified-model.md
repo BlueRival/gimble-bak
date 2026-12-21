@@ -307,7 +307,7 @@ export const LeadConvert = z
         closeDate: LocalDate.optional(), // capabilities say when it is required (convertRequires)
       })
       .readonly()
-      .optional(),
+      .optional(), // required when convertRequires names deal
     ownerId: RemoteId.optional(),
   })
   .readonly();
@@ -666,9 +666,9 @@ export const ObjectCapabilities = z
     deletedWindowDays: z.number().int().positive().optional(), // how far back listDeleted reaches
     dueKinds: z.tuple([DueKind], DueKind).readonly().optional(), // tasks only: the kinds of due a write may give
     convertRequires: z
-      .array(z.enum(['deal.closeDate']))
+      .array(z.enum(['deal', 'deal.closeDate']))
       .readonly()
-      .optional(), // leads only
+      .optional(), // leads only: deal when every conversion makes a deal
   })
   .readonly();
 

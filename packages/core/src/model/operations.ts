@@ -96,7 +96,7 @@ export const ObjectCapabilities = z
     dueKinds: z.tuple([DueKind], DueKind).readonly().exactOptional(),
     /** Leads only: what `convert` requires. */
     convertRequires: z
-      .array(z.enum(['deal.closeDate']))
+      .array(z.enum(['deal', 'deal.closeDate']))
       .readonly()
       .exactOptional(),
   })

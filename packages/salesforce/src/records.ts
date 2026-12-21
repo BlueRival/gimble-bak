@@ -9,6 +9,7 @@
 // sobjects/{object}/{id}, which answers with no body)
 // https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/system_fields.htm
 // (SystemModstamp misses some changes, so modified-since is best effort)
+// A search is a query with the object's condition, such as one on the name (company.ts).
 // A write that comes with other writes, such as a deal with its contact roles, is one composite call (composite.ts).
 import type { FieldKey, JsonObject, ListQuery, ObjectType, Page, RemoteId } from 'gimble';
 import { type CallContext, fail, type HttpRequest, type Outcome } from 'gimble/connector';
@@ -70,24 +71,40 @@ function whereOf(conditions: readonly (string | undefined)[]): string {
   return kept.length === 0 ? '' : ` WHERE ${kept.join(' AND ')}`;
 }
 
-function soqlOf<Unified, Changes>(kind: RecordKind<Unified, Changes>, view: View, query: ListQuery): string {
-  const since = query.modifiedSince === undefined ? undefined : `SystemModstamp >= ${soqlTime(query.modifiedSince)}`;
-  return `${selectOf(kind, view, query.fields)}${whereOf([kind.where, since])} ORDER BY Id`;
+/** What a paged query reads: the rows that meet the condition, from the cursor on. */
+interface Selection {
+  readonly operation: string;
+  readonly condition: string | undefined;
+  readonly fields?: readonly FieldKey[];
+  readonly cursor?: string;
 }
 
-async function list<Unified, Changes>(
+async function selected<Unified, Changes>(
   kind: RecordKind<Unified, Changes>,
   ctx: CallContext,
-  query: ListQuery,
+  { operation, condition, fields, cursor }: Selection,
 ): Promise<Outcome<Page<Unified>>> {
   const view = await viewOf(ctx, kind.objectType);
   if (!view.ok) return view;
   const page = {
-    operation: `${kind.objectType}.list`,
-    soql: soqlOf(kind, view.value, query),
-    ...(query.cursor === undefined ? {} : { cursor: query.cursor }),
+    operation,
+    soql: `${selectOf(kind, view.value, fields)}${whereOf([kind.where, condition])} ORDER BY Id`,
+    ...(cursor === undefined ? {} : { cursor }),
   };
   return queryPage(ctx, page, { schema: SObject, map: (record) => kind.read(record, view.value) });
+}
+
+function list<Unified, Changes>(
+  kind: RecordKind<Unified, Changes>,
+  ctx: CallContext,
+  { modifiedSince, fields, cursor }: ListQuery,
+): Promise<Outcome<Page<Unified>>> {
+  return selected(kind, ctx, {
+    operation: `${kind.objectType}.list`,
+    condition: modifiedSince === undefined ? undefined : `SystemModstamp >= ${soqlTime(modifiedSince)}`,
+    ...(fields === undefined ? {} : { fields }),
+    ...(cursor === undefined ? {} : { cursor }),
+  });
 }
 
 /** The address of one record, or of the object when there is no id. */
@@ -251,6 +268,13 @@ async function remove<Unified, Changes>(
 export function recordHandlers<Unified, Changes>(kind: RecordKind<Unified, Changes>) {
   return {
     list: (ctx: CallContext, query: ListQuery) => list(kind, ctx, query),
+    /** The records that meet a SOQL condition, read from the cursor on. */
+    search: (ctx: CallContext, { condition, cursor }: { readonly condition: string; readonly cursor?: string }) =>
+      selected(kind, ctx, {
+        operation: `${kind.objectType}.search`,
+        condition,
+        ...(cursor === undefined ? {} : { cursor }),
+      }),
     get: (ctx: CallContext, id: RemoteId, fields: readonly FieldKey[] | undefined) => get(kind, ctx, { id, fields }),
     create: (ctx: CallContext, changes: Changes, alongside: Alongside = []) =>
       create(kind, ctx, { changes, alongside }),

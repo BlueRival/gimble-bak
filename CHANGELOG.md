@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.92 - 2026-12-21
+
+- Salesforce: search companies by exact name or by website domain.
+
 ## 0.0.91 - 2026-12-21
 
 - Salesforce: a deal's contacts can be written. The list sets the deal's contact roles, and its first contact becomes primary, in one call that changes everything or nothing.

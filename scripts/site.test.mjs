@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { historyFaults, homepageFaults, linkFaults, siteFaults } from './site.mjs';
+import { historyFaults, homepageFaults, linkFaults, paragraphFaults, siteFaults } from './site.mjs';
 
 const project = [
   'schema: 2',
@@ -145,5 +145,30 @@ describe('homepageFaults', () => {
       '@demo/gamma: its homepage https://example.com/demo is not https://bluerival.com/oss/demo or a page under it.',
       '@demo/delta: its homepage https://bluerival.com/oss/other is not https://bluerival.com/oss/demo or a page under it.',
     ]);
+  });
+});
+
+describe('paragraphFaults', () => {
+  const words = (count) => Array.from({ length: count }, () => 'word').join(' ');
+
+  it('counts the text a reader sees: link text without its address, code without backticks', () => {
+    const shown = `${words(48)} [a link](https://example.com/${'x'.repeat(200)}) \`code\`.`;
+    expect(paragraphFaults(shown)).toEqual([]);
+    expect(paragraphFaults(`## A heading\n\n${words(52)}\nword word.\n`)).toEqual([
+      'a paragraph has 270 characters: "word word word word word word word word word word word word word word ..."',
+    ]);
+  });
+
+  it('judges paragraphs only, not headings, lists, tables, code blocks or HTML', () => {
+    const long = words(60);
+    const blocks = [
+      `## ${long}`,
+      `- ${long}`,
+      `1. ${long}`,
+      `| ${long} |`,
+      `\`\`\`\n${long}\n\`\`\``,
+      `<div>${long}</div>`,
+    ];
+    expect(paragraphFaults(blocks.join('\n\n'))).toEqual([]);
   });
 });

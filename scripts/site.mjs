@@ -203,11 +203,32 @@ export const linkFaults = (text) =>
     .filter((target) => !isLink(target))
     .map((target) => `the link "${target}" is neither a path that starts with / nor an https:// address`);
 
+// The website refuses a page with a paragraph longer than this, counted as the reader sees it (src/page-rules.ts).
+const mostInParagraph = 260;
+const isParagraph = (block) => block !== '' && !/^(?:#|[-*+] |\d+\. |\||<|>| {4})/.test(block);
+const shownText = (block) =>
+  block
+    .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+    .replace(/[`*]/g, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+/** The website's rule for paragraphs: each holds at most 260 characters of text, as the page shows it. */
+export const paragraphFaults = (text) =>
+  text
+    .replace(/^```[\s\S]*?^```/gm, '')
+    .split(/\n\s*\n/)
+    .map((block) => block.trim())
+    .filter(isParagraph)
+    .map(shownText)
+    .filter((paragraph) => paragraph.length > mostInParagraph)
+    .map((paragraph) => `a paragraph has ${paragraph.length} characters: "${paragraph.slice(0, 70)}..."`);
+
 const markdownFaults = (files, released) =>
   [...files].flatMap(([file, text]) => {
     if (!file.endsWith('.md') || file.includes('/public/')) return [];
     const history = file === 'pages/overview/history.md';
-    const faults = [...linkFaults(text), ...(history && released ? historyFaults(text) : [])];
+    const faults = [...linkFaults(text), ...paragraphFaults(text), ...(history && released ? historyFaults(text) : [])];
     if (history && !released) faults.push('a project not released has no history.md');
     return faults.map((fault) => `${file}: ${fault}`);
   });

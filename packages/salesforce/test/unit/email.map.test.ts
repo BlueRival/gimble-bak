@@ -1,4 +1,4 @@
-import { FieldDefinition, LoggedEmailCreate } from 'gimble';
+import { FieldDefinition, LoggedEmailCreate, LoggedEmailUpdate } from 'gimble';
 import { TenantSettings } from 'gimble/connector';
 import { describe, expect, it } from 'vitest';
 import { emailOf, emailSent } from '../../src/map/email.js';
@@ -82,6 +82,7 @@ describe('emailOf', () => {
   it('leaves out a record with no unified type, a missing link, and empty fields', () => {
     expect(emailOf(email({ RelatedTo: { Type: 'Case' } }), view).links).toEqual([]);
     expect(emailOf(email({ RelatedTo: null }), view).links).toEqual([]);
+    expect(emailOf(email({ RelatedTo: { Type: 5 } }), view).links).toEqual([]);
     const read = emailOf(email({ RelatedToId: null, Subject: null, HtmlBody: null, FromAddress: null }), view);
     expect(read.links).toEqual([]);
     expect(read).not.toHaveProperty('subject');
@@ -122,6 +123,10 @@ describe('emailSent', () => {
         Status: '3',
       },
     });
+  });
+
+  it('sends only the status when nothing is given', () => {
+    expect(emailSent(LoggedEmailUpdate.parse({}), view)).toEqual({ ok: true, value: { Status: '3' } });
   });
 
   it('sends an outbound email as not incoming', () => {

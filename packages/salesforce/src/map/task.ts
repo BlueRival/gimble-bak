@@ -3,6 +3,7 @@
 // page sforce_api_objects_task.htm (Subject; Description; ActivityDate, the due date; Status, required, and IsClosed,
 // set by the status only; Priority, required; CompletedDateTime, read only; WhoId, a contact or a lead; WhatId, a
 // record such as an account or an opportunity; OwnerId, a user or a queue; TaskSubtype, which marks a call)
+// and page sforce_api_objects_taskstatus.htm (IsClosed and IsDefault of each status)
 // https://developer.salesforce.com/docs/atlas.en-us.soql_sosl.meta/soql_sosl/ (the SOQL and SOSL Reference), page
 // sforce_api_calls_soql_relationships_understanding.htm (Who.Type, What.Type and Owner.Type: the object a
 // polymorphic field points to)
@@ -12,6 +13,7 @@ import { type JsonObject, LocalDate, type ObjectType, Task, type TaskUpdate } fr
 import type { Outcome } from 'gimble/connector';
 import { z } from 'zod';
 import type { SObject } from '../vendor/sobject.js';
+import type { TaskStatus } from '../vendor/status.js';
 import type { UnifiedFields } from './fields.js';
 import {
   clearedSent,
@@ -156,4 +158,29 @@ export function taskSent(changes: TaskUpdate, view: View, clear: readonly string
     linksSent(changes.links),
     customSent(changes.customFields, view),
   ]);
+}
+
+const disagrees =
+  'This status does not agree with done: give a closed status for a done task and an open one for an open task.';
+
+/** The status that is picked for a task that is done, or not, when no status is given. */
+function pickedStatus(statuses: readonly TaskStatus[], done: boolean): Outcome<string> {
+  const fitting = statuses.filter(({ IsClosed }) => IsClosed === done);
+  const picked = fitting.find(({ IsDefault }) => IsDefault) ?? fitting[0];
+  if (picked !== undefined) return { ok: true, value: picked.ApiName };
+  return invalid('done', `This CRM account has no ${done ? 'closed' : 'open'} task status to give the task.`);
+}
+
+/**
+ * The status to send for a task that is done, or not: the one given when it agrees with done, or else the default
+ * status that agrees, or else the first. A status the account does not have is sent as given, for the CRM to refuse.
+ */
+export function statusFor(
+  statuses: readonly TaskStatus[],
+  { done, taskStatus }: { readonly done: boolean; readonly taskStatus?: string },
+): Outcome<string> {
+  if (taskStatus === undefined) return pickedStatus(statuses, done);
+  const known = statuses.find(({ ApiName }) => ApiName === taskStatus);
+  if (known !== undefined && known.IsClosed !== done) return invalid('taskStatus', disagrees);
+  return { ok: true, value: taskStatus };
 }

@@ -11,6 +11,7 @@
 // (SystemModstamp misses some changes, so modified-since is best effort)
 import type { FieldKey, JsonObject, ListQuery, ObjectType, Page, RemoteId } from 'gimble';
 import { type CallContext, fail, type HttpRequest, type Outcome } from 'gimble/connector';
+import { z } from 'zod';
 import { rest, salesforceId } from './api.js';
 import { classify, messages } from './classify.js';
 import type { View } from './map/record.js';
@@ -27,6 +28,8 @@ export interface RecordKind<Unified, Changes> {
   readonly sent: (changes: Changes, view: View, clear: readonly string[]) => Outcome<JsonObject>;
   /** The columns to query, from the fields to read, when they differ: such as a field that is not a column. */
   readonly columns?: (fields: readonly string[]) => readonly string[];
+  /** The SOQL condition a row of the object meets to be one of these records, when not every row is. */
+  readonly where?: string;
 }
 
 async function viewOf(ctx: CallContext, objectType: ObjectType): Promise<Outcome<View>> {
@@ -59,9 +62,15 @@ function selectOf<Unified, Changes>(
   return `SELECT ${columns(columnsOf(view, wanted)).join(', ')} FROM ${sobject}`;
 }
 
+/** The conditions joined into a WHERE clause, or nothing when there are none. */
+function whereOf(conditions: readonly (string | undefined)[]): string {
+  const kept = conditions.filter((condition) => condition !== undefined);
+  return kept.length === 0 ? '' : ` WHERE ${kept.join(' AND ')}`;
+}
+
 function soqlOf<Unified, Changes>(kind: RecordKind<Unified, Changes>, view: View, query: ListQuery): string {
-  const since = query.modifiedSince === undefined ? '' : ` WHERE SystemModstamp >= ${soqlTime(query.modifiedSince)}`;
-  return `${selectOf(kind, view, query.fields)}${since} ORDER BY Id`;
+  const since = query.modifiedSince === undefined ? undefined : `SystemModstamp >= ${soqlTime(query.modifiedSince)}`;
+  return `${selectOf(kind, view, query.fields)}${whereOf([kind.where, since])} ORDER BY Id`;
 }
 
 async function list<Unified, Changes>(
@@ -89,7 +98,7 @@ async function readBack<Unified, Changes>(
   { id, view, wanted }: { readonly id: RemoteId; readonly view: View; readonly wanted?: readonly FieldKey[] },
 ): Promise<Outcome<Unified>> {
   // The id is a Salesforce id: get and update check it, and a create's answer is parsed with the same pattern.
-  const soql = `${selectOf(kind, view, wanted)} WHERE Id = '${id}'`;
+  const soql = `${selectOf(kind, view, wanted)}${whereOf([`Id = '${id}'`, kind.where])}`;
   const got = await queryFirst(ctx, { operation: `${kind.objectType}.get`, soql }, SObject);
   if (!got.ok) return got;
   return got.value === undefined ? notFound() : { ok: true, value: kind.read(got.value, view) };
@@ -126,6 +135,24 @@ async function create<Unified, Changes>(
   return readBack(kind, ctx, { id: made.value.value.id, view: view.value });
 }
 
+const Row = z.looseObject({ Id: z.string() });
+
+/**
+ * Whether the record with this id is one of these records, checked only when not every row of the object is: so that
+ * a change or a delete never reaches a row of another kind.
+ */
+async function isOne<Unified, Changes>(
+  { objectType, sobject, where }: RecordKind<Unified, Changes>,
+  ctx: CallContext,
+  { id, operation }: { readonly id: RemoteId; readonly operation: string },
+): Promise<Outcome<void>> {
+  if (where === undefined) return { ok: true, value: undefined };
+  const soql = `SELECT Id FROM ${sobject}${whereOf([`Id = '${id}'`, where])}`;
+  const got = await queryFirst(ctx, { operation: `${objectType}.${operation}`, soql }, Row);
+  if (!got.ok) return got;
+  return got.value === undefined ? notFound() : { ok: true, value: undefined };
+}
+
 interface Edit<Changes> {
   readonly changes: Changes;
   readonly clear: readonly string[];
@@ -137,6 +164,8 @@ async function update<Unified, Changes>(
   { id, changes, clear }: Edit<Changes> & { readonly id: RemoteId },
 ): Promise<Outcome<Unified>> {
   if (salesforceId.exec(id) === null) return notFound();
+  const one = await isOne(kind, ctx, { id, operation: 'update' });
+  if (!one.ok) return one;
   const view = await viewOf(ctx, kind.objectType);
   if (!view.ok) return view;
   const body = kind.sent(changes, view.value, clear);
@@ -153,6 +182,8 @@ async function remove<Unified, Changes>(
   id: RemoteId,
 ): Promise<Outcome<void>> {
   if (salesforceId.exec(id) === null) return notFound();
+  const one = await isOne(kind, ctx, { id, operation: 'delete' });
+  if (!one.ok) return one;
   const request = { ...read(recordUrl(ctx, kind.sobject, id), `${kind.objectType}.delete`), method: 'DELETE' } as const;
   const done = await ctx.http.text(request, classify);
   return done.ok ? { ok: true, value: undefined } : done;

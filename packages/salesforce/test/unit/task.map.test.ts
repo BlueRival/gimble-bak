@@ -1,7 +1,7 @@
 import { FieldDefinition, TaskUpdate } from 'gimble';
 import { TenantSettings } from 'gimble/connector';
 import { describe, expect, it } from 'vitest';
-import { taskColumns, taskOf, taskSent } from '../../src/map/task.js';
+import { statusFor, taskColumns, taskOf, taskSent } from '../../src/map/task.js';
 import { SObject } from '../../src/vendor/sobject.js';
 
 const define = (key: string, type: string, rest: object = {}) =>
@@ -109,6 +109,10 @@ describe('taskOf', () => {
     expect(got).not.toHaveProperty('due');
   });
 
+  it('leaves out the links when the kinds of the linked records cannot be read', () => {
+    expect(taskOf(task({ Who: 'Contact' }), view)).toMatchObject({ links: [] });
+  });
+
   it('reads a task with no subject, status or links', () => {
     const got = taskOf(SObject.parse({ Id: '00T000000000002AAA' }), view);
     expect(got).toEqual({ id: '00T000000000002AAA', customFields: {}, links: [], done: false });
@@ -180,5 +184,37 @@ describe('taskSent', () => {
     ];
     for (const links of [twoPeople, twoRecords, [{ objectType: 'user', id: '005000000000001AAA' }]])
       expect(sent({ links })).toMatchObject({ ok: false, error: { issues: [{ path: 'links' }] } });
+  });
+});
+
+describe('statusFor', () => {
+  const status = (ApiName: string, IsClosed: boolean, IsDefault = false) => ({ ApiName, IsClosed, IsDefault });
+  const statuses = [status('In Progress', false), status('Not Started', false, true), status('Completed', true)];
+
+  it('keeps the status given when it agrees with done, or names no status the account has', () => {
+    expect(statusFor(statuses, { done: true, taskStatus: 'Completed' })).toEqual({ ok: true, value: 'Completed' });
+    expect(statusFor(statuses, { done: false, taskStatus: 'Paused' })).toEqual({ ok: true, value: 'Paused' });
+  });
+
+  it('refuses a status that does not agree with done', () => {
+    for (const changes of [
+      { done: true, taskStatus: 'In Progress' },
+      { done: false, taskStatus: 'Completed' },
+    ])
+      expect(statusFor(statuses, changes)).toMatchObject({ ok: false, error: { issues: [{ path: 'taskStatus' }] } });
+  });
+
+  it('picks the first closed status for a done task, and the default open one for an open task', () => {
+    expect(statusFor(statuses, { done: true })).toEqual({ ok: true, value: 'Completed' });
+    expect(statusFor(statuses, { done: false })).toEqual({ ok: true, value: 'Not Started' });
+  });
+
+  it('picks the first open status when the default is closed, and refuses when there is none to pick', () => {
+    const closedDefault = [status('Completed', true, true), status('Waiting', false)];
+    expect(statusFor(closedDefault, { done: false })).toEqual({ ok: true, value: 'Waiting' });
+    const open = statusFor([status('Waiting', false)], { done: true });
+    expect(open).toMatchObject({ ok: false, error: { code: 'validation_failed', issues: [{ path: 'done' }] } });
+    const closed = statusFor([status('Completed', true)], { done: false });
+    expect(closed).toMatchObject({ ok: false, error: { message: expect.stringContaining('no open task status') } });
   });
 });

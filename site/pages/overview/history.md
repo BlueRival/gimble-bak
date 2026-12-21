@@ -1,3 +1,7 @@
+## 0.0.98 - 2026-12-21
+
+- Salesforce: a field that a create can set but an update cannot is no longer marked read-only in its field
+
 ## 0.0.97 - 2026-12-21
 
 - Salesforce: meetings (events) can be listed, read, created, updated and deleted. Attendees are not supported yet.

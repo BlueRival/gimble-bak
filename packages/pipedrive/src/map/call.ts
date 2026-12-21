@@ -38,7 +38,7 @@ const lengthSent = (seconds: number | undefined): Part =>
 /** The body of a create or an update of a call. */
 export function callSent(changes: CallUpdate, _view: View, { clear }: Edit<Call>): Outcome<JsonObject> {
   return activitySent(clearedSent(callCleared, clear), changes, [
-    changes.at === undefined ? { ok: true, value: {} } : momentSent('at', Date.parse(changes.at)),
+    changes.at === undefined ? { ok: true, value: {} } : momentSent(Date.parse(changes.at)),
     lengthSent(changes.durationSeconds),
   ]);
 }

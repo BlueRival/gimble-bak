@@ -15,7 +15,7 @@
     "testMs": 60,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 983415
+    "unpackedBytes": 982855
   },
   "@gimble/salesforce": {
     "linesPct": 100,

@@ -379,7 +379,8 @@ Rules that hold for every connector:
     another kind, or of a deleted activity, is `not_found`, so an update or delete reads the activity first. A create
     sends the type key `task`, `call` or `meeting`. `note` is `body`; `participants` (else `person_id`), `org_id`,
     `deal_id` and `lead_id` are `links`, at most one company, deal and lead. `due_date` and `due_time` are read as UTC
-    and written in whole minutes, `duration` in whole minutes too; other times are `validation_failed`. Task: `due`
+    and written in whole minutes: task, call and meeting declare `timePrecision: 'minute'`, so core refuses another
+    moment; the connector refuses a `duration` that is not whole minutes, as `validation_failed`. Task: `due`
     is an instant with a time, a date without; `completedAt` from `marked_as_done_time`. Call: `at` from the due date
     and time, `durationSeconds` from `duration`. Meeting: `endAt` is the start plus `duration`; with no due time the
     meeting is all day and lasts one day, so a longer all-day meeting is `validation_failed`. A change to only one of

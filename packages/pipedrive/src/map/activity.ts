@@ -104,9 +104,8 @@ const twoDigits = (value: number) => String(value).padStart(2, '0');
 /** A whole number of minutes in Pipedrive's `H:MM`. */
 const hoursAndMinutes = (minutes: number) => `${String(Math.floor(minutes / 60))}:${twoDigits(minutes % 60)}`;
 
-/** The date and the time in UTC to send for a moment, or why Pipedrive cannot keep it. */
-export function momentSent(path: string, ms: number): Part {
-  if (ms % minuteMs !== 0) return invalid(path, 'This CRM keeps times to the minute. Send a time on a whole minute.');
+/** The date and the time in UTC to send for a moment. Core has refused a moment off the minute (timePrecision). */
+export function momentSent(ms: number): Part {
   const minutes = Math.floor((ms % dayMs) / minuteMs);
   const time = `${twoDigits(Math.floor(minutes / 60))}:${twoDigits(minutes % 60)}`;
   return { ok: true, value: { due_date: new Date(ms).toISOString().slice(0, 10), due_time: time } };

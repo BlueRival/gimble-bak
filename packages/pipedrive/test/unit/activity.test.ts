@@ -109,7 +109,7 @@ describe('activities: writing', () => {
 
   it('refuses a create the mapping cannot send, before any request', async () => {
     const { ctx, sent } = context([]);
-    const got = await calls.create?.(ctx, { links, at: Instant.parse('2026-02-03T09:05:30Z') });
+    const got = await calls.create?.(ctx, { links, at: Instant.parse('2026-02-03T09:05:00Z'), durationSeconds: 61 });
     expect(got).toMatchObject({ ok: false, error: { code: 'validation_failed' } });
     expect(sent).toHaveLength(0);
   });

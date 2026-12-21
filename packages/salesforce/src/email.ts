@@ -1,23 +1,27 @@
 import type { LoggedEmail, LoggedEmailCreate, LoggedEmailUpdate, ObjectCapabilities } from 'gimble';
 import type { ObjectHandler } from 'gimble/connector';
 import { deletedWindowDays, unreadable } from './features.js';
-import { draftStatus, emailColumns, emailOf, emailSent } from './map/email.js';
+import { draftStatus, emailChanged, emailColumns, emailOf, emailSent } from './map/email.js';
 import { recordHandlers } from './records.js';
 
-const handlers = recordHandlers<LoggedEmail, LoggedEmailUpdate>({
+const kind = {
   objectType: 'email',
   sobject: 'EmailMessage',
   read: emailOf,
   sent: emailSent,
   columns: emailColumns,
   where: `Status != '${draftStatus}'`,
-});
+} as const;
+const handlers = recordHandlers<LoggedEmail, LoggedEmailUpdate>(kind);
+/** An update sends other fields than a create: the vendor lets an update of a sent email change only custom fields. */
+const changing = recordHandlers<LoggedEmail, LoggedEmailUpdate>({ ...kind, sent: emailChanged });
 
-/** Emails, without update: the vendor lets an update of a sent email change only custom fields. */
+/** Emails. An update changes custom fields only; core lists it when the org has a custom field that can be written. */
 export const emails: ObjectHandler<LoggedEmail, LoggedEmailCreate, LoggedEmailUpdate> = {
   list: handlers.list,
   get: (ctx, id, { fields }) => handlers.get(ctx, id, fields),
   create: (ctx, input) => handlers.create(ctx, input),
+  update: (ctx, id, edit) => changing.update(ctx, id, { changes: edit.changes, clear: [] }),
   delete: (ctx, id) => handlers.remove(ctx, id),
   listDeleted: handlers.listDeleted,
 };

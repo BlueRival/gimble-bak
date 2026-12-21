@@ -2,7 +2,8 @@
 // https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/ (the Object Reference),
 // page sforce_api_objects_emailmessage.htm (Subject; TextBody; HtmlBody; FromAddress; MessageDate; Incoming, true
 // when the email was received; RelatedToId, the record the email is about; Status, where 3 is Sent, the only value
-// for an email outside a case, and 5 is Draft; ToAddress and CcAddress, whose separator is not stated)
+// for an email outside a case, and 5 is Draft; ToAddress and CcAddress, whose separator is not stated; update(),
+// which on an email that is not a draft changes only IsExternallyVisible and custom fields)
 // https://developer.salesforce.com/docs/atlas.en-us.soql_sosl.meta/soql_sosl/ (the SOQL and SOSL Reference), page
 // sforce_api_calls_soql_relationships_understanding.htm (RelatedTo.Type: the object a polymorphic field points to)
 // https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/system_fields.htm
@@ -106,4 +107,9 @@ export function emailSent(changes: LoggedEmailUpdate, view: View): Outcome<JsonO
     customSent(changes.customFields, view),
     { ok: true, value: { Status: sentStatus } },
   ]);
+}
+
+/** The email fields to send for an update: the custom fields only, the one kind of field a sent email lets change. */
+export function emailChanged(changes: LoggedEmailUpdate, view: View): Outcome<JsonObject> {
+  return customSent(changes.customFields, view);
 }

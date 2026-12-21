@@ -82,12 +82,12 @@ a limit is used up reads as `quota_exhausted`.
   written; a title is required. A note is on exactly one company, contact, lead or deal, which is set when the note is
   created and cannot change. A note on any other kind of record has no link. Whether the note is private is in
   `customFields`. A deleted note goes to the Recycle Bin.
-- Emails: list, get, log and delete, from `EmailMessage` records, which an org has with Email-to-Case or Enhanced
-  Email. Drafts are left out. The subject, text and HTML bodies, sender address, time and direction are read and set
-  when the email is logged; Salesforce keeps a sent email as it is, so an email cannot be updated. A logged email is
-  stored as sent; nothing is sent. An email is about one company or deal. Its recipients, and the contacts and leads
-  it involves, are not read or written yet, and it has no owner. Every other field is in `customFields`. A deleted
-  email goes to the Recycle Bin.
+- Emails: list, get, log, update and delete, from `EmailMessage` records, which an org has with Email-to-Case or
+  Enhanced Email. Drafts are left out. The subject, text and HTML bodies, sender address, time and direction are read
+  and set when the email is logged; Salesforce lets an update of a sent email change only whether it is externally
+  visible and the custom fields, so an update writes `customFields` only. A logged email is stored as sent; nothing is
+  sent. An email is about one company or deal. Its recipients, and the contacts and leads it involves, are not read or
+  written yet, and it has no owner. Every other field is in `customFields`. A deleted email goes to the Recycle Bin.
 - Deleted records: every object above lists the records deleted in the last 15 days, oldest deletion first, with the
   record a deleted company, contact or lead was merged into. When the Recycle Bin has been emptied the list goes back
   less far, and a request from before that time is refused, naming the time from which records can be listed.
@@ -121,7 +121,8 @@ These are taken from the documentation and wait for the live tests:
 - Whether an org keeps its notes as `Note` records or as the newer enhanced notes (`ContentNote`), which this
   connector does not read.
 - How the address fields of an email separate several addresses, and how an email's recipients come back through
-  `EmailMessageRelation`. That an email logged with the status Sent sends nothing.
+  `EmailMessageRelation`. That an email logged with the status Sent sends nothing, and that its custom fields can be
+  updated.
 - That the list of deleted records accepts an end time inside the coming minute, and that the Recycle Bin keeps the
   record a merged record went into.
 

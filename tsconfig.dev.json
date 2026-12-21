@@ -5,6 +5,7 @@
       "gimble": ["./packages/core/src/index.ts"],
       "gimble/connector": ["./packages/core/src/connector.ts"],
       "@gimble/hubspot": ["./packages/hubspot/src/index.ts"],
+      "@gimble/pipedrive": ["./packages/pipedrive/src/index.ts"],
       "@gimble/testkit": ["./packages/testkit/src/index.ts"]
     }
   }

@@ -1,0 +1,31 @@
+{
+  "source": "https://developers.pipedrive.com/docs/api/v1/openapi.yaml",
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.pipedrive.com/api/v1/users/me"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": {
+          "id": 1,
+          "name": "Ada Example",
+          "email": "ada@example.com",
+          "default_currency": "EUR",
+          "timezone_name": "Europe/Berlin",
+          "company_id": 5001,
+          "company_name": "Example Co",
+          "company_domain": "example-co",
+          "active_flag": true,
+          "is_admin": 1
+        }
+      }
+    }
+  ],
+  "settings": {
+    "defaultCurrency": "EUR",
+    "timeZone": "Europe/Berlin"
+  }
+}

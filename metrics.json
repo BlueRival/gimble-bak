@@ -37,12 +37,12 @@
   },
   "gimble": {
     "linesPct": 99.49,
-    "branchesPct": 96.08,
-    "tests": 356,
+    "branchesPct": 96.09,
+    "tests": 357,
     "testMs": 592,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 1757826
+    "unpackedBytes": 1759054
   },
   "repository": {
     "vulnerabilities": 0,

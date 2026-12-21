@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.108 - 2026-12-21
+
+- Internal: SonarQube Cloud analyzes each package's code and tests.
+
 ## 0.0.107 - 2026-12-21
 
 - Internal: Socket scans the dependency changes of every pull request.

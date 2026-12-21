@@ -63,16 +63,29 @@ Rules that hold for every connector:
     from `IsConverted`; `convertedCompanyId`, `convertedContactId` and `convertedDealId` from `ConvertedAccountId`,
     `ConvertedContactId` and `ConvertedOpportunityId`, all read only. `convertedAt` is not readable: `ConvertedDate`
     is a date, not an instant, and stays in `customFields`. Status is not readable.
-  - deal: `Opportunity`. `contactIds` from `OpportunityContactRole`, read in the same query by the subquery
-    `(SELECT ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; `contactIds` is read
-    only until writing contact roles is built (#214). `outcome` from the opportunity's `IsClosed` and `IsWon`, which
-    follow its stage. `stageId` is `StageName`, `name` `Name`, `closeDate` `CloseDate` (both required on create and
-    not clearable), `amount` `Amount`, `probability` `Probability`, `companyId` `AccountId`, `ownerId` `OwnerId`,
-    `source` `LeadSource`. `pipelineId` is always the one pipeline and is not sent. A create with no stage reads the
-    stages and starts the deal in the first open one; with none open it is `validation_failed`. `amount` is read only
-    when the opportunity has line items (the vendor ignores writes to it then): an update that changes or clears it
-    first reads `HasOpportunityLineItem`, and a write returns `validation_failed`. `lostReason` and `closedAt` are
-    not readable: there is no standard field for either, and `CloseDate` is a date. Status is not readable.
+  - deal: `Opportunity`. `contactIds` from `OpportunityContactRole`, read in the same query by the subquery `(SELECT
+ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; the order of the other contacts is
+    the CRM's. The opportunity's `ContactId` (read only, the primary contact) is not mapped to `contactIds`, so it is a
+    custom field value, like the other standard fields with no unified field. Writing `contactIds` makes the deal's
+    contact roles match the list, the first one primary, in one `POST composite` call with `allOrNone: true` and
+    `collateSubrequests: false`, so a write that fails rolls back whole and never stops halfway: there is no `partial`.
+    A create sends the opportunity, then one `composite/sobjects` create of the roles, which name the new opportunity by
+    the reference `@{record.id}`. An update first reads the deal's roles (`Id`, `ContactId`, `IsPrimary`), then sends
+    the opportunity's `PATCH`, a `composite/sobjects` delete of the roles whose contact left the list, a
+    `composite/sobjects` update of `IsPrimary` on kept roles whose flag changes (the old primary first), and a
+    `composite/sobjects` create of the new roles, each only when it has rows. A kept role keeps its `Role`. Clearing
+    `contactIds` deletes every role. A write that would create or delete more than 200 roles at once (the limit of one
+    `composite/sobjects` call) is `validation_failed` before any call. The composite call answers 200 even when it
+    fails: `classify` finds the subrequest whose error is not `PROCESSING_HALTED` or
+    `ALL_OR_NONE_OPERATION_ROLLED_BACK`, and classifies it by its status and code as any other answer. A write with no
+    `contactIds` sends the opportunity alone, as before. `outcome` from the opportunity's `IsClosed` and `IsWon`, which
+    follow its stage. `stageId` is `StageName`, `name` `Name`, `closeDate` `CloseDate` (both required on create and not
+    clearable), `amount` `Amount`, `probability` `Probability`, `companyId` `AccountId`, `ownerId` `OwnerId`, `source`
+    `LeadSource`. `pipelineId` is always the one pipeline and is not sent. A create with no stage reads the stages and
+    starts the deal in the first open one; with none open it is `validation_failed`. `amount` is read only when the
+    opportunity has line items (the vendor ignores writes to it then): an update that changes or clears it first reads
+    `HasOpportunityLineItem`, and a write returns `validation_failed`. `lostReason` and `closedAt` are not readable:
+    there is no standard field for either, and `CloseDate` is a date. Status is not readable.
   - pipeline: one pipeline per sales process. Until reading sales processes is settled, one pipeline with id
     `default`, named "Opportunity stages", with every active `OpportunityStage` in `SortOrder`, read in one query (more
     than one page is `unsupported`), and a README note saying so. A stage's id is its `ApiName`, the value an
@@ -136,11 +149,11 @@ Rules that hold for every connector:
   (`DUPLICATES_DETECTED` expected); duplicate rule header default; `If-Match` on record PATCH; Retry-After on limit
   errors; the limit info header format; `convertLead` over SOAP with an OAuth token; sales processes per record type;
   `Note` versus `ContentNote`; that `StageName` holds a stage's `ApiName` and not its `MasterLabel`; the shape of an
-  empty contact role subquery (read as no contacts whether it is `null` or an empty list) and whether it pages past
-  its first rows; sObject Collections size; how person accounts appear on `Contact` queries; whether
-  describe gives a percent field's scale as its decimals; how long a SOQL query or a `fields` list may grow before a
-  request is refused; writing money in another currency of a multi-currency org (refused as `validation_failed`
-  until settled).
+  empty contact role subquery (read as no contacts whether it is `null` or an empty list) and whether it pages past its
+  first rows; whether a composite reference such as `@{record.id}` works inside an sObject Collections body; how person
+  accounts appear on `Contact` queries; whether describe gives a percent field's scale as its decimals; how long a SOQL
+  query or a `fields` list may grow before a request is refused; writing money in another currency of a multi-currency
+  org (refused as `validation_failed` until settled).
 
 ## 2. HubSpot (`hubspot`)
 

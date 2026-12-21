@@ -19,12 +19,12 @@
   },
   "@gimble/salesforce": {
     "linesPct": 100,
-    "branchesPct": 98.56,
-    "tests": 201,
+    "branchesPct": 98.7,
+    "tests": 226,
     "testMs": 36,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 650750
+    "unpackedBytes": 717144
   },
   "@gimble/testkit": {
     "linesPct": 100,

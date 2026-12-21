@@ -1,3 +1,8 @@
+## 0.0.91 - 2026-12-21
+
+- Salesforce: a deal's contacts can be written. The list sets the deal's contact roles, and its first contact becomes primary, in one call that changes everything or nothing.
+- Salesforce: a deal's read-only `ContactId` field (the primary contact) now appears in `customFields`.
+
 ## 0.0.90 - 2026-12-21
 
 - Connectors can declare a field that is written through another unified field (`writtenThrough`).

@@ -72,4 +72,71 @@ describe('classify', () => {
     const got = classify({ status: 500, headers: {}, bodyText: '<html>down</html>' });
     expect(got).toMatchObject({ kind: 'error', error: { code: 'unavailable' }, diagnostic: {} });
   });
+
+  describe('a composite call', () => {
+    const halted = { httpStatusCode: 400, body: failure('PROCESSING_HALTED', 'Rolled back.'), referenceId: 'deal' };
+    const composite = (...compositeResponse: object[]) => json(200, { compositeResponse });
+    const saved = (...errors: object[]) => ({ success: errors.length === 0, errors });
+    const rolledBack = { statusCode: 'ALL_OR_NONE_OPERATION_ROLLED_BACK', message: 'Rolled back.', fields: [] };
+
+    it('passes when every subrequest succeeded, with the quota', () => {
+      const headers = { 'sforce-limit-info': 'api-usage=1/100' };
+      const body = {
+        compositeResponse: [
+          { httpStatusCode: 201, body: { id: 'x' } },
+          { httpStatusCode: 200, body: [saved()] },
+        ],
+      };
+      expect(json(200, body, headers)).toEqual({
+        kind: 'ok',
+        quota: { rule: 'daily_quota', remaining: 99, limit: 100 },
+      });
+    });
+
+    it('reads the failed subrequest, not the ones rolled back after it', () => {
+      const refused = { httpStatusCode: 400, body: failure('REQUIRED_FIELD_MISSING', 'Name is required.') };
+      const got = composite(halted, refused);
+      expect(got).toMatchObject({
+        kind: 'error',
+        error: { code: 'validation_failed' },
+        diagnostic: { message: 'REQUIRED_FIELD_MISSING: Name is required.' },
+      });
+    });
+
+    it('reads a failed subrequest by its own status', () => {
+      const gone = { httpStatusCode: 404, body: failure('NOT_FOUND') };
+      const denied = { httpStatusCode: 403, body: failure('INSUFFICIENT_ACCESS') };
+      expect([composite(gone, halted), composite(halted, denied)]).toMatchObject([
+        { error: { code: 'not_found' } },
+        { error: { code: 'permission_denied' } },
+      ]);
+    });
+
+    it('reads a refused record inside a collection answer that says 200', () => {
+      const bad = { statusCode: 'INVALID_CROSS_REFERENCE_KEY', message: 'Bad contact.', fields: ['ContactId'] };
+      const got = composite(halted, { httpStatusCode: 200, body: [saved(rolledBack), saved(bad)] });
+      expect(got).toMatchObject({
+        kind: 'error',
+        error: { code: 'validation_failed' },
+        diagnostic: { message: 'INVALID_CROSS_REFERENCE_KEY: Bad contact.' },
+      });
+    });
+
+    it('reads a failure that only shows as rolled back as the first one', () => {
+      const got = composite(halted, { httpStatusCode: 200, body: [saved(rolledBack)] });
+      expect(got).toMatchObject({
+        error: { code: 'validation_failed' },
+        diagnostic: { message: 'PROCESSING_HALTED: Rolled back.' },
+      });
+    });
+
+    it('reads a failed subrequest with a body it cannot read by its status alone', () => {
+      expect(composite({ httpStatusCode: 404, body: null })).toMatchObject({ error: { code: 'not_found' } });
+    });
+
+    it('passes a success whose records only mention a composite answer', () => {
+      expect(json(200, { totalSize: 1, records: [{ Name: 'compositeResponse' }] })).toEqual({ kind: 'ok' });
+      expect(json(200, { compositeResponse: 'odd' })).toEqual({ kind: 'ok' });
+    });
+  });
 });

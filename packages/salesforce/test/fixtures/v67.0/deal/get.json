@@ -77,6 +77,13 @@
         "type": "boolean",
         "value": false
       },
+      "ContactId": {
+        "type": "reference",
+        "value": {
+          "objectType": "contact",
+          "id": "003000000000002AAA"
+        }
+      },
       "Type": {
         "type": "enum",
         "value": "New Customer"

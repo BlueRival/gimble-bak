@@ -1,0 +1,107 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/resources_composite_composite.htm",
+  "operation": "update",
+  "input": {
+    "id": "006000000000001AAA",
+    "changes": {
+      "name": "Example renewal",
+      "contactIds": [
+        "003000000000003AAA"
+      ]
+    },
+    "options": {}
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 1,
+        "done": true,
+        "records": [
+          {
+            "attributes": {
+              "type": "Opportunity"
+            },
+            "Id": "006000000000001AAA",
+            "OpportunityContactRoles": {
+              "totalSize": 2,
+              "done": true,
+              "records": [
+                {
+                  "attributes": {
+                    "type": "OpportunityContactRole"
+                  },
+                  "Id": "00K000000000001AAA",
+                  "ContactId": "003000000000001AAA",
+                  "IsPrimary": false
+                },
+                {
+                  "attributes": {
+                    "type": "OpportunityContactRole"
+                  },
+                  "Id": "00K000000000002AAA",
+                  "ContactId": "003000000000002AAA",
+                  "IsPrimary": true
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "compositeResponse": [
+          {
+            "body": [
+              {
+                "errorCode": "PROCESSING_HALTED",
+                "message": "The transaction was rolled back since another operation in the same transaction failed."
+              }
+            ],
+            "httpHeaders": {},
+            "httpStatusCode": 400,
+            "referenceId": "record"
+          },
+          {
+            "body": [
+              {
+                "errorCode": "PROCESSING_HALTED",
+                "message": "The transaction was rolled back since another operation in the same transaction failed."
+              }
+            ],
+            "httpHeaders": {},
+            "httpStatusCode": 400,
+            "referenceId": "removedRoles"
+          },
+          {
+            "body": [
+              {
+                "id": null,
+                "success": false,
+                "errors": [
+                  {
+                    "statusCode": "INVALID_CROSS_REFERENCE_KEY",
+                    "message": "invalid cross reference id",
+                    "fields": [
+                      "ContactId"
+                    ]
+                  }
+                ]
+              }
+            ],
+            "httpHeaders": {},
+            "httpStatusCode": 200,
+            "referenceId": "addedRoles"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "validation_failed",
+    "retryable": false
+  }
+}

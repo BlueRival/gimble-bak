@@ -582,8 +582,7 @@
       "readOnly": true,
       "referenceTo": [
         "contact"
-      ],
-      "unifiedField": "contactIds"
+      ]
     },
     {
       "objectType": "deal",

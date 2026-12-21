@@ -17,9 +17,11 @@ export const instanceOf = (credentials: Credentials) => credentials.attributes['
 
 export const revokeUrl = (credentials: Credentials) => `${instanceOf(credentials)}/services/oauth2/revoke`;
 
+/** A REST path from the root of the host, such as `/services/data/v67.0/query`, as a composite subrequest names it. */
+export const restPath = (path: string) => `/services/data/${API_VERSION}/${path}`;
+
 /** The address of a REST path, such as `query`. */
-export const rest = (credentials: Credentials, path: string) =>
-  `${instanceOf(credentials)}/services/data/${API_VERSION}/${path}`;
+export const rest = (credentials: Credentials, path: string) => `${instanceOf(credentials)}${restPath(path)}`;
 
 /** The address of a path the API gave back, such as a `nextRecordsUrl`, which starts at `/services/data`. */
 export const given = (credentials: Credentials, path: string) => `${instanceOf(credentials)}${path}`;

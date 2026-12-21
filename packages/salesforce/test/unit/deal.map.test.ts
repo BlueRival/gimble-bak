@@ -29,7 +29,7 @@ const definitions = [
   define('AccountId', 'reference', { unifiedField: 'companyId' }),
   define('OwnerId', 'reference', { unifiedField: 'ownerId' }),
   define('LeadSource', 'enum', { unifiedField: 'source', options: [{ key: 'Web', label: 'Web', active: true }] }),
-  define('ContactId', 'reference', { unifiedField: 'contactIds', readOnly: true }),
+  define('ContactId', 'reference', { readOnly: true }),
   define('NextStep', 'text'),
 ];
 const view = { definitions, settings: TenantSettings.parse({ defaultCurrency: 'USD' }) };
@@ -75,7 +75,10 @@ describe('dealOf', () => {
       id: '006000000000001AAA',
       createdAt: '2026-01-02T03:04:05.000Z',
       updatedAt: '2026-02-03T04:05:06.000Z',
-      customFields: { NextStep: { type: 'text', value: 'Call back' } },
+      customFields: {
+        ContactId: { type: 'reference', value: { id: second } },
+        NextStep: { type: 'text', value: 'Call back' },
+      },
       name: 'Example renewal',
       amount: { amount: '1500.5', currency: 'USD' },
       probability: '10',
@@ -132,6 +135,11 @@ describe('dealOf', () => {
 const sent = (changes: object, clear: readonly string[] = []) => dealSent(DealUpdate.parse(changes), view, clear);
 
 describe('dealSent', () => {
+  it('sends no opportunity field for the contacts: their roles are written apart', () => {
+    const got = sent({ contactIds: ['003000000000001AAA'] }, ['contactIds', 'source']);
+    expect(got).toEqual({ ok: true, value: { LeadSource: null } });
+  });
+
   it('sends every writable field to the field behind it, and leaves the pipeline out', () => {
     const got = sent({
       name: 'Example renewal',

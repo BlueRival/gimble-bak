@@ -9,11 +9,13 @@
 // sobjects/{object}/{id}, which answers with no body)
 // https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/system_fields.htm
 // (SystemModstamp misses some changes, so modified-since is best effort)
+// A write that comes with other writes, such as a deal with its contact roles, is one composite call (composite.ts).
 import type { FieldKey, JsonObject, ListQuery, ObjectType, Page, RemoteId } from 'gimble';
 import { type CallContext, fail, type HttpRequest, type Outcome } from 'gimble/connector';
 import { z } from 'zod';
-import { rest, salesforceId } from './api.js';
+import { rest, restPath, salesforceId } from './api.js';
 import { classify, messages } from './classify.js';
+import { CompositeCreated, compositeRequest, recordReference, type Subrequest } from './composite.js';
 import type { View } from './map/record.js';
 import { soqlTime } from './map/time.js';
 import { queryFirst, queryPage, read } from './query.js';
@@ -120,19 +122,50 @@ const sending = (request: HttpRequest, body: JsonObject): HttpRequest => ({
   body: { kind: 'json', value: body },
 });
 
+/** The object a write goes to. */
+type Target = Readonly<{ objectType: ObjectType; sobject: string }>;
+
+/** The writes of a record that come after its own, in the same call. */
+type Alongside = readonly Subrequest[];
+
+/** Creates the record, in one composite call with the writes alongside when there are any, and gives its id. */
+async function created(
+  { objectType, sobject }: Target,
+  ctx: CallContext,
+  { body, alongside }: { readonly body: JsonObject; readonly alongside: Alongside },
+): Promise<Outcome<RemoteId>> {
+  const operation = `${objectType}.create`;
+  if (alongside.length > 0) {
+    const first: Subrequest = {
+      method: 'POST',
+      url: restPath(`sobjects/${sobject}`),
+      referenceId: recordReference,
+      body,
+    };
+    const made = await ctx.http.json(
+      compositeRequest(ctx, operation, [first, ...alongside]),
+      CompositeCreated,
+      classify,
+    );
+    return made.ok ? { ok: true, value: made.value.value.compositeResponse[0].body.id } : made;
+  }
+  const request = { ...read(recordUrl(ctx, sobject), operation), method: 'POST', retrySafe: false } as const;
+  const made = await ctx.http.json(sending(request, body), Created, classify);
+  return made.ok ? { ok: true, value: made.value.value.id } : made;
+}
+
 async function create<Unified, Changes>(
   kind: RecordKind<Unified, Changes>,
   ctx: CallContext,
-  changes: Changes,
+  { changes, alongside }: { readonly changes: Changes; readonly alongside: Alongside },
 ): Promise<Outcome<Unified>> {
   const view = await viewOf(ctx, kind.objectType);
   if (!view.ok) return view;
   const body = kind.sent(changes, view.value, []);
   if (!body.ok) return body;
-  const request = { ...read(recordUrl(ctx, kind.sobject), `${kind.objectType}.create`), method: 'POST' } as const;
-  const made = await ctx.http.json(sending({ ...request, retrySafe: false }, body.value), Created, classify);
+  const made = await created(kind, ctx, { body: body.value, alongside });
   if (!made.ok) return made;
-  return readBack(kind, ctx, { id: made.value.value.id, view: view.value });
+  return readBack(kind, ctx, { id: made.value, view: view.value });
 }
 
 const Row = z.looseObject({ Id: z.string() });
@@ -156,12 +189,38 @@ async function isOne<Unified, Changes>(
 interface Edit<Changes> {
   readonly changes: Changes;
   readonly clear: readonly string[];
+  /** Writes to send with the change, in the same call. */
+  readonly alongside?: Alongside;
+}
+
+/**
+ * Changes the record, in one composite call with the writes alongside when there are any. There the record's own
+ * change is left out when it changes no field.
+ */
+async function changed(
+  { objectType, sobject }: Target,
+  ctx: CallContext,
+  { id, body, alongside }: { readonly id: RemoteId; readonly body: JsonObject; readonly alongside: Alongside },
+): Promise<Outcome<void>> {
+  const operation = `${objectType}.update`;
+  const own: Subrequest = {
+    method: 'PATCH',
+    url: restPath(`sobjects/${sobject}/${id}`),
+    referenceId: recordReference,
+    body,
+  };
+  const request =
+    alongside.length > 0
+      ? compositeRequest(ctx, operation, [...(Object.keys(body).length > 0 ? [own] : []), ...alongside])
+      : sending({ ...read(recordUrl(ctx, sobject, id), operation), method: 'PATCH' }, body);
+  const done = await ctx.http.text(request, classify);
+  return done.ok ? { ok: true, value: undefined } : done;
 }
 
 async function update<Unified, Changes>(
   kind: RecordKind<Unified, Changes>,
   ctx: CallContext,
-  { id, changes, clear }: Edit<Changes> & { readonly id: RemoteId },
+  { id, changes, clear, alongside = [] }: Edit<Changes> & { readonly id: RemoteId },
 ): Promise<Outcome<Unified>> {
   if (salesforceId.exec(id) === null) return notFound();
   const one = await isOne(kind, ctx, { id, operation: 'update' });
@@ -170,8 +229,7 @@ async function update<Unified, Changes>(
   if (!view.ok) return view;
   const body = kind.sent(changes, view.value, clear);
   if (!body.ok) return body;
-  const request = { ...read(recordUrl(ctx, kind.sobject, id), `${kind.objectType}.update`), method: 'PATCH' } as const;
-  const done = await ctx.http.text(sending(request, body.value), classify);
+  const done = await changed(kind, ctx, { id, body: body.value, alongside });
   if (!done.ok) return done;
   return readBack(kind, ctx, { id, view: view.value });
 }
@@ -194,7 +252,8 @@ export function recordHandlers<Unified, Changes>(kind: RecordKind<Unified, Chang
   return {
     list: (ctx: CallContext, query: ListQuery) => list(kind, ctx, query),
     get: (ctx: CallContext, id: RemoteId, fields: readonly FieldKey[] | undefined) => get(kind, ctx, { id, fields }),
-    create: (ctx: CallContext, changes: Changes) => create(kind, ctx, changes),
+    create: (ctx: CallContext, changes: Changes, alongside: Alongside = []) =>
+      create(kind, ctx, { changes, alongside }),
     update: (ctx: CallContext, id: RemoteId, edit: Edit<Changes>) => update(kind, ctx, { id, ...edit }),
     remove: (ctx: CallContext, id: RemoteId) => remove(kind, ctx, id),
   };

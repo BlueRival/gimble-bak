@@ -625,8 +625,8 @@ connector's `test/live/` file calls.
 - It connects with a `fieldCacheTtlMs` of one day and calls `runLiveSuite` once.
 - With `fixtures`, the connector's fixture directory, it records the run: `save` writes each fixture to
   `<fixtures>/<version of the connection>/<file>`, and `scrub` is `scrubOf` of every input value and the connection's
-  tenant id. After the run it calls `runConnectorContract` on the directory.
-- It resolves to `{ ok: true, live, contract? }`: the live suite's report, and the contract report when it recorded.
+  tenant id. The connector's contract test then replays them in `npm test`, which names each one that does not.
+- It resolves to `{ ok: true, live }`, with the live suite's report.
 - `scrubOf(secrets)` replaces each secret where it stands alone, not inside a longer word or number: the n-th by
   `secret-<n>`, or by a number of the same length when it is all digits, so the JSON still parses.
 - The `test/live/` file reads the token from an environment variable named in the connector's README, and fails at once

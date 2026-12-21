@@ -3,8 +3,6 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { connect, inspect, type Result } from 'gimble';
 import type { Clock, Connector, JsonObject } from 'gimble/connector';
-import { type ContractReport, runConnectorContract } from './contract.js';
-import { loadFixtures } from './fixtures.js';
 import type { Recorder } from './live-record.js';
 import { type LiveReport, runLiveSuite } from './live-suite.js';
 import { heldConnection, signIn } from './open-crm.js';
@@ -18,8 +16,8 @@ export interface LiveRunInput {
   readonly inputs: Readonly<Record<string, string>>;
   readonly seed: number;
   /**
-   * The connector's fixture directory. When given, each call is saved in the folder of the connection's version, and
-   * the contract suite runs on the directory. Absent means nothing is saved.
+   * The connector's fixture directory. When given, each call is saved in the folder of the connection's version, where
+   * the connector's contract test replays it. Absent means nothing is saved.
    */
   readonly fixtures?: string;
   /** Absent means `globalThis.fetch`. */
@@ -31,8 +29,7 @@ export interface LiveRunInput {
 }
 
 export type LiveRunReport =
-  | { readonly ok: true; readonly live: LiveReport; readonly contract?: ContractReport }
-  | { readonly ok: false; readonly message: string };
+  { readonly ok: true; readonly live: LiveReport } | { readonly ok: false; readonly message: string };
 
 // Longer than any run, so no call reads the field definitions again and each call records only its own requests.
 const fieldCacheTtlMs = 24 * 60 * 60 * 1000;
@@ -76,19 +73,14 @@ async function open(input: LiveRunInput) {
 
 /**
  * Signs in with `inputs`, opens the connection and runs the live suite once. With `fixtures`, it saves every call the
- * suite makes as a call fixture, with the inputs and the tenant id replaced, then runs the contract suite on the
- * directory, which names each saved fixture that does not replay.
+ * suite makes as a call fixture, with the inputs and the tenant id replaced.
  */
 export async function runLive(input: LiveRunInput): Promise<LiveRunReport> {
   const opened = await open(input);
   if (!opened.ok) return opened;
   const { crm, suite } = opened;
-  const { connector, options, fixtures } = input;
   try {
-    const live = await runLiveSuite({ ...suite, crm });
-    if (fixtures === undefined) return { ok: true, live };
-    const contract = await runConnectorContract({ connector, options, fixtures: await loadFixtures(fixtures) });
-    return { ok: true, live, contract };
+    return { ok: true, live: await runLiveSuite({ ...suite, crm }) };
   } finally {
     await crm.close();
   }

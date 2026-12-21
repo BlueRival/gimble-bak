@@ -2,6 +2,8 @@ import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, test } from 'vitest';
+import { runConnectorContract } from '../../src/contract.js';
+import { loadFixtures } from '../../src/fixtures.js';
 import { must, runLive } from '../../src/live-connection.js';
 import { replayClock } from '../../src/replay-clock.js';
 import { noFields, source } from '../http-connector.js';
@@ -70,12 +72,15 @@ describe('runLive', () => {
     });
   });
 
-  test('replays what it saved through the contract suite, with the fixtures already in the directory', async () => {
-    const { report } = await run(vendorToken, directory);
-    if (!report.ok) throw new Error(report.message);
-    const failed = (report.contract ?? []).filter((result) => !result.passed);
-    expect(failed).toEqual([]);
-    expect(report.contract?.map(({ check }) => check)).toContain('read');
+  test('saves fixtures that the contract suite replays, with the fixtures already in the directory', async () => {
+    await run(vendorToken, directory);
+    const report = await runConnectorContract({
+      connector: tokenVendorConnector(),
+      options: {},
+      fixtures: await loadFixtures(directory),
+    });
+    expect(report.filter((result) => !result.passed)).toEqual([]);
+    expect(report.map(({ check }) => check)).toContain('read');
   });
 
   test('replaces the tenant id and the inputs in every saved file', async () => {
@@ -86,10 +91,9 @@ describe('runLive', () => {
     expect(all).toContain('secret-');
   });
 
-  test('saves nothing and replays nothing without a fixture directory', async () => {
+  test('saves nothing without a fixture directory', async () => {
     const { report } = await run(vendorToken);
     expect(report).toMatchObject({ ok: true });
-    expect(report.ok && report.contract).toBeUndefined();
     await expect(saved()).rejects.toThrow();
   });
 

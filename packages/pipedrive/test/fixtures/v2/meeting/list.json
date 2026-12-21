@@ -1,0 +1,123 @@
+{
+  "source": "https://developers.pipedrive.com/docs/api/v2/openapi.yaml",
+  "operation": "list",
+  "input": {
+    "pageSize": 2
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.pipedrive.com/api/v2/activities",
+    "query": {
+      "limit": "2",
+      "sort_by": "id",
+      "sort_direction": "asc",
+      "include_fields": "attendees"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": [
+          {
+            "id": 801,
+            "subject": "Example follow up",
+            "type": "meeting",
+            "owner_id": 77,
+            "creator_user_id": 77,
+            "is_deleted": false,
+            "add_time": "2026-01-02T03:04:05Z",
+            "update_time": "2026-02-03T04:05:06Z",
+            "deal_id": 701,
+            "lead_id": null,
+            "person_id": 601,
+            "org_id": 512,
+            "project_id": null,
+            "due_date": "2026-03-02",
+            "due_time": "14:00:00",
+            "duration": "01:00:00",
+            "busy": false,
+            "done": false,
+            "marked_as_done_time": null,
+            "location": {
+              "value": "1 Example Road",
+              "street_number": null,
+              "route": null,
+              "sublocality": null,
+              "locality": null,
+              "admin_area_level_1": null,
+              "admin_area_level_2": null,
+              "country": null,
+              "postal_code": null,
+              "formatted_address": null
+            },
+            "participants": [
+              {
+                "person_id": 601,
+                "primary": true
+              }
+            ],
+            "attendees": [
+              {
+                "email": "ann@example.com",
+                "name": "Ann Example",
+                "status": "accepted",
+                "is_organizer": false,
+                "person_id": 601,
+                "user_id": null
+              }
+            ],
+            "public_description": null,
+            "priority": null,
+            "note": "Ask about the renewal",
+            "custom_fields": {
+              "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4": 1
+            }
+          },
+          {
+            "id": 802,
+            "subject": "Example follow up",
+            "type": "lunch",
+            "owner_id": 77,
+            "creator_user_id": 77,
+            "is_deleted": false,
+            "add_time": "2026-01-02T03:04:05Z",
+            "update_time": "2026-02-03T04:05:06Z",
+            "deal_id": 701,
+            "lead_id": null,
+            "person_id": 601,
+            "org_id": 512,
+            "project_id": null,
+            "due_date": "2026-03-02",
+            "due_time": "15:00:00",
+            "duration": null,
+            "busy": false,
+            "done": false,
+            "marked_as_done_time": null,
+            "location": null,
+            "participants": [
+              {
+                "person_id": 601,
+                "primary": true
+              }
+            ],
+            "attendees": null,
+            "public_description": null,
+            "priority": null,
+            "note": "Ask about the renewal",
+            "custom_fields": {
+              "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4": 1
+            }
+          }
+        ],
+        "additional_data": {
+          "next_cursor": null
+        }
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

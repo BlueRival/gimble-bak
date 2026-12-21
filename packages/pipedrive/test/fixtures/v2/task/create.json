@@ -1,0 +1,111 @@
+{
+  "source": "https://developers.pipedrive.com/docs/api/v2/openapi.yaml",
+  "operation": "create",
+  "input": {
+    "subject": "Example follow up",
+    "body": "Ask about the renewal",
+    "ownerId": "77",
+    "links": [
+      {
+        "objectType": "contact",
+        "id": "601"
+      },
+      {
+        "objectType": "company",
+        "id": "512"
+      },
+      {
+        "objectType": "deal",
+        "id": "701"
+      }
+    ],
+    "due": {
+      "kind": "instant",
+      "at": "2026-03-02T15:00:00Z"
+    },
+    "done": false,
+    "customFields": {
+      "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4": {
+        "type": "enum",
+        "value": "1"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "url": "https://example-co.pipedrive.com/api/v2/activities",
+    "body": {
+      "type": "task",
+      "subject": "Example follow up",
+      "note": "Ask about the renewal",
+      "owner_id": 77,
+      "participants": [
+        {
+          "person_id": 601,
+          "primary": true
+        }
+      ],
+      "org_id": 512,
+      "deal_id": 701,
+      "lead_id": null,
+      "done": false,
+      "due_date": "2026-03-02",
+      "due_time": "15:00",
+      "custom_fields": {
+        "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4": 1
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": {
+          "id": 801,
+          "subject": "Example follow up",
+          "type": "task",
+          "owner_id": 77,
+          "creator_user_id": 77,
+          "is_deleted": false,
+          "add_time": "2026-01-02T03:04:05Z",
+          "update_time": "2026-02-03T04:05:06Z",
+          "deal_id": 701,
+          "lead_id": null,
+          "person_id": 601,
+          "org_id": 512,
+          "project_id": null,
+          "due_date": "2026-03-02",
+          "due_time": "15:00:00",
+          "duration": null,
+          "busy": false,
+          "done": false,
+          "marked_as_done_time": null,
+          "location": null,
+          "participants": [
+            {
+              "person_id": 601,
+              "primary": true
+            }
+          ],
+          "attendees": null,
+          "public_description": null,
+          "priority": null,
+          "note": "Ask about the renewal",
+          "custom_fields": {
+            "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4": 1
+          }
+        }
+      }
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "customFields": {
+      "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4": {
+        "type": "enum",
+        "value": "1"
+      }
+    }
+  }
+}

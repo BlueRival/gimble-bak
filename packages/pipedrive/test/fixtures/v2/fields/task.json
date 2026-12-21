@@ -1,0 +1,110 @@
+{
+  "source": "https://developers.pipedrive.com/docs/api/v2/openapi.yaml",
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.pipedrive.com/api/v2/activityFields",
+    "query": {
+      "limit": "500"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": [
+          {
+            "field_name": "Subject",
+            "field_code": "subject",
+            "field_type": "varchar",
+            "options": null,
+            "subfields": null,
+            "is_custom_field": false,
+            "is_optional_response_field": false
+          },
+          {
+            "field_name": "Temperature",
+            "field_code": "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4",
+            "field_type": "enum",
+            "options": [
+              {
+                "id": 1,
+                "label": "Hot",
+                "color": "red"
+              },
+              {
+                "id": 2,
+                "label": "Cold",
+                "color": "blue"
+              }
+            ],
+            "subfields": null,
+            "is_custom_field": true,
+            "is_optional_response_field": false
+          },
+          {
+            "field_name": "Location",
+            "field_code": "location",
+            "field_type": "address",
+            "options": null,
+            "subfields": [
+              {
+                "field_code": "value",
+                "field_name": "Location",
+                "field_type": "varchar"
+              }
+            ],
+            "is_custom_field": false,
+            "is_optional_response_field": false
+          }
+        ],
+        "additional_data": {
+          "next_cursor": null
+        }
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "objectType": "task",
+      "key": "subject",
+      "label": "Subject",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 255,
+      "unifiedField": "subject"
+    },
+    {
+      "objectType": "task",
+      "key": "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4",
+      "label": "Temperature",
+      "type": "enum",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "1",
+          "label": "Hot",
+          "active": true
+        },
+        {
+          "key": "2",
+          "label": "Cold",
+          "active": true
+        }
+      ]
+    },
+    {
+      "objectType": "task",
+      "key": "location",
+      "label": "Location",
+      "type": "unsupported",
+      "custom": false,
+      "required": false,
+      "readOnly": true
+    }
+  ]
+}

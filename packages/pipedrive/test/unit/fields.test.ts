@@ -27,8 +27,28 @@ describe('fields', () => {
     expect(await fields.list(fieldsContext(http), 'user')).toEqual({ ok: true, value: { items: [] } });
     expect(await fields.list(fieldsContext(http), 'pipeline')).toEqual({ ok: true, value: { items: [] } });
     expect(sent).toEqual([]);
+    const note = await fields.list(fieldsContext(http), 'note');
+    expect(note).toMatchObject({ ok: false, error: { code: 'unsupported' } });
+  });
+
+  it('reads the fields of tasks, calls and meetings from the activity fields, each with its own mapping', async () => {
+    const page = {
+      success: true,
+      data: [field('due_date', 'date', false), field('duration', 'varchar', false)],
+      additional_data: { next_cursor: null },
+    };
+    const { http, sent } = fakeHttp([page, page]);
     const task = await fields.list(fieldsContext(http), 'task');
-    expect(task).toMatchObject({ ok: false, error: { code: 'unsupported' } });
+    const meeting = await fields.list(fieldsContext(http), 'meeting');
+    expect(sent[0]).toMatchObject({
+      url: 'https://example-co.pipedrive.com/api/v2/activityFields',
+      operation: 'fields.task',
+    });
+    expect(task).toMatchObject({ ok: true, value: { items: [{ unifiedField: 'due' }, { readOnly: true }] } });
+    expect(meeting).toMatchObject({
+      ok: true,
+      value: { items: [{ unifiedField: 'startAt' }, { unifiedField: 'endAt' }] },
+    });
   });
 
   const field = (code: string, type: string, custom: boolean) => ({

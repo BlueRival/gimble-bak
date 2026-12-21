@@ -1,15 +1,19 @@
 // Field definitions and tenant settings, written from:
 // https://developers.pipedrive.com/docs/api/v1/openapi.yaml (GET /users/me: default_currency, timezone_name)
-// https://developers.pipedrive.com/docs/api/v2/openapi.yaml (GET /organizationFields, /personFields, /dealFields:
+// https://developers.pipedrive.com/docs/api/v2/openapi.yaml (GET /organizationFields, /personFields, /dealFields,
+// /activityFields:
 // limit up to 500, cursor)
 import type { FieldDefinition, Page } from 'gimble';
 import { type FieldsContext, fail, type FieldsHandler, type Outcome, TenantSettings } from 'gimble/connector';
 import { v1, v2 } from './api.js';
 import { classify } from './classify.js';
+import { callUnified } from './map/call.js';
 import { companyUnified } from './map/company.js';
 import { contactUnified } from './map/contact.js';
 import { dealUnified } from './map/deal.js';
 import { definitionOf } from './map/fields.js';
+import { meetingUnified } from './map/meeting.js';
+import { taskUnified } from './map/task.js';
 import { nextOf } from './records.js';
 import { Me } from './vendor/auth.js';
 import { FieldPage } from './vendor/field.js';
@@ -19,7 +23,12 @@ const sources = {
   company: { path: 'organizationFields', unified: companyUnified },
   contact: { path: 'personFields', unified: contactUnified },
   deal: { path: 'dealFields', unified: dealUnified },
+  task: { path: 'activityFields', unified: taskUnified },
+  call: { path: 'activityFields', unified: callUnified },
+  meeting: { path: 'activityFields', unified: meetingUnified },
 } as const;
+
+const hasSource = (objectType: string): objectType is keyof typeof sources => Object.hasOwn(sources, objectType);
 
 /** The most fields Pipedrive returns in one page. */
 const maxFields = 500;
@@ -47,9 +56,7 @@ async function fieldsOf(
 
 export const fields: FieldsHandler = {
   list: (ctx, objectType, cursor) => {
-    if (objectType === 'company' || objectType === 'contact' || objectType === 'deal') {
-      return fieldsOf(ctx, objectType, cursor);
-    }
+    if (hasSource(objectType)) return fieldsOf(ctx, objectType, cursor);
     if (objectType === 'user' || objectType === 'pipeline') return Promise.resolve({ ok: true, value: { items: [] } });
     return Promise.resolve(fail('unsupported', `This connection has no fields for ${objectType}.`));
   },

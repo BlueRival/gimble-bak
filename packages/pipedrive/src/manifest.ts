@@ -14,10 +14,11 @@ export const manifest: ConnectorManifest = {
   // A refresh returns the same refresh token, with its 60 days of validity started again.
   refreshTokenRotation: 'none',
   allowedHosts: ['oauth.pipedrive.com', 'api.pipedrive.com', '*.pipedrive.com'],
-  // The lowest plan's burst limits for an OAuth app, which count per token. Hosts on a higher plan, or using API
-  // tokens, override them. Search has its own, lower limit on every plan.
+  // The lowest plan's burst limits, which count per token: 80 for an OAuth app, 20 for an API token. Hosts on a higher
+  // plan override them. Search has its own, lower limit on every plan and with every kind of token.
   limits: [
-    { kind: 'rate', scope: 'grant', limit: 80, windowMs: 2000 },
+    { kind: 'rate', scope: 'grant', credentialKinds: ['oauth'], limit: 80, windowMs: 2000 },
+    { kind: 'rate', scope: 'grant', credentialKinds: ['api_key'], limit: 20, windowMs: 2000 },
     { kind: 'rate', scope: 'grant', operations: ['company.search', 'contact.search'], limit: 10, windowMs: 2000 },
   ],
 };

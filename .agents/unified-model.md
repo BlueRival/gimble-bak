@@ -816,10 +816,15 @@ export const TenantSummary = z
 
 // `operations` limits a rule to requests whose HttpRequest.operation is in the list, such as "contact.search" (for
 // example a vendor's search endpoints with their own lower limit). Absent: the rule applies to every request of the
-// connection.
+// connection. `credentialKinds` limits a rule to connections whose credentials are of one of those kinds, for a vendor
+// that sets different limits for OAuth grants and API keys. Absent: the rule applies whatever the credentials.
 const LimitScope = {
   scope: z.enum(['tenant', 'grant', 'app']),
   operations: z.array(z.string().min(1)).readonly().optional(),
+  credentialKinds: z
+    .array(z.enum(['oauth', 'api_key']))
+    .readonly()
+    .optional(),
 };
 export const LimitRule = z.discriminatedUnion('kind', [
   z.object({

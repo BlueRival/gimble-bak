@@ -395,7 +395,8 @@ windowMs }` or `{ scope, kind: 'concurrency', limit }`. Daily quotas are declare
   connector, scope and scope id (the tenant, or the grant's `authorizationId`). The counts live in the `Limiter`. A
   `Crm` has its own unless the application passes one in. An application that has several `Crm`s open for one account
   passes the same limiter, made with `createLimiter`, to each. A rule with `operations` applies only to requests with
-  one of those operation names, in addition to the rules without `operations`.
+  one of those operation names, in addition to the rules without `operations`. A rule with `credentialKinds` applies
+  only to connections whose credentials are of one of those kinds.
 - The limiter is an interface with one method, `acquire(limits, signal)`. Each limit has a `key` that core builds from
   the connector, scope, scope id and rule, so a limiter only counts by key and knows nothing about connections. A host
   running many processes can supply a shared one (for example backed by its database or cache).

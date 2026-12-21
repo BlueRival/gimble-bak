@@ -33,6 +33,7 @@ describe('runConnectorContract', () => {
       'deletion',
       'search',
       'grants',
+      'limits',
       'concurrency',
       'fixtures',
       'read',

@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.84 - 2026-12-21
+
+- Salesforce: leads (list, get, create, update, delete, custom fields). A lead owned by a queue gives the queue in `customFields.owner_queue`.
+
 ## 0.0.83 - 2026-12-21
 
 - Messages returned to the client no longer name the CRM behind the connection.

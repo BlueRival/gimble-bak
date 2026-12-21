@@ -1,0 +1,26 @@
+// The shape of a Pipedrive lead, from:
+// https://developers.pipedrive.com/docs/api/v1/openapi.yaml (GET, POST /leads; GET /leads/archived; GET, PATCH, DELETE
+// /leads/{id}: id "The unique ID of the lead in the UUID format", deal_id "The ID of the deal if the lead was converted
+// into a deal", add_time and update_time "in ISO format"; custom fields come at the top, "in the same format as with
+// the Deals endpoints")
+import { z } from 'zod';
+import { OffsetPages } from './value.js';
+
+const id = z.number().int().nullish();
+
+export const VendorLead = z.looseObject({
+  id: z.string(),
+  title: z.string().nullish(),
+  owner_id: id,
+  person_id: id,
+  organization_id: id,
+  deal_id: id,
+  is_archived: z.boolean().nullish(),
+  /** ISO 8601, such as `2020-10-14T11:30:36.551Z`. */
+  add_time: z.string().nullish(),
+  update_time: z.string().nullish(),
+});
+export type VendorLead = z.infer<typeof VendorLead>;
+
+export const LeadPage = z.looseObject({ data: z.array(VendorLead).nullable(), additional_data: OffsetPages });
+export const OneLead = z.looseObject({ data: VendorLead });

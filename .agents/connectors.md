@@ -135,7 +135,17 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
     lead or opportunity is itself (`Parent.Type` says which; any other parent is left out). The vendor sets `ParentId`
     only on create, so `links` is `create_only` and a note is created with exactly one link. `IsPrivate` is in
     `customFields`. `bodyHtml` is not declared. Deletion is recoverable.
-  - email: `EmailMessage`.
+  - email: `EmailMessage`, which the vendor offers only in orgs with Email-to-Case or Enhanced Email. Drafts (`Status`
+    `5`) are left out. `subject` is `Subject`, `body` is `TextBody`, `bodyHtml` is `HtmlBody`, `from` is `FromAddress`,
+    `at` is `MessageDate` (`CreatedDate` when a row has none). `direction` is `Incoming`: true is `inbound`, false is
+    `outbound`. The vendor lets an update of a sent email change only `IsExternallyVisible` and custom fields, so every
+    unified field is `create_only` and not clearable, and `update` is not offered until core lists an update of custom
+    fields alone (#246). A new email is created with `Status` `3` (Sent), the one status the vendor allows outside a
+    case. There is no owner: `ownerId` is not readable. `RelatedToId` is the one link: an account is a company, an
+    opportunity is a deal (`RelatedTo.Type` says which; any other record is left out). `to` and `cc` are not readable or
+    writable: the docs call `ToAddress` and `CcAddress` "a string array" in a string field without saying how addresses
+    are separated, which is unsettled; the contacts and leads an email involves are its `EmailMessageRelation` rows,
+    also unsettled (#247). `listDeleted` waits for #245. Deletion is recoverable.
   - Lead conversion: the vendor documents it as the SOAP `convertLead` call. The connector sends it as a `text`
     body with the SOAP envelope, on the same host and token. `convert` stays undeclared until a sandbox call proves it.
 - Sync: SOQL filtered on `SystemModstamp` at whole seconds (`modifiedSince: best_effort`: the vendor documents that

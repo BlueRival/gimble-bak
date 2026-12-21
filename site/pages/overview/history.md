@@ -1,3 +1,7 @@
+## 0.0.100 - 2026-12-21
+
+- Salesforce: emails, from `EmailMessage`: list, get, log and delete.
+
 ## 0.0.99 - 2026-12-21
 
 - Salesforce: notes can be listed, read, created, updated and deleted.

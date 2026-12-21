@@ -1,0 +1,515 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/resources_sobject_describe.htm",
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/sobjects/EmailMessage/describe"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "name": "EmailMessage",
+        "label": "Email Message",
+        "custom": false,
+        "fields": [
+          {
+            "name": "Id",
+            "label": "Email Message ID",
+            "type": "id",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 18,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "IsDeleted",
+            "label": "Deleted",
+            "type": "boolean",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Subject",
+            "label": "Subject",
+            "type": "string",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 3000,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "TextBody",
+            "label": "Text Body",
+            "type": "textarea",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 131072,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "HtmlBody",
+            "label": "HTML Body",
+            "type": "textarea",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 131072,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "FromAddress",
+            "label": "From Address",
+            "type": "email",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 255,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "FromName",
+            "label": "From Name",
+            "type": "string",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 1000,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "ToAddress",
+            "label": "To Address",
+            "type": "string",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 4000,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "CcAddress",
+            "label": "CC Address",
+            "type": "string",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 4000,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "MessageDate",
+            "label": "Message Date",
+            "type": "datetime",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Incoming",
+            "label": "Is Incoming",
+            "type": "boolean",
+            "custom": false,
+            "nillable": false,
+            "createable": true,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Status",
+            "label": "Status",
+            "type": "picklist",
+            "custom": false,
+            "nillable": false,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 40,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [
+              {
+                "value": "0",
+                "label": "0",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "1",
+                "label": "1",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "2",
+                "label": "2",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "3",
+                "label": "3",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "4",
+                "label": "4",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "5",
+                "label": "5",
+                "active": true,
+                "defaultValue": false
+              }
+            ],
+            "inlineHelpText": null
+          },
+          {
+            "name": "RelatedToId",
+            "label": "Related To ID",
+            "type": "reference",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 18,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [
+              "Account",
+              "Opportunity",
+              "Asset"
+            ],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "IsExternallyVisible",
+            "label": "Externally Visible",
+            "type": "boolean",
+            "custom": false,
+            "nillable": false,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": true,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "CreatedDate",
+            "label": "Created Date",
+            "type": "datetime",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "SystemModstamp",
+            "label": "System Modstamp",
+            "type": "datetime",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "objectType": "email",
+      "key": "Id",
+      "label": "Email Message ID",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "maxLength": 18,
+      "unifiedField": "id"
+    },
+    {
+      "objectType": "email",
+      "key": "IsDeleted",
+      "label": "Deleted",
+      "type": "boolean",
+      "custom": false,
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "email",
+      "key": "Subject",
+      "label": "Subject",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "subject"
+    },
+    {
+      "objectType": "email",
+      "key": "TextBody",
+      "label": "Text Body",
+      "type": "textarea",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "body"
+    },
+    {
+      "objectType": "email",
+      "key": "HtmlBody",
+      "label": "HTML Body",
+      "type": "textarea",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "bodyHtml"
+    },
+    {
+      "objectType": "email",
+      "key": "FromAddress",
+      "label": "From Address",
+      "type": "email",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "from"
+    },
+    {
+      "objectType": "email",
+      "key": "FromName",
+      "label": "From Name",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "email",
+      "key": "ToAddress",
+      "label": "To Address",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "email",
+      "key": "CcAddress",
+      "label": "CC Address",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "email",
+      "key": "MessageDate",
+      "label": "Message Date",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "at"
+    },
+    {
+      "objectType": "email",
+      "key": "Incoming",
+      "label": "Is Incoming",
+      "type": "boolean",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "direction"
+    },
+    {
+      "objectType": "email",
+      "key": "Status",
+      "label": "Status",
+      "type": "enum",
+      "custom": false,
+      "required": true,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "0",
+          "label": "0",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "1",
+          "label": "1",
+          "active": true,
+          "order": 1
+        },
+        {
+          "key": "2",
+          "label": "2",
+          "active": true,
+          "order": 2
+        },
+        {
+          "key": "3",
+          "label": "3",
+          "active": true,
+          "order": 3
+        },
+        {
+          "key": "4",
+          "label": "4",
+          "active": true,
+          "order": 4
+        },
+        {
+          "key": "5",
+          "label": "5",
+          "active": true,
+          "order": 5
+        }
+      ]
+    },
+    {
+      "objectType": "email",
+      "key": "RelatedToId",
+      "label": "Related To ID",
+      "type": "reference",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "referenceTo": [
+        "company",
+        "deal"
+      ],
+      "unifiedField": "links"
+    },
+    {
+      "objectType": "email",
+      "key": "IsExternallyVisible",
+      "label": "Externally Visible",
+      "type": "boolean",
+      "custom": false,
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "email",
+      "key": "CreatedDate",
+      "label": "Created Date",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "createdAt"
+    },
+    {
+      "objectType": "email",
+      "key": "SystemModstamp",
+      "label": "System Modstamp",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "updatedAt"
+    }
+  ]
+}

@@ -82,6 +82,12 @@ a limit is used up reads as `quota_exhausted`.
   written; a title is required. A note is on exactly one company, contact, lead or deal, which is set when the note is
   created and cannot change. A note on any other kind of record has no link. Whether the note is private is in
   `customFields`. A deleted note goes to the Recycle Bin.
+- Emails: list, get, log and delete, from `EmailMessage` records, which an org has with Email-to-Case or Enhanced
+  Email. Drafts are left out. The subject, text and HTML bodies, sender address, time and direction are read and set
+  when the email is logged; Salesforce keeps a sent email as it is, so an email cannot be updated. A logged email is
+  stored as sent; nothing is sent. An email is about one company or deal. Its recipients, and the contacts and leads
+  it involves, are not read or written yet, and it has no owner. Every other field is in `customFields`. A deleted
+  email goes to the Recycle Bin.
 - Pipelines: list and get. Salesforce sets the stages a deal can use per sales process; this connector does not read
   sales processes yet, so it gives one pipeline, `default`, named "Opportunity stages", with every active stage in
   order. Each stage's id is its API name.
@@ -111,5 +117,7 @@ These are taken from the documentation and wait for the live tests:
   all-day event holds. Group events and event series.
 - Whether an org keeps its notes as `Note` records or as the newer enhanced notes (`ContentNote`), which this
   connector does not read.
+- How the address fields of an email separate several addresses, and how an email's recipients come back through
+  `EmailMessageRelation`. That an email logged with the status Sent sends nothing.
 
 Home page: https://bluerival.com/oss/gimble/salesforce

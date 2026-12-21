@@ -1,0 +1,130 @@
+{
+  "source": "https://developers.hubspot.com/docs/api-reference/latest/crm/search-the-crm",
+  "operation": "search",
+  "input": {
+    "field": "name",
+    "value": " Ada Example"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "total": 2,
+        "results": [
+          {
+            "id": "801",
+            "properties": {
+              "hs_lead_name": "Ada Example",
+              "hs_lead_label": "WARM",
+              "hs_lead_type": "NEW BUSINESS",
+              "budget_note": "Q3",
+              "createdate": "2026-01-02T03:04:05.000Z",
+              "hs_lastmodifieddate": "2026-02-03T04:05:06.000Z",
+              "hs_object_id": "801"
+            },
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "updatedAt": "2026-02-03T04:05:06.000Z",
+            "archived": false
+          },
+          {
+            "id": "803",
+            "properties": {
+              "hs_lead_name": "Ada Examples",
+              "hs_object_id": "803"
+            },
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "updatedAt": "2026-02-03T04:05:06.000Z",
+            "archived": false
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "status": "COMPLETE",
+        "results": [
+          {
+            "from": {
+              "id": "801"
+            },
+            "to": [
+              {
+                "toObjectId": "901",
+                "associationTypes": [
+                  {
+                    "category": "HUBSPOT_DEFINED",
+                    "typeId": 578,
+                    "label": "Primary"
+                  },
+                  {
+                    "category": "HUBSPOT_DEFINED",
+                    "typeId": 608,
+                    "label": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "status": "COMPLETE",
+        "results": [
+          {
+            "id": "901",
+            "properties": {
+              "firstname": "Ada",
+              "lastname": "Example",
+              "jobtitle": "Engineer",
+              "email": "ada@example.com",
+              "phone": "+1 555 0100",
+              "city": "Springfield",
+              "country": "United States"
+            },
+            "createdAt": "2026-01-02T03:04:05.000Z",
+            "updatedAt": "2026-02-03T04:05:06.000Z",
+            "archived": false
+          }
+        ],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  },
+  "request": {
+    "method": "POST",
+    "url": "https://api.hubapi.com/crm/objects/2026-09/leads/search",
+    "body": {
+      "filterGroups": [
+        {
+          "filters": [
+            {
+              "propertyName": "hs_lead_name",
+              "operator": "EQ",
+              "value": " Ada Example"
+            }
+          ]
+        }
+      ],
+      "properties": [
+        "hs_lead_name",
+        "hs_lead_label",
+        "hs_lead_type",
+        "createdate",
+        "hs_lastmodifieddate",
+        "hs_object_id",
+        "budget_note"
+      ],
+      "limit": 200
+    }
+  }
+}

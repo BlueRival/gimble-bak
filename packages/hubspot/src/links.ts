@@ -68,22 +68,44 @@ async function associations(
   return { ok: true, value: found };
 }
 
-/** The guide's default type id for "Contact to primary company". */
-const isPrimary = ({ category, typeId }: AssociationType) => category === 'HUBSPOT_DEFINED' && typeId === 1;
-const primaryOf = (found: readonly Associated[]) =>
-  found.find(({ associationTypes }) => associationTypes.some(isPrimary));
+/** The record in `found` HubSpot marks with the default association type `typeId`. */
+const primaryOf = (found: readonly Associated[], typeId: number) =>
+  found.find(({ associationTypes }) =>
+    associationTypes.some((type: AssociationType) => type.category === 'HUBSPOT_DEFINED' && type.typeId === typeId),
+  );
 
-/** The primary company of each contact. A contact's further pages are read only until its primary company is found. */
-export async function primaryCompanies(ctx: CallContext, ids: readonly string[]): Promise<Outcome<Links>> {
-  const pair = { from: 'contacts', to: 'companies', operation: 'contact.associations' };
-  const got = await associations(ctx, pair, { ids, enough: (found) => primaryOf(found) !== undefined });
-  if (!got.ok) return got;
-  const companies = [...got.value].flatMap(([id, found]) => {
-    const company = primaryOf(found);
-    return company === undefined ? [] : [[id, { companyId: company.toObjectId }] as const];
-  });
-  return { ok: true, value: new Map(companies) };
+/** One kind of primary record: the objects, and the default type id of the primary association between them. */
+interface Primary extends Pair {
+  readonly typeId: number;
 }
+
+/** The id of the primary record of each record. A record's further pages are read only until it is found. */
+async function primaries(ctx: CallContext, primary: Primary, ids: readonly string[]): Promise<Outcome<Links<string>>> {
+  const { typeId } = primary;
+  const got = await associations(ctx, primary, { ids, enough: (found) => primaryOf(found, typeId) !== undefined });
+  if (!got.ok) return got;
+  const found = [...got.value].flatMap(([id, all]) => {
+    const record = primaryOf(all, typeId);
+    return record === undefined ? [] : [[id, record.toObjectId] as const];
+  });
+  return { ok: true, value: new Map(found) };
+}
+
+/** The guide's default type id for "Contact to primary company". */
+const contactToCompany: Primary = { from: 'contacts', to: 'companies', operation: 'contact.associations', typeId: 1 };
+
+/** The primary company of each contact. */
+export async function primaryCompanies(ctx: CallContext, ids: readonly string[]): Promise<Outcome<Links>> {
+  const got = await primaries(ctx, contactToCompany, ids);
+  if (!got.ok) return got;
+  return { ok: true, value: new Map([...got.value].map(([id, companyId]) => [id, { companyId }])) };
+}
+
+/** The guide's default type id for "Lead to primary contact". */
+export const leadToContact: Primary = { from: 'leads', to: 'contacts', operation: 'lead.associations', typeId: 578 };
+
+/** The id of the primary contact of each lead. */
+export const primaryContacts = (ctx: CallContext, ids: readonly string[]) => primaries(ctx, leadToContact, ids);
 
 /** One record a record links to. The mapping turns it into a unified `RecordRef`. */
 export interface Link {

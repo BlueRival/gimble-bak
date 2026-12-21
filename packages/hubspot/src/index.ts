@@ -7,6 +7,7 @@ import { meetingFeatures, meetings } from './meeting.js';
 import { companies, companyFeatures } from './company.js';
 import { contactFeatures, contacts } from './contact.js';
 import { fields } from './fields.js';
+import { leadFeatures, leads } from './lead.js';
 import { manifest } from './manifest.js';
 import { noteFeatures, notes } from './note.js';
 import { Options } from './options.js';
@@ -21,6 +22,7 @@ const version = {
     user: userFeatures,
     company: companyFeatures,
     contact: contactFeatures,
+    lead: leadFeatures,
     note: noteFeatures,
     task: taskFeatures,
     call: callFeatures,
@@ -31,6 +33,7 @@ const version = {
     user: users,
     company: companies,
     contact: contacts,
+    lead: leads,
     note: notes,
     task: tasks,
     call: calls,

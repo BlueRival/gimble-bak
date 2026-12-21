@@ -1,0 +1,108 @@
+{
+  "source": "https://developers.hubspot.com/docs/api-reference/latest/crm/objects/leads/create-lead",
+  "operation": "create",
+  "input": {
+    "firstName": "Ada",
+    "lastName": "Example",
+    "title": "Engineer",
+    "leadStatus": "WARM",
+    "emails": [
+      {
+        "address": "ada@example.com",
+        "kind": "other",
+        "primary": true
+      }
+    ],
+    "phones": [
+      {
+        "number": "+1 555 0100",
+        "kind": "work",
+        "primary": true
+      }
+    ],
+    "addresses": [
+      {
+        "kind": "other",
+        "city": "Springfield",
+        "country": "United States"
+      }
+    ],
+    "customFields": {
+      "budget_note": {
+        "type": "text",
+        "value": "Q3"
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 201,
+      "body": {
+        "id": "901",
+        "properties": {
+          "firstname": "Ada",
+          "lastname": "Example",
+          "jobtitle": "Engineer",
+          "email": "ada@example.com",
+          "phone": "+1 555 0100",
+          "city": "Springfield",
+          "country": "United States"
+        },
+        "createdAt": "2026-01-02T03:04:05.000Z",
+        "updatedAt": "2026-02-03T04:05:06.000Z",
+        "archived": false
+      }
+    },
+    {
+      "status": 201,
+      "body": {
+        "id": "801",
+        "properties": {
+          "hs_lead_name": "Ada Example",
+          "hs_lead_label": "WARM",
+          "hs_lead_type": "NEW BUSINESS",
+          "budget_note": "Q3",
+          "createdate": "2026-01-02T03:04:05.000Z",
+          "hs_lastmodifieddate": "2026-02-03T04:05:06.000Z",
+          "hs_object_id": "801"
+        },
+        "createdAt": "2026-01-02T03:04:05.000Z",
+        "updatedAt": "2026-02-03T04:05:06.000Z",
+        "archived": false
+      }
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "customFields": {
+      "hs_lead_type": {
+        "type": "enum",
+        "value": "NEW BUSINESS"
+      },
+      "budget_note": {
+        "type": "text",
+        "value": "Q3"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "url": "https://api.hubapi.com/crm/objects/2026-09/contacts",
+    "body": {
+      "properties": {
+        "firstname": "Ada",
+        "jobtitle": "Engineer",
+        "email": "ada@example.com",
+        "phone": "+1 555 0100",
+        "mobilephone": "",
+        "fax": "",
+        "address": "",
+        "city": "Springfield",
+        "state": "",
+        "zip": "",
+        "country": "United States",
+        "lastname": "Example"
+      }
+    }
+  }
+}

@@ -18,15 +18,22 @@ function matcherOf({ value }: SearchQuery): Matcher {
   };
 }
 
-export const contacts = objectHandler<Contact, ContactCreate, ContactUpdate>({
+const contact = {
   objectType: 'contact',
   path: 'contacts',
   modifiedProperty: 'lastmodifieddate',
-  links: primaryCompanies,
   read: contactOf,
   properties: contactProperties,
+} as const;
+
+export const contacts = objectHandler<Contact, ContactCreate, ContactUpdate>({
+  ...contact,
+  links: primaryCompanies,
   matcherOf,
 });
+
+/** Contacts written for a lead, read back without the company each one links to, which a lead does not show. */
+export const leadContacts = objectHandler<Contact, ContactCreate, ContactUpdate>(contact);
 
 /** What contacts support. */
 export const contactFeatures: Omit<ObjectCapabilities, 'operations'> = {

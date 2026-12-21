@@ -23,3 +23,6 @@ export type { LiveProblem, LiveStep } from './live-run.js';
 export { recordingFetch } from './recording.js';
 export type { Exchange, RecordingFetch } from './recording.js';
 export type { Recorder } from './live-record.js';
+export { must, runLive } from './live-connection.js';
+export type { LiveRunInput, LiveRunReport } from './live-connection.js';
+export { scrubOf } from './scrub.js';

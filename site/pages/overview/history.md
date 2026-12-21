@@ -1,3 +1,7 @@
+## 0.0.97 - 2026-12-21
+
+- Salesforce: meetings (events) can be listed, read, created, updated and deleted. Attendees are not supported yet.
+
 ## 0.0.96 - 2026-12-21
 
 - Internal: the release queue runs a required check that failed before its turn again once, instead of dropping a

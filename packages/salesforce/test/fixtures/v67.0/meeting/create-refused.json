@@ -1,0 +1,42 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_sobject_create.htm",
+  "operation": "create",
+  "input": {
+    "subject": "Renewal review",
+    "startAt": "2026-03-04T15:00:00.000Z",
+    "endAt": "2026-03-04T16:00:00.000Z",
+    "allDay": false,
+    "attendees": [],
+    "links": [
+      {
+        "objectType": "contact",
+        "id": "003000000000001AAA"
+      }
+    ],
+    "customFields": {
+      "Effort__c": {
+        "type": "number",
+        "value": "-5"
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 400,
+      "body": [
+        {
+          "message": "Effort: value outside of valid range on numeric field: -5",
+          "errorCode": "NUMBER_OUTSIDE_VALID_RANGE",
+          "fields": [
+            "Effort__c"
+          ]
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "validation_failed",
+    "retryable": false
+  }
+}

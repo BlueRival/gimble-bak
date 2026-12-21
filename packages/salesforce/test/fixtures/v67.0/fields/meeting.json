@@ -1,0 +1,612 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/resources_sobject_describe.htm",
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/sobjects/Event/describe"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "name": "Event",
+        "label": "Event",
+        "custom": false,
+        "fields": [
+          {
+            "name": "Id",
+            "label": "Activity ID",
+            "type": "id",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 18,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "IsDeleted",
+            "label": "Deleted",
+            "type": "boolean",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "WhoId",
+            "label": "Name ID",
+            "type": "reference",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 18,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [
+              "Contact",
+              "Lead"
+            ],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "WhatId",
+            "label": "Related To ID",
+            "type": "reference",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 18,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [
+              "Account",
+              "Opportunity",
+              "Case"
+            ],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Subject",
+            "label": "Subject",
+            "type": "combobox",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 255,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Location",
+            "label": "Location",
+            "type": "string",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 255,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "IsAllDayEvent",
+            "label": "All-Day Event",
+            "type": "boolean",
+            "custom": false,
+            "nillable": false,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": true,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "ActivityDateTime",
+            "label": "Due Date Time",
+            "type": "datetime",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "ActivityDate",
+            "label": "Due Date Only",
+            "type": "date",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "DurationInMinutes",
+            "label": "Duration",
+            "type": "int",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "StartDateTime",
+            "label": "Start Date Time",
+            "type": "datetime",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "EndDateTime",
+            "label": "End Date Time",
+            "type": "datetime",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "EndDate",
+            "label": "End Date Only",
+            "type": "date",
+            "custom": false,
+            "nillable": true,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": false,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Description",
+            "label": "Description",
+            "type": "textarea",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 32000,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "OwnerId",
+            "label": "Assigned To ID",
+            "type": "reference",
+            "custom": false,
+            "nillable": false,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": true,
+            "length": 18,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [
+              "Calendar",
+              "User"
+            ],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "ShowAs",
+            "label": "Show Time As",
+            "type": "picklist",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 40,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [
+              {
+                "value": "Busy",
+                "label": "Busy",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "OutOfOffice",
+                "label": "OutOfOffice",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "Free",
+                "label": "Free",
+                "active": true,
+                "defaultValue": false
+              }
+            ],
+            "inlineHelpText": null
+          },
+          {
+            "name": "EventSubtype",
+            "label": "Event Subtype",
+            "type": "picklist",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": false,
+            "defaultedOnCreate": false,
+            "length": 40,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [
+              {
+                "value": "Event",
+                "label": "Event",
+                "active": true,
+                "defaultValue": false
+              }
+            ],
+            "inlineHelpText": null
+          },
+          {
+            "name": "CreatedDate",
+            "label": "Created Date",
+            "type": "datetime",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "SystemModstamp",
+            "label": "System Modstamp",
+            "type": "datetime",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Effort__c",
+            "label": "Effort",
+            "type": "double",
+            "custom": true,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "objectType": "meeting",
+      "key": "Id",
+      "label": "Activity ID",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "maxLength": 18,
+      "unifiedField": "id"
+    },
+    {
+      "objectType": "meeting",
+      "key": "IsDeleted",
+      "label": "Deleted",
+      "type": "boolean",
+      "custom": false,
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "meeting",
+      "key": "WhoId",
+      "label": "Name ID",
+      "type": "reference",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "referenceTo": [
+        "contact",
+        "lead"
+      ],
+      "unifiedField": "links"
+    },
+    {
+      "objectType": "meeting",
+      "key": "WhatId",
+      "label": "Related To ID",
+      "type": "reference",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "referenceTo": [
+        "company",
+        "deal"
+      ],
+      "unifiedField": "links"
+    },
+    {
+      "objectType": "meeting",
+      "key": "Subject",
+      "label": "Subject",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "subject"
+    },
+    {
+      "objectType": "meeting",
+      "key": "Location",
+      "label": "Location",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "location"
+    },
+    {
+      "objectType": "meeting",
+      "key": "IsAllDayEvent",
+      "label": "All-Day Event",
+      "type": "boolean",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "allDay"
+    },
+    {
+      "objectType": "meeting",
+      "key": "ActivityDateTime",
+      "label": "Due Date Time",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "startAt"
+    },
+    {
+      "objectType": "meeting",
+      "key": "ActivityDate",
+      "label": "Due Date Only",
+      "type": "date",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "startAt"
+    },
+    {
+      "objectType": "meeting",
+      "key": "DurationInMinutes",
+      "label": "Duration",
+      "type": "number",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "decimals": 0,
+      "unifiedField": "endAt"
+    },
+    {
+      "objectType": "meeting",
+      "key": "StartDateTime",
+      "label": "Start Date Time",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "startAt"
+    },
+    {
+      "objectType": "meeting",
+      "key": "EndDateTime",
+      "label": "End Date Time",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "endAt"
+    },
+    {
+      "objectType": "meeting",
+      "key": "EndDate",
+      "label": "End Date Only",
+      "type": "date",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "endAt"
+    },
+    {
+      "objectType": "meeting",
+      "key": "Description",
+      "label": "Description",
+      "type": "textarea",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "body"
+    },
+    {
+      "objectType": "meeting",
+      "key": "OwnerId",
+      "label": "Assigned To ID",
+      "type": "reference",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "ownerId"
+    },
+    {
+      "objectType": "meeting",
+      "key": "ShowAs",
+      "label": "Show Time As",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "Busy",
+          "label": "Busy",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "OutOfOffice",
+          "label": "OutOfOffice",
+          "active": true,
+          "order": 1
+        },
+        {
+          "key": "Free",
+          "label": "Free",
+          "active": true,
+          "order": 2
+        }
+      ]
+    },
+    {
+      "objectType": "meeting",
+      "key": "EventSubtype",
+      "label": "Event Subtype",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "options": [
+        {
+          "key": "Event",
+          "label": "Event",
+          "active": true,
+          "order": 0
+        }
+      ]
+    },
+    {
+      "objectType": "meeting",
+      "key": "CreatedDate",
+      "label": "Created Date",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "createdAt"
+    },
+    {
+      "objectType": "meeting",
+      "key": "SystemModstamp",
+      "label": "System Modstamp",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "updatedAt"
+    },
+    {
+      "objectType": "meeting",
+      "key": "Effort__c",
+      "label": "Effort",
+      "type": "number",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "decimals": 0
+    }
+  ]
+}

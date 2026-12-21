@@ -1,0 +1,63 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_query.htm",
+  "operation": "list",
+  "input": {
+    "modifiedSince": "2026-02-01T00:00:00.000Z",
+    "pageSize": 1
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/query",
+    "query": {
+      "q": "SELECT Id, IsDeleted, WhoId, WhatId, Subject, Location, IsAllDayEvent, ActivityDateTime, ActivityDate, DurationInMinutes, StartDateTime, EndDateTime, EndDate, Description, OwnerId, ShowAs, EventSubtype, CreatedDate, SystemModstamp, Effort__c, Owner.Type, Who.Type, What.Type FROM Event WHERE SystemModstamp >= 2026-02-01T00:00:00Z ORDER BY Id"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 1,
+        "done": true,
+        "records": [
+          {
+            "attributes": {
+              "type": "Event",
+              "url": "/services/data/v67.0/sobjects/Event/00U000000000012AAA"
+            },
+            "Id": "00U000000000012AAA",
+            "IsDeleted": false,
+            "WhoId": null,
+            "WhatId": null,
+            "Subject": "Trade show",
+            "Location": null,
+            "IsAllDayEvent": true,
+            "ActivityDateTime": null,
+            "ActivityDate": "2026-02-09",
+            "DurationInMinutes": 2880,
+            "StartDateTime": "2026-02-09T00:00:00.000+0000",
+            "EndDateTime": "2026-02-11T00:00:00.000+0000",
+            "EndDate": "2026-02-10",
+            "Description": null,
+            "OwnerId": "005000000000001AAA",
+            "ShowAs": "Busy",
+            "EventSubtype": "Event",
+            "CreatedDate": "2026-01-05T10:00:00.000+0000",
+            "SystemModstamp": "2026-02-10T12:30:00.000+0000",
+            "Effort__c": null,
+            "Owner": {
+              "attributes": {
+                "type": "Name"
+              },
+              "Type": "User"
+            },
+            "Who": null,
+            "What": null
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

@@ -57,6 +57,16 @@ describe('readValue', () => {
     expect(readValue(define('number'), 'twelve', undefined)).toBeUndefined();
     expect(readValue(define('boolean'), 'yes', undefined)).toBeUndefined();
     expect(readValue(define('unsupported'), { latitude: 1 }, undefined)).toBeUndefined();
+    expect(readValue(define('money'), '12', undefined)).toBeUndefined();
+    expect(readValue(define('multi_enum'), 3, undefined)).toBeUndefined();
+    expect(readValue(define('reference'), 3, undefined)).toBeUndefined();
+  });
+
+  it('reads a reference to an object Gimble does not unify as an id alone', () => {
+    expect(readValue(define('reference'), '01t000000000001AAA', undefined)).toEqual({
+      type: 'reference',
+      value: { id: '01t000000000001AAA' },
+    });
   });
 });
 

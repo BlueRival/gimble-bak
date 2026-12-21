@@ -1,5 +1,5 @@
 import { CompanyCreate, CompanyUpdate, FieldDefinition, FieldKey, Instant, RemoteId } from 'gimble';
-import { type FieldCache, TenantSettings } from 'gimble/connector';
+import { type FieldCache, type HttpClient, TenantSettings } from 'gimble/connector';
 import { describe, expect, it } from 'vitest';
 import { companies } from '../../src/company.js';
 import { callContext, fakeHttp, instanceUrl } from './http.js';
@@ -177,5 +177,79 @@ describe('companies.delete', () => {
       url: `${base}/sobjects/Account/${id}`,
       operation: 'company.delete',
     });
+  });
+});
+
+/** `fakeHttp`, refusing every request from the `at`th on, counted from 0. */
+function refusingFrom(at: number, bodies: readonly object[]) {
+  const { http, sent } = fakeHttp(bodies);
+  const refused = { ok: false, error: { code: 'rejected', message: 'refused', retryable: false } } as const;
+  const broken: HttpClient = {
+    json: async (request, schema, classify) => {
+      if (sent.length < at) return http.json(request, schema, classify);
+      sent.push(request);
+      return refused;
+    },
+    text: async (request, classify) => {
+      if (sent.length < at) return http.text(request, classify);
+      sent.push(request);
+      return refused;
+    },
+  };
+  return { http: broken, sent };
+}
+
+const noSettings: FieldCache = {
+  ...cache,
+  settings: async () => ({ ok: false, error: { code: 'unavailable', message: 'down', retryable: true } }),
+};
+
+describe('companies, when a step fails', () => {
+  it('reads only the fields asked for, and returns the failure of the settings without a request', async () => {
+    const { http, sent } = fakeHttp([account]);
+    await companies.get?.(callContext(http, cache), id, { fields: [FieldKey.parse('Tier__c')] });
+    expect(sent[0]?.query).toEqual({ fields: 'Id,Name,Phone,Fax,Tier__c' });
+    const got = await companies.get?.(callContext(http, noSettings), id, {});
+    expect(got).toMatchObject({ ok: false, error: { code: 'unavailable' } });
+    expect(sent).toHaveLength(1);
+  });
+
+  it('returns a refused create without reading back, and a failed read back', async () => {
+    const input = CompanyCreate.parse({ name: 'Example Ltd' });
+    const post = refusingFrom(0, []);
+    expect(await companies.create?.(callContext(post.http, cache), input)).toMatchObject({ ok: false });
+    expect(post.sent).toHaveLength(1);
+    const back = refusingFrom(1, [{ id, errors: [], success: true }]);
+    expect(await companies.create?.(callContext(back.http, cache), input)).toMatchObject({ ok: false });
+    expect(back.sent).toHaveLength(2);
+  });
+
+  it('sends no create or update when the definitions fail', async () => {
+    const { http, sent } = fakeHttp([]);
+    const create = CompanyCreate.parse({ name: 'Example Ltd' });
+    expect(await companies.create?.(callContext(http, noSettings), create)).toMatchObject({ ok: false });
+    const update = await companies.update?.(callContext(http, noSettings), id, { changes: {}, options: {} });
+    expect(update).toMatchObject({ ok: false });
+    expect(sent).toEqual([]);
+  });
+
+  it('sends no update for changes it cannot send, and does not read back a refused update', async () => {
+    const { http, sent } = fakeHttp([]);
+    const changes = CompanyUpdate.parse({ phones: [{ number: '1', kind: 'home', primary: true }] });
+    const got = await companies.update?.(callContext(http, cache), id, { changes, options: {} });
+    expect(got).toMatchObject({ ok: false, error: { code: 'validation_failed' } });
+    expect(sent).toEqual([]);
+    const patch = refusingFrom(0, []);
+    const refused = await companies.update?.(callContext(patch.http, cache), id, { changes: {}, options: {} });
+    expect(refused).toMatchObject({ ok: false, error: { code: 'rejected' } });
+    expect(patch.sent).toHaveLength(1);
+  });
+
+  it('returns a refused delete, and finds nothing to delete for an id that is not a Salesforce id', async () => {
+    const { http, sent } = refusingFrom(0, []);
+    expect(await companies.delete?.(callContext(http, cache), id, {})).toMatchObject({ ok: false });
+    const missing = await companies.delete?.(callContext(http, cache), RemoteId.parse('x'), {});
+    expect(missing).toMatchObject({ ok: false, error: { code: 'not_found' } });
+    expect(sent).toHaveLength(1);
   });
 });

@@ -39,6 +39,7 @@ export const companyFeatures: Omit<ObjectCapabilities, 'operations'> = {
     employeeCount: readWrite,
     annualRevenue: readWrite,
     emails: unreadable,
+    status: unreadable,
     phones: readWrite,
     addresses: readWrite,
     parentCompanyId: readWrite,

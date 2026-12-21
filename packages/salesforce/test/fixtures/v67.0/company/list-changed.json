@@ -1,0 +1,76 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_query.htm",
+  "operation": "list",
+  "input": {
+    "modifiedSince": "2026-02-01T00:00:00.000Z",
+    "pageSize": 1
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/query",
+    "query": {
+      "q": "SELECT Id, IsDeleted, Name, ParentId, BillingStreet, BillingCity, BillingState, BillingPostalCode, BillingCountry, BillingCountryCode, ShippingStreet, ShippingCity, ShippingState, ShippingPostalCode, ShippingCountry, ShippingCountryCode, Phone, Fax, Website, Industry, AnnualRevenue, NumberOfEmployees, Description, OwnerId, CreatedDate, SystemModstamp, Code__c, Notes__c, Seats__c, Share__c, Budget__c, Active__c, Renewal__c, Checked__c, Billing_Email__c, Desk__c, Portal__c, Region__c, Tier__c, Partner__c, Manager__c FROM Account WHERE SystemModstamp >= 2026-02-01T00:00:00Z ORDER BY Id"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 1,
+        "done": true,
+        "records": [
+          {
+            "attributes": {
+              "type": "Account",
+              "url": "/services/data/v67.0/sobjects/Account/001000000000002AAA"
+            },
+            "Id": "001000000000002AAA",
+            "IsDeleted": false,
+            "Name": "Sample Inc",
+            "ParentId": null,
+            "BillingStreet": null,
+            "BillingCity": null,
+            "BillingState": null,
+            "BillingPostalCode": null,
+            "BillingCountry": null,
+            "BillingCountryCode": null,
+            "ShippingStreet": null,
+            "ShippingCity": null,
+            "ShippingState": null,
+            "ShippingPostalCode": null,
+            "ShippingCountry": null,
+            "ShippingCountryCode": null,
+            "Phone": null,
+            "Fax": null,
+            "Website": "https://sample.example.org",
+            "Industry": null,
+            "AnnualRevenue": null,
+            "NumberOfEmployees": null,
+            "Description": null,
+            "OwnerId": "005000000000001AAA",
+            "CreatedDate": "2026-01-05T10:00:00.000+0000",
+            "SystemModstamp": "2026-02-10T12:30:00.000+0000",
+            "Code__c": null,
+            "Notes__c": null,
+            "Seats__c": null,
+            "Share__c": null,
+            "Budget__c": null,
+            "Active__c": false,
+            "Renewal__c": null,
+            "Checked__c": null,
+            "Billing_Email__c": null,
+            "Desk__c": null,
+            "Portal__c": null,
+            "Region__c": null,
+            "Tier__c": null,
+            "Partner__c": null,
+            "Manager__c": null
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

@@ -1,0 +1,1312 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/resources_sobject_describe.htm",
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/sobjects/Account/describe"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "name": "Account",
+        "label": "Account",
+        "custom": false,
+        "fields": [
+          {
+            "name": "Id",
+            "label": "Account ID",
+            "type": "id",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 18,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "IsDeleted",
+            "label": "Deleted",
+            "type": "boolean",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Name",
+            "label": "Account Name",
+            "type": "string",
+            "custom": false,
+            "nillable": false,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 255,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "ParentId",
+            "label": "Parent Account ID",
+            "type": "reference",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 18,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [
+              "Account"
+            ],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "BillingStreet",
+            "label": "Billing Street",
+            "type": "textarea",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 255,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "BillingCity",
+            "label": "Billing City",
+            "type": "string",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 40,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "BillingState",
+            "label": "Billing State/Province",
+            "type": "string",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 80,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "BillingPostalCode",
+            "label": "Billing Zip/Postal Code",
+            "type": "string",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 20,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "BillingCountry",
+            "label": "Billing Country",
+            "type": "string",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 80,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "BillingCountryCode",
+            "label": "Billing Country Code",
+            "type": "picklist",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 10,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [
+              {
+                "value": "US",
+                "label": "US",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "CA",
+                "label": "CA",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "GB",
+                "label": "GB",
+                "active": true,
+                "defaultValue": false
+              }
+            ],
+            "inlineHelpText": null
+          },
+          {
+            "name": "BillingAddress",
+            "label": "Billing Address",
+            "type": "address",
+            "custom": false,
+            "nillable": true,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": false,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "ShippingStreet",
+            "label": "Shipping Street",
+            "type": "textarea",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 255,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "ShippingCity",
+            "label": "Shipping City",
+            "type": "string",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 40,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "ShippingState",
+            "label": "Shipping State/Province",
+            "type": "string",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 80,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "ShippingPostalCode",
+            "label": "Shipping Zip/Postal Code",
+            "type": "string",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 20,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "ShippingCountry",
+            "label": "Shipping Country",
+            "type": "string",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 80,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "ShippingCountryCode",
+            "label": "Shipping Country Code",
+            "type": "picklist",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 10,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [
+              {
+                "value": "US",
+                "label": "US",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "CA",
+                "label": "CA",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "GB",
+                "label": "GB",
+                "active": true,
+                "defaultValue": false
+              }
+            ],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Phone",
+            "label": "Account Phone",
+            "type": "phone",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 40,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Fax",
+            "label": "Account Fax",
+            "type": "phone",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 40,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Website",
+            "label": "Website",
+            "type": "url",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 255,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Industry",
+            "label": "Industry",
+            "type": "picklist",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 255,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [
+              {
+                "value": "Agriculture",
+                "label": "Agriculture",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "Banking",
+                "label": "Banking",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "Technology",
+                "label": "Technology",
+                "active": true,
+                "defaultValue": false
+              }
+            ],
+            "inlineHelpText": null
+          },
+          {
+            "name": "AnnualRevenue",
+            "label": "Annual Revenue",
+            "type": "currency",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "NumberOfEmployees",
+            "label": "Employees",
+            "type": "int",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Description",
+            "label": "Account Description",
+            "type": "textarea",
+            "custom": false,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 32000,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "OwnerId",
+            "label": "Owner ID",
+            "type": "reference",
+            "custom": false,
+            "nillable": false,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": true,
+            "length": 18,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [
+              "User"
+            ],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "CreatedDate",
+            "label": "Created Date",
+            "type": "datetime",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "SystemModstamp",
+            "label": "System Modstamp",
+            "type": "datetime",
+            "custom": false,
+            "nillable": false,
+            "createable": false,
+            "updateable": false,
+            "defaultedOnCreate": true,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Code__c",
+            "label": "Code",
+            "type": "string",
+            "custom": true,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 20,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Notes__c",
+            "label": "Notes",
+            "type": "textarea",
+            "custom": true,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 255,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Seats__c",
+            "label": "Seats",
+            "type": "double",
+            "custom": true,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Share__c",
+            "label": "Share",
+            "type": "percent",
+            "custom": true,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 0,
+            "precision": 0,
+            "scale": 2,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Budget__c",
+            "label": "Budget",
+            "type": "currency",
+            "custom": true,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 0,
+            "precision": 0,
+            "scale": 2,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Active__c",
+            "label": "Active",
+            "type": "boolean",
+            "custom": true,
+            "nillable": false,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": true,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Renewal__c",
+            "label": "Renewal",
+            "type": "date",
+            "custom": true,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Checked__c",
+            "label": "Checked",
+            "type": "datetime",
+            "custom": true,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 0,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Billing_Email__c",
+            "label": "Billing Email",
+            "type": "email",
+            "custom": true,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 80,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Desk__c",
+            "label": "Desk",
+            "type": "phone",
+            "custom": true,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 40,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Portal__c",
+            "label": "Portal",
+            "type": "url",
+            "custom": true,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 255,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Region__c",
+            "label": "Region",
+            "type": "picklist",
+            "custom": true,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 255,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [
+              {
+                "value": "North",
+                "label": "North",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "South",
+                "label": "South",
+                "active": true,
+                "defaultValue": false
+              }
+            ],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Tier__c",
+            "label": "Tier",
+            "type": "multipicklist",
+            "custom": true,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 4099,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [],
+            "picklistValues": [
+              {
+                "value": "Gold",
+                "label": "Gold",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "Silver",
+                "label": "Silver",
+                "active": true,
+                "defaultValue": false
+              },
+              {
+                "value": "Bronze",
+                "label": "Bronze",
+                "active": true,
+                "defaultValue": false
+              }
+            ],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Partner__c",
+            "label": "Partner",
+            "type": "reference",
+            "custom": true,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 18,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [
+              "Account"
+            ],
+            "picklistValues": [],
+            "inlineHelpText": null
+          },
+          {
+            "name": "Manager__c",
+            "label": "Manager",
+            "type": "reference",
+            "custom": true,
+            "nillable": true,
+            "createable": true,
+            "updateable": true,
+            "defaultedOnCreate": false,
+            "length": 18,
+            "precision": 0,
+            "scale": 0,
+            "referenceTo": [
+              "User"
+            ],
+            "picklistValues": [],
+            "inlineHelpText": null
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "objectType": "company",
+      "key": "Id",
+      "label": "Account ID",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "maxLength": 18,
+      "unifiedField": "id"
+    },
+    {
+      "objectType": "company",
+      "key": "IsDeleted",
+      "label": "Deleted",
+      "type": "boolean",
+      "custom": false,
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "company",
+      "key": "Name",
+      "label": "Account Name",
+      "type": "text",
+      "custom": false,
+      "required": true,
+      "readOnly": false,
+      "unifiedField": "name"
+    },
+    {
+      "objectType": "company",
+      "key": "ParentId",
+      "label": "Parent Account ID",
+      "type": "reference",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "referenceTo": [
+        "company"
+      ],
+      "unifiedField": "parentCompanyId"
+    },
+    {
+      "objectType": "company",
+      "key": "BillingStreet",
+      "label": "Billing Street",
+      "type": "textarea",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "company",
+      "key": "BillingCity",
+      "label": "Billing City",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 40,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "company",
+      "key": "BillingState",
+      "label": "Billing State/Province",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 80,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "company",
+      "key": "BillingPostalCode",
+      "label": "Billing Zip/Postal Code",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 20,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "company",
+      "key": "BillingCountry",
+      "label": "Billing Country",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 80,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "company",
+      "key": "BillingCountryCode",
+      "label": "Billing Country Code",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "US",
+          "label": "US",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "CA",
+          "label": "CA",
+          "active": true,
+          "order": 1
+        },
+        {
+          "key": "GB",
+          "label": "GB",
+          "active": true,
+          "order": 2
+        }
+      ],
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "company",
+      "key": "BillingAddress",
+      "label": "Billing Address",
+      "type": "unsupported",
+      "custom": false,
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "company",
+      "key": "ShippingStreet",
+      "label": "Shipping Street",
+      "type": "textarea",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "company",
+      "key": "ShippingCity",
+      "label": "Shipping City",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 40,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "company",
+      "key": "ShippingState",
+      "label": "Shipping State/Province",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 80,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "company",
+      "key": "ShippingPostalCode",
+      "label": "Shipping Zip/Postal Code",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 20,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "company",
+      "key": "ShippingCountry",
+      "label": "Shipping Country",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 80,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "company",
+      "key": "ShippingCountryCode",
+      "label": "Shipping Country Code",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "US",
+          "label": "US",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "CA",
+          "label": "CA",
+          "active": true,
+          "order": 1
+        },
+        {
+          "key": "GB",
+          "label": "GB",
+          "active": true,
+          "order": 2
+        }
+      ],
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "company",
+      "key": "Phone",
+      "label": "Account Phone",
+      "type": "phone",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 40,
+      "unifiedField": "phones"
+    },
+    {
+      "objectType": "company",
+      "key": "Fax",
+      "label": "Account Fax",
+      "type": "phone",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 40,
+      "unifiedField": "phones"
+    },
+    {
+      "objectType": "company",
+      "key": "Website",
+      "label": "Website",
+      "type": "url",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "website"
+    },
+    {
+      "objectType": "company",
+      "key": "Industry",
+      "label": "Industry",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "Agriculture",
+          "label": "Agriculture",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "Banking",
+          "label": "Banking",
+          "active": true,
+          "order": 1
+        },
+        {
+          "key": "Technology",
+          "label": "Technology",
+          "active": true,
+          "order": 2
+        }
+      ],
+      "unifiedField": "industry"
+    },
+    {
+      "objectType": "company",
+      "key": "AnnualRevenue",
+      "label": "Annual Revenue",
+      "type": "money",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "decimals": 0,
+      "unifiedField": "annualRevenue"
+    },
+    {
+      "objectType": "company",
+      "key": "NumberOfEmployees",
+      "label": "Employees",
+      "type": "number",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "decimals": 0,
+      "unifiedField": "employeeCount"
+    },
+    {
+      "objectType": "company",
+      "key": "Description",
+      "label": "Account Description",
+      "type": "textarea",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "description"
+    },
+    {
+      "objectType": "company",
+      "key": "OwnerId",
+      "label": "Owner ID",
+      "type": "user",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "ownerId"
+    },
+    {
+      "objectType": "company",
+      "key": "CreatedDate",
+      "label": "Created Date",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "createdAt"
+    },
+    {
+      "objectType": "company",
+      "key": "SystemModstamp",
+      "label": "System Modstamp",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "updatedAt"
+    },
+    {
+      "objectType": "company",
+      "key": "Code__c",
+      "label": "Code",
+      "type": "text",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 20
+    },
+    {
+      "objectType": "company",
+      "key": "Notes__c",
+      "label": "Notes",
+      "type": "textarea",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "company",
+      "key": "Seats__c",
+      "label": "Seats",
+      "type": "number",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "decimals": 0
+    },
+    {
+      "objectType": "company",
+      "key": "Share__c",
+      "label": "Share",
+      "type": "percent",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "decimals": 2
+    },
+    {
+      "objectType": "company",
+      "key": "Budget__c",
+      "label": "Budget",
+      "type": "money",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "decimals": 2
+    },
+    {
+      "objectType": "company",
+      "key": "Active__c",
+      "label": "Active",
+      "type": "boolean",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "company",
+      "key": "Renewal__c",
+      "label": "Renewal",
+      "type": "date",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "company",
+      "key": "Checked__c",
+      "label": "Checked",
+      "type": "datetime",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "company",
+      "key": "Billing_Email__c",
+      "label": "Billing Email",
+      "type": "email",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 80
+    },
+    {
+      "objectType": "company",
+      "key": "Desk__c",
+      "label": "Desk",
+      "type": "phone",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 40
+    },
+    {
+      "objectType": "company",
+      "key": "Portal__c",
+      "label": "Portal",
+      "type": "url",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "company",
+      "key": "Region__c",
+      "label": "Region",
+      "type": "enum",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "North",
+          "label": "North",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "South",
+          "label": "South",
+          "active": true,
+          "order": 1
+        }
+      ]
+    },
+    {
+      "objectType": "company",
+      "key": "Tier__c",
+      "label": "Tier",
+      "type": "multi_enum",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "Gold",
+          "label": "Gold",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "Silver",
+          "label": "Silver",
+          "active": true,
+          "order": 1
+        },
+        {
+          "key": "Bronze",
+          "label": "Bronze",
+          "active": true,
+          "order": 2
+        }
+      ]
+    },
+    {
+      "objectType": "company",
+      "key": "Partner__c",
+      "label": "Partner",
+      "type": "reference",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "referenceTo": [
+        "company"
+      ]
+    },
+    {
+      "objectType": "company",
+      "key": "Manager__c",
+      "label": "Manager",
+      "type": "user",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    }
+  ]
+}

@@ -55,6 +55,9 @@ plan's limits in `limitsOverride` to use them.
   and written; a task's completion time is read only. An activity links at most one company, one deal and one lead,
   and any number of contacts. Times and lengths are whole minutes. An all-day meeting lasts one day. Lists hold only
   activities of their own kind, so a page may come back with fewer items than asked for.
+- Notes: list, get, create, update and delete. The HTML body and the author can be read and written. A note links at
+  most one contact, one company, one deal and one lead, set when it is created. A list of changes may miss a note that
+  changes while the list is read; read the list again to catch it.
 - Custom fields: the version 2 field lists. Standard fields that back no unified field, such as LinkedIn, can be read
   as custom fields but not written. Address, time and range fields are not converted. Fields are read 500 at a time,
   so an object may have any number of them.
@@ -74,5 +77,7 @@ These are taken from the documentation and wait for the live tests:
 - The field codes of the standard activity fields, and whether an activity note is HTML.
 - The attendee statuses besides `accepted` and `noreply`, and which of them a write takes.
 - That activity due times are in UTC, which the documentation states for version 1 only.
+- How many notes one page can hold, whether a note's links can be removed, whether a deleted note can be restored,
+  and whether notes can have custom fields.
 
 Home page: https://bluerival.com/oss/gimble/pipedrive

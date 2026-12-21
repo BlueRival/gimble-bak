@@ -298,8 +298,15 @@ Rules that hold for every connector:
     `startAt`, `endAt` and `allDay` keeps the others from the current activity. `location` is the address `value`.
     Attendees are read with `include_fields=attendees`: `person_id` is a contact, `user_id` a user; `accepted`,
     `declined` and `tentative` are themselves, `noreply` and `needsAction` are `none`, and `none` is written as
-    `noreply`. Custom fields from `activityFields`. note: `notes` (v1). email: not declared (the mailbox API is
-    unsettled).
+    `noreply`. Custom fields from `activityFields`.
+  - note: `notes` (version 1 only), offset pages: the cursor is `next_start`, sorted by `id` (or by `update_time` with
+    `updated_since` in whole seconds, so `modifiedSince` is `best_effort`: a note changed during the scan moves to the
+    end and can push another past the offset). Inactive notes (`active_flag` false) are left out of lists and a get of
+    one is `not_found`. `content` is `bodyHtml`, `user_id` is `ownerId`; there is no subject and no plain body.
+    `person_id`, `org_id`, `deal_id` and `lead_id` are `links`, at most one of each, written only on create because
+    clearing one with `null` is undocumented. An update is a `PUT` of the given fields, without a read first. No custom
+    fields; `fields.list` is empty. A delete is `permanent`.
+  - email: not declared (the mailbox API is unsettled).
 - Sync: version 2 lists take `updated_since`, sorted by update time ascending, cursor pages of up to 500
   (`modifiedSince: reliable`; the filter has whole seconds, so the cursor carries the last timestamp and id).
   Leads (v1) filter on their update time too. Notes have no documented filter: `modifiedSince: none`.
@@ -330,7 +337,9 @@ Rules that hold for every connector:
   whether `null` clears every field type; listing deleted persons, organizations and activities; the mailbox API for
   email; deal participants; the field codes in `activityFields`; whether an activity `note` is HTML; attendee status
   values besides `accepted` and `noreply`, and which ones a write takes; that `due_time` is UTC in version 2 (stated
-  for version 1 only); that the type keys `task`, `call` and `meeting` exist in every account.
+  for version 1 only); that the type keys `task`, `call` and `meeting` exist in every account; the most notes per page;
+  whether a note link can be cleared with `null`; whether a deleted note can be recovered; what `noteFields` returns,
+  and whether a note can have custom fields.
 
 ## 4. Zoho CRM (`zoho-crm`)
 

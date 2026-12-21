@@ -1,0 +1,138 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_update_fields.htm",
+  "operation": "update",
+  "input": {
+    "id": "00U000000000011AAA",
+    "changes": {
+      "subject": "Renewal review, moved",
+      "startAt": "2026-03-05T09:00:00.000Z"
+    },
+    "options": {
+      "clear": [
+        "location"
+      ]
+    }
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/query",
+    "query": {
+      "q": "SELECT Id, IsDeleted, WhoId, WhatId, Subject, Location, IsAllDayEvent, ActivityDateTime, ActivityDate, DurationInMinutes, StartDateTime, EndDateTime, EndDate, Description, OwnerId, ShowAs, EventSubtype, CreatedDate, SystemModstamp, Effort__c, Owner.Type, Who.Type, What.Type FROM Event WHERE Id = '00U000000000011AAA'"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 1,
+        "done": true,
+        "records": [
+          {
+            "attributes": {
+              "type": "Event",
+              "url": "/services/data/v67.0/sobjects/Event/00U000000000011AAA"
+            },
+            "Id": "00U000000000011AAA",
+            "IsDeleted": false,
+            "WhoId": "003000000000001AAA",
+            "WhatId": "006000000000001AAA",
+            "Subject": "Renewal review",
+            "Location": "Room 4",
+            "IsAllDayEvent": false,
+            "ActivityDateTime": "2026-03-04T15:00:00.000+0000",
+            "ActivityDate": "2026-03-04",
+            "DurationInMinutes": 60,
+            "StartDateTime": "2026-03-04T15:00:00.000+0000",
+            "EndDateTime": "2026-03-04T16:00:00.000+0000",
+            "EndDate": "2026-03-04",
+            "Description": "Walk through the new terms.",
+            "OwnerId": "005000000000001AAA",
+            "ShowAs": "Busy",
+            "EventSubtype": "Event",
+            "CreatedDate": "2026-01-05T10:00:00.000+0000",
+            "SystemModstamp": "2026-02-10T12:30:00.000+0000",
+            "Effort__c": 2,
+            "Owner": {
+              "attributes": {
+                "type": "Name"
+              },
+              "Type": "User"
+            },
+            "Who": {
+              "attributes": {
+                "type": "Name"
+              },
+              "Type": "Contact"
+            },
+            "What": {
+              "attributes": {
+                "type": "Name"
+              },
+              "Type": "Opportunity"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "status": 204,
+      "body": ""
+    },
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 1,
+        "done": true,
+        "records": [
+          {
+            "attributes": {
+              "type": "Event",
+              "url": "/services/data/v67.0/sobjects/Event/00U000000000011AAA"
+            },
+            "Id": "00U000000000011AAA",
+            "IsDeleted": false,
+            "WhoId": "003000000000001AAA",
+            "WhatId": "006000000000001AAA",
+            "Subject": "Renewal review",
+            "Location": "Room 4",
+            "IsAllDayEvent": false,
+            "ActivityDateTime": "2026-03-04T15:00:00.000+0000",
+            "ActivityDate": "2026-03-04",
+            "DurationInMinutes": 60,
+            "StartDateTime": "2026-03-04T15:00:00.000+0000",
+            "EndDateTime": "2026-03-04T16:00:00.000+0000",
+            "EndDate": "2026-03-04",
+            "Description": "Walk through the new terms.",
+            "OwnerId": "005000000000001AAA",
+            "ShowAs": "Busy",
+            "EventSubtype": "Event",
+            "CreatedDate": "2026-01-05T10:00:00.000+0000",
+            "SystemModstamp": "2026-02-10T12:30:00.000+0000",
+            "Effort__c": 2,
+            "Owner": {
+              "attributes": {
+                "type": "Name"
+              },
+              "Type": "User"
+            },
+            "Who": {
+              "attributes": {
+                "type": "Name"
+              },
+              "Type": "Contact"
+            },
+            "What": {
+              "attributes": {
+                "type": "Name"
+              },
+              "Type": "Opportunity"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

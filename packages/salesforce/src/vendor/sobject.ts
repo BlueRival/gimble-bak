@@ -3,10 +3,11 @@
 // its fields by API name, with attributes, the object's type and URL)
 import { RemoteId } from 'gimble';
 import { z } from 'zod';
+import { salesforceId } from '../api.js';
 
 /** One record: its id, and every other field it was asked for, by API name. */
 export const SObject = z.object({ Id: z.string().min(1) }).catchall(z.json());
 export type SObject = z.infer<typeof SObject>;
 
-/** The answer to a create: the id of the new record. */
-export const Created = z.looseObject({ id: RemoteId });
+/** The answer to a create: the id of the new record, which is read back by a query, so it must be a record id. */
+export const Created = z.looseObject({ id: z.string().regex(salesforceId).pipe(RemoteId) });

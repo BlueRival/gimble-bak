@@ -1,7 +1,6 @@
 // The handlers every Salesforce record object shares: list, get, create, update and delete. Written from:
-// https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_query.htm (list with SOQL)
-// https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/resources_sobject_retrieve_get.htm
-// (GET sobjects/{object}/{id}?fields=)
+// https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_query.htm (list and get with SOQL; a
+// get is a query on the id, so that it reads the same columns as a list, related fields included)
 // https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_sobject_create.htm (POST
 // sobjects/{object}/, which answers with the new id)
 // https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_update_fields.htm (PATCH
@@ -16,7 +15,7 @@ import { rest, salesforceId } from './api.js';
 import { classify, messages } from './classify.js';
 import type { View } from './map/record.js';
 import { soqlTime } from './map/time.js';
-import { queryPage, read } from './query.js';
+import { queryFirst, queryPage, read } from './query.js';
 import { Created, SObject } from './vendor/sobject.js';
 
 /** One kind of record: the object that holds it and how it becomes a unified record and back. */
@@ -50,9 +49,12 @@ function columnsOf({ definitions }: View, wanted: readonly FieldKey[] | undefine
 
 const notFound = () => fail('not_found', messages[404]);
 
+const selectOf = (sobject: string, view: View, wanted: readonly FieldKey[] | undefined) =>
+  `SELECT ${columnsOf(view, wanted).join(', ')} FROM ${sobject}`;
+
 function soqlOf(sobject: string, view: View, query: ListQuery): string {
   const since = query.modifiedSince === undefined ? '' : ` WHERE SystemModstamp >= ${soqlTime(query.modifiedSince)}`;
-  return `SELECT ${columnsOf(view, query.fields).join(', ')} FROM ${sobject}${since} ORDER BY Id`;
+  return `${selectOf(sobject, view, query.fields)}${since} ORDER BY Id`;
 }
 
 async function list<Unified, Changes>(
@@ -79,10 +81,11 @@ async function readBack<Unified, Changes>(
   ctx: CallContext,
   { id, view, wanted }: { readonly id: RemoteId; readonly view: View; readonly wanted?: readonly FieldKey[] },
 ): Promise<Outcome<Unified>> {
-  const request = read(recordUrl(ctx, kind.sobject, id), `${kind.objectType}.get`);
-  const fields = columnsOf(view, wanted).join(',');
-  const got = await ctx.http.json({ ...request, query: { fields } }, SObject, classify);
-  return got.ok ? { ok: true, value: kind.read(got.value.value, view) } : got;
+  // The id is a Salesforce id: get and update check it, and a create's answer is parsed with the same pattern.
+  const soql = `${selectOf(kind.sobject, view, wanted)} WHERE Id = '${id}'`;
+  const got = await queryFirst(ctx, { operation: `${kind.objectType}.get`, soql }, SObject);
+  if (!got.ok) return got;
+  return got.value === undefined ? notFound() : { ok: true, value: kind.read(got.value, view) };
 }
 
 async function get<Unified, Changes>(

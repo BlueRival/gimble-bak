@@ -1,3 +1,7 @@
+## 0.0.95 - 2026-12-21
+
+- The README shows the Socket score of the latest release.
+
 ## 0.0.94 - 2026-12-21
 
 - The npm page of gimble shows the full README: what it does, install, a quick start and every function.

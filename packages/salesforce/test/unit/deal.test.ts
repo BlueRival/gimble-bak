@@ -184,6 +184,17 @@ describe('deals', () => {
       expect(got).toMatchObject({ ok: true });
     });
 
+    it('gives the error of a failed create with contacts, or of a failed read of the roles', async () => {
+      const { http, sent } = fakeHttp([{}, {}]);
+      const ctx = callContext(http, cache);
+      const changes = DealCreate.parse({ name: 'Example renewal', closeDate: '2026-06-30', stageId: 'Prospecting' });
+      const made = await deals.create?.(ctx, { ...changes, contactIds: [contact] });
+      expect(made).toMatchObject({ ok: false, error: { code: 'response_invalid' } });
+      const changed = await deals.update?.(ctx, id, edit({ contactIds: [contact] }));
+      expect(changed).toMatchObject({ ok: false, error: { code: 'response_invalid' } });
+      expect(sent).toHaveLength(2);
+    });
+
     it('refuses too many contacts before sending anything', async () => {
       const { http, sent } = fakeHttp([]);
       const many = Array.from({ length: 201 }, (_, index) =>

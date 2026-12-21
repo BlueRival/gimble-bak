@@ -21,19 +21,35 @@ import { z } from 'zod';
 const ApiError = z.looseObject({ errorCode: z.string(), message: z.string().optional() });
 const OAuthError = z.looseObject({ error: z.string() });
 const ErrorBody = z.union([z.array(ApiError).min(1), OAuthError]);
+/** The vendor's code and message, leaving out an empty message. */
+const vendorError = (code: string, message: string | undefined): Vendor => ({
+  code,
+  ...(message ? { message } : {}),
+});
+
 const SaveResult = z.looseObject({
   success: z.boolean(),
   errors: z.array(z.looseObject({ statusCode: z.string(), message: z.string().optional() })).default([]),
 });
-const Subresult = z.looseObject({
-  httpStatusCode: z.number(),
-  body: z
-    .union([
-      z.array(ApiError).transform((errors) => ({ kind: 'errors' as const, errors })),
-      z.array(SaveResult).transform((records) => ({ kind: 'records' as const, records })),
-    ])
-    .catch({ kind: 'errors', errors: [] }),
-});
+/**
+ * The errors of one part of a composite call. A part's own errors answer with its status; a collection's records
+ * answer 200 and carry their errors, which are refusals of the input, so those carry the status 400.
+ */
+const PartErrors = z
+  .union([
+    z.array(ApiError).transform((items) => ({
+      errors: items.map((item) => vendorError(item.errorCode, item.message)),
+      status: undefined,
+    })),
+    z.array(SaveResult).transform((records) => {
+      const errors = records
+        .flatMap((record) => record.errors)
+        .map((item) => vendorError(item.statusCode, item.message));
+      return { errors, status: errors.length > 0 ? 400 : undefined };
+    }),
+  ])
+  .catch({ errors: [], status: undefined });
+const Subresult = z.looseObject({ httpStatusCode: z.number(), body: PartErrors });
 const CompositeBody = z.looseObject({ compositeResponse: z.array(Subresult) });
 /** The codes of a part rolled back because another part failed. */
 const rolledBack: ReadonlySet<string> = new Set(['PROCESSING_HALTED', 'ALL_OR_NONE_OPERATION_ROLLED_BACK']);
@@ -58,12 +74,6 @@ export const messages = {
   rejected: 'The CRM refused the request.',
   down: 'The CRM could not handle the request.',
 } as const;
-
-/** The vendor's code and message, leaving out an empty message. */
-const vendorError = (code: string, message: string | undefined): Vendor => ({
-  code,
-  ...(message ? { message } : {}),
-});
 
 function vendorOf(response: HttpResponse): Vendor {
   const parsed = parseJson(response.bodyText, ErrorBody);
@@ -129,19 +139,11 @@ interface PartFailure {
   readonly vendor: Vendor;
 }
 
-function partFailures({ httpStatusCode: status, body }: z.infer<typeof Subresult>): readonly PartFailure[] {
-  switch (body.kind) {
-    case 'errors':
-      if (status < 400) return [];
-      if (body.errors.length === 0) return [{ status, vendor: {} }];
-      return body.errors.map((item) => ({ status, vendor: vendorError(item.errorCode, item.message) }));
-    case 'records':
-      return body.records
-        .flatMap(({ errors }) => errors)
-        .map((item) => ({ status: 400, vendor: vendorError(item.statusCode, item.message) }));
-    default:
-      return body satisfies never;
-  }
+function partFailures({ httpStatusCode, body }: z.infer<typeof Subresult>): readonly PartFailure[] {
+  const status = body.status ?? httpStatusCode;
+  if (status < 400) return [];
+  if (body.errors.length === 0) return [{ status, vendor: {} }];
+  return body.errors.map((vendor) => ({ status, vendor }));
 }
 
 /** The failure of a composite call that answered 200: the part that failed, not the parts rolled back after it. */

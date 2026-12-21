@@ -1,6 +1,7 @@
 import { type Connector, UsageError } from 'gimble/connector';
 import { API_VERSION } from './api.js';
 import { authFor } from './auth.js';
+import { companies, companyFeatures } from './company.js';
 import { fields } from './fields.js';
 import { manifest } from './manifest.js';
 import { Options } from './options.js';
@@ -10,8 +11,8 @@ import { userFeatures, users } from './user.js';
 export { Options } from './options.js';
 
 const version = {
-  features: { user: userFeatures },
-  objects: { user: users },
+  features: { user: userFeatures, company: companyFeatures },
+  objects: { user: users, company: companies },
   fields,
 };
 

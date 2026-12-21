@@ -1,21 +1,17 @@
 // Users can only be read. Written from:
 // https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/resources_sobject_retrieve_get.htm
 // (GET sobjects/User/{id}?fields=)
-// https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/field_types.htm (an id
-// has 15 or 18 letters and digits)
 // https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/system_fields.htm
 // (SystemModstamp misses some changes, so modified-since is best effort)
 import type { ListQuery, ObjectCapabilities, Page, RemoteId, User } from 'gimble';
 import { type CallContext, fail, type ObjectHandler, type Outcome } from 'gimble/connector';
-import { rest } from './api.js';
+import { rest, salesforceId } from './api.js';
 import { classify, messages } from './classify.js';
 import { readOnly } from './features.js';
 import { userOf } from './map/user.js';
 import { soqlTime } from './map/time.js';
 import { queryPage, read } from './query.js';
 import { SalesforceUser, userColumns } from './vendor/user.js';
-
-const salesforceId = /^[A-Za-z0-9]{15}(?:[A-Za-z0-9]{3})?$/;
 
 function soqlOf(query: ListQuery): string {
   const active = query.includeArchived === true ? [] : ['IsActive = true'];

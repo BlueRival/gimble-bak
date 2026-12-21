@@ -30,7 +30,7 @@ export const messages = {
   400: 'The CRM refused the input.',
   conflict: 'The record changed in the CRM since it was read. Read it again, then retry.',
   plan: 'This CRM account does not include API access.',
-  limit: 'This CRM account has used up its API requests for now. Try again later.',
+  limit: 'This CRM account has used up its API calls for now. Try again later.',
   redirect: 'The CRM answered with a redirect, which Gimble does not follow.',
   rejected: 'The CRM refused the request.',
   down: 'The CRM could not handle the request.',

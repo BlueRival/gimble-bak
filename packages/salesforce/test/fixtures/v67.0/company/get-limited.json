@@ -1,0 +1,23 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/errorcodes.htm",
+  "operation": "get",
+  "input": {
+    "id": "001000000000001AAA"
+  },
+  "responses": [
+    {
+      "status": 403,
+      "body": [
+        {
+          "errorCode": "REQUEST_LIMIT_EXCEEDED",
+          "message": "TotalRequests Limit exceeded."
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "quota_exhausted",
+    "retryable": true
+  }
+}

@@ -31,6 +31,14 @@ a limit is used up reads as `quota_exhausted`.
   log in (`IsActive` false) is archived, and is listed only when `includeArchived` is set. Lists come in Salesforce's
   page size, up to 2,000 users; `pageSize` is not used. A list of changes uses `SystemModstamp` at whole seconds, and
   Salesforce documents that this time does not change for every field change, so such a list may miss a change.
+- Companies (accounts): list, get, create, update and delete. Name, website and domain, industry, description,
+  employees, annual revenue, parent company, owner, phone and fax, and the billing and shipping addresses are read
+  and written. Every other field of the account, standard or custom, is in `customFields`. Salesforce keeps one work
+  number, one fax number, one billing address and one shipping address on an account, so a write with more, or with
+  another kind, is refused. Amounts are written in the org's currency only. A deleted account goes to the Recycle
+  Bin. Search is not available yet.
+- Field definitions: from Salesforce's describe of each object, standard and custom fields alike. A field type
+  Gimble has no type for (such as a compound address) is listed as `unsupported`.
 - Settings: the org's default time zone.
 
 ## Not yet checked against a Salesforce org
@@ -39,5 +47,7 @@ These are taken from the documentation and wait for the live tests:
 
 - The currency of an org with a single currency, which is why settings do not include a currency yet.
 - The login host of sandboxes, and whether a refresh token is rotated.
+- How many decimals a percent field keeps, and how long a list of fields may grow before Salesforce refuses a request.
+- Writing an amount in another currency of an org that uses several.
 
 Home page: https://bluerival.com/oss/gimble/salesforce

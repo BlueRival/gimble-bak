@@ -1,0 +1,20 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_delete_record.htm",
+  "operation": "delete",
+  "input": {
+    "id": "001000000000001AAA"
+  },
+  "request": {
+    "method": "DELETE",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/sobjects/Account/001000000000001AAA"
+  },
+  "responses": [
+    {
+      "status": 204,
+      "body": ""
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

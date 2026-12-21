@@ -1,0 +1,222 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_sobject_create.htm",
+  "operation": "create",
+  "input": {
+    "name": "Example Ltd",
+    "website": "https://www.example.com",
+    "industry": "Technology",
+    "description": "A maker of examples.",
+    "employeeCount": 120,
+    "annualRevenue": {
+      "amount": "1500000"
+    },
+    "parentCompanyId": "001000000000002AAA",
+    "ownerId": "005000000000001AAA",
+    "phones": [
+      {
+        "number": "(555) 010-0100",
+        "kind": "work",
+        "primary": true
+      },
+      {
+        "number": "(555) 010-0101",
+        "kind": "fax",
+        "primary": false
+      }
+    ],
+    "addresses": [
+      {
+        "kind": "billing",
+        "line1": "1 Main Street",
+        "line2": "Suite 4",
+        "city": "Springfield",
+        "region": "Illinois",
+        "postalCode": "62701",
+        "country": "United States",
+        "countryCode": "US"
+      },
+      {
+        "kind": "shipping",
+        "line1": "2 Side Road",
+        "city": "Shelbyville",
+        "countryCode": "US"
+      }
+    ],
+    "customFields": {
+      "Code__c": {
+        "type": "text",
+        "value": "EX-1"
+      },
+      "Notes__c": {
+        "type": "textarea",
+        "value": "First line\nSecond line"
+      },
+      "Seats__c": {
+        "type": "number",
+        "value": "25"
+      },
+      "Share__c": {
+        "type": "percent",
+        "value": "12.5"
+      },
+      "Budget__c": {
+        "type": "money",
+        "value": {
+          "amount": "2000.5"
+        }
+      },
+      "Active__c": {
+        "type": "boolean",
+        "value": true
+      },
+      "Renewal__c": {
+        "type": "date",
+        "value": "2026-09-30"
+      },
+      "Checked__c": {
+        "type": "datetime",
+        "value": "2026-02-01T09:15:00.000Z"
+      },
+      "Billing_Email__c": {
+        "type": "email",
+        "value": "billing@example.com"
+      },
+      "Desk__c": {
+        "type": "phone",
+        "value": "(555) 010-0199"
+      },
+      "Portal__c": {
+        "type": "url",
+        "value": "https://portal.example.com"
+      },
+      "Region__c": {
+        "type": "enum",
+        "value": "North"
+      },
+      "Tier__c": {
+        "type": "multi_enum",
+        "value": [
+          "Gold",
+          "Silver"
+        ]
+      },
+      "Partner__c": {
+        "type": "reference",
+        "value": {
+          "objectType": "company",
+          "id": "001000000000002AAA"
+        }
+      },
+      "Manager__c": {
+        "type": "user",
+        "value": "005000000000001AAA"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/sobjects/Account",
+    "body": {
+      "Name": "Example Ltd",
+      "Website": "https://www.example.com",
+      "Industry": "Technology",
+      "Description": "A maker of examples.",
+      "ParentId": "001000000000002AAA",
+      "OwnerId": "005000000000001AAA",
+      "NumberOfEmployees": 120,
+      "AnnualRevenue": 1500000,
+      "Phone": "(555) 010-0100",
+      "Fax": "(555) 010-0101",
+      "BillingStreet": "1 Main Street\nSuite 4",
+      "BillingCity": "Springfield",
+      "BillingState": "Illinois",
+      "BillingPostalCode": "62701",
+      "BillingCountry": "United States",
+      "BillingCountryCode": "US",
+      "ShippingStreet": "2 Side Road",
+      "ShippingCity": "Shelbyville",
+      "ShippingState": null,
+      "ShippingPostalCode": null,
+      "ShippingCountry": null,
+      "ShippingCountryCode": "US",
+      "Code__c": "EX-1",
+      "Notes__c": "First line\nSecond line",
+      "Seats__c": 25,
+      "Share__c": 12.5,
+      "Budget__c": 2000.5,
+      "Active__c": true,
+      "Renewal__c": "2026-09-30",
+      "Checked__c": "2026-02-01T09:15:00.000Z",
+      "Billing_Email__c": "billing@example.com",
+      "Desk__c": "(555) 010-0199",
+      "Portal__c": "https://portal.example.com",
+      "Region__c": "North",
+      "Tier__c": "Gold;Silver",
+      "Partner__c": "001000000000002AAA",
+      "Manager__c": "005000000000001AAA"
+    }
+  },
+  "responses": [
+    {
+      "status": 201,
+      "body": {
+        "id": "001000000000001AAA",
+        "errors": [],
+        "success": true
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "attributes": {
+          "type": "Account",
+          "url": "/services/data/v67.0/sobjects/Account/001000000000001AAA"
+        },
+        "Id": "001000000000001AAA",
+        "IsDeleted": false,
+        "Name": "Example Ltd",
+        "ParentId": "001000000000002AAA",
+        "BillingStreet": "1 Main Street\nSuite 4",
+        "BillingCity": "Springfield",
+        "BillingState": "Illinois",
+        "BillingPostalCode": "62701",
+        "BillingCountry": "United States",
+        "BillingCountryCode": "US",
+        "ShippingStreet": "2 Side Road",
+        "ShippingCity": "Shelbyville",
+        "ShippingState": null,
+        "ShippingPostalCode": null,
+        "ShippingCountry": null,
+        "ShippingCountryCode": "US",
+        "Phone": "(555) 010-0100",
+        "Fax": "(555) 010-0101",
+        "Website": "https://www.example.com",
+        "Industry": "Technology",
+        "AnnualRevenue": 1500000,
+        "NumberOfEmployees": 120,
+        "Description": "A maker of examples.",
+        "OwnerId": "005000000000001AAA",
+        "CreatedDate": "2026-01-05T10:00:00.000+0000",
+        "SystemModstamp": "2026-02-10T12:30:00.000+0000",
+        "Code__c": "EX-1",
+        "Notes__c": "First line\nSecond line",
+        "Seats__c": 25,
+        "Share__c": 12.5,
+        "Budget__c": 2000.5,
+        "Active__c": true,
+        "Renewal__c": "2026-09-30",
+        "Checked__c": "2026-02-01T09:15:00.000+0000",
+        "Billing_Email__c": "billing@example.com",
+        "Desk__c": "(555) 010-0199",
+        "Portal__c": "https://portal.example.com",
+        "Region__c": "North",
+        "Tier__c": "Gold;Silver",
+        "Partner__c": "001000000000002AAA",
+        "Manager__c": "005000000000001AAA"
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

@@ -151,9 +151,13 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
 - Sync: SOQL filtered on `SystemModstamp` at whole seconds (`modifiedSince: best_effort`: the vendor documents that
   `SystemModstamp` does not capture every field change). Lists page with `nextRecordsUrl`, 2,000 rows
   at most per page.
-- Deletes: the deleted endpoint per object, 15 days back at most (`deletedWindowDays: 15`; shorter when the recycle
-  bin is emptied: a README note says so). `mergedInto` from `MasterRecordId`, read through `queryAll` for the deleted
-  ids.
+- Deletes: the deleted endpoint per object, 15 days back at most (`deletedWindowDays: 15`; shorter when the recycle bin
+  is emptied: a README note says so). `mergedInto` from `MasterRecordId`, read through `queryAll` for the deleted ids.
+  The endpoint has no pages and no order, so each page reads it whole from `since` to the start of the next minute (it
+  ignores seconds), sorts by deletion time and id, and gives 200; the cursor names the last deletion given. An
+  `earliestDateAvailable` after `since` is `validation_failed` on `since`. For an object that holds several kinds of
+  record (tasks and calls, emails and drafts), a `queryAll` with the kind's condition keeps the rows of the kind; a row
+  the recycle bin no longer holds is kept.
 - Search: email by SOQL equality (`immediate`); phone by SOSL in phone fields, then filtered exactly by core's
   normalizer (`eventual`, so contact and lead declare `eventual`); company domain by SOQL `LIKE` on `Website`, with the
   normalized domain anywhere in it and `%` and `_` escaped, filtered by the domain normalizer; names by SOQL equality,

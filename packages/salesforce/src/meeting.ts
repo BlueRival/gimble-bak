@@ -1,6 +1,6 @@
 import type { Meeting, MeetingCreate, MeetingUpdate, ObjectCapabilities, RemoteId } from 'gimble';
 import type { CallContext, ObjectHandler, Outcome } from 'gimble/connector';
-import { readWrite, unreadable } from './features.js';
+import { deletedWindowDays, readWrite, unreadable } from './features.js';
 import { activityColumns } from './map/activity.js';
 import { changesTiming, meetingOf, meetingSent, type MeetingWrite } from './map/meeting.js';
 import { recordHandlers } from './records.js';
@@ -30,6 +30,7 @@ export const meetings: ObjectHandler<Meeting, MeetingCreate, MeetingUpdate> = {
     return handlers.update(ctx, id, { changes: changes.value, clear: edit.options.clear ?? [] });
   },
   delete: (ctx, id) => handlers.remove(ctx, id),
+  listDeleted: handlers.listDeleted,
 };
 
 const kept = { ...readWrite, clearable: false };
@@ -47,6 +48,7 @@ export const meetingFeatures: Omit<ObjectCapabilities, 'operations'> = {
   customFields: true,
   optimisticConcurrency: false,
   deletion: 'recoverable',
+  deletedWindowDays,
   maxLinks: { user: none, pipeline: none, task: none, call: none, meeting: none, note: none, email: none },
   fields: {
     subject: readWrite,

@@ -14,7 +14,7 @@ import {
   type ObjectHandler,
   type Outcome,
 } from 'gimble/connector';
-import { readOnly, readWrite, unreadable } from './features.js';
+import { deletedWindowDays, readOnly, readWrite, unreadable } from './features.js';
 import { accountSent, companyOf } from './map/company.js';
 import { recordHandlers } from './records.js';
 import { soqlContaining, soqlText } from './soql.js';
@@ -22,6 +22,7 @@ import { soqlContaining, soqlText } from './soql.js';
 const handlers = recordHandlers<Company, CompanyUpdate>({
   objectType: 'company',
   sobject: 'Account',
+  mergeColumn: 'MasterRecordId',
   read: companyOf,
   sent: accountSent,
 });
@@ -68,6 +69,7 @@ export const companies: ObjectHandler<Company, CompanyCreate, CompanyUpdate> = {
   create: handlers.create,
   update: (ctx, id, { changes, options }) => handlers.update(ctx, id, { changes, clear: options.clear ?? [] }),
   delete: (ctx, id) => handlers.remove(ctx, id),
+  listDeleted: handlers.listDeleted,
   search,
 };
 
@@ -78,6 +80,7 @@ export const companyFeatures: Omit<ObjectCapabilities, 'operations'> = {
   customFields: true,
   optimisticConcurrency: false,
   deletion: 'recoverable',
+  deletedWindowDays,
   fields: {
     name: { ...readWrite, requiredOnCreate: true, clearable: false },
     domain: readOnly,

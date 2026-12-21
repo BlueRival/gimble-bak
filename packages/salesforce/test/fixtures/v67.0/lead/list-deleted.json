@@ -1,0 +1,60 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/resources_getdeleted.htm",
+  "operation": "list_deleted",
+  "input": {
+    "since": "2025-12-20T00:00:00.000Z"
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/sobjects/Lead/deleted/",
+    "query": {
+      "start": "2025-12-20T00:00:00Z",
+      "end": "2026-01-01T00:01:00Z"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "deletedRecords": [
+          {
+            "id": "00Q000000000092AAA",
+            "deletedDate": "2025-12-28T15:30:00.000+0000"
+          },
+          {
+            "id": "00Q000000000091AAA",
+            "deletedDate": "2025-12-27T09:00:00.000+0000"
+          }
+        ],
+        "earliestDateAvailable": "2025-12-17T00:00:00.000+0000",
+        "latestDateCovered": "2026-01-01T00:00:00.000+0000"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 2,
+        "done": true,
+        "records": [
+          {
+            "attributes": {
+              "type": "Lead"
+            },
+            "Id": "00Q000000000091AAA",
+            "MasterRecordId": null
+          },
+          {
+            "attributes": {
+              "type": "Lead"
+            },
+            "Id": "00Q000000000092AAA",
+            "MasterRecordId": "00Q000000000093AAA"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

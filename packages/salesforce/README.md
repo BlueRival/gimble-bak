@@ -88,6 +88,9 @@ a limit is used up reads as `quota_exhausted`.
   stored as sent; nothing is sent. An email is about one company or deal. Its recipients, and the contacts and leads
   it involves, are not read or written yet, and it has no owner. Every other field is in `customFields`. A deleted
   email goes to the Recycle Bin.
+- Deleted records: every object above lists the records deleted in the last 15 days, oldest deletion first, with the
+  record a deleted company, contact or lead was merged into. When the Recycle Bin has been emptied the list goes back
+  less far, and a request from before that time is refused, naming the time from which records can be listed.
 - Pipelines: list and get. Salesforce sets the stages a deal can use per sales process; this connector does not read
   sales processes yet, so it gives one pipeline, `default`, named "Opportunity stages", with every active stage in
   order. Each stage's id is its API name.
@@ -119,5 +122,7 @@ These are taken from the documentation and wait for the live tests:
   connector does not read.
 - How the address fields of an email separate several addresses, and how an email's recipients come back through
   `EmailMessageRelation`. That an email logged with the status Sent sends nothing.
+- That the list of deleted records accepts an end time inside the coming minute, and that the Recycle Bin keeps the
+  record a merged record went into.
 
 Home page: https://bluerival.com/oss/gimble/salesforce

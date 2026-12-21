@@ -5,7 +5,7 @@
 // supports query, and lists the statuses with IsClosed, IsDefault and SortOrder)
 import type { Call, CallCreate, CallUpdate, ObjectCapabilities } from 'gimble';
 import { type CallContext, fail, type ObjectHandler, type Outcome } from 'gimble/connector';
-import { unreadable, readWrite } from './features.js';
+import { deletedWindowDays, readWrite, unreadable } from './features.js';
 import { callColumns, callFilter, callOf, callSent, type CallWrite } from './map/call.js';
 import { statusFor } from './map/task.js';
 import { queryEvery } from './query.js';
@@ -42,6 +42,7 @@ export const calls: ObjectHandler<Call, CallCreate, CallUpdate> = {
   },
   update: (ctx, id, edit) => handlers.update(ctx, id, { changes: edit.changes, clear: edit.options.clear ?? [] }),
   delete: (ctx, id) => handlers.remove(ctx, id),
+  listDeleted: handlers.listDeleted,
 };
 
 const kept = { ...readWrite, clearable: false };
@@ -58,6 +59,7 @@ export const callFeatures: Omit<ObjectCapabilities, 'operations'> = {
   customFields: true,
   optimisticConcurrency: false,
   deletion: 'recoverable',
+  deletedWindowDays,
   timePrecision: 'day',
   maxLinks: { user: none, pipeline: none, task: none, call: none, meeting: none, note: none, email: none },
   fields: {

@@ -1,3 +1,7 @@
+## 0.0.101 - 2026-12-21
+
+- Salesforce: list deleted companies, contacts, leads, deals, tasks, calls, meetings, notes and emails of the last
+
 ## 0.0.100 - 2026-12-21
 
 - Salesforce: emails, from `EmailMessage`: list, get, log and delete.

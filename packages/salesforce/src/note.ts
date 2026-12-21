@@ -1,6 +1,6 @@
 import type { Note, NoteCreate, NoteUpdate, ObjectCapabilities } from 'gimble';
 import type { ObjectHandler } from 'gimble/connector';
-import { readWrite, unreadable } from './features.js';
+import { deletedWindowDays, readWrite, unreadable } from './features.js';
 import { noteColumns, noteOf, noteSent } from './map/note.js';
 import { recordHandlers } from './records.js';
 
@@ -18,6 +18,7 @@ export const notes: ObjectHandler<Note, NoteCreate, NoteUpdate> = {
   create: (ctx, input) => handlers.create(ctx, input),
   update: (ctx, id, edit) => handlers.update(ctx, id, { changes: edit.changes, clear: edit.options.clear ?? [] }),
   delete: (ctx, id) => handlers.remove(ctx, id),
+  listDeleted: handlers.listDeleted,
 };
 
 const kept = { ...readWrite, clearable: false };
@@ -34,6 +35,7 @@ export const noteFeatures: Omit<ObjectCapabilities, 'operations'> = {
   customFields: true,
   optimisticConcurrency: false,
   deletion: 'recoverable',
+  deletedWindowDays,
   maxLinks: {
     company: one,
     contact: one,

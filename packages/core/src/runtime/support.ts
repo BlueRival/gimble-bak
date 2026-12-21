@@ -16,6 +16,12 @@ const methodOf = {
   convert: 'convert',
 } as const satisfies Record<Operation, string>;
 
+/**
+ * The tenant's field definitions, or undefined before they are looked up: then what is supported is what some
+ * definitions could allow, and the check with the definitions decides.
+ */
+export type Definitions = readonly FieldDefinition[] | undefined;
+
 /** Which methods the handler of an object has. */
 export type Methods = Readonly<Partial<Record<(typeof methodOf)[Operation], object>>>;
 
@@ -35,12 +41,13 @@ export function isWritable(field: FieldCapability | undefined, by: 'create' | 'u
   return field?.writable === 'always' || field?.writable === `${by}_only`;
 }
 
-/** Whether the tenant has a custom field the connector can write: not read-only, and backing no unified field. */
-function hasWritableCustom({ customFields }: Features, definitions: readonly FieldDefinition[]): boolean {
-  return customFields && definitions.some(({ readOnly, unifiedField }) => !readOnly && unifiedField === undefined);
+/** Whether the tenant has, or may have, a custom field to write: not read-only, and backing no unified field. */
+function hasWritableCustom({ customFields }: Features, definitions: Definitions): boolean {
+  const writable = ({ readOnly, unifiedField }: FieldDefinition) => !readOnly && unifiedField === undefined;
+  return customFields && (definitions === undefined || definitions.some(writable));
 }
 
-function hasFeature(operation: Operation, features: Features, definitions: readonly FieldDefinition[]): boolean {
+function hasFeature(operation: Operation, features: Features, definitions: Definitions): boolean {
   const { fields, deletion, searchFields } = features;
   switch (operation) {
     case 'create':
@@ -84,9 +91,9 @@ function withReadOnly(
 export function capabilitiesOf(
   methods: Methods | undefined,
   features: Features,
-  definitions: readonly FieldDefinition[],
+  definitions: Definitions,
 ): ObjectCapabilities {
-  const open = { ...features, fields: withReadOnly(features.fields, definitions) };
+  const open = { ...features, fields: withReadOnly(features.fields, definitions ?? []) };
   return {
     ...open,
     operations: operations.filter(

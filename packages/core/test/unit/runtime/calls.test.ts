@@ -110,6 +110,26 @@ describe('a call', () => {
     for (const mock of [deals.create, deals.update, deals.list, deals.get]) expect(mock).not.toHaveBeenCalled();
   });
 
+  it('updates only custom fields when no unified field can be updated, while the tenant has one to write', async () => {
+    const createOnly = features({ fields: { name: field({ writable: 'create_only', clearable: false }) } });
+    const open = async (readOnly: boolean) => {
+      const deals = handlers();
+      const list = async () => ({ ok: true as const, value: { items: [definition({ readOnly })] } });
+      const version = {
+        features: { deal: createOnly },
+        fields: { list, settings: async () => ({ ok: true as const, value: {} }) },
+      };
+      return { ...(await openCrm({ objects: { deal: deals }, version })), deals };
+    };
+    const customFields = { tier: { type: 'text', value: 'Gold' } } as const;
+    const writable = await open(false);
+    expect(await writable.crm.deals.update('d-1', { customFields })).toEqual({ ok: true, value: deal() });
+    expect(writable.deals.update.mock.calls[0]?.slice(1)).toEqual(['d-1', { changes: { customFields }, options: {} }]);
+    const readOnly = await open(true);
+    expect(await readOnly.crm.deals.update('d-1', { customFields })).toMatchObject({ error: { code: 'unsupported' } });
+    expect(readOnly.deals.update).not.toHaveBeenCalled();
+  });
+
   it('refuses what the plan of the tenant does not allow', async () => {
     const objects = { deal: handlers() };
     const narrow = async () => ({ ok: true as const, value: { deal: features({ searchFields: [] }) } });

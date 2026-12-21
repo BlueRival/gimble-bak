@@ -11,7 +11,7 @@ import { aborted } from './http.js';
 import type { Site } from './report.js';
 import { finish, type Origin } from './report.js';
 import type { Session } from './session.js';
-import { capabilitiesOf, type Methods } from './support.js';
+import { capabilitiesOf, type Definitions, type Methods } from './support.js';
 
 /** One open handle. Its session is gone once it is closed. */
 export interface Handle {
@@ -49,7 +49,7 @@ const outdatedCursor = fail('validation_failed', 'This cursor can no longer be u
 
 const refusalIn = (checked: Outcome<Refused>): Refused => (checked.ok ? checked.value : checked);
 
-type Support = (features: ObjectFeatures, definitions: readonly FieldDefinition[]) => ObjectCapabilities | undefined;
+type Support = (features: ObjectFeatures, definitions: Definitions) => ObjectCapabilities | undefined;
 
 function supportOf({ objectType, handler }: Method, version: ConnectorVersion): Support {
   return (features, definitions) => {
@@ -58,7 +58,7 @@ function supportOf({ objectType, handler }: Method, version: ConnectorVersion): 
   };
 }
 
-type Check = (features: ObjectFeatures, definitions: readonly FieldDefinition[]) => Refused;
+type Check = (features: ObjectFeatures, definitions: Definitions) => Refused;
 
 /** A plan, and the check of its operation and parts against what the object supports. */
 interface Checked<T> {
@@ -72,7 +72,7 @@ async function checkWithFacts<T>(
   { objectType }: Method,
   { plan, check }: Checked<T>,
 ): Promise<Refused> {
-  const refused = refusalIn(await recheck(facts.features, 'all', (features) => check(features, [])));
+  const refused = refusalIn(await recheck(facts.features, 'all', (features) => check(features, undefined)));
   if (refused !== undefined) return refused;
   const features = await facts.features.get('all');
   if (!features.ok) return features;
@@ -107,7 +107,7 @@ async function carryOut<T>(
   prepare: (session: Session) => Outcome<Plan<T>>,
 ): Promise<Outcome<T>> {
   const support = supportOf(method, session.current);
-  const impossible = checkOperation(support(session.current.features, []), method.operation);
+  const impossible = checkOperation(support(session.current.features, undefined), method.operation);
   if (impossible !== undefined) return impossible;
   const prepared = prepare(session);
   if (!prepared.ok) return prepared;
@@ -116,7 +116,8 @@ async function carryOut<T>(
     const capabilities = support(features, definitions);
     return checkOperation(capabilities, method.operation) ?? (capabilities && plan.check(capabilities));
   };
-  const refused = check(session.current.features, []) ?? (await checkWithFacts(session, method, { plan, check }));
+  const refused =
+    check(session.current.features, undefined) ?? (await checkWithFacts(session, method, { plan, check }));
   return refused ?? send(session, method, plan);
 }
 

@@ -1,3 +1,7 @@
+## 0.0.103 - 2026-12-21
+
+- Fixed: an update of custom fields alone that `capabilities()` lists is no longer refused as unsupported.
+
 ## 0.0.102 - 2026-12-21
 
 - Core lists `update` for an object whose only fields writable by an update are custom fields.

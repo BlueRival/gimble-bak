@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { Instant, RemoteId } from 'gimble';
+import type { CallContext, FieldCache, HttpClient } from 'gimble/connector';
 import { calls, meetings, tasks } from '../../src/activity.js';
 import { callContext, fakeHttp } from './http.js';
 
@@ -149,5 +150,38 @@ describe('activities: writing', () => {
     const other = context([one(activity(5, 'call'))]);
     expect(await meetings.delete?.(other.ctx, id, {})).toMatchObject({ ok: false, error: { code: 'not_found' } });
     expect(other.sent).toHaveLength(1);
+  });
+});
+
+describe('activities: failures', () => {
+  const down = { ok: false, error: { code: 'unavailable', message: 'down', retryable: true } } as const;
+  const noFields: FieldCache = { definitions: async () => down, settings: async () => down };
+  const calls5 = {
+    list: (ctx: CallContext) => tasks.list?.(ctx, {}),
+    get: (ctx: CallContext) => tasks.get?.(ctx, id, {}),
+    create: (ctx: CallContext) => tasks.create?.(ctx, { links, done: false }),
+  };
+
+  it.each(Object.entries(calls5))('passes on a field cache failure in %s, before any request', async (_name, call) => {
+    const { http, sent } = fakeHttp([]);
+    expect(await call(callContext(http, noFields))).toMatchObject({ ok: false, error: { code: 'unavailable' } });
+    expect(sent).toHaveLength(0);
+  });
+
+  it('reads a list with no data as an empty page', async () => {
+    const { ctx } = context([{ success: true, data: null, additional_data: { next_cursor: null } }]);
+    expect(await tasks.list?.(ctx, {})).toMatchObject({ ok: true, value: { items: [] } });
+  });
+
+  it('passes on a write Pipedrive refuses', async () => {
+    const { ctx } = context([one(activity(5, 'task')), { success: false }]);
+    const got = await tasks.update?.(ctx, id, { changes: { done: true }, options: {} });
+    expect(got).toMatchObject({ ok: false, error: { code: 'response_invalid' } });
+  });
+
+  it('passes on a delete that fails', async () => {
+    const { http } = fakeHttp([one(activity(5, 'task'))]);
+    const failing: HttpClient = { json: http.json, text: async () => down };
+    expect(await tasks.delete?.(callContext(failing), id, {})).toEqual(down);
   });
 });

@@ -50,7 +50,8 @@ function refOf({ person_id: person, user_id: user }: VendorAttendee) {
 }
 
 function attendeeOf(attendee: VendorAttendee): MeetingAttendee {
-  const response = Object.hasOwn(responses, attendee.status ?? '') ? responses[attendee.status ?? ''] : undefined;
+  const status = attendee.status ?? '';
+  const response = Object.hasOwn(responses, status) ? responses[status] : undefined;
   return {
     ...entry('email', filled(attendee.email)),
     ...entry('name', filled(attendee.name)),

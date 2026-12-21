@@ -118,6 +118,16 @@ describe('activities: reading', () => {
     });
   });
 
+  it('reads a timed meeting with no duration as ending when it starts, and an attendee with no status', () => {
+    const raw = activity({ type: 'meeting', due_date: '2026-02-03', due_time: '15:00', attendees: [{ name: 'Di' }] });
+    expect(meetingOf(raw, view)).toMatchObject({
+      startAt: '2026-02-03T15:00:00Z',
+      endAt: '2026-02-03T15:00:00Z',
+      attendees: [{ name: 'Di' }],
+    });
+    expect(meetingOf(raw, view).attendees[0]).not.toHaveProperty('response');
+  });
+
   it('reads a meeting with no time as all day, ending at midnight UTC of the next day', () => {
     const meeting = meetingOf(activity({ type: 'meeting', due_date: '2026-02-28' }), view);
     expect(meeting).toMatchObject({ startAt: '2026-02-28T00:00:00Z', endAt: '2026-03-01T00:00:00Z', allDay: true });
@@ -185,8 +195,10 @@ describe('activities: writing', () => {
   });
 
   it('refuses an id Pipedrive cannot hold, naming the link', () => {
-    const sent = taskSent({ links: [{ objectType: 'deal', id: RemoteId.parse('x') }] }, view, { clear: [] });
-    expect(sent).toMatchObject({ ok: false, error: { code: 'validation_failed', issues: [{ path: 'links.0' }] } });
+    for (const objectType of ['deal', 'contact'] as const) {
+      const sent = taskSent({ links: [company, { objectType, id: RemoteId.parse('x') }] }, view, { clear: [] });
+      expect(sent).toMatchObject({ ok: false, error: { code: 'validation_failed', issues: [{ path: 'links.1' }] } });
+    }
   });
 
   it('sends a due date with no time, and a due moment as a date and a time in UTC', () => {
@@ -217,7 +229,9 @@ describe('activities: writing', () => {
     const sent = callSent({ durationSeconds: 61 }, view, { clear: [] });
     expect(sent).toMatchObject({ ok: false, error: { issues: [{ path: 'durationSeconds' }] } });
   });
+});
 
+describe('meetings: writing', () => {
   it('sends a timed meeting as its start and duration, with its place and attendees', () => {
     const meeting = {
       startAt: at('2026-02-03T15:00:00Z'),
@@ -275,6 +289,38 @@ describe('activities: writing', () => {
     expect(meetingSent({ attendees }, view, { clear: [] })).toMatchObject({
       ok: false,
       error: { code: 'validation_failed', issues: [{ path: 'attendees.0.ref' }] },
+    });
+  });
+
+  it('refuses a meeting with no start, and an all-day meeting that does not start at midnight UTC', () => {
+    expect(meetingSent({ allDay: true }, view, { clear: [] })).toMatchObject({
+      ok: false,
+      error: { issues: [{ path: 'startAt' }] },
+    });
+    const late = { startAt: at('2026-02-28T10:00:00Z'), allDay: true };
+    expect(meetingSent(late, view, { clear: [] })).toMatchObject({
+      ok: false,
+      error: { issues: [{ path: 'startAt' }] },
+    });
+  });
+
+  it('sends only the start of a meeting when no end is given and none is known', () => {
+    expect(meetingSent({ startAt: at('2026-02-03T15:00:00Z') }, view, { clear: [] })).toEqual({
+      ok: true,
+      value: { due_date: '2026-02-03', due_time: '15:00' },
+    });
+  });
+
+  it('sends an attendee with no record and an answer, and refuses an attendee id Pipedrive cannot hold', () => {
+    const answered = [{ email: 'ann@example.com', response: 'none' }] as const;
+    expect(meetingSent({ attendees: answered }, view, { clear: [] })).toEqual({
+      ok: true,
+      value: { attendees: [{ email: 'ann@example.com', status: 'noreply' }] },
+    });
+    const bad = [{ ref: { objectType: 'user', id: RemoteId.parse('x') } }] as const;
+    expect(meetingSent({ attendees: bad }, view, { clear: [] })).toMatchObject({
+      ok: false,
+      error: { issues: [{ path: 'attendees.0.ref' }] },
     });
   });
 

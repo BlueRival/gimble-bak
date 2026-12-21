@@ -10,25 +10,25 @@
   },
   "@gimble/pipedrive": {
     "linesPct": 100,
-    "branchesPct": 98.2,
-    "tests": 163,
+    "branchesPct": 98.34,
+    "tests": 176,
     "testMs": 60,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 471451
+    "unpackedBytes": 514279
   },
   "@gimble/testkit": {
     "linesPct": 100,
     "branchesPct": 100,
-    "tests": 169,
+    "tests": 171,
     "testMs": 1349,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 750314
+    "unpackedBytes": 754279
   },
   "gimble": {
     "linesPct": 99.39,
-    "branchesPct": 95.58,
+    "branchesPct": 95.71,
     "tests": 345,
     "testMs": 592,
     "lintProblems": 0,

@@ -1,3 +1,7 @@
+## 0.0.93 - 2026-12-21
+
+- Salesforce: amounts in another currency of an org with several currencies are written, and set the record's currency.
+
 ## 0.0.92 - 2026-12-21
 
 - Salesforce: search companies by exact name or by website domain.

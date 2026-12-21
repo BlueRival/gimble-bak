@@ -19,9 +19,9 @@ sign-in.
 
 ## Request limits
 
-The connector paces requests to 80 per 2 seconds for each sign-in, the limit of an OAuth app on Pipedrive's lowest
-plan, and searches to 10 per 2 seconds on every plan. Higher plans allow more. API tokens have a lower limit of their
-own; when you connect with API tokens, pass that limit in `limitsOverride`.
+The connector paces requests to the limits of Pipedrive's lowest plan for each sign-in: 80 per 2 seconds with OAuth,
+20 per 2 seconds with an API token, and searches to 10 per 2 seconds with either. Higher plans allow more; pass your
+plan's limits in `limitsOverride` to use them.
 
 ## Objects
 

@@ -1,3 +1,8 @@
+## 0.0.80 - 2026-12-21
+
+- New package `@gimble/salesforce` (not published): sign-in by OAuth, tenant settings, and users (list and get, read only).
+- The project overview names Salesforce as in development.
+
 ## 0.0.79 - 2026-12-21
 
 - Connector packages: `npm run test:live` runs the live suite against a vendor sandbox with a token from an environment variable, and can record scrubbed fixtures.

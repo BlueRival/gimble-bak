@@ -108,5 +108,5 @@ export function emailProperties(changes: LoggedEmailUpdate, view: View, clear: r
 
 /** What the create of an email sends besides its fields: its links. */
 export function emailCreated({ links = [] }: LoggedEmailUpdate): Outcome<Created<readonly Link[]>> {
-  return linksCreated(links, targets, 'A HubSpot email links only to contacts, companies and deals.');
+  return linksCreated(links, targets, 'A email in this CRM links only to contacts, companies and deals.');
 }

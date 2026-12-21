@@ -103,11 +103,11 @@ export function companyOf(record: VendorRecord, view: View): Company {
 function phoneProperties(phones: CompanyUpdate['phones']): Outcome<Sent> {
   if (phones === undefined) return { ok: true, value: {} };
   const [first, ...rest] = phones;
-  if (rest.length > 0) return invalid('phones', 'HubSpot keeps one phone number on a company. Give at most one.');
+  if (rest.length > 0) return invalid('phones', 'This CRM keeps one phone number on a company. Give at most one.');
   return { ok: true, value: { phone: first?.number ?? '' } };
 }
 
-const sameCurrency = 'HubSpot keeps amounts in the currency of the account. Give the amount in that currency.';
+const sameCurrency = 'This CRM keeps amounts in the currency of the account. Give the amount in that currency.';
 
 function detailProperties(changes: CompanyUpdate, { defaultCurrency }: TenantSettings): Outcome<Sent> {
   const { annualRevenue, employeeCount, domain } = changes;
@@ -128,7 +128,7 @@ export function companyProperties(changes: CompanyUpdate, view: View, clear: rea
   return joinSent(companyUnified, clear, [
     detailProperties(changes, view.settings),
     phoneProperties(changes.phones),
-    addressSent(changes.addresses, addressProperties, 'HubSpot keeps one address on a company. Give at most one.'),
+    addressSent(changes.addresses, addressProperties, 'This CRM keeps one address on a company. Give at most one.'),
     customSent(changes.customFields, view.settings),
   ]);
 }

@@ -96,6 +96,13 @@ export default tseslint.config(
       ],
     },
   },
+  {
+    // Text in core and connectors may reach the client, which never learns which CRM it has. The manifest and the
+    // setup fields name the CRM on purpose: the operator and the person linking an account need it.
+    files: ['packages/*/src/**/*.ts'],
+    ignores: ['packages/*/src/manifest.ts', 'packages/*/src/setup.ts'],
+    rules: { 'gimble/no-vendor-name': ['error', { names: ['HubSpot', 'Pipedrive', 'Salesforce'] }] },
+  },
   { files: unknownAllowed, rules: { 'no-restricted-syntax': ['error', ...edgeOnlySyntax] } },
   { files: edge, rules: { 'no-restricted-syntax': ['error', noUnknown], 'no-restricted-globals': 'off' } },
   {

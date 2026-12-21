@@ -69,7 +69,7 @@ const addressParts = {
 function addressSent(addresses: readonly Address[] | undefined): Part {
   if (addresses === undefined) return { ok: true, value: {} };
   const [first, ...rest] = addresses;
-  if (rest.length > 0) return invalid('addresses', 'Pipedrive keeps one address on a company. Send at most one.');
+  if (rest.length > 0) return invalid('addresses', 'This CRM keeps one address on a company. Send at most one.');
   if (first === undefined) return { ok: true, value: { address: {} } };
   const parts = Object.entries(addressParts).flatMap(([field, key]) => {
     const value = Object.entries(first).find(([name]) => name === field)?.[1];

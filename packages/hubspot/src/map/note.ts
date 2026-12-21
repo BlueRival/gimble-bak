@@ -52,7 +52,7 @@ export function noteProperties(changes: NoteUpdate, view: View, clear: readonly 
   ]);
 }
 
-const unlinkable = 'A HubSpot note links only to contacts, companies and deals.';
+const unlinkable = 'A note in this CRM links only to contacts, companies and deals.';
 
 /** What the create of a note sends besides its fields: the time it happened (now) and its links. */
 export function noteCreated({ links = [] }: NoteUpdate, now: number): Outcome<Created<readonly Link[]>> {

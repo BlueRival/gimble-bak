@@ -105,11 +105,11 @@ export function contactOf(record: VendorRecord, view: View, linked: Linked = {})
 function emailSent(emails: ContactUpdate['emails']): Outcome<Sent> {
   if (emails === undefined) return { ok: true, value: {} };
   const [first, ...rest] = emails;
-  if (rest.length > 0) return invalid('emails', 'HubSpot keeps one email address on a contact. Give at most one.');
+  if (rest.length > 0) return invalid('emails', 'This CRM keeps one email address on a contact. Give at most one.');
   return { ok: true, value: { email: first?.address ?? '' } };
 }
 
-const onePerKind = 'HubSpot keeps one work, one mobile and one fax number on a contact. Give at most one of each.';
+const onePerKind = 'This CRM keeps one work, one mobile and one fax number on a contact. Give at most one of each.';
 
 function phoneSent(phones: ContactUpdate['phones']): Outcome<Sent> {
   if (phones === undefined) return { ok: true, value: {} };
@@ -128,7 +128,7 @@ export function contactProperties(changes: ContactUpdate, view: View, clear: rea
     { ok: true, value: textSent(changes, textProperties) },
     emailSent(changes.emails),
     phoneSent(changes.phones),
-    addressSent(changes.addresses, addressProperties, 'HubSpot keeps one address on a contact. Give at most one.'),
+    addressSent(changes.addresses, addressProperties, 'This CRM keeps one address on a contact. Give at most one.'),
     customSent(changes.customFields, view.settings),
   ]);
 }

@@ -91,5 +91,5 @@ export function meetingProperties(changes: MeetingUpdate, view: View, clear: rea
 
 /** What the create of a meeting sends besides its fields: its links. */
 export function meetingCreated({ links = [] }: MeetingUpdate): Outcome<Created<readonly Link[]>> {
-  return linksCreated(links, targets, 'A HubSpot meeting links only to contacts, companies and deals.');
+  return linksCreated(links, targets, 'A meeting in this CRM links only to contacts, companies and deals.');
 }

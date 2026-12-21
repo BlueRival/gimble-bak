@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.83 - 2026-12-21
+
+- Messages returned to the client no longer name the CRM behind the connection.
+
 ## 0.0.82 - 2026-12-21
 
 - Salesforce: contacts (list, get, create, update, delete, custom fields).

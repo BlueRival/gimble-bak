@@ -120,8 +120,8 @@ describe('leads: convert', () => {
     expect(sent).toHaveLength(3);
   });
 
-  it('makes the deal from the lead as it stands when no deal is given', async () => {
-    const { ctx, sent } = run([one(lead()), started, done]);
+  it('leaves the lead as it stands when no deal is given', async () => {
+    const { ctx, sent } = run([one(lead({ title: null })), started, done]);
     const input = { contact: { mode: 'create' }, company: { mode: 'create' } } as const;
     expect(await convert(ctx, input)).toEqual({
       ok: true,

@@ -32,23 +32,17 @@ function contactOf(current: VendorLead, contact: LeadConvert['contact']): Outcom
 
 /** The id of the organization the deal is to have, or undefined for none. */
 function companyOf(current: VendorLead, company: LeadConvert['company']): Outcome<string | undefined> {
-  switch (company.mode) {
-    case 'existing':
-      return { ok: true, value: company.id };
-    case 'none':
-      return { ok: true, value: undefined };
-    case 'create': {
-      const id = current.organization_id;
-      if (id !== null && id !== undefined) return { ok: true, value: String(id) };
-      return invalid('company.mode', 'The lead has no organization. Give an existing one, or none.');
-    }
-    default:
-      return company satisfies never;
-  }
+  if (company.mode === 'existing') return { ok: true, value: company.id };
+  if (company.mode === 'none') return { ok: true, value: undefined };
+  // Every other mode is a compile error here, so a new mode cannot fall through to the linked organization.
+  company satisfies { readonly mode: 'create' };
+  const id = current.organization_id;
+  if (id !== null && id !== undefined) return { ok: true, value: String(id) };
+  return invalid('company.mode', 'The lead has no organization. Give an existing one, or none.');
 }
 
 /** The stage or the pipeline the deal goes to. A conversion makes an open deal. */
-function placePart({ stageId, pipelineId }: NonNullable<LeadConvert['deal']>): Part {
+function placePart({ stageId, pipelineId }: Pick<NonNullable<LeadConvert['deal']>, 'stageId' | 'pipelineId'>): Part {
   if (stageId === undefined) return idPart('deal.pipelineId', 'pipeline_id', pipelineId);
   if (closedStageOf(stageId) !== undefined) return invalid('deal.stageId', 'A lead converts into an open deal.');
   return idPart('deal.stageId', 'stage_id', stageId);
@@ -63,19 +57,20 @@ interface Plan {
 
 /** What the conversion sends, checked before any change. */
 function planOf(current: VendorLead, input: LeadConvert): Outcome<Plan> {
-  const { deal = { name: current.title ?? '' } } = input;
+  const { deal } = input;
   const contactId = contactOf(current, input.contact);
   if (!contactId.ok) return contactId;
   const companyId = companyOf(current, input.company);
   if (!companyId.ok) return companyId;
-  const wanted = joinParts({ title: deal.name, organization_id: null }, [
+  const wanted = joinParts({ organization_id: null }, [
+    { ok: true, value: entry('title', deal?.name) },
     idPart('contact.id', 'person_id', contactId.value),
     idPart('company.id', 'organization_id', companyId.value),
     idPart('ownerId', 'owner_id', input.ownerId),
-    { ok: true, value: entry('expected_close_date', deal.closeDate) },
+    { ok: true, value: entry('expected_close_date', deal?.closeDate) },
   ]);
   if (!wanted.ok) return wanted;
-  const place = placePart(deal);
+  const place = placePart(deal ?? {});
   if (!place.ok) return place;
   const changes = Object.entries(wanted.value).filter(([key, value]) => (current[key] ?? null) !== value);
   const result = { contactId: RemoteId.parse(contactId.value), ...entry('companyId', companyId.value) };

@@ -248,8 +248,12 @@ function searchOf<R, C extends U, U, L>(target: Target<R, U, L>): Pick<ObjectHan
   return { search: (ctx, query) => find({ ctx, target }, matcherOf(query), query) };
 }
 
+/** The handlers of one HubSpot object: every operation, and search when the object can be searched. */
+export type Handlers<R, C, U> = Required<Omit<ObjectHandler<R, C, U>, 'search'>> &
+  Pick<ObjectHandler<R, C, U>, 'search'>;
+
 /** The handlers of one HubSpot object. */
-export function objectHandler<R, C extends U, U, L = Linked>(spec: ObjectSpec<R, U, L>): ObjectHandler<R, C, U> {
+export function objectHandler<R, C extends U, U, L = Linked>(spec: ObjectSpec<R, U, L>): Handlers<R, C, U> {
   const url = objectsUrl(spec.path);
   const target: Target<R, U, L> = { ...spec, url, searchUrl: `${url}/search` };
   const at = (ctx: CallContext): At<R, U, L> => ({ ctx, target });

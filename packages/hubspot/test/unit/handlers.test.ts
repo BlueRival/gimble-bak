@@ -68,9 +68,7 @@ const id = RemoteId.parse('12');
 
 function handlers() {
   const { list, get, create, update, search, listDeleted } = companies;
-  if (list === undefined || get === undefined || create === undefined || update === undefined || search === undefined)
-    throw new Error('missing');
-  if (listDeleted === undefined) throw new Error('missing');
+  if (search === undefined) throw new Error('missing');
   return { list, get, create, update, search, listDeleted };
 }
 
@@ -205,13 +203,7 @@ describe('contact companies', () => {
     to: [{ toObjectId: to, associationTypes: [{ category: 'HUBSPOT_DEFINED', typeId: 1 }] }],
   });
   const batch = (...results: readonly object[]) => ({ status: 'COMPLETE', results });
-  const contactHandlers = () => {
-    const { list, get, create, update } = contacts;
-    if (list === undefined || get === undefined || create === undefined || update === undefined) {
-      throw new Error('missing');
-    }
-    return { list, get, create, update };
-  };
+  const contactHandlers = () => contacts;
   // Answers the requests of one operation with a refusal, and every other request from `bodies`.
   const refusing = (operation: string, bodies: readonly object[]) => {
     const { http } = fakeHttp(bodies);

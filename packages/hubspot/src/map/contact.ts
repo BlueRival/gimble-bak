@@ -33,12 +33,10 @@ const addressProperties = {
 /** The property behind each kind of phone number HubSpot keeps on a contact. The first is the primary one. */
 const phoneProperties = { work: 'phone', mobile: 'mobilephone', fax: 'fax' } as const;
 
-const textProperties = {
-  firstName: 'firstname',
-  lastName: 'lastname',
-  title: 'jobtitle',
-  ownerId: 'hubspot_owner_id',
-} as const;
+/** The text properties of the person a contact is, which a lead reads from its primary contact. */
+const personText = { firstName: 'firstname', lastName: 'lastname', title: 'jobtitle' } as const;
+
+const textProperties = { ...personText, ownerId: 'hubspot_owner_id' } as const;
 
 /** The contact properties that back unified fields, by property name. */
 export const contactUnified: UnifiedProperties = {
@@ -63,20 +61,43 @@ function phonesOf(properties: Properties): readonly PhoneNumber[] {
   });
 }
 
+/** The fields of the person a contact is: names, job title and contact points. */
+export type Person = Pick<Contact, 'firstName' | 'lastName' | 'title' | 'emails' | 'phones' | 'addresses'>;
+
+/** The contact properties that hold the fields of the person. */
+export const personProperties: readonly string[] = [
+  ...Object.values(personText),
+  'email',
+  ...Object.values(phoneProperties),
+  ...Object.values(addressProperties),
+];
+
+/** The person a HubSpot contact record holds. */
+export function personOf(properties: Properties): Person {
+  return {
+    ...texts(properties, personText),
+    emails: emailsOf(properties),
+    phones: phonesOf(properties),
+    addresses: addressOf(properties, addressProperties),
+  };
+}
+
+/** The full name of a person: the names, else the first email address, else `fallback`. */
+export function nameOf({ firstName, lastName, emails }: Person, fallback: string): string {
+  const name = [firstName, lastName].filter((part) => part !== undefined).join(' ');
+  return name === '' ? (emails[0]?.address ?? fallback) : name;
+}
+
 /** The unified contact of a HubSpot contact record, with the primary company it links to. */
 export function contactOf(record: VendorRecord, view: View, linked: Linked = {}): Contact {
   const { properties } = record;
-  const details = texts(properties, textProperties);
-  const emails = emailsOf(properties);
-  const name = [details['firstName'], details['lastName']].filter((part) => part !== undefined).join(' ');
+  const person = personOf(properties);
   return Contact.parse({
     ...metaOf(record, view),
-    ...details,
+    ...texts(properties, textProperties),
+    ...person,
     ...linked,
-    name: name === '' ? (emails[0]?.address ?? record.id) : name,
-    emails,
-    phones: phonesOf(properties),
-    addresses: addressOf(properties, addressProperties),
+    name: nameOf(person, record.id),
     status: 'active',
   });
 }

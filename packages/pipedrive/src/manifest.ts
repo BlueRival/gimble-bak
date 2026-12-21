@@ -18,6 +18,6 @@ export const manifest: ConnectorManifest = {
   // tokens, override them. Search has its own, lower limit on every plan.
   limits: [
     { kind: 'rate', scope: 'grant', limit: 80, windowMs: 2000 },
-    { kind: 'rate', scope: 'grant', operations: ['company.search'], limit: 10, windowMs: 2000 },
+    { kind: 'rate', scope: 'grant', operations: ['company.search', 'contact.search'], limit: 10, windowMs: 2000 },
   ],
 };

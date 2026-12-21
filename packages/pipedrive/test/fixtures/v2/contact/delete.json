@@ -1,0 +1,25 @@
+{
+  "source": "https://developers.pipedrive.com/docs/api/v2/openapi.yaml",
+  "operation": "delete",
+  "input": {
+    "id": "601"
+  },
+  "request": {
+    "method": "DELETE",
+    "url": "https://example-co.pipedrive.com/api/v2/persons/601"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": {
+          "id": 601
+        }
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

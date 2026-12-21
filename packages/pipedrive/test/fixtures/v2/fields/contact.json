@@ -1,0 +1,261 @@
+{
+  "source": "https://developers.pipedrive.com/docs/api/v2/openapi.yaml",
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.pipedrive.com/api/v2/personFields",
+    "query": {
+      "limit": "500"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": [
+          {
+            "field_name": "Name",
+            "field_code": "name",
+            "field_type": "varchar",
+            "options": null,
+            "subfields": null,
+            "is_custom_field": false,
+            "is_optional_response_field": false
+          },
+          {
+            "field_name": "First name",
+            "field_code": "first_name",
+            "field_type": "varchar",
+            "options": null,
+            "subfields": null,
+            "is_custom_field": false,
+            "is_optional_response_field": false
+          },
+          {
+            "field_name": "Last name",
+            "field_code": "last_name",
+            "field_type": "varchar",
+            "options": null,
+            "subfields": null,
+            "is_custom_field": false,
+            "is_optional_response_field": false
+          },
+          {
+            "field_name": "Owner",
+            "field_code": "owner_id",
+            "field_type": "user",
+            "options": null,
+            "subfields": null,
+            "is_custom_field": false,
+            "is_optional_response_field": false
+          },
+          {
+            "field_name": "Organization",
+            "field_code": "org_id",
+            "field_type": "org",
+            "options": null,
+            "subfields": null,
+            "is_custom_field": false,
+            "is_optional_response_field": false
+          },
+          {
+            "field_name": "Email",
+            "field_code": "email",
+            "field_type": "varchar",
+            "options": null,
+            "subfields": null,
+            "is_custom_field": false,
+            "is_optional_response_field": false
+          },
+          {
+            "field_name": "Phone",
+            "field_code": "phone",
+            "field_type": "phone",
+            "options": null,
+            "subfields": null,
+            "is_custom_field": false,
+            "is_optional_response_field": false
+          },
+          {
+            "field_name": "Job title",
+            "field_code": "job_title",
+            "field_type": "varchar",
+            "options": null,
+            "subfields": null,
+            "is_custom_field": false,
+            "is_optional_response_field": false
+          },
+          {
+            "field_name": "Birthday",
+            "field_code": "birthday",
+            "field_type": "date",
+            "options": null,
+            "subfields": null,
+            "is_custom_field": false,
+            "is_optional_response_field": false
+          },
+          {
+            "field_name": "Postal address",
+            "field_code": "postal_address",
+            "field_type": "address",
+            "options": null,
+            "subfields": null,
+            "is_custom_field": false,
+            "is_optional_response_field": false
+          },
+          {
+            "field_name": "Preferred contact time",
+            "field_code": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "field_type": "varchar",
+            "options": null,
+            "subfields": null,
+            "is_custom_field": true,
+            "is_optional_response_field": false
+          },
+          {
+            "field_name": "Seats",
+            "field_code": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "field_type": "double",
+            "options": null,
+            "subfields": null,
+            "is_custom_field": true,
+            "is_optional_response_field": false
+          }
+        ],
+        "additional_data": {
+          "next_cursor": null
+        }
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "objectType": "contact",
+      "key": "name",
+      "label": "Name",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 255,
+      "unifiedField": "name"
+    },
+    {
+      "objectType": "contact",
+      "key": "first_name",
+      "label": "First name",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 255,
+      "unifiedField": "firstName"
+    },
+    {
+      "objectType": "contact",
+      "key": "last_name",
+      "label": "Last name",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 255,
+      "unifiedField": "lastName"
+    },
+    {
+      "objectType": "contact",
+      "key": "owner_id",
+      "label": "Owner",
+      "type": "user",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "ownerId"
+    },
+    {
+      "objectType": "contact",
+      "key": "org_id",
+      "label": "Organization",
+      "type": "reference",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "referenceTo": [
+        "company"
+      ],
+      "unifiedField": "companyId"
+    },
+    {
+      "objectType": "contact",
+      "key": "email",
+      "label": "Email",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 255,
+      "unifiedField": "emails"
+    },
+    {
+      "objectType": "contact",
+      "key": "phone",
+      "label": "Phone",
+      "type": "phone",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 255,
+      "unifiedField": "phones"
+    },
+    {
+      "objectType": "contact",
+      "key": "job_title",
+      "label": "Job title",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 255,
+      "unifiedField": "title"
+    },
+    {
+      "objectType": "contact",
+      "key": "birthday",
+      "label": "Birthday",
+      "type": "date",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "birthday"
+    },
+    {
+      "objectType": "contact",
+      "key": "postal_address",
+      "label": "Postal address",
+      "type": "unsupported",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "contact",
+      "key": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "label": "Preferred contact time",
+      "type": "text",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 255
+    },
+    {
+      "objectType": "contact",
+      "key": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+      "label": "Seats",
+      "type": "number",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    }
+  ]
+}

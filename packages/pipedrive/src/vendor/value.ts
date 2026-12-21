@@ -15,3 +15,20 @@ export type FieldValues = z.infer<typeof FieldValues>;
 
 /** The page marker of a version 2 list. */
 export const NextCursor = z.looseObject({ next_cursor: z.string().nullish() }).nullish();
+
+const part = z.string().nullish();
+
+/** An address as Pipedrive stores it: the full text in `value` and its parts beside it. */
+export const PostalAddress = z.looseObject({
+  value: part,
+  country: part,
+  admin_area_level_1: part,
+  admin_area_level_2: part,
+  locality: part,
+  sublocality: part,
+  route: part,
+  street_number: part,
+  subpremise: part,
+  postal_code: part,
+});
+export type PostalAddress = z.infer<typeof PostalAddress>;

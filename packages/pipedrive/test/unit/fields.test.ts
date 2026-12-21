@@ -1,4 +1,4 @@
-import { TenantSummary } from 'gimble/connector';
+import { type HttpClient, TenantSummary } from 'gimble/connector';
 import { describe, expect, it } from 'vitest';
 import { fields } from '../../src/fields.js';
 import { authContext, fakeHttp } from './http.js';
@@ -56,6 +56,30 @@ describe('fields', () => {
         { key: 'a'.repeat(40), type: 'number', custom: true },
       ],
     });
+  });
+
+  it('reads the person fields, with the standard ones that back unified fields marked', async () => {
+    const data = [field('first_name', 'varchar', false), field('org_id', 'org', false), field('notes', 'text', false)];
+    const { http, sent } = fakeHttp([{ success: true, data }]);
+    const got = await fields.list(fieldsContext(http), 'contact');
+    expect(sent[0]).toMatchObject({
+      url: 'https://example-co.pipedrive.com/api/v2/personFields',
+      operation: 'fields.contact',
+    });
+    expect(got).toMatchObject({
+      ok: true,
+      value: [
+        { objectType: 'contact', key: 'first_name', unifiedField: 'firstName', readOnly: false },
+        { key: 'org_id', type: 'reference', referenceTo: ['company'], unifiedField: 'companyId' },
+        { key: 'notes', type: 'textarea', readOnly: true },
+      ],
+    });
+  });
+
+  it('passes on a failed read of the fields', async () => {
+    const refused = { ok: false, error: { code: 'auth_required', message: 'no', retryable: false } } as const;
+    const http: HttpClient = { json: async () => refused, text: async () => refused };
+    expect(await fields.list(fieldsContext(http), 'contact')).toEqual(refused);
   });
 
   it('answers with a typed failure, not a part of the list, when there are more than 500 fields', async () => {

@@ -9,11 +9,11 @@
 // polymorphic field points to)
 // https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/system_fields.htm
 // (Id, CreatedDate, SystemModstamp)
-import { type JsonObject, LocalDate, type ObjectType, Task, type TaskUpdate } from 'gimble';
+import { type JsonObject, LocalDate, Task, type TaskUpdate } from 'gimble';
 import type { Outcome } from 'gimble/connector';
-import { z } from 'zod';
 import type { SObject } from '../vendor/sobject.js';
 import type { TaskStatus } from '../vendor/status.js';
+import { activityColumns, linksOf, linksSent, ownerOf } from './activity.js';
 import type { UnifiedFields } from './fields.js';
 import {
   clearedSent,
@@ -47,42 +47,10 @@ export const taskUnified: UnifiedFields = {
 /** The tasks that are tasks: a call is a task row too, and is read as a call. */
 export const taskFilter = "(TaskSubtype = null OR TaskSubtype != 'Call')";
 
-/** The columns to read for a task: its fields, and the kinds of its owner and of the records it links to. */
-export const taskColumns = (columns: readonly string[]): readonly string[] => [
-  ...columns,
-  'Owner.Type',
-  'Who.Type',
-  'What.Type',
-];
+/** The columns to read for a task. */
+export const taskColumns = activityColumns;
 
 const priorities = { low: 'Low', normal: 'Normal', high: 'High' } as const;
-const whoTypes: Readonly<Record<string, ObjectType>> = { Contact: 'contact', Lead: 'lead' };
-const whatTypes: Readonly<Record<string, ObjectType>> = { Account: 'company', Opportunity: 'deal' };
-
-const Kinds = z.looseObject({
-  Owner: z.looseObject({ Type: z.string() }).nullish(),
-  Who: z.looseObject({ Type: z.string() }).nullish(),
-  What: z.looseObject({ Type: z.string() }).nullish(),
-});
-
-function linksOf(record: SObject): readonly { readonly objectType: ObjectType; readonly id: string }[] {
-  const kinds = Kinds.safeParse(record);
-  const who = kinds.success ? kinds.data.Who?.Type : undefined;
-  const what = kinds.success ? kinds.data.What?.Type : undefined;
-  const pairs = [
-    [text(record, 'WhoId'), who === undefined ? undefined : whoTypes[who]],
-    [text(record, 'WhatId'), what === undefined ? undefined : whatTypes[what]],
-  ] as const;
-  return pairs.flatMap(([id, objectType]) =>
-    id === undefined || objectType === undefined ? [] : [{ objectType, id }],
-  );
-}
-
-/** The owner of a task when it is a user: a queue is not a user. */
-function ownerOf(record: SObject): string | undefined {
-  const kinds = Kinds.safeParse(record);
-  return kinds.success && kinds.data.Owner?.Type === 'User' ? text(record, 'OwnerId') : undefined;
-}
 
 function priorityOf(record: SObject) {
   return Object.entries(priorities).find(([, value]) => value === text(record, 'Priority'))?.[0];
@@ -112,23 +80,6 @@ export function taskOf(record: SObject, view: View): Task {
     links: linksOf(record),
     done: Object.entries(record).some(([key, value]) => key === 'IsClosed' && value === true),
   });
-}
-
-const oneEach = 'A task links to at most one contact or lead, and at most one company or deal.';
-
-/** The links of a write that go in the field holding the given kinds of record. */
-const linksOfKinds = (links: NonNullable<TaskUpdate['links']>, kinds: Readonly<Record<string, ObjectType>>) =>
-  links.filter(({ objectType }) => Object.values(kinds).includes(objectType));
-
-/** The id of the one link given, or null to empty the field. */
-const idOf = (links: readonly { readonly id: string }[]) => links[0]?.id ?? null;
-
-function linksSent(links: TaskUpdate['links']): Part {
-  if (links === undefined) return { ok: true, value: {} };
-  const [who, what] = [linksOfKinds(links, whoTypes), linksOfKinds(links, whatTypes)];
-  const fits = who.length <= 1 && what.length <= 1 && links.length === who.length + what.length;
-  if (!fits) return invalid('links', oneEach);
-  return { ok: true, value: { WhoId: idOf(who), WhatId: idOf(what) } };
 }
 
 function detailsSent(changes: TaskUpdate): Part {

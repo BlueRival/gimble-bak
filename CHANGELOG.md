@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.65 - 2026-12-21
+
+- Pipedrive: deleted deals of the last 30 days can be listed.
+
 ## 0.0.64 - 2026-12-21
 
 - Pipedrive: deals can be listed (archived ones included on request), read, created, updated and deleted.

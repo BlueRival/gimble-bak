@@ -435,10 +435,12 @@ How the suite runs a call fixture, the way an application would:
 - The clock is a replay clock. Its time moves only when nothing else can run and no request is open: then the earliest
   `sleep` ends and the time moves to its end. So core's retries never wait, and a timeout never ends a request that a
   fixture is still answering.
-- The suite wraps the connector's `exchange`, `verifyApiKey` and `refresh`, its field handlers and the version's
-  `narrow`, so each request they send is answered from their fixture: `<version>/setup.json`,
-  `<version>/fields/<object>.json`, `<version>/settings.json` or `<version>/capabilities.json`. Every other request is
-  answered from the call fixture being run. After the last response of a fixture, its last response is sent again, so
+- The suite wraps the connector's `exchange`, `verifyApiKey` and `refresh`, its field handlers, the version's
+  `narrow` and its pipeline `list`, so each request they send is answered from their fixture: `<version>/setup.json`,
+  `<version>/fields/<object>.json`, `<version>/settings.json`, `<version>/capabilities.json` or
+  `<version>/pipeline/list.json`. Core reads pipelines before a deal write that names a pipeline or a stage, so the
+  pipeline list fixture answers that read and the deal fixture holds only the deal's own requests. Every other request
+  is answered from the call fixture being run. After the last response of a fixture, its last response is sent again, so
   core's retries of a retryable error get the same answer.
 - A request that no fixture answers fails the check that ran it, with a message that names the missing file.
 - The setup loop answers a redirect step with the fixture's `callbackParams` and the step's `state`, a form step with

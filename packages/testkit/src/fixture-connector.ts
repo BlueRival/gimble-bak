@@ -55,21 +55,32 @@ function fieldsOf(fields: FieldsHandler, version: string): FieldsHandler {
   };
 }
 
-/** The version with the requests of its field handlers and `narrow` marked with their fixture files. */
+/** The object handlers with the requests of `pipeline.list`, which core reads as a fact, marked with its fixture. */
+function objectsOf({ objects }: ConnectorVersion, version: string): ObjectHandlers {
+  const pipeline = objects.pipeline;
+  const list = pipeline?.list;
+  if (list === undefined) return objects;
+  const file = `${version}/pipeline/list.json`;
+  return { ...objects, pipeline: { ...pipeline, list: (ctx, query) => list(within(ctx, file), query) } };
+}
+
+/** The version with the requests of its field handlers, `narrow` and pipeline list marked with their fixture files. */
 function marked(given: ConnectorVersion, version: string): ConnectorVersion {
   const { narrow } = given;
   const file = `${version}/capabilities.json`;
   return {
     ...given,
     fields: fieldsOf(given.fields, version),
+    objects: objectsOf(given, version),
     ...(narrow && { narrow: (ctx: CallContext, features: ObjectFeatures) => narrow(within(ctx, file), features) }),
   };
 }
 
 /**
- * The connector with every request of its sign-in, field definitions, settings and `narrow` marked with the fixture
- * file of `version` that answers it. Requests of object handlers are not marked: the call fixture that runs answers
- * them.
+ * The connector with every request of its sign-in, field definitions, settings, `narrow` and pipeline list marked with
+ * the fixture file of `version` that answers it. Core reads pipelines before a deal write, so `pipeline/list.json`
+ * answers that read in every call. Requests of the other object handlers are not marked: the call fixture that runs
+ * answers them.
  */
 export function fixtureConnector(connector: Connector, version: string): Connector {
   return {

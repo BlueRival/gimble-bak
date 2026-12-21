@@ -52,7 +52,8 @@ Rules that hold for every connector:
     note: `Note`; the newer `ContentNote` is unsettled. email: `EmailMessage`.
   - Lead conversion: the vendor documents it as the SOAP `convertLead` call. The connector sends it as a `text`
     body with the SOAP envelope, on the same host and token. `convert` stays undeclared until a sandbox call proves it.
-- Sync: SOQL filtered on `SystemModstamp` (`modifiedSince: reliable`). Lists page with `nextRecordsUrl`, 2,000 rows
+- Sync: SOQL filtered on `SystemModstamp` at whole seconds (`modifiedSince: best_effort`: the vendor documents that
+  `SystemModstamp` does not capture every field change). Lists page with `nextRecordsUrl`, 2,000 rows
   at most per page.
 - Deletes: the deleted endpoint per object, 15 days back at most (`deletedWindowDays: 15`; shorter when the recycle
   bin is emptied: a README note says so). `mergedInto` from `MasterRecordId`, read through `queryAll` for the deleted
@@ -71,12 +72,14 @@ Rules that hold for every connector:
   may also read the limits resource.
 - Errors: a JSON array of `{ errorCode, message, fields }`. `REQUEST_LIMIT_EXCEEDED` (403) is `quota_exhausted`.
   `API_DISABLED_FOR_ORG` is `plan_restricted`.
-- Unsettled: sandbox login host and sandbox My Domain pattern; refresh token lifetime, rotation and admin policies;
-  access token lifetime; PKCE required or optional; whether one token can reach more than one org; the id URL
-  contents; validation, duplicate and permission error codes (`DUPLICATES_DETECTED` expected); duplicate rule header
-  default; `If-Match` on record PATCH; Retry-After on limit errors; the limit info header format; `convertLead` over
-  SOAP with an OAuth token; sales processes per record type; `Note` versus `ContentNote`; sObject Collections size;
-  how person accounts appear on `Contact` queries.
+- Settled from the docs: the access token lasts the app's session timeout and the token response gives no lifetime;
+  the id URL holds the org id then the user id; revoke takes `token`, and a refresh token revokes its access tokens.
+- Unsettled: sandbox login host and sandbox My Domain pattern; refresh token lifetime, rotation and admin policies; PKCE
+  required or optional; whether one token can reach more than one org; the currency of a single-currency org
+  (`TenantSettings.defaultCurrency` is absent until settled); validation, duplicate and permission error codes
+  (`DUPLICATES_DETECTED` expected); duplicate rule header default; `If-Match` on record PATCH; Retry-After on limit
+  errors; the limit info header format; `convertLead` over SOAP with an OAuth token; sales processes per record type;
+  `Note` versus `ContentNote`; sObject Collections size; how person accounts appear on `Contact` queries.
 
 ## 2. HubSpot (`hubspot`)
 

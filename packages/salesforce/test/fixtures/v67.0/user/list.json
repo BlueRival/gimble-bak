@@ -1,0 +1,44 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_query.htm",
+  "operation": "list",
+  "input": {
+    "pageSize": 1
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/query",
+    "query": {
+      "q": "SELECT Id, Name, FirstName, LastName, Email, IsActive, TimeZoneSidKey, CreatedDate, SystemModstamp FROM User WHERE IsActive = true ORDER BY Id"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 2,
+        "done": false,
+        "nextRecordsUrl": "/services/data/v67.0/query/01gD0000002HU6KIAW-2000",
+        "records": [
+          {
+            "attributes": {
+              "type": "User",
+              "url": "/services/data/v67.0/sobjects/User/005000000000001AAA"
+            },
+            "Id": "005000000000001AAA",
+            "Name": "Ada Example",
+            "FirstName": "Ada",
+            "LastName": "Example",
+            "Email": "ada@example.com",
+            "IsActive": true,
+            "TimeZoneSidKey": "America/Los_Angeles",
+            "CreatedDate": "2013-05-08T21:20:00.000+0000",
+            "SystemModstamp": "2013-05-08T21:20:00.000+0000"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

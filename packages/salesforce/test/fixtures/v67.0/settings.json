@@ -1,0 +1,34 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/sforce_api_objects_organization.htm",
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/query",
+    "query": {
+      "q": "SELECT TimeZoneSidKey FROM Organization"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "headers": {
+        "sforce-limit-info": "api-usage=18/15000"
+      },
+      "body": {
+        "totalSize": 1,
+        "done": true,
+        "records": [
+          {
+            "attributes": {
+              "type": "Organization",
+              "url": "/services/data/v67.0/sobjects/Organization/00D000000000001AAA"
+            },
+            "TimeZoneSidKey": "America/Los_Angeles"
+          }
+        ]
+      }
+    }
+  ],
+  "settings": {
+    "timeZone": "America/Los_Angeles"
+  }
+}

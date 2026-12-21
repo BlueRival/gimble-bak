@@ -1,0 +1,33 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.chatterapi.meta/chatterapi/quickstart_connecting.htm",
+  "callbackParams": {
+    "code": "code-1"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "access_token": "access-1",
+        "refresh_token": "refresh-1",
+        "signature": "signature-1",
+        "scope": "refresh_token api",
+        "instance_url": "https://example-co.my.salesforce.com",
+        "id": "https://login.salesforce.com/id/00D000000000001AAA/005000000000001AAA",
+        "token_type": "Bearer",
+        "issued_at": "1767225600000"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "access_token": "access-2",
+        "signature": "signature-2",
+        "scope": "refresh_token api",
+        "instance_url": "https://example-co.my.salesforce.com",
+        "id": "https://login.salesforce.com/id/00D000000000001AAA/005000000000001AAA",
+        "token_type": "Bearer",
+        "issued_at": "1767225700000"
+      }
+    }
+  ]
+}

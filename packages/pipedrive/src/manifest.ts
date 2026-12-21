@@ -19,6 +19,12 @@ export const manifest: ConnectorManifest = {
   limits: [
     { kind: 'rate', scope: 'grant', credentialKinds: ['oauth'], limit: 80, windowMs: 2000 },
     { kind: 'rate', scope: 'grant', credentialKinds: ['api_key'], limit: 20, windowMs: 2000 },
-    { kind: 'rate', scope: 'grant', operations: ['company.search', 'contact.search'], limit: 10, windowMs: 2000 },
+    {
+      kind: 'rate',
+      scope: 'grant',
+      operations: ['company.search', 'contact.search', 'lead.search'],
+      limit: 10,
+      windowMs: 2000,
+    },
   ],
 };

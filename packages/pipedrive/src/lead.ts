@@ -10,6 +10,7 @@ import { classify, messages } from './classify.js';
 import { readOnly, readWrite, unreadable } from './features.js';
 import { convert } from './lead-convert.js';
 import { leadsOf, linkedLead, maxLeads, vendorLead } from './lead-read.js';
+import { search } from './lead-search.js';
 import { leadWrites } from './lead-write.js';
 import { leadIdPattern } from './map/lead.js';
 import { entry, type View } from './map/record.js';
@@ -81,6 +82,7 @@ export const leads: LeadHandler = {
   update: leadWrites.update,
   delete: (ctx, id) => remove(ctx, id),
   convert,
+  search,
 };
 
 /**
@@ -90,7 +92,8 @@ export const leads: LeadHandler = {
 export const leadFeatures: Omit<ObjectCapabilities, 'operations'> = {
   // A lead changed while a sync pages moves to the end, so the offset pages after it can skip one.
   modifiedSince: 'best_effort',
-  searchFields: [],
+  searchFields: ['name'],
+  searchConsistency: 'eventual',
   customFields: true,
   optimisticConcurrency: false,
   deletion: 'permanent',

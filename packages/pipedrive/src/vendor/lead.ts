@@ -4,7 +4,7 @@
 // into a deal", add_time and update_time "in ISO format"; custom fields come at the top, "in the same format as with
 // the Deals endpoints")
 import { z } from 'zod';
-import { OffsetPages } from './value.js';
+import { NextCursor, OffsetPages } from './value.js';
 
 const id = z.number().int().nullish();
 
@@ -38,4 +38,12 @@ export const ConversionStatus = z.looseObject({
     status: z.enum(['not_started', 'running', 'completed', 'failed', 'rejected']),
     deal_id: id,
   }),
+});
+
+// A page of a lead search, from https://developers.pipedrive.com/docs/api/v2/openapi.yaml (GET /leads/search:
+// data.items[].item with the lead's id and title, and additional_data.next_cursor)
+const FoundLead = z.looseObject({ item: z.looseObject({ id: z.string(), title: z.string().nullish() }) });
+export const LeadSearch = z.looseObject({
+  data: z.looseObject({ items: z.array(FoundLead) }).nullable(),
+  additional_data: NextCursor,
 });

@@ -40,7 +40,12 @@ Rules that hold for every connector:
 - Objects:
   - user: `User`, read only.
   - company: `Account`. Person accounts (an account that is also a person) are returned as companies, with the
-    person fields in `customFields`; they are not returned as contacts in version 1.
+    person fields in `customFields`; they are not returned as contacts in version 1. Every field describe gives
+    that has no unified home is in `customFields`, standard fields included. `Phone` is the one work number and
+    `Fax` the one fax number; `Billing...` and `Shipping...` fields are the one billing and one shipping address; a
+    write with any other kind, or two of one kind, is `validation_failed`. An account has no status, so `status` is
+    not readable. `domain` is read from `Website`. A create or update is read back with a GET, since the vendor
+    answers with the id only.
   - contact: `Contact`. `companyId` from `AccountId`, the primary account only.
   - lead: `Lead`. Queue owners per the shared rule.
   - deal: `Opportunity`. `contactIds` from `OpportunityContactRole`. `outcome` from the stage's `IsClosed` and
@@ -79,7 +84,10 @@ Rules that hold for every connector:
   (`TenantSettings.defaultCurrency` is absent until settled); validation, duplicate and permission error codes
   (`DUPLICATES_DETECTED` expected); duplicate rule header default; `If-Match` on record PATCH; Retry-After on limit
   errors; the limit info header format; `convertLead` over SOAP with an OAuth token; sales processes per record type;
-  `Note` versus `ContentNote`; sObject Collections size; how person accounts appear on `Contact` queries.
+  `Note` versus `ContentNote`; sObject Collections size; how person accounts appear on `Contact` queries; whether
+  describe gives a percent field's scale as its decimals; how long a SOQL query or a `fields` list may grow before a
+  request is refused; writing money in another currency of a multi-currency org (refused as `validation_failed`
+  until settled).
 
 ## 2. HubSpot (`hubspot`)
 

@@ -200,6 +200,11 @@ Common: every object page lists "Supported Calls" in SOAP names; REST maps creat
 - Fields: Name (string 255, required), OwnerId (reference User, defaulted to API user), ParentId (reference Account, self lookup), Type (picklist), Industry (picklist), AnnualRevenue (currency), NumberOfEmployees (int), Website (url), Phone (phone), Billing* / Shipping* address fields (string; BillingAddress compound read-only), MasterRecordId (reference), IsPersonAccount (boolean, only with Person Accounts), CurrencyIsoCode (multicurrency orgs).
 - Person Accounts: an Account with a Person Account record type is both account and contact ("Name ... concatenation of the FirstName, MiddleName ..."). Lead with null Company converts to a person account when person accounts are enabled (OBJ lead Company).
 - Merge: up to 3 records per merge request including master, 200 merge requests per SOAP call; external ID fields cannot be used with merge. Source: LIM (SOAP table).
+- Field lengths: Website 255, Industry 40, Phone 40, BillingCity 40, BillingState 80, BillingPostalCode 20, BillingCountry 80; NumberOfEmployees up to 8 digits. Source: OBJ sforce_api_objects_account.htm.
+- Create: POST /sobjects/Account/ with a JSON body of fields; answer {"id":"001D000000IqhSLIAZ","errors":[],"success":true}. Source: REST dome_sobject_create.htm.
+- Update: PATCH /sobjects/Account/{id}; "none returned" in the body. Delete: DELETE /sobjects/Account/{id}; "None returned". Source: REST dome_update_fields.htm, dome_delete_record.htm.
+- Get: GET /sobjects/Account/{id}?fields=Name,... returns the named fields. Source: REST resources_sobject_retrieve_get.htm.
+- Describe: a field's `length` is "the maximum size of the field in Unicode characters (not bytes) or 255, whichever is less". Source: SOAP API sforce_api_calls_describesobjects_describesobjectresult.htm.
 
 ### c. Contacts: Contact
 

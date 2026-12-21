@@ -13,8 +13,8 @@ account.
 Your HubSpot app needs these scopes, which the connector asks for by default:
 
 - `oauth`: the account's details.
-- `crm.objects.companies.read` and `crm.objects.companies.write`: companies, contacts, notes, tasks, calls, meetings
-  and emails, and the links between them.
+- `crm.objects.companies.read` and `crm.objects.companies.write`: companies, contacts, leads, notes, tasks, calls,
+  meetings and emails, and the links between them.
 - `crm.objects.owners.read`: users.
 
 If your app has other scopes, pass the same list in the connector's `scopes` option.
@@ -51,7 +51,12 @@ When you connect with a private app's access token, pass the limits of that plan
   `from`, `to` and `cc` are written once, when the email is created, as the email's headers. `from` is read back;
   `to` and `cc` are not, and HubSpot's recipient text is the read-only custom field `hs_email_to_email`. The send
   status is the custom field `hs_email_status`.
-- Company search: by name or domain. Contact search: by email address.
+- Leads: list, list by time of change, list deleted, get, create, update, delete and search by name. A lead's names,
+  job title, email address, phone numbers and address are those of its primary contact, and follow the contact rules.
+  Create makes the contact, then the lead named after it; if the lead is refused, the error's `partial` names the
+  contact that was made. `leadStatus` is HubSpot's lead label. A lead's owner and conversion are not read yet, and
+  `converted` reads as false.
+- Company search: by name or domain. Contact search: by email address. Lead search: by name.
 - A contact has one email address, up to three phone numbers (work, mobile and fax, one each) and one address.
   A contact's company is its primary company, read only. A contact's birthday is not read yet.
 

@@ -131,8 +131,18 @@ Rules that hold for every connector:
     `contacts` to `companies`); a contact with no primary company has none. Create does not read it, so a create that
     worked is never reported as failed. `birthday` is not readable until the
     property that holds it is confirmed (unsettled, below).
-  - lead: `leads`, a separate object. Create needs an association to a contact: `LeadCreate` without one returns
-    `validation_failed` from the connector. `convert` is not declared (no documented conversion).
+  - lead: `leads`, a separate object that HubSpot creates only with an association to an existing contact. `name` is
+    `hs_lead_name`, read only, else the contact's name, else the id; `leadStatus` is `hs_lead_label`. The person
+    fields (`firstName`, `lastName`, `title`, `emails`, `phones`, `addresses`) live on the lead's primary contact
+    (category `HUBSPOT_DEFINED`, type 578) and follow the contact rules; they are read with one batch association
+    read and one contacts `batch/read` per 100 contacts per page. Create makes the contact, then the lead with
+    `hs_lead_name` set to the contact's name and associated to it as primary contact; if the lead is refused, the
+    failure's `partial` names the contact. Update writes the person fields to the primary contact, then the lead's
+    own fields to the lead, or reads the lead back when none changed; a lead with no primary contact is
+    `not_found`. Search is by name, `hs_lead_name` `EQ`. `ownerId`, `companyName`, `website`, `source` and the
+    conversion fields are not readable; `converted` reads as false. `convert` is not declared (no documented
+    conversion). The companies scopes cover leads: the lead reference pages list them as alternatives to the leads
+    scopes.
   - deal: `deals`. `contactIds` and `companyId` from associations (primary company association for `companyId`).
   - pipeline: the Pipelines API for deals. Stage probability from `metadata.probability`; how won and lost are read is
     unsettled (below), and `outcome` depends on it.
@@ -232,7 +242,8 @@ Rules that hold for every connector:
   of a `207`; whether a note, task, call or meeting body comes back as HTML; whether `hs_email_headers` without names is
   accepted; how `hs_email_to_email` lists several recipients; which property, if any, holds the time a task was
   completed; whether reading a note's links to leads fails without the leads scope; which owner fields hold a queue's
-  name.
+  name; which lead property holds the lead owner (the docs name only "Lead Owner"); how a converted lead can be told
+  apart; whether the companies scopes are enough for every lead endpoint in practice.
 
 ## 3. Pipedrive (`pipedrive`)
 

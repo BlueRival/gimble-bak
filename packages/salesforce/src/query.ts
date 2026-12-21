@@ -1,0 +1,62 @@
+// Reading records with SOQL, page by page, written from:
+// https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_query.htm (GET query/?q=, and the
+// nextRecordsUrl of a page, such as /services/data/v67.0/query/01gD0000002HU6KIAW-2000, read with no parameters)
+import type { Page } from 'gimble';
+import { type FieldsContext, fail, type HttpRequest, type Outcome } from 'gimble/connector';
+import type { z } from 'zod';
+import { given, rest } from './api.js';
+import { classify } from './classify.js';
+import { queryOf } from './vendor/query.js';
+
+const nextRecords = /^\/services\/data\/v\d+\.\d+\/query\/[A-Za-z0-9-]+$/;
+
+export const read = (url: string, operation: string): HttpRequest => ({
+  method: 'GET',
+  url,
+  operation,
+  retrySafe: true,
+  auth: 'grant',
+});
+
+/** A query and the page of it to read: the first one, or the one a cursor names. */
+interface Query {
+  readonly operation: string;
+  readonly soql: string;
+  readonly cursor?: string;
+}
+
+/** The request of the first page of a query, or of the page a cursor names. */
+function pageRequest(ctx: FieldsContext, { operation, soql, cursor }: Query): Outcome<HttpRequest> {
+  if (cursor === undefined)
+    return { ok: true, value: { ...read(rest(ctx.credentials, 'query'), operation), query: { q: soql } } };
+  if (nextRecords.exec(cursor) === null)
+    return fail('validation_failed', 'This cursor did not come from this list. Start the list again without it.', {
+      issues: [{ path: 'cursor', message: 'Use the nextCursor of the page before.' }],
+    });
+  return { ok: true, value: read(given(ctx.credentials, cursor), operation) };
+}
+
+/** One page of the records a SOQL query finds. The cursor is the next records URL of the page before. */
+export async function queryPage<Raw, Unified>(
+  ctx: FieldsContext,
+  query: Query,
+  { schema, map }: { readonly schema: z.ZodType<Raw>; readonly map: (raw: Raw) => Unified },
+): Promise<Outcome<Page<Unified>>> {
+  const request = pageRequest(ctx, query);
+  if (!request.ok) return request;
+  const got = await ctx.http.json(request.value, queryOf(schema), classify);
+  if (!got.ok) return got;
+  const { records, nextRecordsUrl } = got.value.value;
+  return { ok: true, value: { items: records.map(map), ...(nextRecordsUrl ? { nextCursor: nextRecordsUrl } : {}) } };
+}
+
+/** The first record a SOQL query finds, read in one call. */
+export async function queryFirst<Raw>(
+  ctx: FieldsContext,
+  { operation, soql }: { readonly operation: string; readonly soql: string },
+  schema: z.ZodType<Raw>,
+): Promise<Outcome<Raw | undefined>> {
+  const request = { ...read(rest(ctx.credentials, 'query'), operation), query: { q: soql } };
+  const got = await ctx.http.json(request, queryOf(schema), classify);
+  return got.ok ? { ok: true, value: got.value.value.records[0] } : got;
+}

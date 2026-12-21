@@ -1,0 +1,35 @@
+import { type Connector, UsageError } from 'gimble/connector';
+import { API_VERSION } from './api.js';
+import { authFor } from './auth.js';
+import { fields } from './fields.js';
+import { manifest } from './manifest.js';
+import { Options } from './options.js';
+import { setup } from './setup.js';
+import { userFeatures, users } from './user.js';
+
+export { Options } from './options.js';
+
+const version = {
+  features: { user: userFeatures },
+  objects: { user: users },
+  fields,
+};
+
+/** The Salesforce connector. Its options are `Options`. */
+export const salesforce: Connector = {
+  manifest,
+  configure: (given) => {
+    const parsed = Options.safeParse(given);
+    if (!parsed.success) {
+      const problems = parsed.error.issues.map(({ path, message }) => `${path.join('.') || 'options'}: ${message}`);
+      throw new UsageError(`The Salesforce options are not valid. ${problems.join(' ')}`);
+    }
+    const options = parsed.data;
+    return {
+      setup,
+      auth: authFor(options),
+      versions: { [API_VERSION]: version },
+      defaultVersion: options.defaultVersion ?? API_VERSION,
+    };
+  },
+};

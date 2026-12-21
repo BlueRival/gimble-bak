@@ -43,12 +43,15 @@ const noFields: FieldCache = {
   settings: async () => ({ ok: true, value: TenantSettings.parse({}) }),
 };
 
-/** A call context around `http`, for tenant 7 with an API key, with `fields` as the field cache. */
+/** The instance of the org the test credentials sign in to. */
+export const instanceUrl = 'https://example-co.my.salesforce.com';
+
+/** A call context around `http`, for one org signed in with OAuth, with `fields` as the field cache. */
 export function callContext(http: HttpClient, fields: FieldCache = noFields): CallContext {
   return {
     ...authContext(http),
-    tenant: TenantSummary.parse({ tenantId: '7', attributes: {} }),
-    credentials: Credentials.parse({ kind: 'api_key', apiKey: 'key-1', attributes: {} }),
+    tenant: TenantSummary.parse({ tenantId: '00D000000000001AAA', attributes: {} }),
+    credentials: Credentials.parse({ kind: 'oauth', accessToken: 'access-1', attributes: { instanceUrl } }),
     fields,
   };
 }

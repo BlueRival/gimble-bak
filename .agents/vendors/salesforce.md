@@ -60,9 +60,9 @@ Sources: OIDC discovery document; REST intro_oauth_and_connected_apps.htm. Help 
 - PKCE: code_challenge_methods_supported = ["S256"]. Whether PKCE is required or optional per app: NOT STATED IN DOCS pages read (Help web server flow page NOT READ).
 - token_endpoint_auth_methods_supported: client_secret_post, client_secret_basic, private_key_jwt, tls_client_auth. DPoP signing algs listed (dpop_signing_alg_values_supported RS256..ES384); tls_client_certificate_bound_access_tokens true.
 - Scopes (scopes_supported, OIDC document): includes api, refresh_token, offline_access, id, openid, profile, email, address, phone, full, web, content, lightning, visualforce, chatter_api, custom_permissions, wave_api, pardot_api, cdp_api (and other Data Cloud, einstein, mcp_api, a2a_api scopes). Meaning of each scope (for example "api" = access REST/SOAP APIs, "full" = full access) is NOT STATED IN DOCS pages read. The brief's "CRM read/write" split: NOT STATED; no read-only versus write-only CRM scope appears in the list. Record-level access is governed by the user profile/permissions ("API Enabled" permission, object permissions).
-- Access token lifetime: NOT STATED IN DOCS pages read (session timeout is an org/app setting per Help; NOT READ).
+- Access token lifetime: no number is given. "The connected app's session timeout value determines when an access token is no longer valid and when to apply for a new one using a refresh token." Source: https://developer.salesforce.com/docs/platform/mobile-sdk/guide/oauth-refresh-token-flow.html. The token response carries no expires_in (sample in https://developer.salesforce.com/docs/atlas.en-us.chatterapi.meta/chatterapi/quickstart_connecting.htm).
 - Refresh token lifetime, rotation, admin policies ("refresh token policy" in the app's OAuth policies): NOT STATED IN DOCS pages read (Help pages NOT READ).
-- Revoke: POST to the revocation_endpoint above (OIDC). Parameters NOT READ.
+- Revoke: POST to /services/oauth2/revoke with the form field token=<token>. "If a refresh token is included, Salesforce revokes it and any associated access tokens." Source: https://developer.salesforce.com/docs/platform/mobile-sdk/guide/oauth-revoking-tokens.html.
 - Instance host in token response: the token response's instance_url field (and My Domain). The REST docs read show requests against https://MyDomainName.my.salesforce.com; the word "instance_url" does not occur in the REST pages read (grep over fetched pages found no match). The statement "use the instance_url from the token response" is therefore NOT STATED IN DOCS pages read (Help OAuth web server flow page NOT READ).
 - Bearer usage: header "Authorization: Bearer token" on every resource page. Source: REST resources_query.htm etc.
 - Error on bad token: HTTP 401 "The session ID or OAuth token used has expired or is invalid. The response body contains the message and errorCode." Source: REST errorcodes.htm.
@@ -71,7 +71,7 @@ Sources: OIDC discovery document; REST intro_oauth_and_connected_apps.htm. Help 
 ## 4. Tenancy
 
 - One org = one tenant. Requests are made against the org's own My Domain host (https://MyDomainName.my.salesforce.com). Source: REST resources_record_count.htm examples.
-- Identifier and how obtained after OAuth: the organization_id claim exists in the userinfo/OIDC claims ("claims_supported" includes organization_id). Source: OIDC document. The id URL / identity response contents: NOT STATED IN DOCS pages read.
+- Identifier and how obtained after OAuth: the token response's id is the identity URL, whose path holds the org id then the user id: https://login.salesforce.com/id/00Dx0000000BV7z/005x00000012Q9P. Source: https://developer.salesforce.com/docs/platform/mobile-sdk/guide/oauth-using-identity-urls.html. The organization_id claim also exists in the OIDC claims.
 - One token reaching several accounts/orgs: NOT STATED IN DOCS pages read. A token is issued to a user in one org (inferred from "Limits and allocations are enforced against the aggregate of all API calls made to the org", LIM salesforce_app_limits_platform_api.htm); not stated explicitly.
 - Org-wide limits: "Limits and allocations are not on a per-user basis." Source: LIM.
 
@@ -153,7 +153,7 @@ Source: REST errorcodes.htm.
 
 ## 9. Data conventions
 
-- Id format: 18-character (and 15-character) IDs: NOT STATED IN DOCS pages read. Examples in docs show 15 and 18 character values (001900K0001pPuOAAU is 18 characters; 003RO0000035WQgYAM is 18). Object key prefixes (001 account, 003 contact, 006 opportunity) not stated in pages read.
+- Id format: 15 characters (case sensitive) or 18 characters (case insensitive). Source: https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/field_types.htm (ID field type). Examples in docs show 15 and 18 character values (001900K0001pPuOAAU is 18 characters; 003RO0000035WQgYAM is 18). Object key prefixes (001 account, 003 contact, 006 opportunity) not stated in pages read.
 - Money: field type "currency" (decimal). Multi-currency: field CurrencyIsoCode "Available only for organizations with the multicurrency feature enabled. Contains the ISO code for any currency allowed by the organization." (Opportunity, Account contact relation, etc.). CurrencyType object exists (calls: create, describe, getUpdated, query, retrieve, search, update). SOQL convertCurrency() exists. Source: OBJ opportunity, currencytype; SOQL TOC.
 - Date: yyyy-MM-dd; "Specifying an offset for date is not supported." DateTime: yyyy-MM-ddTHH:mm:ss.SSS+/-HH:mm or yyyy-MM-ddTHH:mm:ss.SSSZ (UTC). Example 2002-10-10T12:00:00+05:00 is 2002-10-10T07:00:00Z. Source: REST intro_valid_date_formats.htm.
 - Task.ActivityDate: "always set to midnight in the Coordinated Universal Time (UTC) time zone". Event.EndDateTime: "The time portion ... is always transferred in the Coordinated Universal Time (UTC) time zone". User.TimeZoneSidKey: "the API doesn't use a User time zone" for values. Source: OBJ task, event, user.
@@ -188,6 +188,11 @@ Common: every object page lists "Supported Calls" in SOAP names; REST maps creat
 - Owner: every record has OwnerId (reference to User; on Task/Event also to Group queues/calendars; Lead owner can be a Group (queue); Lead OwnerId "polymorphic").
 - Teams: AccountTeamMember (create, delete, query, retrieve ...; AccountId, UserId, TeamMemberRole picklist), OpportunityTeamMember (create, delete, describeLayout, getDeleted, getUpdated, query, retrieve ...). Group object (queues) exists (sforce_api_objects_group.htm). UserRole object for roles.
 - Deleting users: not supported (no delete call); deactivate via IsActive.
+- Name is FirstName and LastName together, read only. TimeZoneSidKey values name a region and a key city (America/Los_Angeles). Source: https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/sforce_api_objects_user.htm.
+- Organization.TimeZoneSidKey is the org's default time zone. The Organization object has no currency field; CurrencyType "is not available in single-currency organizations". Source: https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/sforce_api_objects_organization.htm, sforce_api_objects_currencytype.htm.
+- SystemModstamp changes when a user or an automated process changes a record, but "in certain cases, SystemModstamp doesn't capture every field change". Source: https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/system_fields.htm.
+- Answers write a dateTime with an offset without a colon: 2013-05-08T21:20:00.000+0000. Source: https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_get_updated.htm. A SOQL WHERE dateTime has whole seconds and Z or an offset: 1999-01-01T23:01:01Z. Source: https://developer.salesforce.com/docs/atlas.en-us.soql_sosl.meta/soql_sosl/sforce_api_calls_soql_select_dateformats.htm.
+- Get one record: GET /services/data/vXX.X/sobjects/{Object}/{id}?fields=<comma list>. Source: https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/resources_sobject_retrieve_get.htm.
 
 ### b. Companies / accounts: Account
 

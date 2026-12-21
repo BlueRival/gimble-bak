@@ -117,4 +117,34 @@ describe('pipelines', () => {
     expect(odd?.ok === false && odd.error.code).toBe('not_found');
     expect(empty.sent).toEqual([]);
   });
+
+  it('keeps the first of two live pipelines with the same lowest order as the default', async () => {
+    const { got } = await listed([answer([pipeline(1, 0), pipeline(2, 0)]), answer([])]);
+    expect(got?.ok && got.value.items.map(({ isDefault }) => isDefault)).toEqual([true, false]);
+  });
+
+  it('names a pipeline and a stage without a name by their ids, and reads none from an empty answer', async () => {
+    const unnamed = [answer([{ ...pipeline(1, 0), name: '' }]), answer([{ ...stage(10, 1, 1), name: null }])];
+    const { got } = await listed(unnamed);
+    const first = got?.ok ? got.value.items[0] : undefined;
+    expect([first?.name, first?.stages[0]?.name]).toEqual(['1', '10']);
+    const empty = await listed([
+      { success: true, data: null },
+      { success: true, data: null },
+    ]);
+    expect(empty.got).toEqual({ ok: true, value: { items: [] } });
+  });
+
+  it('passes on the error when the pipelines or the stages cannot be read', async () => {
+    const broken = { success: true, data: 'not a list' };
+    const codeOf = (got: Awaited<ReturnType<typeof listed>>['got']) => got?.ok === false && got.error.code;
+    expect(codeOf((await listed([broken])).got)).toBe('response_invalid');
+    expect(codeOf((await listed([account[0] ?? {}, broken])).got)).toBe('response_invalid');
+  });
+
+  it('passes on the error of a failed read to get', async () => {
+    const { http } = fakeHttp([{ success: true, data: 'not a list' }]);
+    const got = await pipelines.get?.(callContext(http), RemoteId.parse('1'), {});
+    expect(got?.ok === false && got.error.code).toBe('response_invalid');
+  });
 });

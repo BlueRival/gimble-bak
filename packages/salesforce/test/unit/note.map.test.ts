@@ -73,6 +73,12 @@ describe('noteOf', () => {
     expect(read.links).toEqual([]);
     expect(read).not.toHaveProperty('body');
   });
+
+  it('gives no link when the row does not say what the parent is, or names no parent', () => {
+    expect(noteOf(note({ Parent: null }), view).links).toEqual([]);
+    expect(noteOf(note({ Parent: { Type: 5 } }), view).links).toEqual([]);
+    expect(noteOf(note({ ParentId: null }), view).links).toEqual([]);
+  });
 });
 
 describe('noteSent', () => {

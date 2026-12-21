@@ -59,6 +59,12 @@ a limit is used up reads as `quota_exhausted`.
   first open stage. The amount of an opportunity with products is the total of its products, so a write to it is
   refused. Every other field of the opportunity, standard or custom, is in `customFields`. A deleted deal goes to the
   Recycle Bin. Search is not available yet.
+- Tasks: list, get, create, update and delete, from tasks that are not calls. Subject, description, due date,
+  status, priority, owner and links are read and written; when the task was completed is read only. A task links to
+  at most one contact or lead and at most one company or deal; links to other records are left out. The due date has
+  no time. Whether a task is done follows its status and is read only: close a task by writing a closed status. A
+  task owned by a queue has no owner. Every other field of the task, standard or custom, is in `customFields`. A
+  deleted task goes to the Recycle Bin.
 - Pipelines: list and get. Salesforce sets the stages a deal can use per sales process; this connector does not read
   sales processes yet, so it gives one pipeline, `default`, named "Opportunity stages", with every active stage in
   order. Each stage's id is its API name.
@@ -76,5 +82,7 @@ These are taken from the documentation and wait for the live tests:
 - Writing an amount in another currency of an org that uses several.
 - That an opportunity holds the API name of its stage, and how an opportunity with no contact roles, or with many,
   comes back.
+- That a task holds the API name of its status, and that the filter that leaves out calls keeps tasks with no subtype.
+- Tasks shared with several people, and recurring tasks.
 
 Home page: https://bluerival.com/oss/gimble/salesforce

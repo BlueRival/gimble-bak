@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.89 - 2026-12-21
+
+- Pipedrive: the capabilities of tasks, calls and meetings say that times are kept in whole minutes.
+
 ## 0.0.88 - 2026-12-21
 
 - Salesforce: calls can be listed, read, created, updated and deleted.

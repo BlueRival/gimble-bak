@@ -1,0 +1,8 @@
+schema: 2
+type: content
+label: HubSpot
+title: The HubSpot connector for gimble - BlueRival
+description: Reads and writes a HubSpot account through the one interface of gimble.
+hero:
+  title: The HubSpot connector for gimble
+  lead: Reads and writes a HubSpot account through the one interface of gimble.

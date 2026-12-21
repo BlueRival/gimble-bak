@@ -8,6 +8,7 @@ tag_line: gimble is a TypeScript library that unifies access to CRM providers, s
 summary: One TypeScript interface for many CRM systems, such as Salesforce and HubSpot.
 repository: https://github.com/BlueRival/gimble
 license: MIT
+pages: [salesforce, hubspot, pipedrive, testkit]
 first_released: 2026
 requirements:
   Node.js: 22.12 or newer, 24, or 26 or newer

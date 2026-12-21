@@ -253,3 +253,22 @@ export const siteFaults = (files) => {
     ...textFaults(files),
   ];
 };
+
+/**
+ * Checklist A5: every package's homepage is the project's home page or one of its pages, and site/ has that page.
+ * `homepages` maps each package name to its homepage; `files` is the folder, as siteFaults takes it.
+ */
+export const homepageFaults = (files, homepages) => {
+  const name = String(parse(files.get('project.yaml') ?? '')?.name ?? '').toLowerCase();
+  const home = `https://bluerival.com/oss/${name}`;
+  const folders = pageFolders([...files.keys()]);
+  return Object.entries(homepages).flatMap(([pkg, homepage]) => {
+    if (homepage === home) return [];
+    const page = homepage.startsWith(`${home}/`) ? homepage.slice(home.length + 1) : undefined;
+    if (page === undefined || page.includes('/'))
+      return [`${pkg}: its homepage ${homepage} is not ${home} or a page under it.`];
+    return folders.includes(page)
+      ? []
+      : [`${pkg}: its homepage ${homepage} names the page ${page}, which site/ does not have.`];
+  });
+};

@@ -1,0 +1,8 @@
+schema: 2
+type: content
+label: Testkit
+title: The testkit for gimble connectors - BlueRival
+description: Mocks and the contract checks for writing and testing a gimble connector.
+hero:
+  title: The testkit for gimble connectors
+  lead: Mocks and the contract checks for writing and testing a gimble connector.

@@ -290,7 +290,8 @@ Rules that hold for every connector:
   Leads (v1) filter on their update time too. Notes have no documented filter: `modifiedSince: none`.
 - Deletes: deleted records are kept 30 days. Only deals can be listed deleted (`status=deleted`), so only deal
   declares `listDeleted`; the others learn of deletes from webhooks (M11). `mergedInto` is not available from lists
-  (webhooks carry it).
+  (webhooks carry it). The docs do not say whether a delete changes `update_time`, so every deleted deal is listed,
+  without `deletedAt`, from `deals` and then `deals/archived`.
 - Search: the vendor search endpoints with `exact_match`: persons by email, phone and name; organizations by name;
   leads by title. Phone matches are then filtered by core's normalizer. Company domain search is not declared (the
   website field is not searchable). Search is index-served: `searchConsistency: eventual`.

@@ -179,7 +179,8 @@ export const makers: MakerTable = {
     ...activity,
     at: instant,
     direction,
-    durationSeconds: (ctx) => count(ctx, 3600),
+    // Whole minutes, as instants are: a CRM may keep a call's length in hours and minutes.
+    durationSeconds: (ctx) => 60 * count(ctx, 60),
     outcome: vocabulary,
     phone,
   },

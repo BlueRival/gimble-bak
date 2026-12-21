@@ -103,6 +103,16 @@ describe('generate', () => {
     }
   });
 
+  test('a call lasts a whole number of minutes in both profiles, as instants are on whole minutes', () => {
+    for (let seed = 0; seed < 50; seed += 1) {
+      const made = generate(input('call', { seed, profile: seed % 2 === 0 ? 'plain' : 'hard' }));
+      expect(made.create['durationSeconds']).toEqual(expect.any(Number));
+      for (const seconds of [made.create['durationSeconds'], made.update.changes['durationSeconds']]) {
+        if (typeof seconds === 'number') expect(seconds % 60).toBe(0);
+      }
+    }
+  });
+
   test('a boolean the update writes is the other value from the one created', () => {
     for (let seed = 0; seed < 50; seed += 1) {
       const made = generate(input('task', { seed, profile: 'hard' }));

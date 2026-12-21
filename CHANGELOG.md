@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.76 - 2026-12-21
+
+- Pipedrive: search leads by exact name.
+
 ## 0.0.75 - 2026-12-21
 
 - Pipedrive: convert a lead into a deal.

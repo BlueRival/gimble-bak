@@ -1,0 +1,23 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/errorcodes.htm",
+  "operation": "get",
+  "input": {
+    "id": "003000000000009AAA"
+  },
+  "responses": [
+    {
+      "status": 404,
+      "body": [
+        {
+          "errorCode": "NOT_FOUND",
+          "message": "The requested resource does not exist"
+        }
+      ]
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "not_found",
+    "retryable": false
+  }
+}

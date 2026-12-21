@@ -1,3 +1,7 @@
+## 0.0.82 - 2026-12-21
+
+- Salesforce: contacts (list, get, create, update, delete, custom fields).
+
 ## 0.0.81 - 2026-12-21
 
 - Salesforce: companies (accounts), field definitions from describe, and custom field values.

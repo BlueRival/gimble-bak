@@ -11,6 +11,7 @@ import { z } from 'zod';
 import { rest } from './api.js';
 import { classify } from './classify.js';
 import { accountUnified } from './map/account.js';
+import { contactUnified } from './map/contact.js';
 import { definitionOf, type UnifiedFields } from './map/fields.js';
 import { queryFirst, read } from './query.js';
 import { Describe } from './vendor/describe.js';
@@ -18,6 +19,7 @@ import { Describe } from './vendor/describe.js';
 /** The Salesforce object behind each unified object that has field definitions, and the fields that back it. */
 const described: Partial<Record<ObjectType, { readonly name: string; readonly unified: UnifiedFields }>> = {
   company: { name: 'Account', unified: accountUnified },
+  contact: { name: 'Contact', unified: contactUnified },
 };
 
 async function describe(ctx: FieldsContext, objectType: ObjectType): Promise<Outcome<Page<FieldDefinition>>> {

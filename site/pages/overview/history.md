@@ -1,3 +1,11 @@
+## 0.0.62 - 2026-12-21
+
+- Companies: list (by id, or by update time with whole seconds), get, create, update, delete, and search by exact name. Name, website, industry, employee count, owner and address can be read and written.
+- Custom fields of companies come from the version 2 organization field list. An account with more than 500 company fields gets `unsupported`.
+- Searches are paced to 10 requests per 2 seconds, apart from the general limit of 80 per 2 seconds per sign-in.
+- A time whose date does not exist (such as February 30) is no longer read as a later date.
+- The README lists the company fields and the specifics that wait for the live tests.
+
 ## 0.0.61 - 2026-12-21
 
 - The roadmap says which vendor specifics a connector may be built on before its sandbox.

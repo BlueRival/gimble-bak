@@ -26,6 +26,42 @@ describe('fields', () => {
     const { http } = fakeHttp([]);
     expect(await fields.list(fieldsContext(http), 'user')).toEqual({ ok: true, value: [] });
     const deal = await fields.list(fieldsContext(http), 'deal');
-    expect(deal.ok || deal.error.code).toBe('unsupported');
+    expect(deal).toMatchObject({ ok: false, error: { code: 'unsupported' } });
+  });
+
+  const field = (code: string, type: string, custom: boolean) => ({
+    field_name: code,
+    field_code: code,
+    field_type: type,
+    is_custom_field: custom,
+  });
+
+  it('reads the organization fields of version 2, up to 500 at once', async () => {
+    const page = {
+      success: true,
+      data: [field('name', 'varchar', false), field('a'.repeat(40), 'double', true)],
+      additional_data: { next_cursor: null },
+    };
+    const { http, sent } = fakeHttp([page]);
+    const got = await fields.list(fieldsContext(http), 'company');
+    expect(sent[0]).toMatchObject({
+      url: 'https://example-co.pipedrive.com/api/v2/organizationFields',
+      query: { limit: '500' },
+      operation: 'fields.company',
+    });
+    expect(got).toMatchObject({
+      ok: true,
+      value: [
+        { objectType: 'company', key: 'name', unifiedField: 'name', custom: false },
+        { key: 'a'.repeat(40), type: 'number', custom: true },
+      ],
+    });
+  });
+
+  it('answers with a typed failure, not a part of the list, when there are more than 500 fields', async () => {
+    const page = { success: true, data: [field('name', 'varchar', false)], additional_data: { next_cursor: 'more' } };
+    const { http } = fakeHttp([page]);
+    const got = await fields.list(fieldsContext(http), 'company');
+    expect(got).toMatchObject({ ok: false, error: { code: 'unsupported' } });
   });
 });

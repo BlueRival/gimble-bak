@@ -1,0 +1,305 @@
+{
+  "source": "https://developers.pipedrive.com/docs/api/v2/openapi.yaml",
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.pipedrive.com/api/v2/organizationFields",
+    "query": {
+      "limit": "500"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": [
+          {
+            "field_name": "Name",
+            "field_code": "name",
+            "field_type": "varchar",
+            "options": null,
+            "subfields": null,
+            "is_custom_field": false,
+            "is_optional_response_field": false
+          },
+          {
+            "field_name": "Owner",
+            "field_code": "owner_id",
+            "field_type": "user",
+            "options": null,
+            "subfields": null,
+            "is_custom_field": false,
+            "is_optional_response_field": false
+          },
+          {
+            "field_name": "Address",
+            "field_code": "address",
+            "field_type": "address",
+            "options": null,
+            "subfields": null,
+            "is_custom_field": false,
+            "is_optional_response_field": false
+          },
+          {
+            "field_name": "Website",
+            "field_code": "website",
+            "field_type": "varchar",
+            "options": null,
+            "subfields": null,
+            "is_custom_field": false,
+            "is_optional_response_field": false
+          },
+          {
+            "field_name": "LinkedIn profile",
+            "field_code": "linkedin",
+            "field_type": "varchar",
+            "options": null,
+            "subfields": null,
+            "is_custom_field": false,
+            "is_optional_response_field": false
+          },
+          {
+            "field_name": "Industry",
+            "field_code": "industry",
+            "field_type": "enum",
+            "options": [
+              {
+                "id": 2,
+                "label": "Software"
+              }
+            ],
+            "subfields": null,
+            "is_custom_field": false,
+            "is_optional_response_field": false
+          },
+          {
+            "field_name": "Number of employees",
+            "field_code": "employee_count",
+            "field_type": "int",
+            "options": null,
+            "subfields": null,
+            "is_custom_field": false,
+            "is_optional_response_field": false
+          },
+          {
+            "field_name": "Tier note",
+            "field_code": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "field_type": "varchar",
+            "options": null,
+            "subfields": null,
+            "is_custom_field": true,
+            "is_optional_response_field": false
+          },
+          {
+            "field_name": "Seats",
+            "field_code": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+            "field_type": "double",
+            "options": null,
+            "subfields": null,
+            "is_custom_field": true,
+            "is_optional_response_field": false
+          },
+          {
+            "field_name": "Renewal date",
+            "field_code": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+            "field_type": "date",
+            "options": null,
+            "subfields": null,
+            "is_custom_field": true,
+            "is_optional_response_field": false
+          },
+          {
+            "field_name": "Segment",
+            "field_code": "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4",
+            "field_type": "enum",
+            "options": [
+              {
+                "id": 11,
+                "label": "Small business"
+              },
+              {
+                "id": 12,
+                "label": "Enterprise"
+              }
+            ],
+            "subfields": null,
+            "is_custom_field": true,
+            "is_optional_response_field": false
+          },
+          {
+            "field_name": "Regions",
+            "field_code": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5",
+            "field_type": "set",
+            "options": [
+              {
+                "id": 21,
+                "label": "East"
+              },
+              {
+                "id": 22,
+                "label": "West"
+              }
+            ],
+            "subfields": null,
+            "is_custom_field": true,
+            "is_optional_response_field": false
+          }
+        ],
+        "additional_data": {
+          "next_cursor": null
+        }
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "objectType": "company",
+      "key": "name",
+      "label": "Name",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 255,
+      "unifiedField": "name"
+    },
+    {
+      "objectType": "company",
+      "key": "owner_id",
+      "label": "Owner",
+      "type": "user",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "ownerId"
+    },
+    {
+      "objectType": "company",
+      "key": "address",
+      "label": "Address",
+      "type": "unsupported",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "company",
+      "key": "website",
+      "label": "Website",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 255,
+      "unifiedField": "website"
+    },
+    {
+      "objectType": "company",
+      "key": "linkedin",
+      "label": "LinkedIn profile",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "maxLength": 255
+    },
+    {
+      "objectType": "company",
+      "key": "industry",
+      "label": "Industry",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "2",
+          "label": "Software",
+          "active": true
+        }
+      ],
+      "unifiedField": "industry"
+    },
+    {
+      "objectType": "company",
+      "key": "employee_count",
+      "label": "Number of employees",
+      "type": "unsupported",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "employeeCount"
+    },
+    {
+      "objectType": "company",
+      "key": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "label": "Tier note",
+      "type": "text",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 255
+    },
+    {
+      "objectType": "company",
+      "key": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+      "label": "Seats",
+      "type": "number",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "company",
+      "key": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+      "label": "Renewal date",
+      "type": "date",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "company",
+      "key": "d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4d4",
+      "label": "Segment",
+      "type": "enum",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "11",
+          "label": "Small business",
+          "active": true
+        },
+        {
+          "key": "12",
+          "label": "Enterprise",
+          "active": true
+        }
+      ]
+    },
+    {
+      "objectType": "company",
+      "key": "e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5e5",
+      "label": "Regions",
+      "type": "multi_enum",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "21",
+          "label": "East",
+          "active": true
+        },
+        {
+          "key": "22",
+          "label": "West",
+          "active": true
+        }
+      ]
+    }
+  ]
+}

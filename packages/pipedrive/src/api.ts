@@ -16,3 +16,6 @@ export const hostOf = (credentials: Credentials) => credentials.attributes['apiD
 
 /** The address of a version 1 path, such as `users/me`. */
 export const v1 = (credentials: Credentials, path: string) => `${hostOf(credentials)}/api/v1/${path}`;
+
+/** The address of a version 2 path, such as `organizations`. */
+export const v2 = (credentials: Credentials, path: string) => `${hostOf(credentials)}/api/v2/${path}`;

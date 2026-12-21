@@ -87,6 +87,42 @@ describe('deals: listing', () => {
   });
 });
 
+describe('deals: listing deleted deals', () => {
+  const since = Instant.parse('2026-01-01T00:00:00Z');
+
+  it('lists the deleted deals by id, every one of the last 30 days, then moves on to the archived ones', async () => {
+    const { ctx, sent } = context([page([deal(5, { status: 'deleted' })])]);
+    const got = await deals.listDeleted?.(ctx, { since });
+    expect(sent[0]).toMatchObject({ url: base, operation: 'deal.list_deleted' });
+    expect(sent[0]?.query).toEqual({ status: 'deleted', limit: '500', sort_by: 'id', sort_direction: 'asc' });
+    expect(got).toEqual({ ok: true, value: { items: [{ id: '5' }], nextCursor: 'archived:' } });
+  });
+
+  it('keeps the cursor of the vendor while there are more deleted deals that are not archived', async () => {
+    const { ctx, sent } = context([page([deal(5)], 'c2')]);
+    const got = await deals.listDeleted?.(ctx, { since, cursor: 'c1' });
+    expect(sent[0]?.query).toMatchObject({ cursor: 'c1' });
+    expect(got?.ok && got.value.nextCursor).toBe('c2');
+  });
+
+  it('lists the deleted archived deals, and ends after their last page, which can hold none', async () => {
+    const { ctx, sent } = context([page([deal(6)], 'c3'), { success: true, data: null, additional_data: null }]);
+    const first = await deals.listDeleted?.(ctx, { since, cursor: 'archived:' });
+    expect(sent[0]).toMatchObject({ url: `${base}/archived`, query: { status: 'deleted' } });
+    expect(sent[0]?.query).not.toHaveProperty('cursor');
+    expect(first).toEqual({ ok: true, value: { items: [{ id: '6' }], nextCursor: 'archived:c3' } });
+    const last = await deals.listDeleted?.(ctx, { since, cursor: 'archived:c3' });
+    expect(sent[1]?.query).toMatchObject({ cursor: 'c3' });
+    expect(last).toEqual({ ok: true, value: { items: [] } });
+  });
+
+  it('passes on a failed read of the deleted deals', async () => {
+    const { ctx } = context([{ success: true, data: [{ id: 'x' }] }]);
+    const got = await deals.listDeleted?.(ctx, { since });
+    expect(got).toMatchObject({ ok: false, error: { code: 'response_invalid' } });
+  });
+});
+
 describe('deals: writing', () => {
   it('moves a deal to won without a call that names a stage', async () => {
     const { ctx, sent } = context([{ success: true, data: deal(1, { status: 'won' }) }]);

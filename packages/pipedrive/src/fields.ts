@@ -1,8 +1,9 @@
 // Field definitions and tenant settings, written from:
 // https://developers.pipedrive.com/docs/api/v1/openapi.yaml (GET /users/me: default_currency, timezone_name)
 // https://developers.pipedrive.com/docs/api/v2/openapi.yaml (GET /organizationFields, /personFields, /dealFields,
-// /activityFields:
-// limit up to 500, cursor)
+// /activityFields: limit up to 500, cursor)
+// https://developers.pipedrive.com/docs/api/v1/openapi.yaml (GET /leads: leads "inherit the custom fields' structure
+// from deals")
 import type { FieldDefinition, Page } from 'gimble';
 import { type FieldsContext, fail, type FieldsHandler, type Outcome, TenantSettings } from 'gimble/connector';
 import { v1, v2 } from './api.js';
@@ -23,6 +24,8 @@ const sources = {
   company: { path: 'organizationFields', unified: companyUnified },
   contact: { path: 'personFields', unified: contactUnified },
   deal: { path: 'dealFields', unified: dealUnified },
+  /** Leads have no fields of their own: they take the custom fields of deals, and none of their standard ones. */
+  lead: { path: 'dealFields', unified: dealUnified, customOnly: true },
   task: { path: 'activityFields', unified: taskUnified },
   call: { path: 'activityFields', unified: callUnified },
   meeting: { path: 'activityFields', unified: meetingUnified },
@@ -39,7 +42,9 @@ async function fieldsOf(
   objectType: keyof typeof sources,
   cursor: string | undefined,
 ): Promise<Outcome<Page<FieldDefinition>>> {
-  const { path, unified } = sources[objectType];
+  const source = sources[objectType];
+  const { path, unified } = source;
+  const customOnly = 'customOnly' in source;
   const request = {
     method: 'GET',
     url: v2(credentials, path),
@@ -50,7 +55,8 @@ async function fieldsOf(
   const got = await http.json({ ...request, auth: 'grant', query }, FieldPage, classify);
   if (!got.ok) return got;
   const { data, additional_data: more } = got.value.value;
-  const items = (data ?? []).map((field) => definitionOf(objectType, field, unified));
+  const kept = (data ?? []).filter((field) => !customOnly || field.is_custom_field);
+  const items = kept.map((field) => definitionOf(objectType, field, unified));
   return { ok: true, value: { items, ...nextOf(more?.next_cursor) } };
 }
 

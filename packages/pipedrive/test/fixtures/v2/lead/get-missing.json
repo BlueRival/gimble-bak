@@ -1,0 +1,24 @@
+{
+  "source": "https://developers.pipedrive.com/docs/api/v1/openapi.yaml",
+  "operation": "get",
+  "input": {
+    "id": "5c3d9021-6b7e-11ef-8b4d-1b2c3d4e5f60"
+  },
+  "responses": [
+    {
+      "status": 404,
+      "body": {
+        "success": false,
+        "error": "Lead not found",
+        "error_info": "Please check developers.pipedrive.com for more information about Pipedrive API.",
+        "data": null,
+        "additional_data": null
+      }
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "not_found",
+    "retryable": false
+  }
+}

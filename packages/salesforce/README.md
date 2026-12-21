@@ -72,6 +72,12 @@ a limit is used up reads as `quota_exhausted`.
   Salesforce keeps the day of a call and no time, so a call's time is midnight UTC and a write must give one. A call
   links as a task does. An internal call has no direction. A new call is saved closed, with the org's default closed
   task status. Every other field, standard or custom, is in `customFields`. A deleted call goes to the Recycle Bin.
+- Meetings: list, get, create, update and delete, from events. Subject, description, location, owner, links, start,
+  end and whether the meeting is all day are read and written. An all-day meeting starts at midnight UTC of its first
+  day, ends at midnight UTC after its last day, and must be written that way. A change to the start, the end or
+  all day reads the meeting first and keeps what the change leaves out; a new start with no end keeps the length. A
+  meeting links as a task does. Attendees are not read or written yet. Every other field, standard or custom, is in
+  `customFields`. A deleted meeting goes to the Recycle Bin.
 - Pipelines: list and get. Salesforce sets the stages a deal can use per sales process; this connector does not read
   sales processes yet, so it gives one pipeline, `default`, named "Opportunity stages", with every active stage in
   order. Each stage's id is its API name.
@@ -97,5 +103,7 @@ These are taken from the documentation and wait for the live tests:
 - Tasks shared with several people, and recurring tasks.
 - That the call fields are there in an org without Salesforce CRM Call Center, and that a call logged in Salesforce
   holds its date.
+- That an event takes its date, time and length from its start and end alone, and what time of day the start of an
+  all-day event holds. Group events and event series.
 
 Home page: https://bluerival.com/oss/gimble/salesforce

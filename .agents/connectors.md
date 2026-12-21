@@ -128,8 +128,9 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   bin is emptied: a README note says so). `mergedInto` from `MasterRecordId`, read through `queryAll` for the deleted
   ids.
 - Search: email by SOQL equality (`immediate`); phone by SOSL in phone fields, then filtered exactly by core's
-  normalizer (`eventual`, so contact and lead declare `eventual`); company domain by SOQL on `Website` filtered by the
-  domain normalizer; names by SOQL equality.
+  normalizer (`eventual`, so contact and lead declare `eventual`); company domain by SOQL `LIKE` on `Website`, with the
+  normalized domain anywhere in it and `%` and `_` escaped, filtered by the domain normalizer; names by SOQL equality,
+  filtered by the name normalizer, because SOQL compares text without case. Company search is `immediate`.
 - Concurrency: `optimisticConcurrency: false` until `If-Match` on record updates is settled.
 - Custom fields: describe per object. The key is the field's API name (custom names end in `__c`). Picklist values
   come from describe and become `FieldOption`s.

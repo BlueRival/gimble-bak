@@ -1,3 +1,7 @@
+## 0.0.81 - 2026-12-21
+
+- Salesforce: companies (accounts), field definitions from describe, and custom field values.
+
 ## 0.0.80 - 2026-12-21
 
 - New package `@gimble/salesforce` (not published): sign-in by OAuth, tenant settings, and users (list and get, read only).

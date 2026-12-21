@@ -8,6 +8,7 @@ import { type CallContext, fail, type LeadHandler, type Outcome } from 'gimble/c
 import { bothLists, type PageOf } from './archive.js';
 import { classify, messages } from './classify.js';
 import { readOnly, readWrite, unreadable } from './features.js';
+import { convert } from './lead-convert.js';
 import { leadsOf, linkedLead, maxLeads, vendorLead } from './lead-read.js';
 import { leadWrites } from './lead-write.js';
 import { leadIdPattern } from './map/lead.js';
@@ -79,6 +80,7 @@ export const leads: LeadHandler = {
   create: leadWrites.create,
   update: leadWrites.update,
   delete: (ctx, id) => remove(ctx, id),
+  convert,
 };
 
 /**
@@ -92,6 +94,8 @@ export const leadFeatures: Omit<ObjectCapabilities, 'operations'> = {
   customFields: true,
   optimisticConcurrency: false,
   deletion: 'permanent',
+  // A conversion always makes a deal.
+  convertRequires: ['deal'],
   fields: {
     name: readOnly,
     firstName: { ...readWrite, clearable: false },

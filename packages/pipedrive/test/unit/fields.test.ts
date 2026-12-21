@@ -24,7 +24,7 @@ describe('fields', () => {
 
   it('gives users no fields, and refuses objects this connector does not read yet', async () => {
     const { http } = fakeHttp([]);
-    expect(await fields.list(fieldsContext(http), 'user')).toEqual({ ok: true, value: [] });
+    expect(await fields.list(fieldsContext(http), 'user')).toEqual({ ok: true, value: { items: [] } });
     const task = await fields.list(fieldsContext(http), 'task');
     expect(task).toMatchObject({ ok: false, error: { code: 'unsupported' } });
   });
@@ -36,7 +36,7 @@ describe('fields', () => {
     is_custom_field: custom,
   });
 
-  it('reads the organization fields of version 2, up to 500 at once', async () => {
+  it('reads the organization fields of version 2, up to 500 a page', async () => {
     const page = {
       success: true,
       data: [field('name', 'varchar', false), field('a'.repeat(40), 'double', true)],
@@ -51,11 +51,14 @@ describe('fields', () => {
     });
     expect(got).toMatchObject({
       ok: true,
-      value: [
-        { objectType: 'company', key: 'name', unifiedField: 'name', custom: false },
-        { key: 'a'.repeat(40), type: 'number', custom: true },
-      ],
+      value: {
+        items: [
+          { objectType: 'company', key: 'name', unifiedField: 'name', custom: false },
+          { key: 'a'.repeat(40), type: 'number', custom: true },
+        ],
+      },
     });
+    expect(got.ok && got.value.nextCursor).toBeUndefined();
   });
 
   it('reads the person fields, with the standard ones that back unified fields marked', async () => {
@@ -68,11 +71,13 @@ describe('fields', () => {
     });
     expect(got).toMatchObject({
       ok: true,
-      value: [
-        { objectType: 'contact', key: 'first_name', unifiedField: 'firstName', readOnly: false },
-        { key: 'org_id', type: 'reference', referenceTo: ['company'], unifiedField: 'companyId' },
-        { key: 'notes', type: 'textarea', readOnly: true },
-      ],
+      value: {
+        items: [
+          { objectType: 'contact', key: 'first_name', unifiedField: 'firstName', readOnly: false },
+          { key: 'org_id', type: 'reference', referenceTo: ['company'], unifiedField: 'companyId' },
+          { key: 'notes', type: 'textarea', readOnly: true },
+        ],
+      },
     });
   });
 
@@ -86,10 +91,12 @@ describe('fields', () => {
     });
     expect(got).toMatchObject({
       ok: true,
-      value: [
-        { objectType: 'deal', key: 'value', type: 'money', unifiedField: 'amount' },
-        { objectType: 'deal', key: 'stage_id', unifiedField: 'stageId' },
-      ],
+      value: {
+        items: [
+          { objectType: 'deal', key: 'value', type: 'money', unifiedField: 'amount' },
+          { objectType: 'deal', key: 'stage_id', unifiedField: 'stageId' },
+        ],
+      },
     });
   });
 
@@ -99,10 +106,11 @@ describe('fields', () => {
     expect(await fields.list(fieldsContext(http), 'contact')).toEqual(refused);
   });
 
-  it('answers with a typed failure, not a part of the list, when there are more than 500 fields', async () => {
+  it('hands back the cursor of the next page, and asks for the page a cursor names', async () => {
     const page = { success: true, data: [field('name', 'varchar', false)], additional_data: { next_cursor: 'more' } };
-    const { http } = fakeHttp([page]);
-    const got = await fields.list(fieldsContext(http), 'company');
-    expect(got).toMatchObject({ ok: false, error: { code: 'unsupported' } });
+    const { http, sent } = fakeHttp([page]);
+    const got = await fields.list(fieldsContext(http), 'company', 'this');
+    expect(sent[0]?.query).toEqual({ limit: '500', cursor: 'this' });
+    expect(got).toMatchObject({ ok: true, value: { items: [{ key: 'name' }], nextCursor: 'more' } });
   });
 });

@@ -35,7 +35,10 @@ describe('what a connection does not support', () => {
 
   it('includes a field that the tenant made read-only', async () => {
     const deal = handlers();
-    const list = async () => ({ ok: true as const, value: [definition({ unifiedField: 'ownerId', readOnly: true })] });
+    const list = async () => ({
+      ok: true as const,
+      value: { items: [definition({ unifiedField: 'ownerId', readOnly: true })] },
+    });
     const { crm } = await openCrm({ objects: { deal }, version: { fields: { list, settings } } });
     expect(await crm.deals.create({ name: 'a', ownerId: 'u-1' })).toMatchObject({ ok: false });
     expect(await crm.deals.create({ name: 'a' })).toMatchObject({ ok: true });
@@ -43,7 +46,7 @@ describe('what a connection does not support', () => {
   });
 
   it('does not accept a unified field as a custom field to read', async () => {
-    const list = async () => ({ ok: true as const, value: [definition({ unifiedField: 'ownerId' })] });
+    const list = async () => ({ ok: true as const, value: { items: [definition({ unifiedField: 'ownerId' })] } });
     const { crm } = await openCrm({ objects: { deal: handlers() }, version: { fields: { list, settings } } });
     const refused = await crm.deals.get('d-1', { fields: ['tier'] });
     expect(refused).toMatchObject({ error: { issues: [{ path: 'fields.0' }] } });

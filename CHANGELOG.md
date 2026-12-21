@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.67 - 2026-12-21
+
+- Field definitions are read in pages. Pipedrive accounts with more than 500 fields on one object can now be read.
+
 ## 0.0.66 - 2026-12-21
 
 - Limit rules can apply to OAuth or API-key connections only (`credentialKinds`).

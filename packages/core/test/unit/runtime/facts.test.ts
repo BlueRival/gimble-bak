@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import type { CallContext, ConnectorVersion, FieldsContext } from '../../../src/contract/connector.js';
 import { fail, type Outcome } from '../../../src/contract/outcome.js';
 import type { FieldDefinition } from '../../../src/model/fields.js';
-import type { ListQuery } from '../../../src/model/operations.js';
+import type { ListQuery, Page } from '../../../src/model/operations.js';
 import { createEnvironment } from '../../../src/runtime/environment.js';
 import { createFacts, recheck } from '../../../src/runtime/facts.js';
 import { createHttpClient } from '../../../src/runtime/http.js';
@@ -31,9 +31,9 @@ function setUp(changes: Partial<ConnectorVersion> = {}) {
 
 const listing = (...lists: readonly (readonly FieldDefinition[])[]) => {
   let calls = 0;
-  return vi.fn(async (): Promise<Outcome<readonly FieldDefinition[]>> => {
+  return vi.fn(async (): Promise<Outcome<Page<FieldDefinition>>> => {
     calls += 1;
-    return { ok: true, value: lists[Math.min(calls, lists.length) - 1] ?? [] };
+    return { ok: true, value: { items: lists[Math.min(calls, lists.length) - 1] ?? [] } };
   });
 };
 const settings = async () => ({ ok: true, value: {} }) as const;

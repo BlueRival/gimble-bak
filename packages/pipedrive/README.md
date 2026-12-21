@@ -46,8 +46,8 @@ plan's limits in `limitsOverride` to use them.
   closed. With `includeArchived`, the archived deals follow the others in the same list. Deleted deals are listed for
   30 days after the delete; each one is listed by id, without the time of the delete.
 - Custom fields: the version 2 field lists. Standard fields that back no unified field, such as LinkedIn, can be read
-  as custom fields but not written. Address, time and range fields are not converted. An account with more than 500
-  fields on one object gets an `unsupported` answer to its field list.
+  as custom fields but not written. Address, time and range fields are not converted. Fields are read 500 at a time,
+  so an object may have any number of them.
 - Settings: the default currency and time zone are those of the user who signed in.
 
 ## Not yet checked against a Pipedrive account

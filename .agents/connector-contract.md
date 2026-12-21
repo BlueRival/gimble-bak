@@ -222,8 +222,10 @@ export type ObjectHandlers = {
 // table entry. The table is the same one the `Crm` factory uses. LeadHandler is the one extension.
 
 export interface FieldsHandler {
-  // Every field definition of one object in this tenant, standard and custom.
-  list(ctx: FieldsContext, objectType: ObjectType): Promise<Outcome<readonly FieldDefinition[]>>;
+  // One page of the field definitions of one object in this tenant, standard and custom. Core asks again with the
+  // page's nextCursor until a page has none, keeps the whole list, and fails with `internal` on a cursor that comes
+  // back again (the same guard as every list). A vendor that gives every field in one answer returns one page.
+  list(ctx: FieldsContext, objectType: ObjectType, cursor?: string): Promise<Outcome<Page<FieldDefinition>>>;
   // Tenant settings the mappings need. Read once per connection and cached with the field definitions.
   settings(ctx: FieldsContext): Promise<Outcome<TenantSettings>>;
 }

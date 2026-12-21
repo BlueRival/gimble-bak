@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fail, type Outcome } from '../../../src/contract/outcome.js';
 import type { FieldDefinition } from '../../../src/model/fields.js';
+import type { Page } from '../../../src/model/operations.js';
 import type { CrmError } from '../../../src/model/errors.js';
 import { deal, pipeline } from '../../samples/deals.js';
 import { field, features } from '../../samples/features.js';
@@ -15,7 +16,7 @@ const everything = features({
 
 async function setUp(changes: Partial<Deals> = {}) {
   const deals = handlers();
-  const list = vi.fn(async () => ({ ok: true as const, value: [definition()] }));
+  const list = vi.fn(async () => ({ ok: true as const, value: { items: [definition()] } }));
   const settings = async () => ({ ok: true as const, value: {} });
   const pipelines = async () => ({ ok: true as const, value: { items: [pipeline()] } });
   const objects = { deal: { ...deals, ...changes }, pipeline: { list: pipelines } };
@@ -169,8 +170,8 @@ describe('a call', () => {
     const gone = fail('unavailable', 'Try again later.', { retryable: true });
     const settings = async () => ({ ok: true as const, value: {} });
     const open = () => {
-      const list = vi.fn(async (): Promise<Outcome<readonly FieldDefinition[]>> => gone);
-      list.mockResolvedValueOnce({ ok: true, value: [definition()] });
+      const list = vi.fn(async (): Promise<Outcome<Page<FieldDefinition>>> => gone);
+      list.mockResolvedValueOnce({ ok: true, value: { items: [definition()] } });
       const answer = async () => ({ ok: true as const, value: tiered('color') });
       const deals = { ...handlers(), get: answer, create: answer };
       return openCrm({ objects: { deal: deals }, version: { fields: { list, settings } } });

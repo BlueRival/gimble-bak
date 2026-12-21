@@ -172,8 +172,11 @@ export type ObjectHandlers = {
 };
 
 export interface FieldsHandler {
-  /** Every field of one object in this tenant, standard and custom. */
-  list: (ctx: FieldsContext, objectType: ObjectType) => Promise<Outcome<readonly FieldDefinition[]>>;
+  /**
+   * One page of the fields of one object in this tenant, standard and custom. Core asks for the next page with the
+   * page's `nextCursor` until a page has none, and keeps the whole list.
+   */
+  list: (ctx: FieldsContext, objectType: ObjectType, cursor?: string) => Promise<Outcome<Page<FieldDefinition>>>;
   settings: (ctx: FieldsContext) => Promise<Outcome<TenantSettings>>;
 }
 

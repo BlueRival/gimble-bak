@@ -455,14 +455,14 @@ describe('fields', () => {
     ]);
     const got = await fields.list(context(http), 'company');
     expect(sent.map(({ query }) => query)).toEqual([undefined, { limit: '100' }, { limit: '100', after: '100' }]);
-    const options = got.ok ? got.value.find(({ key }) => key === 'owner_queue')?.options : [];
+    const options = got.ok ? got.value.items.find(({ key }) => key === 'owner_queue')?.options : [];
     expect(options?.map(({ key }) => key)).toEqual(['9', '11']);
   });
 
   it('adds no queue field when the account has a property of that name, and reads no owners', async () => {
     const { http, sent } = fakeHttp([{ results: [property('hubspot_owner_id'), property('owner_queue')] }]);
     const got = await fields.list(context(http), 'note');
-    expect([sent.length, got.ok && got.value.length]).toEqual([1, 2]);
+    expect([sent.length, got.ok && got.value.items.length]).toEqual([1, 2]);
   });
 
   it('fails when the owners cannot be read', async () => {
@@ -474,6 +474,6 @@ describe('fields', () => {
   it('has an empty field list for users, without asking HubSpot', async () => {
     const { http, sent } = fakeHttp([]);
     const got = await fields.list(context(http), 'user');
-    expect([got.ok && got.value, sent]).toEqual([[], []]);
+    expect([got.ok && got.value, sent]).toEqual([{ items: [] }, []]);
   });
 });

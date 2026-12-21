@@ -41,7 +41,7 @@ interface Parts {
 function connectorFor(log: Seen, { signIn = signedIn(), plan, manifest = {} }: Parts) {
   const list = async ({ tenant }: FieldsContext) => {
     log.tenants.push(tenant.tenantId);
-    return { ok: true as const, value: [] };
+    return { ok: true as const, value: { items: [] } };
   };
   return mockConnector({
     manifest,

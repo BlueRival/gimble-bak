@@ -70,13 +70,15 @@ async function withQueues(
 
 export const fields: FieldsHandler = {
   list: async (ctx, objectType) => {
-    if (objectType === 'user') return { ok: true, value: [] };
+    if (objectType === 'user') return { ok: true, value: { items: [] } };
     const object = objects[objectType];
     if (object === undefined) return fail('unsupported', `This connection has no fields for ${objectType}.`);
     const got = await ctx.http.json(read('fields.list', propertiesUrl(object.name)), Properties, classify);
     if (!got.ok) return got;
     const definitions = got.value.value.results.map((property) => definitionOf(objectType, property, object.unified));
-    return withQueues(ctx, objectType, definitions);
+    // The properties answer has no paging (CollectionResponsePropertyNoPaging), so every field is one page.
+    const all = await withQueues(ctx, objectType, definitions);
+    return all.ok ? { ok: true, value: { items: all.value } } : all;
   },
   settings: async ({ http }) => {
     const got = await http.json(read('settings', ACCOUNT_URL), Account, classify);

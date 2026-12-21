@@ -49,6 +49,12 @@ plan's limits in `limitsOverride` to use them.
   probability, and the won and lost stages described above. The default pipeline is the first one in Pipedrive's
   order. An account with more than 500 pipelines or more than 500 stages gets `unsupported`. A deleted pipeline and
   its stages are archived and are listed only with `includeArchived`.
+- Tasks, calls and meetings (Pipedrive activities of type `call`, `meeting` and every other type, which reads as a
+  task): list, get, create, update and delete. Subject, body (the note), owner, links, the task's due time and done
+  state, the call's time and length, and the meeting's start, end, all-day flag, location and attendees can be read
+  and written; a task's completion time is read only. An activity links at most one company, one deal and one lead,
+  and any number of contacts. Times and lengths are whole minutes. An all-day meeting lasts one day. Lists hold only
+  activities of their own kind, so a page may come back with fewer items than asked for.
 - Custom fields: the version 2 field lists. Standard fields that back no unified field, such as LinkedIn, can be read
   as custom fields but not written. Address, time and range fields are not converted. Fields are read 500 at a time,
   so an object may have any number of them.
@@ -65,5 +71,8 @@ These are taken from the documentation and wait for the live tests:
 - Whether deleting a deal changes its update time, which would let a list of deleted deals start at a time.
 - Whether a person's title, birthday and postal address can be written on accounts with contact sync.
 - Whether deleted pipelines and stages are listed, and so read as archived.
+- The field codes of the standard activity fields, and whether an activity note is HTML.
+- The attendee statuses besides `accepted` and `noreply`, and which of them a write takes.
+- That activity due times are in UTC, which the documentation states for version 1 only.
 
 Home page: https://bluerival.com/oss/gimble/pipedrive

@@ -37,7 +37,9 @@ export function limitsFor(
   connection: ConnectionData,
   operation: string,
 ): readonly Limit[] {
+  const { kind } = connection.credentials;
   return rules
     .filter(({ operations }) => operations === undefined || operations.includes(operation))
+    .filter(({ credentialKinds }) => credentialKinds === undefined || credentialKinds.includes(kind))
     .flatMap((rule) => toLimit(rule, connection));
 }

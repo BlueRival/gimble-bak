@@ -31,6 +31,11 @@ const limitScope = {
   scope: z.enum(['tenant', 'grant', 'app']),
   /** The operations the rule counts, such as "contact.search". Absent means every request of the connection. */
   operations: z.array(z.string().min(1)).readonly().exactOptional(),
+  /** The kinds of credentials the rule counts for, such as a lower limit for API keys. Absent means every kind. */
+  credentialKinds: z
+    .array(z.enum(['oauth', 'api_key']))
+    .readonly()
+    .exactOptional(),
   limit: z.number().int().positive(),
 };
 export const LimitRule = z.discriminatedUnion('kind', [

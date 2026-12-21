@@ -374,6 +374,8 @@ they are found when it is tested and not looked for again on every `connect`:
 - `searchFields` is non-empty without a `search` handler, or the reverse;
 - `grantTypes` has `authorization_code` without `authorizationUrl`, `exchange` and `refresh`, or `api_key` without
   `verifyApiKey`;
+- a limit rule's `credentialKinds` names a kind that no grant type gives (`api_key` gives `api_key` credentials,
+  every other grant type `oauth`);
 - an `allowedHosts` entry is not a host name or a `*.` suffix;
 - `optimisticConcurrency` is true for an object with no `update`.
 
@@ -417,7 +419,7 @@ charged to a single test. Each entry:
 - A check with no fault gives one passing entry. A check with faults gives one failing entry per fault, with the version
   and object of the fault when it has them.
 - The check names are those of section 8 (`manifest`, `versions`, `features`, `fields`, `deletion`, `search`, `grants`,
-  `concurrency`), then `fixtures`, then one name for each numbered check above: 1 `read`, 2 `errors`, 3 `pages`,
+  `limits`, `concurrency`), then `fixtures`, then one name for each numbered check above: 1 `read`, 2 `errors`, 3 `pages`,
   4 `request`, 5 `refresh`, 6 `rate_limit`, 7 `custom_fields`, 8 `hosts`, 9 `client`, 10 `vendor_leak`,
   11 `agreement`.
 - `fixtures` fails for a fixture version the connector does not have, for fixtures of an object that has no handlers in

@@ -1,3 +1,8 @@
+## 0.0.85 - 2026-12-21
+
+- Salesforce: deals (opportunities) can be listed, read, created, updated and deleted.
+- Salesforce: pipelines can be listed and read, as one pipeline of every active opportunity stage.
+
 ## 0.0.84 - 2026-12-21
 
 - Salesforce: leads (list, get, create, update, delete, custom fields). A lead owned by a queue gives the queue in `customFields.owner_queue`.

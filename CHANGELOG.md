@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.114 - 2026-12-22
+
+- The features of a connector are typed per object: TypeScript refuses a missing or misspelled unified field.
+
 ## 0.0.113 - 2026-12-22
 
 - A connector's manifest no longer accepts the sign-in types `client_credentials` and `jwt_bearer`, which setup could not run.

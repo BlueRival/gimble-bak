@@ -39,8 +39,6 @@ type GrantType = ConnectorManifest['grantTypes'][number];
 const neededBy: Readonly<Record<GrantType, readonly (keyof ConnectorAuth)[]>> = {
   authorization_code: ['authorizationUrl', 'exchange', 'refresh'],
   api_key: ['verifyApiKey'],
-  client_credentials: [],
-  jwt_bearer: [],
 };
 
 function manifestFaults(manifest: ConnectorManifest): readonly Fault[] {
@@ -73,8 +71,6 @@ type CredentialKind = Credentials['kind'];
 const credentialsOf: Readonly<Record<GrantType, CredentialKind>> = {
   authorization_code: 'oauth',
   api_key: 'api_key',
-  client_credentials: 'oauth',
-  jwt_bearer: 'oauth',
 };
 
 /** A limit rule for a kind of credentials that no grant type of the manifest gives would never count. */

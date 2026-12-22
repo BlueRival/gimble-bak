@@ -101,7 +101,8 @@ describe('checkConnector', () => {
 
   it('reports a limit rule for a kind of credentials that no grant type gives', () => {
     const rule = { kind: 'rate', scope: 'grant', limit: 20, windowMs: 2000, credentialKinds: ['api_key'] } as const;
-    const oauthOnly = mockConnector({ manifest: { grantTypes: ['client_credentials'], limits: [rule] } });
+    const auth = { authorizationUrl: signIn.authorizationUrl, exchange: failed, refresh: failed, apply };
+    const oauthOnly = mockConnector({ manifest: { grantTypes: ['authorization_code'], limits: [rule] }, auth });
     expect(checkConnector(oauthOnly, {})).toEqual([
       {
         check: 'limits',

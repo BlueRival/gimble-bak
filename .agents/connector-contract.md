@@ -89,7 +89,8 @@ export const ConnectorManifest = z
     id: ConnectorId,
     displayName: z.string().min(1), // default label, for people
     tenancy: z.enum(['one_per_grant', 'many_per_grant']),
-    grantTypes: z.array(z.enum(['authorization_code', 'api_key', 'client_credentials', 'jwt_bearer'])).readonly(),
+    // The ways to sign in that setup can run: the kinds of SetupPlan (section 3). A new one is added to both together.
+    grantTypes: z.array(z.enum(['authorization_code', 'api_key'])).readonly(),
     pkce: z.boolean(),
     refreshTokenRotation: z.enum(['every_refresh', 'periodic', 'none', 'unknown']),
     // Hosts this connector may send credentials to. An entry is an exact host ("api.example.com") or a suffix

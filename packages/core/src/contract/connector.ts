@@ -35,7 +35,8 @@ export const ConnectorManifest = z
     /** A label for people, for example in a list of systems to connect. */
     displayName: z.string().min(1),
     tenancy: z.enum(['one_per_grant', 'many_per_grant']),
-    grantTypes: z.array(z.enum(['authorization_code', 'api_key', 'client_credentials', 'jwt_bearer'])).readonly(),
+    /** The ways to sign in: the kinds of `SetupPlan`. */
+    grantTypes: z.array(z.enum(['authorization_code', 'api_key'])).readonly(),
     /** Whether the sign-in uses PKCE. Gimble makes the verifier and the challenge (S256). */
     pkce: z.boolean(),
     refreshTokenRotation: z.enum(['every_refresh', 'periodic', 'none', 'unknown']),

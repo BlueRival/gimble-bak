@@ -3,8 +3,8 @@
 // page sforce_api_objects_task.htm (a call is a Task with TaskSubtype Call, set on create and never updated; Status is
 // required on create; ActivityDate is a date with no time), and page sforce_api_objects_taskstatus.htm (TaskStatus
 // supports query, and lists the statuses with IsClosed, IsDefault and SortOrder)
-import type { Call, CallCreate, CallUpdate, ObjectCapabilities } from 'gimble';
-import { type CallContext, fail, type ObjectHandler, type Outcome } from 'gimble/connector';
+import type { Call, CallCreate, CallUpdate } from 'gimble';
+import { type CallContext, fail, type FeatureOf, type ObjectHandler, type Outcome } from 'gimble/connector';
 import { deletedWindowDays, readWrite, unreadable } from './features.js';
 import { callColumns, callFilter, callOf, callSent, type CallWrite } from './map/call.js';
 import { statusFor } from './map/task.js';
@@ -53,7 +53,7 @@ const none = 0;
  * deal. The CRM keeps the day of a call and no time of day, so every moment written falls on a whole UTC day. A call
  * keeps no phone number and no HTML body.
  */
-export const callFeatures: Omit<ObjectCapabilities, 'operations'> = {
+export const callFeatures: FeatureOf<'call'> = {
   modifiedSince: 'best_effort',
   searchFields: [],
   customFields: true,

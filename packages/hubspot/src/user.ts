@@ -2,12 +2,13 @@
 // https://developers.hubspot.com/docs/api-reference/latest/crm/owners/guide
 // https://developers.hubspot.com/docs/api-reference/latest/crm/owners/get-owners
 // https://developers.hubspot.com/docs/api-reference/latest/crm/owners/get-owner
-import type { ListQuery, ObjectCapabilities, Page, RemoteId, SearchQuery, User } from 'gimble';
+import type { ListQuery, Page, RemoteId, SearchQuery, User } from 'gimble';
 import {
   type CallContext,
   decodeCursor,
   encodeCursor,
   fail,
+  type FeatureOf,
   type HttpRequest,
   normalizeEmail,
   type ObjectHandler,
@@ -124,7 +125,7 @@ async function search(ctx: CallContext, query: SearchQuery): Promise<Outcome<Pag
 
 export const users: ObjectHandler<User, never, never> = { list, get, search };
 
-export const userFeatures: Omit<ObjectCapabilities, 'operations'> = {
+export const userFeatures: FeatureOf<'user'> = {
   modifiedSince: 'none',
   searchFields: ['email'],
   searchConsistency: 'eventual',

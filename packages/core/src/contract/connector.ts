@@ -22,7 +22,7 @@ import type { InputField } from '../model/setup.js';
 import type { DeleteOptions, UpdateOptions } from '../model/shared.js';
 import type { HttpClient } from './http.js';
 import type { JsonObject } from './json.js';
-import type { CreateOf, RecordOf, UpdateOf } from './objects.js';
+import type { CreateOf, RecordOf, UnifiedField, UpdateOf } from './objects.js';
 import type { Outcome } from './outcome.js';
 import type { Clock, Logger } from './services.js';
 
@@ -62,14 +62,21 @@ export const FieldFeature = FieldCapability.unwrap()
   .readonly();
 export type FieldFeature = z.infer<typeof FieldFeature>;
 
-/** What one object supports in one connector version. The operations follow from the handlers. */
-export type ObjectFeature = Omit<ObjectCapabilities, 'operations' | 'fields'> & {
+type FeatureSettings = Omit<ObjectCapabilities, 'operations' | 'fields'>;
+
+/** What one object of any type supports in one connector version. The operations follow from the handlers. */
+export type ObjectFeature = FeatureSettings & {
   /** One entry for each unified field of the object, by its name. */
   readonly fields: Readonly<Record<string, FieldFeature>>;
 };
 
+/** What the objects of type `K` support: `ObjectFeature` with exactly the unified fields of that type. */
+export type FeatureOf<K extends ObjectType> = FeatureSettings & {
+  readonly fields: Readonly<Record<UnifiedField<K>, FieldFeature & { readonly writtenThrough?: UnifiedField<K> }>>;
+};
+
 /** What each object supports in one connector version. */
-export type ObjectFeatures = Readonly<Partial<Record<ObjectType, ObjectFeature>>>;
+export type ObjectFeatures = { readonly [K in ObjectType]?: FeatureOf<K> };
 
 /** Settings of the tenant that mappings need. */
 export const TenantSettings = z

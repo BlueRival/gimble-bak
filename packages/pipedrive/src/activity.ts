@@ -4,8 +4,8 @@
 // days, the activity will be permanently deleted", is_deleted).
 // A list keeps only the activities of its own kind, so a page can hold fewer records than asked for, or none.
 import type { Call, CallCreate, CallUpdate, JsonObject, ListQuery, Meeting, MeetingCreate } from 'gimble';
-import type { MeetingUpdate, ObjectCapabilities, Page, RemoteId, Task, TaskCreate, TaskUpdate } from 'gimble';
-import { type CallContext, fail, type ObjectHandler, type Outcome } from 'gimble/connector';
+import type { MeetingUpdate, Page, RemoteId, Task, TaskCreate, TaskUpdate } from 'gimble';
+import { type CallContext, fail, type FeatureOf, type ObjectHandler, type Outcome } from 'gimble/connector';
 import { classify, messages } from './classify.js';
 import { readOnly, readWrite, unreadable } from './features.js';
 import { type ActivityKind, type Edit, kindOf } from './map/activity.js';
@@ -167,7 +167,7 @@ const sharedFields = {
 } as const;
 
 /** What tasks support. Pipedrive has no priority or status beyond done. */
-export const taskFeatures: Omit<ObjectCapabilities, 'operations'> = {
+export const taskFeatures: FeatureOf<'task'> = {
   ...shared,
   fields: {
     ...sharedFields,
@@ -180,7 +180,7 @@ export const taskFeatures: Omit<ObjectCapabilities, 'operations'> = {
 };
 
 /** What calls support. Pipedrive keeps no direction, outcome or phone number of a call. */
-export const callFeatures: Omit<ObjectCapabilities, 'operations'> = {
+export const callFeatures: FeatureOf<'call'> = {
   ...shared,
   fields: {
     ...sharedFields,
@@ -193,7 +193,7 @@ export const callFeatures: Omit<ObjectCapabilities, 'operations'> = {
 };
 
 /** What meetings support. */
-export const meetingFeatures: Omit<ObjectCapabilities, 'operations'> = {
+export const meetingFeatures: FeatureOf<'meeting'> = {
   ...shared,
   fields: {
     ...sharedFields,

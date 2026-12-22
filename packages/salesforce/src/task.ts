@@ -4,7 +4,7 @@
 // TaskSubtype Call is a call; WhoId and WhatId can be created and updated), and page sforce_api_objects_taskstatus.htm
 // (TaskStatus supports query, and lists the statuses with IsClosed, IsDefault and SortOrder)
 import type { Task, TaskCreate, TaskUpdate } from 'gimble';
-import type { CallContext, ObjectFeature, ObjectHandler, Outcome } from 'gimble/connector';
+import type { CallContext, FeatureOf, ObjectHandler, Outcome } from 'gimble/connector';
 import { deletedWindowDays, readOnly, readWrite, unreadable } from './features.js';
 import { statusFor, taskColumns, taskFilter, taskOf, taskSent } from './map/task.js';
 import { queryEvery } from './query.js';
@@ -62,7 +62,7 @@ const none = 0;
  * taskStatus: as the given status when it agrees with done, or else as the default status that does. A taskStatus
  * that disagrees with done is refused.
  */
-export const taskFeatures: ObjectFeature = {
+export const taskFeatures: FeatureOf<'task'> = {
   modifiedSince: 'best_effort',
   searchFields: [],
   customFields: true,

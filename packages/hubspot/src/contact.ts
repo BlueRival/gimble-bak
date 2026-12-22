@@ -2,8 +2,8 @@
 // https://developers.hubspot.com/docs/api-reference/latest/crm/objects/contacts/guide
 // https://developers.hubspot.com/docs/api-reference/latest/crm/objects/contacts/get-contacts
 // https://developers.hubspot.com/docs/api-reference/latest/crm/search-the-crm
-import type { Contact, ContactCreate, ContactUpdate, ObjectCapabilities, SearchQuery } from 'gimble';
-import { normalizeEmail } from 'gimble/connector';
+import type { Contact, ContactCreate, ContactUpdate, SearchQuery } from 'gimble';
+import { type FeatureOf, normalizeEmail } from 'gimble/connector';
 import { contactOf, contactProperties } from './map/contact.js';
 import { primaryCompanies } from './links.js';
 import { objectHandler, type Matcher } from './object.js';
@@ -36,7 +36,7 @@ export const contacts = objectHandler<Contact, ContactCreate, ContactUpdate>({
 export const leadContacts = objectHandler<Contact, ContactCreate, ContactUpdate>(contact);
 
 /** What contacts support. */
-export const contactFeatures: Omit<ObjectCapabilities, 'operations'> = {
+export const contactFeatures: FeatureOf<'contact'> = {
   modifiedSince: 'best_effort',
   searchFields: ['email'],
   searchConsistency: 'eventual',

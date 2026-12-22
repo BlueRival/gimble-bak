@@ -1,8 +1,8 @@
 // The email handlers, written from:
 // https://developers.hubspot.com/docs/api-reference/latest/crm/activities/emails/guide
 // https://developers.hubspot.com/docs/api-reference/latest/crm/associations/associate-records/guide
-import type { LoggedEmail, LoggedEmailCreate, LoggedEmailUpdate, ObjectCapabilities } from 'gimble';
-import type { ObjectHandler } from 'gimble/connector';
+import type { LoggedEmail, LoggedEmailCreate, LoggedEmailUpdate } from 'gimble';
+import type { FeatureOf, ObjectHandler } from 'gimble/connector';
 import { readWrite } from './features.js';
 import { type Link, linkedRecords } from './links.js';
 import { emailCreated, emailLinks, emailOf, emailProperties } from './map/email.js';
@@ -31,7 +31,7 @@ const createOnly = { readable: true, writable: 'create_only', requiredOnCreate: 
  * required, because `hs_timestamp` is. The sender and recipients are written together as the email's headers, so
  * they are given when the email is logged. The recipients are not read back.
  */
-export const emailFeatures: Omit<ObjectCapabilities, 'operations'> = {
+export const emailFeatures: FeatureOf<'email'> = {
   modifiedSince: 'best_effort',
   searchFields: [],
   customFields: true,

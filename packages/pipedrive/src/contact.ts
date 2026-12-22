@@ -1,10 +1,11 @@
 // The contact handlers: Pipedrive persons. Written from:
 // https://developers.pipedrive.com/docs/api/v2/openapi.yaml (GET /persons/search: fields email, phone and name,
 // exact_match "not case sensitive", limit up to 100; contact sync for birthday, job_title and postal_address)
-import type { Contact, ContactCreate, ContactUpdate, ObjectCapabilities, Page, SearchQuery } from 'gimble';
+import type { Contact, ContactCreate, ContactUpdate, Page, SearchQuery } from 'gimble';
 import {
   type CallContext,
   fail,
+  type FeatureOf,
   normalizeEmail,
   normalizeName,
   type ObjectHandler,
@@ -80,7 +81,7 @@ export const contacts: ObjectHandler<Contact, ContactCreate, ContactUpdate> = {
  * What contacts support. Pipedrive takes a title, birthday or address only from accounts with contact sync turned on
  * and answers 403 to the others, so they are read and not written.
  */
-export const contactFeatures: Omit<ObjectCapabilities, 'operations'> = {
+export const contactFeatures: FeatureOf<'contact'> = {
   modifiedSince: 'reliable',
   searchFields: ['email', 'phone', 'name'],
   searchConsistency: 'eventual',

@@ -5,6 +5,7 @@ import {
   type ConnectorManifest,
   type ConnectorVersion,
   type FieldFeature,
+  type FeatureOf,
   type ObjectFeature,
   type ObjectHandlers,
 } from 'gimble/connector';
@@ -18,8 +19,22 @@ export const field = (changes: Partial<FieldFeature> = {}): FieldFeature => ({
   ...changes,
 });
 
-export function features(changes: Partial<ObjectFeature> = {}) {
-  return {
+/** Features that fit every object type. A mock names only the fields its test uses. */
+export type MockFeature = ObjectFeature &
+  FeatureOf<'user'> &
+  FeatureOf<'company'> &
+  FeatureOf<'contact'> &
+  FeatureOf<'lead'> &
+  FeatureOf<'deal'> &
+  FeatureOf<'pipeline'> &
+  FeatureOf<'task'> &
+  FeatureOf<'call'> &
+  FeatureOf<'meeting'> &
+  FeatureOf<'note'> &
+  FeatureOf<'email'>;
+
+export function features(changes: Partial<ObjectFeature> = {}): MockFeature {
+  const given: ObjectFeature = {
     modifiedSince: 'reliable' as const,
     searchFields: ['name' as const],
     customFields: true,
@@ -28,6 +43,8 @@ export function features(changes: Partial<ObjectFeature> = {}) {
     deletion: 'recoverable' as const,
     ...changes,
   };
+  const mock: MockFeature = JSON.parse(JSON.stringify(given));
+  return mock;
 }
 
 export function mockVersion(changes: Partial<ConnectorVersion>): ConnectorVersion {

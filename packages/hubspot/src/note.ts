@@ -1,8 +1,8 @@
 // The note handlers, written from:
 // https://developers.hubspot.com/docs/api-reference/latest/crm/activities/notes/guide
 // https://developers.hubspot.com/docs/api-reference/latest/crm/associations/associate-records/guide
-import type { Note, NoteCreate, NoteUpdate, ObjectCapabilities } from 'gimble';
-import type { ObjectHandler } from 'gimble/connector';
+import type { Note, NoteCreate, NoteUpdate } from 'gimble';
+import type { FeatureOf, ObjectHandler } from 'gimble/connector';
 import { readWrite, unreadable } from './features.js';
 import { type Link, linkedRecords } from './links.js';
 import { noteCreated, noteLinks, noteOf, noteProperties } from './map/note.js';
@@ -24,7 +24,7 @@ export const notes: ObjectHandler<Note, NoteCreate, NoteUpdate> = objectHandler<
 });
 
 /** What notes support. A note links only to contacts, companies and deals, and only when it is created. */
-export const noteFeatures: Omit<ObjectCapabilities, 'operations'> = {
+export const noteFeatures: FeatureOf<'note'> = {
   modifiedSince: 'best_effort',
   searchFields: [],
   customFields: true,

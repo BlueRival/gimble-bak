@@ -4,8 +4,8 @@
 // up to 30 days ago")
 // The docs do not say whether a delete changes `update_time`, so every deleted deal is listed, without `deletedAt`.
 import { DeletedRecord, RemoteId, type Deal, type DealCreate, type DealUpdate, type ListQuery } from 'gimble';
-import type { ObjectCapabilities, Page } from 'gimble';
-import type { CallContext, DeletedQuery, ObjectHandler, Outcome } from 'gimble/connector';
+import type { Page } from 'gimble';
+import type { CallContext, DeletedQuery, FeatureOf, ObjectHandler, Outcome } from 'gimble/connector';
 import { z } from 'zod';
 import { classify } from './classify.js';
 import { readOnly, readWrite } from './features.js';
@@ -64,7 +64,7 @@ export const deals: ObjectHandler<Deal, DealCreate, DealUpdate> = {
 };
 
 /** What deals support. */
-export const dealFeatures: Omit<ObjectCapabilities, 'operations'> = {
+export const dealFeatures: FeatureOf<'deal'> = {
   modifiedSince: 'reliable',
   searchFields: [],
   searchConsistency: 'eventual',

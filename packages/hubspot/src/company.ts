@@ -6,8 +6,8 @@
 // https://developers.hubspot.com/docs/api-reference/latest/crm/objects/companies/update-company
 // https://developers.hubspot.com/docs/api-reference/latest/crm/objects/companies/delete-company
 // https://developers.hubspot.com/docs/api-reference/latest/crm/search-the-crm
-import type { Company, CompanyCreate, CompanyUpdate, ObjectCapabilities, SearchQuery } from 'gimble';
-import { normalizeDomain, normalizeName } from 'gimble/connector';
+import type { Company, CompanyCreate, CompanyUpdate, SearchQuery } from 'gimble';
+import { type FeatureOf, normalizeDomain, normalizeName } from 'gimble/connector';
 import { companyOf, companyProperties } from './map/company.js';
 import { objectHandler, type Matcher } from './object.js';
 import { readOnly, readWrite, unreadable } from './features.js';
@@ -39,7 +39,7 @@ export const companies = objectHandler<Company, CompanyCreate, CompanyUpdate>({
 });
 
 /** What companies support. */
-export const companyFeatures: Omit<ObjectCapabilities, 'operations'> = {
+export const companyFeatures: FeatureOf<'company'> = {
   modifiedSince: 'best_effort',
   searchFields: ['domain', 'name'],
   searchConsistency: 'eventual',

@@ -108,7 +108,12 @@ export const FieldFeature = FieldCapability.unwrap()
 export type ObjectFeature = Omit<ObjectCapabilities, 'operations' | 'fields'> & {
   readonly fields: Readonly<Record<string, FieldFeature>>;
 };
-export type ObjectFeatures = { readonly [K in ObjectType]?: ObjectFeature };
+// ObjectFeature with exactly the unified fields of one object type. A connector types its features with it, so the
+// compiler refuses a missing or unknown field, and a `writtenThrough` that is not a field of the object.
+export type FeatureOf<K extends ObjectType> = Omit<ObjectFeature, 'fields'> & {
+  readonly fields: Readonly<Record<UnifiedField<K>, FieldFeature & { readonly writtenThrough?: UnifiedField<K> }>>;
+};
+export type ObjectFeatures = { readonly [K in ObjectType]?: FeatureOf<K> };
 ```
 
 Operations are not listed in the features. They are derived from which handler methods exist (section 4), so the two can

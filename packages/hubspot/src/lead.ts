@@ -11,12 +11,18 @@ import {
   type Lead,
   type LeadCreate,
   type LeadUpdate,
-  type ObjectCapabilities,
   RemoteId,
   type SearchQuery,
   type UpdateOptions,
 } from 'gimble';
-import { type CallContext, fail, type LeadHandler, normalizeName, type Outcome } from 'gimble/connector';
+import {
+  type CallContext,
+  fail,
+  type FeatureOf,
+  type LeadHandler,
+  normalizeName,
+  type Outcome,
+} from 'gimble/connector';
 import { leadContacts } from './contact.js';
 import { readOnly, readWrite, unreadable } from './features.js';
 import { leadToContact, type Links, primaryContacts } from './links.js';
@@ -141,7 +147,7 @@ async function update(
 export const leads: LeadHandler = { ...base, create, update };
 
 /** What leads support. */
-export const leadFeatures: Omit<ObjectCapabilities, 'operations'> = {
+export const leadFeatures: FeatureOf<'lead'> = {
   modifiedSince: 'best_effort',
   searchFields: ['name'],
   searchConsistency: 'eventual',

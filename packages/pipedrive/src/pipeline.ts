@@ -1,8 +1,8 @@
 // Pipelines and their stages can only be read. Written from:
 // https://developers.pipedrive.com/docs/api/v2/openapi.yaml (GET /pipelines and GET /stages: limit up to 500, cursor;
 // GET /stages without pipeline_id gives the stages of every pipeline)
-import type { ListQuery, ObjectCapabilities, Page, Pipeline, RemoteId } from 'gimble';
-import { type CallContext, fail, type ObjectHandler, type Outcome } from 'gimble/connector';
+import type { ListQuery, Page, Pipeline, RemoteId } from 'gimble';
+import { type CallContext, fail, type FeatureOf, type ObjectHandler, type Outcome } from 'gimble/connector';
 import { classify, messages } from './classify.js';
 import { readOnly } from './features.js';
 import { pipelinesOf } from './map/pipeline.js';
@@ -60,7 +60,7 @@ async function get(ctx: CallContext, id: RemoteId): Promise<Outcome<Pipeline>> {
 
 export const pipelines: ObjectHandler<Pipeline, never, never> = { list, get };
 
-export const pipelineFeatures: Omit<ObjectCapabilities, 'operations'> = {
+export const pipelineFeatures: FeatureOf<'pipeline'> = {
   modifiedSince: 'none',
   searchFields: [],
   customFields: false,

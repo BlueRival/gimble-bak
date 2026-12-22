@@ -3,8 +3,8 @@
 // "field_name_1 ASC", updated_since, converted "When set to true, also returns converted leads"; GET /leads/archived:
 // the same parameters; DELETE /leads/{id})
 // The docs do not say whether a deleted lead can be brought back, so deletion is declared permanent.
-import type { Lead, ListQuery, ObjectCapabilities, Page } from 'gimble';
-import { type CallContext, fail, type LeadHandler, type Outcome } from 'gimble/connector';
+import type { Lead, ListQuery, Page } from 'gimble';
+import { type CallContext, fail, type FeatureOf, type LeadHandler, type Outcome } from 'gimble/connector';
 import { bothLists, type PageOf } from './archive.js';
 import { classify, messages } from './classify.js';
 import { readOnly, readWrite, unreadable } from './features.js';
@@ -89,7 +89,7 @@ export const leads: LeadHandler = {
  * What leads support. A lead keeps its name and contact points on the person it links to, and its company name on the
  * organization; its title is set from the name when it is made.
  */
-export const leadFeatures: Omit<ObjectCapabilities, 'operations'> = {
+export const leadFeatures: FeatureOf<'lead'> = {
   // A lead changed while a sync pages moves to the end, so the offset pages after it can skip one.
   modifiedSince: 'best_effort',
   searchFields: ['name'],

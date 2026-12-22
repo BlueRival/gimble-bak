@@ -2,7 +2,14 @@
 export * from './contract/connector.js';
 export * from './contract/http.js';
 export type { JsonObject, JsonValue } from './contract/json.js';
-export { type CreateOf, type RecordOf, type UpdateOf, optionalFields, unifiedFields } from './contract/objects.js';
+export {
+  type CreateOf,
+  type RecordOf,
+  type UnifiedField,
+  type UpdateOf,
+  optionalFields,
+  unifiedFields,
+} from './contract/objects.js';
 export * from './contract/outcome.js';
 export type { Clock, LogFields, Logger } from './contract/services.js';
 export { UsageError } from './contract/usage-error.js';

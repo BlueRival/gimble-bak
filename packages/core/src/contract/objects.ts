@@ -52,6 +52,9 @@ export type RecordOf<K extends ObjectType> = z.infer<Schemas[K]['read']>;
 export type CreateOf<K extends ObjectType> = z.infer<Schemas[K]['create']>;
 export type UpdateOf<K extends ObjectType> = z.infer<Schemas[K]['update']>;
 
+/** The names of the unified fields of an object, as `unifiedFields` lists them. */
+export type UnifiedField<K extends ObjectType> = Exclude<keyof RecordOf<K>, keyof typeof recordMeta>;
+
 function unifiedShape(objectType: ObjectType): readonly (readonly [string, z.ZodType])[] {
   const entries = Object.entries(objectSchemas[objectType].read.unwrap().shape);
   return entries.filter(([name]) => !Object.hasOwn(recordMeta, name));

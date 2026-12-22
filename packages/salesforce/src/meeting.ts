@@ -1,5 +1,5 @@
-import type { Meeting, MeetingCreate, MeetingUpdate, ObjectCapabilities, RemoteId } from 'gimble';
-import type { CallContext, ObjectHandler, Outcome } from 'gimble/connector';
+import type { Meeting, MeetingCreate, MeetingUpdate, RemoteId } from 'gimble';
+import type { CallContext, FeatureOf, ObjectHandler, Outcome } from 'gimble/connector';
 import { deletedWindowDays, readWrite, unreadable } from './features.js';
 import { activityColumns } from './map/activity.js';
 import { changesTiming, meetingOf, meetingSent, type MeetingWrite } from './map/meeting.js';
@@ -42,7 +42,7 @@ const none = 0;
  * meeting starts at midnight UTC and lasts whole days. The attendees are not read or written yet, and a meeting keeps
  * no HTML body.
  */
-export const meetingFeatures: Omit<ObjectCapabilities, 'operations'> = {
+export const meetingFeatures: FeatureOf<'meeting'> = {
   modifiedSince: 'best_effort',
   searchFields: [],
   customFields: true,

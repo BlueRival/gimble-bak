@@ -1,8 +1,8 @@
 // The task handlers, written from:
 // https://developers.hubspot.com/docs/api-reference/latest/crm/activities/tasks/guide
 // https://developers.hubspot.com/docs/api-reference/latest/crm/associations/associate-records/guide
-import type { ObjectCapabilities, Task, TaskCreate, TaskUpdate } from 'gimble';
-import type { ObjectHandler } from 'gimble/connector';
+import type { Task, TaskCreate, TaskUpdate } from 'gimble';
+import type { FeatureOf, ObjectHandler } from 'gimble/connector';
 import { readWrite, unreadable } from './features.js';
 import { type Link, linkedRecords } from './links.js';
 import { taskCreated, taskLinks, taskOf, taskProperties } from './map/task.js';
@@ -27,7 +27,7 @@ export const tasks: ObjectHandler<Task, TaskCreate, TaskUpdate> = objectHandler<
  * What tasks support. A task links only to contacts, companies and deals, and only when it is created. Its due time is
  * required, and is a moment, never a date. Done is read from the status, so it is never empty.
  */
-export const taskFeatures: Omit<ObjectCapabilities, 'operations'> = {
+export const taskFeatures: FeatureOf<'task'> = {
   modifiedSince: 'best_effort',
   searchFields: [],
   customFields: true,

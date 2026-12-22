@@ -42,6 +42,23 @@ describe('siteFaults', () => {
     ]);
   });
 
+  it('applies the page rules of the website to the text of every page', () => {
+    const mail = '<a href="mailto:x@example.com?subject=Demo">Write</a>';
+    expect(
+      siteFaults(
+        folder({
+          'pages/overview/page.yaml': `${overview}# Call 555-123-4567\n`,
+          'pages/overview/overview.md': `# Demo\n\n${mail}\n`,
+          'pages/overview/examples/1-use.md': `${mail}\n`,
+        }),
+      ),
+    ).toEqual([
+      'pages/overview/overview.md: has the main heading "# Demo"; use ## and smaller',
+      'pages/overview/page.yaml: shows the phone number "555-123-4567"',
+      'two or more email links have the subject "Demo"',
+    ]);
+  });
+
   it('refuses a missing project.yaml and a page folder without page.yaml', () => {
     expect(siteFaults(folder({ 'project.yaml': undefined }))).toEqual(['project.yaml: missing.']);
     expect(siteFaults(folder({ 'pages/overview/page.yaml': undefined }))).toEqual([

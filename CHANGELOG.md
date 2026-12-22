@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.109 - 2026-12-22
+
+- Internal: the site check covers more of the website's page rules.
+
 ## 0.0.108 - 2026-12-21
 
 - Internal: SonarQube Cloud analyzes each package's code and tests.

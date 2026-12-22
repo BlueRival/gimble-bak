@@ -3,6 +3,7 @@
 // 3, 5, 7 and 8); the schemas below follow src/oss/schema.ts there, which parses with the same `yaml` package.
 import { parse } from 'yaml';
 import { z } from 'zod';
+import { emailSubjectFaults, markupFaults, wordingFaults } from './page-text.mjs';
 import { softenedFaults } from './softened.mjs';
 
 const line = z.string().min(1);
@@ -228,7 +229,12 @@ const markdownFaults = (files, released) =>
   [...files].flatMap(([file, text]) => {
     if (!file.endsWith('.md') || file.includes('/public/')) return [];
     const history = file === 'pages/overview/history.md';
-    const faults = [...linkFaults(text), ...paragraphFaults(text), ...(history && released ? historyFaults(text) : [])];
+    const faults = [
+      ...linkFaults(text),
+      ...paragraphFaults(text),
+      ...markupFaults(text),
+      ...(history && released ? historyFaults(text) : []),
+    ];
     if (history && !released) faults.push('a project not released has no history.md');
     return faults.map((fault) => `${file}: ${fault}`);
   });
@@ -237,7 +243,7 @@ const markdownFaults = (files, released) =>
 const textFaults = (files) =>
   [...files]
     .filter(([file]) => /\.(?:md|ya?ml)$/.test(file) && !file.includes('/public/'))
-    .flatMap(([file, text]) => softenedFaults(text).map((fault) => `${file}: ${fault}`));
+    .flatMap(([file, text]) => [...softenedFaults(text), ...wordingFaults(text)].map((fault) => `${file}: ${fault}`));
 
 const listedPages = (text) => {
   const found = projectSchema.safeParse(parseOrUndefined(text));
@@ -272,6 +278,7 @@ export const siteFaults = (files) => {
     ...pageFaults(files, folders, pages),
     ...markdownFaults(files, released),
     ...textFaults(files),
+    ...emailSubjectFaults(new Map([...files].filter(([file]) => file.endsWith('.md') && !file.includes('/public/')))),
   ];
 };
 

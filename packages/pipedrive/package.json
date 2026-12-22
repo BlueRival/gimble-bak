@@ -45,7 +45,7 @@
     "test:live": "vitest run --root ../.. --config vitest.live.config.mts packages/pipedrive/test/live"
   },
   "dependencies": {
-    "gimble": "^0.0.108",
+    "gimble": "^0.0.109",
     "zod": "^4.6.7"
   },
   "devDependencies": {

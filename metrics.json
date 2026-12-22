@@ -33,7 +33,7 @@
     "testMs": 1349,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 833745
+    "unpackedBytes": 833261
   },
   "gimble": {
     "linesPct": 99.49,
@@ -42,7 +42,7 @@
     "testMs": 592,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 1754794
+    "unpackedBytes": 1754670
   },
   "repository": {
     "vulnerabilities": 0,

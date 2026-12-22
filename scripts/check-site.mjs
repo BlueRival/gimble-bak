@@ -1,7 +1,7 @@
 // Fails when site/ breaks the format bluerival.com reads it in.
 import { readdirSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { homepageFaults, siteFaults } from './site.mjs';
+import { badgeFaults, homepageFaults, siteFaults } from './site.mjs';
 
 const repository = path.resolve(import.meta.dirname, '..');
 const root = path.join(repository, 'site');
@@ -20,7 +20,11 @@ const homepages = Object.fromEntries(
     return [name, homepage];
   }),
 );
-const faults = [...siteFaults(files).map((fault) => `site/${fault}`), ...homepageFaults(files, homepages)];
+const readme = readFileSync(path.join(repository, 'README.md'), 'utf8');
+const faults = [
+  ...[...siteFaults(files), ...badgeFaults(files, readme)].map((fault) => `site/${fault}`),
+  ...homepageFaults(files, homepages),
+];
 for (const fault of faults) console.error(fault);
 if (faults.length > 0) {
   console.error(

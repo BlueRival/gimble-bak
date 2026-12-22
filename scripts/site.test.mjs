@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { historyFaults, homepageFaults, linkFaults, paragraphFaults, siteFaults } from './site.mjs';
+import { badgeFaults, historyFaults, homepageFaults, linkFaults, paragraphFaults, siteFaults } from './site.mjs';
 
 const project = [
   'schema: 2',
@@ -139,6 +139,30 @@ describe('siteFaults and softened numbers', () => {
       'pages/overview/page.yaml: "Nearly 3" softens a number or a date',
       'pages/overview/overview.md: "about 2" softens a number or a date',
     ]);
+  });
+});
+
+describe('badges', () => {
+  const badge = (text) => `  - text: ${text}\n    picture: https://example.com/${text}.svg\n    href: /oss/demo\n`;
+  const shown = (text) => `[![${text}](https://example.com/${text}.svg)](/oss/demo)`;
+  const withBadges = (yaml) => folder({ 'project.yaml': `${project}badges:\n${yaml}` });
+
+  it('accepts a list of badges, and refuses a picture from public/ or an empty list', () => {
+    expect(siteFaults(withBadges(badge('CI')))).toEqual([]);
+    expect(siteFaults(withBadges(badge('CI').replace('https://example.com/', ''))).join('\n')).toMatch(/picture/);
+    expect(siteFaults(folder({ 'project.yaml': `${project}badges: []\n` })).join('\n')).toMatch(/badges/);
+  });
+
+  it('accepts the badges of the README in the same order', () => {
+    const files = withBadges(badge('CI') + badge('npm'));
+    expect(badgeFaults(files, `# demo\n\n${shown('CI')}\n${shown('npm')}\n`)).toEqual([]);
+  });
+
+  it('refuses a list that lacks a badge of the README or has another order', () => {
+    const fault = 'project.yaml: badges are not the badges of README.md, in the same order: CI, npm.';
+    const readme = `${shown('CI')}\n${shown('npm')}\n`;
+    expect(badgeFaults(folder(), readme)).toEqual([fault]);
+    expect(badgeFaults(withBadges(badge('npm') + badge('CI')), readme)).toEqual([fault]);
   });
 });
 

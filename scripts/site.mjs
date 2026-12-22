@@ -46,6 +46,7 @@ const categories = [
   'testing',
 ];
 
+const badge = z.strictObject({ text: line, picture: httpsAddress, href });
 const projectFields = {
   schema: z.literal(2),
   name: z.string().regex(/^[A-Za-z][A-Za-z0-9-]*$/, 'letters, digits and hyphens, starting with a letter'),
@@ -61,6 +62,7 @@ const projectFields = {
   first_released: z.int().optional(),
   requirements: z.record(line, line).optional(),
   pages: z.array(pageName).refine(unique, 'a page is listed twice').optional(),
+  badges: z.array(badge).min(1).optional(),
   ...loads,
 };
 const npmPackage = z.strictObject({
@@ -299,4 +301,18 @@ export const homepageFaults = (files, homepages) => {
       ? []
       : [`${pkg}: its homepage ${homepage} names the page ${page}, which site/ does not have.`];
   });
+};
+
+/** The website shows the badges of the README, in the same order. `files` is the folder, as siteFaults takes it. */
+export const badgeFaults = (files, readme) => {
+  const inReadme = [...readme.matchAll(/^\[!\[([^\]]*)\]\(([^)]*)\)\]\(([^)]*)\)$/gm)];
+  const inSite = parse(files.get('project.yaml') ?? '')?.badges ?? [];
+  const same =
+    inReadme.length === inSite.length &&
+    inReadme.every(([, text, picture, href], index) => {
+      const other = inSite[index];
+      return other.text === text && other.picture === picture && other.href === href;
+    });
+  const names = inReadme.map(([, text]) => text).join(', ');
+  return same ? [] : [`project.yaml: badges are not the badges of README.md, in the same order: ${names}.`];
 };

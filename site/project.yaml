@@ -9,6 +9,25 @@ summary: One TypeScript interface for many CRM systems, such as Salesforce and H
 repository: https://github.com/BlueRival/gimble
 license: MIT
 pages: [salesforce, hubspot, pipedrive, testkit]
+badges:
+  - text: CI
+    picture: https://github.com/BlueRival/gimble/actions/workflows/ci.yml/badge.svg?branch=main
+    href: https://github.com/BlueRival/gimble/actions/workflows/ci.yml
+  - text: Security
+    picture: https://github.com/BlueRival/gimble/actions/workflows/security.yml/badge.svg?branch=main
+    href: https://github.com/BlueRival/gimble/actions/workflows/security.yml
+  - text: OpenSSF Scorecard
+    picture: https://api.securityscorecards.dev/projects/github.com/BlueRival/gimble/badge
+    href: https://scorecard.dev/viewer/?uri=github.com/BlueRival/gimble
+  - text: npm
+    picture: https://img.shields.io/npm/v/gimble
+    href: https://www.npmjs.com/package/gimble
+  - text: Socket Badge
+    picture: https://badge.socket.dev/npm/package/gimble
+    href: https://badge.socket.dev/npm/package/gimble
+  - text: 'License: MIT'
+    picture: https://img.shields.io/badge/license-MIT-blue.svg
+    href: https://github.com/BlueRival/gimble/blob/main/LICENSE
 first_released: 2026
 requirements:
   Node.js: 22.12 or newer, 24, or 26 or newer

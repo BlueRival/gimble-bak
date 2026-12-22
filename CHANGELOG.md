@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.113 - 2026-12-22
+
+- A connector's manifest no longer accepts the sign-in types `client_credentials` and `jwt_bearer`, which setup could not run.
+
 ## 0.0.112 - 2026-12-22
 
 - Internal: built with TypeScript 7 and linted with oxlint.

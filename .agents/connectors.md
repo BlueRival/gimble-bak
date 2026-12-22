@@ -145,7 +145,8 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
     account is a company, an opportunity is a deal (`RelatedTo.Type` says which; any other record is left out). `to` and
     `cc` are not readable or writable: the docs call `ToAddress` and `CcAddress` "a string array" in a string field
     without saying how addresses are separated, which is unsettled; the contacts and leads an email involves are its
-    `EmailMessageRelation` rows, also unsettled (#247). `listDeleted` waits for #245. Deletion is recoverable.
+    `EmailMessageRelation` rows, also unsettled (#247). `listDeleted` works as for the other objects. Deletion
+    is recoverable.
   - Lead conversion: the vendor documents it as the SOAP `convertLead` call. The connector sends it as a `text`
     body with the SOAP envelope, on the same host and token. `convert` stays undeclared until a sandbox call proves it.
 - Sync: SOQL filtered on `SystemModstamp` at whole seconds (`modifiedSince: best_effort`: the vendor documents that

@@ -1,3 +1,7 @@
+## 0.0.111 - 2026-12-22
+
+- Internal: the Salesforce email spec matches the connector.
+
 ## 0.0.110 - 2026-12-22
 
 - The project's page on bluerival.com shows the README's badges.

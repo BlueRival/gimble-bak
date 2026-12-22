@@ -1,3 +1,7 @@
+## 0.0.110 - 2026-12-22
+
+- The project's page on bluerival.com shows the README's badges.
+
 ## 0.0.109 - 2026-12-22
 
 - Internal: the site check covers more of the website's page rules.

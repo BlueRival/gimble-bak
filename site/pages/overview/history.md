@@ -1,3 +1,7 @@
+## 0.0.115 - 2026-12-22
+
+- Internal: `@gimble/testkit` has a README.
+
 ## 0.0.114 - 2026-12-22
 
 - The features of a connector are typed per object: TypeScript refuses a missing or misspelled unified field.

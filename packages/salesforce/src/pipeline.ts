@@ -2,8 +2,8 @@
 // https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/ (the Object Reference),
 // page sforce_api_objects_opportunitystage.htm (OpportunityStage supports query; IsActive says whether a stage can
 // be used; SortOrder orders the stages)
-import type { ObjectCapabilities, Pipeline, RemoteId } from 'gimble';
-import { type CallContext, fail, type ObjectHandler, type Outcome } from 'gimble/connector';
+import type { Pipeline, RemoteId } from 'gimble';
+import { type CallContext, fail, type FeatureOf, type ObjectHandler, type Outcome } from 'gimble/connector';
 import { messages } from './classify.js';
 import { readOnly } from './features.js';
 import { pipelineId, pipelineOf } from './map/pipeline.js';
@@ -36,7 +36,7 @@ export const pipelines: ObjectHandler<Pipeline, never, never> = {
   get,
 };
 
-export const pipelineFeatures: Omit<ObjectCapabilities, 'operations'> = {
+export const pipelineFeatures: FeatureOf<'pipeline'> = {
   modifiedSince: 'none',
   searchFields: [],
   customFields: false,

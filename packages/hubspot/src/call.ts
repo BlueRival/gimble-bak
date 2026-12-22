@@ -1,8 +1,8 @@
 // The call handlers, written from:
 // https://developers.hubspot.com/docs/api-reference/latest/crm/activities/calls/guide
 // https://developers.hubspot.com/docs/api-reference/latest/crm/associations/associate-records/guide
-import type { Call, CallCreate, CallUpdate, ObjectCapabilities } from 'gimble';
-import type { ObjectHandler } from 'gimble/connector';
+import type { Call, CallCreate, CallUpdate } from 'gimble';
+import type { FeatureOf, ObjectHandler } from 'gimble/connector';
 import { readWrite, unreadable } from './features.js';
 import { type Link, linkedRecords } from './links.js';
 import { callCreated, callLinks, callOf, callProperties } from './map/call.js';
@@ -28,7 +28,7 @@ export const calls: ObjectHandler<Call, CallCreate, CallUpdate> = objectHandler<
  * required, because `hs_timestamp` is. The phone is the other party's number, so a write sends it with the direction,
  * and it is never emptied, because HubSpot keeps both numbers.
  */
-export const callFeatures: Omit<ObjectCapabilities, 'operations'> = {
+export const callFeatures: FeatureOf<'call'> = {
   modifiedSince: 'best_effort',
   searchFields: [],
   customFields: true,

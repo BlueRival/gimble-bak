@@ -1,8 +1,15 @@
 // The note handlers. Notes are only in version 1, written from:
 // https://developers.pipedrive.com/docs/api/v1/openapi.yaml (GET /notes: start, limit, sort "field_name_1 ASC",
 // updated_since "RFC3339 format without fractional seconds"; POST /notes; GET, PUT, DELETE /notes/{id})
-import type { ListQuery, Note, NoteCreate, NoteUpdate, ObjectCapabilities, Page, RemoteId } from 'gimble';
-import { type CallContext, fail, type HttpRequest, type ObjectHandler, type Outcome } from 'gimble/connector';
+import type { ListQuery, Note, NoteCreate, NoteUpdate, Page, RemoteId } from 'gimble';
+import {
+  type CallContext,
+  fail,
+  type FeatureOf,
+  type HttpRequest,
+  type ObjectHandler,
+  type Outcome,
+} from 'gimble/connector';
 import { classify, messages } from './classify.js';
 import { readWrite, unreadable } from './features.js';
 import { noteOf, noteSent } from './map/note.js';
@@ -62,7 +69,7 @@ export const notes: ObjectHandler<Note, NoteCreate, NoteUpdate> = {
 };
 
 /** What notes support: HTML content, one author, and at most one contact, company, deal and lead. */
-export const noteFeatures: Omit<ObjectCapabilities, 'operations'> = {
+export const noteFeatures: FeatureOf<'note'> = {
   // A note changed while a sync pages moves to the end, so the offset pages after it can skip one.
   modifiedSince: 'best_effort',
   searchFields: [],

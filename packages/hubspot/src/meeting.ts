@@ -1,8 +1,8 @@
 // The meeting handlers, written from:
 // https://developers.hubspot.com/docs/api-reference/latest/crm/activities/meetings/guide
 // https://developers.hubspot.com/docs/api-reference/latest/crm/associations/associate-records/guide
-import type { Meeting, MeetingCreate, MeetingUpdate, ObjectCapabilities } from 'gimble';
-import type { ObjectHandler } from 'gimble/connector';
+import type { Meeting, MeetingCreate, MeetingUpdate } from 'gimble';
+import type { FeatureOf, ObjectHandler } from 'gimble/connector';
 import { readWrite, unreadable } from './features.js';
 import { type Link, linkedRecords } from './links.js';
 import { meetingCreated, meetingLinks, meetingOf, meetingProperties } from './map/meeting.js';
@@ -31,7 +31,7 @@ const required = { readable: true, writable: 'always', requiredOnCreate: true, c
  * owner and start are required, because HubSpot requires them. HubSpot keeps no attendees and no all-day flag, so a
  * write may give them only empty.
  */
-export const meetingFeatures: Omit<ObjectCapabilities, 'operations'> = {
+export const meetingFeatures: FeatureOf<'meeting'> = {
   modifiedSince: 'best_effort',
   searchFields: [],
   customFields: true,

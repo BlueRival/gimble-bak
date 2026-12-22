@@ -1,5 +1,5 @@
-import type { LoggedEmail, LoggedEmailCreate, LoggedEmailUpdate, ObjectCapabilities } from 'gimble';
-import type { ObjectHandler } from 'gimble/connector';
+import type { LoggedEmail, LoggedEmailCreate, LoggedEmailUpdate } from 'gimble';
+import type { FeatureOf, ObjectHandler } from 'gimble/connector';
 import { deletedWindowDays, unreadable } from './features.js';
 import { draftStatus, emailChanged, emailColumns, emailOf, emailSent } from './map/email.js';
 import { recordHandlers } from './records.js';
@@ -34,7 +34,7 @@ const one = 1;
  * What emails support. An email is about one company or deal, given when it is logged. Its recipients are not read
  * or written, and it has no owner.
  */
-export const emailFeatures: Omit<ObjectCapabilities, 'operations'> = {
+export const emailFeatures: FeatureOf<'email'> = {
   modifiedSince: 'best_effort',
   searchFields: [],
   customFields: true,

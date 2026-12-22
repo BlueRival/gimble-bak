@@ -1,5 +1,5 @@
-import type { Note, NoteCreate, NoteUpdate, ObjectCapabilities } from 'gimble';
-import type { ObjectHandler } from 'gimble/connector';
+import type { Note, NoteCreate, NoteUpdate } from 'gimble';
+import type { FeatureOf, ObjectHandler } from 'gimble/connector';
 import { deletedWindowDays, readWrite, unreadable } from './features.js';
 import { noteColumns, noteOf, noteSent } from './map/note.js';
 import { recordHandlers } from './records.js';
@@ -29,7 +29,7 @@ const one = 1;
  * What notes support. A note is on exactly one company, contact, lead or deal, given when it is created. It has a
  * title, which it needs, and keeps no HTML body.
  */
-export const noteFeatures: Omit<ObjectCapabilities, 'operations'> = {
+export const noteFeatures: FeatureOf<'note'> = {
   modifiedSince: 'best_effort',
   searchFields: [],
   customFields: true,

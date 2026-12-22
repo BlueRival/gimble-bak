@@ -1,8 +1,15 @@
 // The company handlers: Pipedrive organizations. Written from:
 // https://developers.pipedrive.com/docs/api/v2/openapi.yaml (GET /organizations/search: "only full exact matches",
 // "not case sensitive", limit up to 100)
-import type { Company, CompanyCreate, CompanyUpdate, ObjectCapabilities, Page, SearchQuery } from 'gimble';
-import { type CallContext, fail, normalizeName, type ObjectHandler, type Outcome } from 'gimble/connector';
+import type { Company, CompanyCreate, CompanyUpdate, Page, SearchQuery } from 'gimble';
+import {
+  type CallContext,
+  fail,
+  type FeatureOf,
+  normalizeName,
+  type ObjectHandler,
+  type Outcome,
+} from 'gimble/connector';
 import { classify } from './classify.js';
 import { readOnly, readWrite, unreadable } from './features.js';
 import { companyOf, organizationSent } from './map/company.js';
@@ -54,7 +61,7 @@ export const companies: ObjectHandler<Company, CompanyCreate, CompanyUpdate> = {
 };
 
 /** What companies support. */
-export const companyFeatures: Omit<ObjectCapabilities, 'operations'> = {
+export const companyFeatures: FeatureOf<'company'> = {
   modifiedSince: 'reliable',
   searchFields: ['name'],
   searchConsistency: 'eventual',

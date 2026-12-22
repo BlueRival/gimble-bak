@@ -3,8 +3,8 @@
 // (GET sobjects/User/{id}?fields=)
 // https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/system_fields.htm
 // (SystemModstamp misses some changes, so modified-since is best effort)
-import type { ListQuery, ObjectCapabilities, Page, RemoteId, User } from 'gimble';
-import { type CallContext, fail, type ObjectHandler, type Outcome } from 'gimble/connector';
+import type { ListQuery, Page, RemoteId, User } from 'gimble';
+import { type CallContext, fail, type FeatureOf, type ObjectHandler, type Outcome } from 'gimble/connector';
 import { rest, salesforceId } from './api.js';
 import { classify, messages } from './classify.js';
 import { readOnly } from './features.js';
@@ -35,7 +35,7 @@ async function get(ctx: CallContext, id: RemoteId): Promise<Outcome<User>> {
 
 export const users: ObjectHandler<User, never, never> = { list, get };
 
-export const userFeatures: Omit<ObjectCapabilities, 'operations'> = {
+export const userFeatures: FeatureOf<'user'> = {
   modifiedSince: 'best_effort',
   searchFields: [],
   searchConsistency: 'eventual',

@@ -1,4 +1,4 @@
-// The numbers of `npm run metrics`, as pure functions of the reports that vitest, ESLint and npm write.
+// The numbers of `npm run metrics`, as pure functions of the reports that vitest, oxlint and npm write.
 
 import path from 'node:path';
 
@@ -64,10 +64,8 @@ function testsOf(tests, isMine) {
   return { tests: count, testMs, contractTests, contractTestMs };
 }
 
-function lintOf(lint, isMine) {
-  const mine = lint.filter(({ filePath }) => isMine(filePath));
-  return { lintProblems: mine.reduce((sum, file) => sum + file.errorCount + file.warningCount, 0) };
-}
+/** `lint` names the file of each problem, once for every problem in it. */
+const lintOf = (lint, isMine) => ({ lintProblems: lint.filter(isMine).length });
 
 const metadata = new Set(['package.json', 'README.md', 'LICENSE', 'dist/cjs/package.json']);
 // A file built from `src/<source>.ts` into one format directory: code, declarations and their source maps.

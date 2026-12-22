@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.112 - 2026-12-22
+
+- Internal: built with TypeScript 7 and linted with oxlint.
+
 ## 0.0.111 - 2026-12-22
 
 - Internal: the Salesforce email spec matches the connector.

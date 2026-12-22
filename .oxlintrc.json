@@ -1,0 +1,239 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "import"],
+  // gimble's own rules, for what the linter has no rule for.
+  "jsPlugins": ["./lint-rules/index.mjs"],
+  "categories": { "correctness": "error" },
+  // typeAware: the rules that read types run too. They need the package oxlint-tsgolint.
+  "options": { "denyWarnings": true, "reportUnusedDisableDirectives": "error", "typeAware": true },
+  "ignorePatterns": ["**/dist/**", "coverage/**", ".cache/**"],
+  "overrides": [
+    { "files": ["**/*.mjs"], "rules": { "gimble/no-recursion": "error" } },
+    {
+      "files": ["packages/*/src/**/*.ts", "packages/*/test/**/*.ts"],
+      "rules": {
+        // The strict and stylistic rules of typescript-eslint, by name.
+        "no-array-constructor": "error",
+        "no-empty-function": ["error", { "allow": [] }],
+        "no-unused-expressions": [
+          "error",
+          { "allowShortCircuit": false, "allowTaggedTemplates": false, "allowTernary": false }
+        ],
+        "no-unused-vars": ["error", { "ignoreRestSiblings": true }],
+        "no-useless-constructor": "error",
+        "no-var": "error",
+        "prefer-const": ["error", { "destructuring": "any", "ignoreReadBeforeAssign": false }],
+        "prefer-rest-params": "error",
+        "prefer-spread": "error",
+        "typescript/adjacent-overload-signatures": "error",
+        "typescript/array-type": "error",
+        "typescript/await-thenable": "error",
+        "typescript/ban-ts-comment": ["error", { "minimumDescriptionLength": 10 }],
+        "typescript/ban-tslint-comment": "error",
+        "typescript/class-literal-property-style": "error",
+        "typescript/consistent-generic-constructors": "error",
+        "typescript/consistent-indexed-object-style": "error",
+        "typescript/consistent-type-assertions": ["error", { "assertionStyle": "never" }],
+        "typescript/consistent-type-definitions": ["error", "interface"],
+        "typescript/dot-notation": ["error", { "allowIndexSignaturePropertyAccess": true }],
+        "typescript/method-signature-style": ["error", "property"],
+        "typescript/no-array-delete": "error",
+        "typescript/no-base-to-string": "error",
+        "typescript/no-confusing-non-null-assertion": "error",
+        "typescript/no-confusing-void-expression": "error",
+        "typescript/no-deprecated": "error",
+        "typescript/no-duplicate-enum-values": "error",
+        "typescript/no-duplicate-type-constituents": "error",
+        "typescript/no-dynamic-delete": "error",
+        "typescript/no-empty-object-type": "error",
+        "typescript/no-explicit-any": "error",
+        "typescript/no-extra-non-null-assertion": "error",
+        "typescript/no-extraneous-class": "error",
+        "typescript/no-floating-promises": "error",
+        "typescript/no-for-in-array": "error",
+        "typescript/no-generated-empty-object-type": "error",
+        "typescript/no-implied-eval": "error",
+        "typescript/no-inferrable-types": "error",
+        "typescript/no-invalid-void-type": "error",
+        "typescript/no-meaningless-void-operator": "error",
+        "typescript/no-misused-new": "error",
+        "typescript/no-misused-promises": "error",
+        "typescript/no-misused-spread": "error",
+        "typescript/no-mixed-enums": "error",
+        "typescript/no-namespace": "error",
+        "typescript/no-non-null-asserted-nullish-coalescing": "error",
+        "typescript/no-non-null-asserted-optional-chain": "error",
+        "typescript/no-non-null-assertion": "error",
+        "typescript/no-redundant-type-constituents": "error",
+        "typescript/no-require-imports": "error",
+        "typescript/no-this-alias": "error",
+        "typescript/no-unnecessary-boolean-literal-compare": "error",
+        "typescript/no-unnecessary-condition": "error",
+        "typescript/no-unnecessary-template-expression": "error",
+        "typescript/no-unnecessary-type-arguments": "error",
+        "typescript/no-unnecessary-type-assertion": "error",
+        "typescript/no-unnecessary-type-constraint": "error",
+        "typescript/no-unnecessary-type-conversion": "error",
+        "typescript/no-unnecessary-type-parameters": "error",
+        "typescript/no-unsafe-argument": "error",
+        "typescript/no-unsafe-assignment": "error",
+        "typescript/no-unsafe-call": "error",
+        "typescript/no-unsafe-class-instance-assignment": "error",
+        "typescript/no-unsafe-declaration-merging": "error",
+        "typescript/no-unsafe-enum-assignment": "error",
+        "typescript/no-unsafe-enum-comparison": "error",
+        "typescript/no-unsafe-function-type": "error",
+        "typescript/no-unsafe-member-access": "error",
+        "typescript/no-unsafe-return": "error",
+        "typescript/no-unsafe-unary-minus": "error",
+        "typescript/no-useless-default-assignment": "error",
+        "typescript/no-wrapper-object-types": "error",
+        "typescript/non-nullable-type-assertion-style": "error",
+        "typescript/only-throw-error": "error",
+        "typescript/prefer-as-const": "error",
+        "typescript/prefer-find": "error",
+        "typescript/prefer-for-of": "error",
+        "typescript/prefer-function-type": "error",
+        "typescript/prefer-includes": "error",
+        "typescript/prefer-literal-enum-member": "error",
+        "typescript/prefer-namespace-keyword": "error",
+        "typescript/prefer-nullish-coalescing": "error",
+        "typescript/prefer-optional-chain": "error",
+        "typescript/prefer-promise-reject-errors": "error",
+        "typescript/prefer-reduce-type-parameter": "error",
+        "typescript/prefer-regexp-exec": "error",
+        "typescript/prefer-return-this-type": "error",
+        "typescript/prefer-string-starts-ends-with": "error",
+        "typescript/related-getter-setter-pairs": "error",
+        "typescript/require-await": "error",
+        "typescript/restrict-plus-operands": [
+          "error",
+          {
+            "allowAny": false,
+            "allowBoolean": false,
+            "allowNullish": false,
+            "allowNumberAndString": false,
+            "allowRegExp": false
+          }
+        ],
+        "typescript/restrict-template-expressions": ["error", { "allowNumber": true }],
+        "typescript/return-await": ["error", "error-handling-correctness-only"],
+        "typescript/triple-slash-reference": "error",
+        "typescript/unbound-method": "error",
+        "typescript/unified-signatures": "error",
+        "typescript/use-unknown-in-catch-callback-variable": "error",
+        // How large and how branched a unit may be.
+        "complexity": ["error", { "max": 8 }],
+        "max-depth": ["error", 3],
+        "max-lines": ["error", { "max": 500, "skipBlankLines": true, "skipComments": true }],
+        "max-lines-per-function": ["error", { "max": 30, "skipBlankLines": true, "skipComments": true }],
+        "max-nested-callbacks": ["error", 2],
+        "max-params": ["error", 3],
+        "max-statements": ["error", 15],
+        "gimble/max-line-length": ["error", { "max": 120 }],
+        "gimble/no-recursion": "error",
+        "gimble/no-unknown": "error",
+        "gimble/injected-only": "error",
+        "gimble/package-boundary": "error",
+        "no-restricted-globals": [
+          "error",
+          { "name": "process", "message": "The library reads no environment. Take the value as an argument." },
+          { "name": "setTimeout", "message": "Use the injected clock." },
+          { "name": "setInterval", "message": "Use the injected clock." },
+          { "name": "fetch", "message": "Use the injected fetch." }
+        ],
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["gimble/**", "!gimble/connector", "@gimble/*/**"],
+                "message": "Import only the public entry points of a package."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/core/src/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["gimble/**", "!gimble/connector", "@gimble/*/**"],
+                "message": "Import only the public entry points of a package."
+              },
+              { "group": ["@gimble/**"], "message": "Core never imports a connector." }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      // Text in core and connectors may reach the client, which never learns which CRM it has. The manifest and the
+      // setup fields name the CRM on purpose: the operator and the person linking an account need it.
+      "files": ["packages/*/src/**/*.ts"],
+      "excludeFiles": ["packages/*/src/manifest.ts", "packages/*/src/setup.ts"],
+      "rules": { "gimble/no-vendor-name": ["error", { "names": ["HubSpot", "Pipedrive", "Salesforce"] }] }
+    },
+    {
+      // The only source files that may name the unknown type: where vendor bytes become a typed value, and the function
+      // that describes a caught error.
+      "files": ["packages/core/src/runtime/parse.ts", "packages/core/src/runtime/describe.ts"],
+      "rules": { "gimble/no-unknown": "off" }
+    },
+    {
+      // The only source file that may reach the clock, timers, randomness and the global fetch. Everything else
+      // receives them from it.
+      "files": ["packages/core/src/runtime/environment.ts"],
+      "rules": { "gimble/injected-only": "off", "no-restricted-globals": "off" }
+    },
+    {
+      // The pattern finds control characters on purpose, to escape them in a query.
+      "files": ["packages/salesforce/src/soql.ts"],
+      "rules": { "no-control-regex": "off" }
+    },
+    {
+      "files": ["packages/*/test/**/*.ts"],
+      "rules": {
+        "typescript/ban-ts-comment": [
+          "error",
+          { "ts-expect-error": "allow-with-description", "minimumDescriptionLength": 10 }
+        ],
+        // Mocks implement async contracts with plain values.
+        "typescript/require-await": "off",
+        // The matchers of vitest (expect.any, expect.stringContaining) are typed any, and tests pass input of the
+        // wrong type on purpose, through JSON.parse, to check the validation at run time.
+        "typescript/no-unsafe-assignment": "off",
+        "typescript/no-unsafe-argument": "off",
+        "max-lines-per-function": "off",
+        "max-nested-callbacks": ["error", 4]
+      }
+    },
+    {
+      // A live test is where a run against a sandbox starts: it reads the token and the seed from the environment.
+      "files": ["packages/*/test/live/**/*.ts"],
+      "rules": {
+        "gimble/injected-only": "off",
+        "no-restricted-globals": [
+          "error",
+          { "name": "setTimeout", "message": "Use the injected clock." },
+          { "name": "setInterval", "message": "Use the injected clock." },
+          { "name": "fetch", "message": "Use the injected fetch." }
+        ]
+      }
+    },
+    {
+      // Type tests are compiled, never run. Their lines are written to fail the type check, or to compare types.
+      "files": ["packages/*/test/types/**/*.ts"],
+      "rules": {
+        "typescript/no-unnecessary-type-parameters": "off",
+        "typescript/no-unsafe-call": "off",
+        "no-unused-expressions": "off"
+      }
+    }
+  ]
+}

@@ -23,15 +23,18 @@ function workspaces() {
   }));
 }
 
-function lintReport() {
+function lintJson() {
   try {
-    return JSON.parse(run('npx', ['eslint', '--format', 'json', '.']));
+    return run('npx', ['oxlint', '--format', 'json']);
   } catch (error) {
-    // ESLint exits 1 when it finds a problem; the report is still on stdout.
-    if (typeof error.stdout === 'string' && error.stdout.startsWith('[')) return JSON.parse(error.stdout);
+    // oxlint exits 1 when it finds a problem; the report is still on stdout.
+    if (typeof error.stdout === 'string' && error.stdout.startsWith('{')) return error.stdout;
     throw error;
   }
 }
+
+/** The file of each lint problem, once for every problem in it. */
+const lintReport = () => JSON.parse(lintJson()).diagnostics.map(({ filename }) => path.resolve(root, filename));
 
 function packReports(packages) {
   const packs = {};

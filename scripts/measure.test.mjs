@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { compare, improve, measure } from './measure.mjs';
 
-const root = '/repo';
 const packages = [{ name: 'gimble', dir: '/repo/packages/core' }];
 
 const coverage = {
@@ -16,13 +15,11 @@ const tests = {
     { name: '/repo/packages/core/test/unit/a.test.ts', assertionResults: [assertion(2), assertion(3)] },
     { name: '/repo/packages/core/test/unit/b.test.ts', assertionResults: [assertion(null)] },
     { name: '/repo/packages/core/test/contract/c.test.ts', assertionResults: [assertion(4)] },
-    { name: '/repo/eslint-rules/x.test.mjs', assertionResults: [assertion(50)] },
+    { name: '/repo/lint-rules/x.test.mjs', assertionResults: [assertion(50)] },
   ],
 };
-const lint = [
-  { filePath: '/repo/packages/core/src/a.ts', errorCount: 1, warningCount: 2 },
-  { filePath: '/repo/eslint.config.mjs', errorCount: 4, warningCount: 0 },
-];
+const inCore = '/repo/packages/core/src/a.ts';
+const lint = [inCore, inCore, inCore, '/repo/scripts/x.mjs', '/repo/packages/core-extra/src/c.ts'];
 const files = (...paths) => paths.map((p) => ({ path: p }));
 const packs = {
   gimble: {

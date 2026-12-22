@@ -4,8 +4,14 @@ import { readValue, writeValue } from '../../src/map/values.js';
 
 const field = (type: string, extra: object = {}) =>
   FieldDefinition.parse({
-    ...{ objectType: 'company', key: 'k', label: 'K', type },
-    ...{ custom: true, required: false, readOnly: false, ...extra },
+    objectType: 'company',
+    key: 'k',
+    label: 'K',
+    type,
+    custom: true,
+    required: false,
+    readOnly: false,
+    ...extra,
   });
 const change = (given: object) => CustomFieldChange.parse(given);
 const usd = CurrencyCode.parse('USD');

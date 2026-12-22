@@ -12,7 +12,7 @@ live suite included.
 
 ## M0. Scaffold
 
-- Do: root `package.json` with workspaces, `tsconfig.base.json`, ESLint config with the rules in
+- Do: root `package.json` with workspaces, `tsconfig.base.json`, oxlint config with the rules in
   `build-and-test.md` section 5 (including `gimble/no-recursion` with its own tests), vitest config, empty
   `gimble` exporting one trivial function, the dual build, `scripts/` for the CommonJS package marker and ASCII
   check, `examples/` consumer smoke tests, `metrics.json` and `npm run metrics`, CI workflow file.

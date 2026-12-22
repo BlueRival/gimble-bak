@@ -1,4 +1,4 @@
-import { RuleTester } from 'eslint';
+import { RuleTester } from 'oxlint/plugins-dev';
 import { describe, it } from 'vitest';
 import { noRecursion } from './no-recursion.mjs';
 

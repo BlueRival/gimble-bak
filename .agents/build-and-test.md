@@ -29,7 +29,7 @@ Development (root `devDependencies`):
 | `typescript`                    | Compiler.                                                                                                                               |
 | `vitest`, `@vitest/coverage-v8` | Tests and coverage.                                                                                                                     |
 | `fast-check`                    | Property tests of every function that reads input from outside (checklist E11).                                                         |
-| `eslint`, `typescript-eslint`   | Lint, including the rules in section 5.                                                                                                 |
+| `oxlint`, `oxlint-tsgolint`     | Lint, including the rules in section 5. The second one runs the rules that read types.                                                  |
 | `prettier`                      | Formatting, checked by `npm run lint`.                                                                                                  |
 | `@types/node`                   | Node types.                                                                                                                             |
 | `publint`                       | Checks package.json and exports of each built package.                                                                                  |
@@ -100,31 +100,32 @@ import with `.js` extensions.
 
 ## 5. Lint rules
 
-`npm run lint` runs the Prettier check, ESLint with no warnings allowed, the type check of every package, and the ASCII
-check. `npm run format` rewrites every file to the Prettier style (`.prettierrc.json`: single quotes, 120 columns);
-recorded fixtures and `site/` are left as they are (`.prettierignore`). Inline `eslint-disable` comments are switched
-off; an exception is a rule in `eslint.config.mjs`, with its reason beside it.
+`npm run lint` runs the Prettier check, oxlint with no warnings allowed, a check that no comment switches a lint rule
+off (`scripts/check-suppressions.mjs`), the type check of every package, and the ASCII check. `npm run format` rewrites
+every file to the Prettier style (`.prettierrc.json`: single quotes, 120 columns); recorded fixtures and `site/` are
+left as they are (`.prettierignore`). An exception to a rule is an entry in `.oxlintrc.json`, with its reason beside it.
+Tests alone may use `@ts-expect-error` with its reason, for the examples of wrong use that E9 asks for.
 
-The standard names oxlint (checklist E7). gimble keeps ESLint: its own rules (`gimble/no-recursion`, the package
-boundary, the `unknown` allowlist) are written for ESLint, and ESLint meets what E7 asks for: type-aware rules, zero
-warnings, and no comment that switches a rule off. Tests alone may use `@ts-expect-error` with its reason, for the
-examples of wrong use that E9 asks for.
+The linter is oxlint because it supports the latest TypeScript (checklist E7 and E9). gimble's own rules are in
+`lint-rules/`, and oxlint loads them as a plugin. In the patterns of `no-restricted-imports`, `*` stops at a `/` and
+`**` does not.
 
 `.githooks/pre-commit` runs `npm run lint` before each commit (checklist E13). `npm install` turns it on for the
 clone with its `prepare` script, which sets `core.hooksPath`; it needs no dependency. The formatter joins the hook
 when one is approved (#14).
 
-- typescript-eslint `strict-type-checked` and `stylistic-type-checked`.
+- The rules of typescript-eslint's `strict-type-checked` and `stylistic-type-checked`, listed by name, and oxlint's
+  `correctness` category.
 - `no-explicit-any`, `consistent-type-assertions` with `assertionStyle: never`, `no-non-null-assertion`: error.
 - `method-signature-style: property`: a function member of an interface is a property, so destructuring it is safe.
   `consistent-type-definitions: interface`.
-- `no-restricted-syntax` banning the `unknown` keyword outside an allowlist of files (the HTTP trust boundary,
-  the saved value parser, catch clauses), and banning the globals that are injected (clock, timers, fetch, random)
-  outside the edge files that wrap them.
+- Local rules `gimble/no-unknown` (the `unknown` type, outside an allowlist of files and caught values) and
+  `gimble/injected-only` (`Date.now()`, `new Date()`, `Math.random()`), and `no-restricted-globals` for the other
+  globals that are injected (timers, fetch, process), outside the edge file that wraps them.
 - Size and complexity, the same for every file: `complexity` 8, `max-lines-per-function` 30, `max-statements` 15,
-  `max-depth` 3, `max-nested-callbacks` 2, `max-params` 3, `max-lines` 500, `max-len` 120. Cognitive complexity is not
-  measured: the plugin that does it is not on the dependency list.
-- A local rule `gimble/no-recursion` in `eslint-rules/`: reports every function that can call itself through calls
+  `max-depth` 3, `max-nested-callbacks` 2, `max-params` 3, `max-lines` 500, and the local rule
+  `gimble/max-line-length` 120. Cognitive complexity is not measured.
+- A local rule `gimble/no-recursion` in `lint-rules/`: reports every function that can call itself through calls
   in the same file, directly, through `this.<name>`, or through a cycle of other functions. Names are resolved by
   scope. A callback passed to `then`, `catch`, `finally`, `addEventListener` or a timer runs later from the event loop
   and does not count; neither does a function that is returned or stored. Recursion across files is an import cycle.
@@ -218,7 +219,7 @@ Connectors start at 85 percent.
 ## 7. Metrics
 
 `metrics.json` at the root holds, per package: line and branch coverage of its `src`, the number of its tests, the sum
-of their run times in milliseconds, its ESLint problems (target zero), its stray files, and its unpacked size (`npm pack --dry-run`). A stray file is
+of their run times in milliseconds, its lint problems (target zero), its stray files, and its unpacked size (`npm pack --dry-run`). A stray file is
 a packed file that is not `package.json`, `README.md`, `LICENSE`, `dist/cjs/package.json`, or the code, declarations
 or source maps built from a file in `src`, or that `src` file itself.
 `npm run metrics` (`scripts/metrics.mjs`) measures and prints each metric next to its recorded bar, plus tests per

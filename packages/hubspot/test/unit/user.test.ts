@@ -97,7 +97,7 @@ describe('user list', () => {
     expect(sent[0]?.query).not.toHaveProperty('archived');
     expect(first.ok && first.value.items.map(({ id }) => id)).toEqual(['41']);
     const cursor = first.ok ? first.value.nextCursor : undefined;
-    const second = await handlers().list(context(http), ListQuery.parse({ ...(cursor ? { cursor } : {}) }));
+    const second = await handlers().list(context(http), ListQuery.parse(cursor ? { cursor } : {}));
     expect(sent[1]?.query).toMatchObject({ after: '42' });
     expect(second.ok && second.value.nextCursor).toBeUndefined();
   });

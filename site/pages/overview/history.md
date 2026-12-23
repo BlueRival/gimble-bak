@@ -1,3 +1,7 @@
+## 0.0.118 - 2026-12-23
+
+- Internal: a type test no longer has a line that CodeQL reports.
+
 ## 0.0.117 - 2026-12-23
 
 - Added: `gimble/testkit`, the mocks and the contract checks for writing and testing a connector.

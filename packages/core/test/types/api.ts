@@ -7,7 +7,7 @@ export async function usesAConnection(crm: Crm): Promise<void> {
   crm.contacts.get('c-1').ok;
 
   // @ts-expect-error There is no way around the interface to the vendor's API.
-  crm.raw;
+  JSON.stringify(crm.raw);
 
   // @ts-expect-error Every connection has the same operations; none is added for one CRM.
   await crm.contacts.upsert({ firstName: 'Pat' });

@@ -1,3 +1,7 @@
+## 0.0.116 - 2026-12-23
+
+- Internal: the release queue takes its scripts from the same commit as its workflow.
+
 ## 0.0.115 - 2026-12-22
 
 - Internal: `@gimble/testkit` has a README.

@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.117 - 2026-12-23
+
+- Added: `gimble/testkit`, the mocks and the contract checks for writing and testing a connector.
+
 ## 0.0.116 - 2026-12-23
 
 - Internal: the release queue takes its scripts from the same commit as its workflow.

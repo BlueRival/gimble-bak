@@ -45,7 +45,7 @@
     "test:live": "vitest run --root ../.. --config vitest.live.config.mts packages/hubspot/test/live"
   },
   "dependencies": {
-    "gimble": "^0.0.116",
+    "gimble": "^0.0.117",
     "zod": "^4.6.7"
   }
 }

@@ -77,7 +77,8 @@ const { connect, startSetup } = require('gimble');
 
 Every record, input and result type is exported, with the zod schema of the same name: for example `Contact`,
 `ContactCreate`, `CrmError`, `Capabilities` and `SetupStep`. `Crm` is the type of a connection handle. Connector
-authors import from `gimble/connector`.
+authors import from `gimble/connector`, and test with
+[`gimble/testkit`](https://github.com/BlueRival/gimble/blob/main/docs/testkit.md).
 
 Every function that can fail for an expected reason returns a `Result`: `{ ok: true, value }`, or
 `{ ok: false, error }` where `error.code` is one of the values of `ErrorCode`.

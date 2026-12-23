@@ -1,7 +1,7 @@
 import { expect, test } from 'vitest';
 import { fail, type Outcome } from '../../../src/contract/outcome.js';
 import { createCache } from '../../../src/runtime/cache.js';
-import { fakeClock } from '@gimble/testkit';
+import { fakeClock } from 'gimble/testkit';
 
 const ttlMs = 1000;
 

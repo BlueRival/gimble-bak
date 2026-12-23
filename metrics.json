@@ -6,7 +6,7 @@
     "testMs": 273,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 775881
+    "unpackedBytes": 775822
   },
   "@gimble/pipedrive": {
     "linesPct": 100,
@@ -15,7 +15,7 @@
     "testMs": 60,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 978122
+    "unpackedBytes": 978063
   },
   "@gimble/salesforce": {
     "linesPct": 100,
@@ -24,25 +24,16 @@
     "testMs": 36,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 929568
-  },
-  "@gimble/testkit": {
-    "linesPct": 100,
-    "branchesPct": 100,
-    "tests": 211,
-    "testMs": 1349,
-    "lintProblems": 0,
-    "strayFiles": 0,
-    "unpackedBytes": 833261
+    "unpackedBytes": 929509
   },
   "gimble": {
-    "linesPct": 99.49,
-    "branchesPct": 96.09,
-    "tests": 357,
+    "linesPct": 99.75,
+    "branchesPct": 97.92,
+    "tests": 568,
     "testMs": 592,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 1757455
+    "unpackedBytes": 2591335
   },
   "repository": {
     "vulnerabilities": 0,

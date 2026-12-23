@@ -8,7 +8,7 @@ import {
   TenantSettings,
   TenantSummary,
 } from 'gimble/connector';
-import { fakeClock } from '@gimble/testkit';
+import { fakeClock } from 'gimble/testkit';
 
 /** An HTTP client that answers each request with the next body in `bodies`, and keeps the requests. */
 export function fakeHttp(bodies: readonly object[]) {

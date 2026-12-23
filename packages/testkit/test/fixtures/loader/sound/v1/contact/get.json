@@ -1,1 +1,0 @@
-{ "source": "https://developer.example.com/docs/contacts", "operation": "get", "input": { "id": "1" }, "responses": [{ "status": 200, "body": { "id": "1" } }], "expect": { "ok": true } }

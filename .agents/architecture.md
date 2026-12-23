@@ -7,7 +7,6 @@ npm workspaces in one repo. Each package is versioned and published on its own.
 | Package                | Folder                  | Contents                                                                                                                                                                                           |
 | ---------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `gimble`               | `packages/core`         | Unified model (schemas and types), runtime (setup, connections, auth coordination, HTTP, limits, retries, pagination), field metadata and custom field conversion. Runtime dependency: `zod` only. |
-| `@gimble/testkit`      | `packages/testkit`      | Mock fetch, fake clock, fixture loader, and the connector contract suite. Published, so third parties can build and verify their own connectors. Depends on `gimble`.                              |
 | `@gimble/salesforce`   | `packages/salesforce`   | Connector for Salesforce Sales Cloud (REST API).                                                                                                                                                   |
 | `@gimble/hubspot`      | `packages/hubspot`      | Connector for HubSpot CRM.                                                                                                                                                                         |
 | `@gimble/dynamics-365` | `packages/dynamics-365` | Connector for Microsoft Dynamics 365 Sales (Dataverse Web API).                                                                                                                                    |
@@ -35,7 +34,11 @@ Lower layers never import higher ones.
    normalizing search keys (section 6). No I/O.
 4. `runtime/`: HTTP client, retry policy, limiter, clock, ids, logger, sealing and opening saved values, grant
    refresh coordination, the setup loop, the `Crm` factory, pagination, field definition cache.
-5. `index.ts`: the public API. The functions of section 3.1 and the exported types and schemas.
+5. `index.ts`: the public API. The functions of section 3.1 and the exported types and schemas. `connector.ts` is the
+   public API for the author of a connector.
+6. `testkit/` and `testkit.ts`: mock fetch, fake clock, fixture loader, contract suite and live suite, published as
+   `gimble/testkit` so that anyone can build and check a connector. It imports only `index.ts` and `connector.ts`, as a
+   connector's own test would, and nothing else in core imports it. Lint checks both.
 
 ## 3. Runtime objects
 

@@ -11,7 +11,7 @@ body:
     attributes:
       label: Versions
       description: The Gimble packages and their versions, and the version of Node.js.
-      placeholder: gimble 0.0.2, @gimble/testkit 0.0.2, Node.js 26.1.0
+      placeholder: gimble 0.0.2, Node.js 26.1.0
     validations:
       required: true
   - type: textarea

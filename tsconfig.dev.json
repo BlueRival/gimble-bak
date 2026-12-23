@@ -7,7 +7,7 @@
       "@gimble/hubspot": ["./packages/hubspot/src/index.ts"],
       "@gimble/pipedrive": ["./packages/pipedrive/src/index.ts"],
       "@gimble/salesforce": ["./packages/salesforce/src/index.ts"],
-      "@gimble/testkit": ["./packages/testkit/src/index.ts"]
+      "gimble/testkit": ["./packages/core/src/testkit.ts"]
     }
   }
 }

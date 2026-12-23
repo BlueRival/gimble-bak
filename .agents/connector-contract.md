@@ -421,7 +421,7 @@ they are found when it is tested and not looked for again on every `connect`:
 
 ## 9. Testkit contract suite
 
-`@gimble/testkit` exports `runConnectorContract({ connector, options, fixtures })`. A connector's test file calls it
+`gimble/testkit` exports `runConnectorContract({ connector, options, fixtures })`. A connector's test file calls it
 once. It makes the checks of section 8, then runs for every version of the connector and, for each declared operation,
 against the mock fetch:
 
@@ -547,7 +547,7 @@ setup? } }`, and checks each file with a zod schema. A file outside the layout, 
 
 ## 10. Live suite and test data generator
 
-`@gimble/testkit` also exports `runLiveSuite({ crm, seed, profile?, clock?, log?, record? })`, `recordingFetch`,
+`gimble/testkit` also exports `runLiveSuite({ crm, seed, profile?, clock?, log?, record? })`, `recordingFetch`,
 `scrubOf`, `runLive` and `generate`. A connector's `test/live/` file opens a `Crm` on a sandbox connection and calls
 `runLiveSuite` once, which `runLive` does for it; see Running against a sandbox below. The live suite is the generic
 client of section 9 check 9, run against the real CRM instead of the mock fetch, with values from the generator. It

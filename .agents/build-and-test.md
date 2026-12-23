@@ -18,9 +18,9 @@
 
 Runtime (published packages):
 
-| Package  | Used by                                                       | Why                             |
-| -------- | ------------------------------------------------------------- | ------------------------------- |
-| `zod` ^4 | core and testkit (dependency), connectors (peer through core) | Schemas and runtime validation. |
+| Package  | Used by                                           | Why                             |
+| -------- | ------------------------------------------------- | ------------------------------- |
+| `zod` ^4 | core (dependency), connectors (peer through core) | Schemas and runtime validation. |
 
 Development (root `devDependencies`):
 
@@ -213,7 +213,7 @@ timers, network or file system writes in unit tests. Test files share their modu
 `vitest.config.mts`), so each worker builds the schemas once in place of once per file. That is safe because the library
 keeps no module state and no test mocks a module or replaces a global; a test that must do either changes this first.
 
-Coverage: thresholds in `vitest.config.mts` start at 90 percent lines and branches for core and testkit and ratchet up.
+Coverage: thresholds in `vitest.config.mts` start at 90 percent lines and branches for core, its testkit included, and ratchet up.
 Connectors start at 85 percent.
 
 ## 7. Metrics

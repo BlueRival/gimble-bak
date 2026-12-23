@@ -1,6 +1,6 @@
 // Runs the live suite once against a sandbox. The README names the environment variables it reads.
 import { fileURLToPath } from 'node:url';
-import { runLive } from '@gimble/testkit';
+import { runLive } from 'gimble/testkit';
 import { expect, test } from 'vitest';
 import { pipedrive } from '../../src/index.js';
 

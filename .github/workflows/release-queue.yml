@@ -126,11 +126,12 @@ jobs:
             echo "base=$(jq -r .baseRefName "$RUNNER_TEMP/pull-request.json")"
             echo "old=$(jq -r .headRefOid "$RUNNER_TEMP/pull-request.json")"
           } >> "$GITHUB_OUTPUT"
-      # The tools come from main, as this workflow does.
+      # The scripts come from the commit this workflow comes from. A merge while the turn waited can
+      # change both, and new scripts may not fit an old workflow.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: steps.pr.outputs.open == 'true'
         with:
-          ref: ${{ github.event.repository.default_branch }}
+          ref: ${{ github.workflow_sha }}
           path: tools
           persist-credentials: false
       # The scripts need Node.js and nothing installed: they import only Node.js itself.

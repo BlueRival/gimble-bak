@@ -286,7 +286,8 @@ Every merge into `main` is a release, made by the release queue, one pull reques
   runs the queue by hand for it (`gh workflow run release-queue.yml -f pull_request=<number>`).
   `.github/workflows/approval.yml` and `.github/workflows/release-label.yml` ring the queue through `workflow_run`;
   they hold no token. `pull_request_target` is not used: GitHub blocks it on public repositories by default.
-- `.github/workflows/release-queue.yml` runs from `main`. At the pull request's turn it puts the branch on top of
+- `.github/workflows/release-queue.yml` runs from `main`, and takes its scripts from the commit it comes from itself,
+  so a merge during a turn changes neither. At the pull request's turn it puts the branch on top of
   `main`, adds one commit by the release bot that sets the version (`scripts/release/set-version.mjs`) and writes
   the change log entries into `CHANGELOG.md` and `site/pages/overview/history.md`, sets the check `Version`, waits
   for the required checks and merges. Only then does the next pull request get its turn. A required check that

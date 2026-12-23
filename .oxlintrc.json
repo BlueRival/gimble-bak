@@ -147,7 +147,7 @@
           {
             "patterns": [
               {
-                "group": ["gimble/**", "!gimble/connector", "@gimble/*/**"],
+                "group": ["gimble/**", "!gimble/connector", "!gimble/testkit", "@gimble/*/**"],
                 "message": "Import only the public entry points of a package."
               }
             ]
@@ -163,10 +163,32 @@
           {
             "patterns": [
               {
-                "group": ["gimble/**", "!gimble/connector", "@gimble/*/**"],
+                "group": ["gimble/**", "!gimble/connector", "!gimble/testkit", "@gimble/*/**"],
                 "message": "Import only the public entry points of a package."
               },
-              { "group": ["@gimble/**"], "message": "Core never imports a connector." }
+              { "group": ["@gimble/**"], "message": "Core never imports a connector." },
+              {
+                "group": ["**/testkit.js", "**/testkit/**"],
+                "message": "The testkit is for tests of connectors. The rest of core never imports it."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      // The testkit uses core the way a connector's test does: only through what the package publishes.
+      "files": ["packages/core/src/testkit/**/*.ts", "packages/core/src/testkit.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "group": ["gimble", "gimble/**", "@gimble/**"], "message": "Import ../index.js or ../connector.js." },
+              {
+                "group": ["../**", "!../index.js", "!../connector.js"],
+                "message": "The testkit uses only the public entry points of core: ../index.js and ../connector.js."
+              }
             ]
           }
         ]

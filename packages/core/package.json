@@ -1,6 +1,6 @@
 {
   "name": "gimble",
-  "version": "0.0.116",
+  "version": "0.0.117",
   "type": "module",
   "description": "One TypeScript interface for many CRM systems. Early preview.",
   "keywords": [
@@ -28,6 +28,9 @@
     "*": {
       "connector": [
         "./dist/cjs/connector.d.ts"
+      ],
+      "testkit": [
+        "./dist/cjs/testkit.d.ts"
       ]
     }
   },
@@ -50,6 +53,16 @@
       "require": {
         "types": "./dist/cjs/connector.d.ts",
         "default": "./dist/cjs/connector.js"
+      }
+    },
+    "./testkit": {
+      "import": {
+        "types": "./dist/esm/testkit.d.ts",
+        "default": "./dist/esm/testkit.js"
+      },
+      "require": {
+        "types": "./dist/cjs/testkit.d.ts",
+        "default": "./dist/cjs/testkit.js"
       }
     }
   },

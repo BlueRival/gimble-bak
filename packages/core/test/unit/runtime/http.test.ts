@@ -9,8 +9,8 @@ import { type Access, createHttpClient } from '../../../src/runtime/http.js';
 import { createLimiter } from '../../../src/runtime/limiter.js';
 import { gaveUp } from '../../../src/runtime/retry.js';
 import { oauthConnection } from '../../samples/connections.js';
-import { fakeClock } from '@gimble/testkit';
-import { json, mockFetch, type Sent } from '@gimble/testkit';
+import { fakeClock } from 'gimble/testkit';
+import { json, mockFetch, type Sent } from 'gimble/testkit';
 
 const classify: Classifier = ({ status, headers }) => {
   if (status < 300) return { kind: 'ok' };

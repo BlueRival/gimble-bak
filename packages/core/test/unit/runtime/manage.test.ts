@@ -6,7 +6,7 @@ import { change, inspect, revoke } from '../../../src/runtime/manage.js';
 import { saveConnection } from '../../../src/runtime/saved.js';
 import { oauthConnection } from '../../samples/connections.js';
 import { mockConnector, mockVersion } from '../../support/mock-connector.js';
-import { json, mockFetch } from '@gimble/testkit';
+import { json, mockFetch } from 'gimble/testkit';
 
 const slow: LimitRule = { kind: 'rate', scope: 'tenant', limit: 1, windowMs: 1000 };
 const fast: LimitRule = { kind: 'rate', scope: 'tenant', limit: 100, windowMs: 1000 };

@@ -1,6 +1,6 @@
 import { expect, test, vi } from 'vitest';
 import { bounded } from '../../../src/runtime/bounded.js';
-import { fakeClock } from '@gimble/testkit';
+import { fakeClock } from 'gimble/testkit';
 
 const never = () => new Promise<never>(() => undefined);
 

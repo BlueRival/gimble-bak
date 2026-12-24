@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.129 - 2026-12-24
+
+- Internal: the Salesforce README names only login hosts that the connector accepts.
+
 ## 0.0.128 - 2026-12-24
 
 - Added: `browserSignIn` in the testkit, and `signIn` on `runLive`, for connectors that sign in at the CRM's own page.

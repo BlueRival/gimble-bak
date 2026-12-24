@@ -1,8 +1,8 @@
 {
   "@gimble/dynamics-365": {
     "linesPct": 99.4,
-    "branchesPct": 87.27,
-    "tests": 110,
+    "branchesPct": 92.09,
+    "tests": 135,
     "testMs": 876,
     "lintProblems": 0,
     "strayFiles": 0,
@@ -55,8 +55,8 @@
   },
   "@gimble/zoho-crm": {
     "linesPct": 99.78,
-    "branchesPct": 89.11,
-    "tests": 144,
+    "branchesPct": 90.36,
+    "tests": 153,
     "testMs": 444,
     "lintProblems": 0,
     "strayFiles": 0,

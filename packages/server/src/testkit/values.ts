@@ -103,8 +103,9 @@ export function tagged(ctx: Context, chosen: string): string {
   return room > 0 ? `${fit(chosen, room)} ${ctx.tag}` : fit(ctx.tag, lengthOf(ctx));
 }
 
+/** An address with the time of the run in it: a CRM may refuse one that a contact of an earlier run still has. */
 export function email(ctx: Context): string {
-  const local = `${ctx.random.pick(firstNames)}.${ctx.random.pick(lastNames)}${ctx.random.int(100)}`;
+  const local = `${ctx.random.pick(firstNames)}.${ctx.random.pick(lastNames)}.${ctx.now.toString(36)}`;
   return fit(`${local.toLowerCase()}@${ctx.random.pick(domains)}`, lengthOf(ctx));
 }
 

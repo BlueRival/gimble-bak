@@ -243,7 +243,9 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
     kinds it leaves out, and a second number of one kind, or another kind, is `validation_failed`. One address
     (`address`, `city`, `state`, `zip`, `country`), as for companies. `companyId` is the primary company association
     (category `HUBSPOT_DEFINED`, type 1), from one batch association read per page (v4 `batch/read`,
-    `contacts` to `companies`); a contact with no primary company has none. Create does not read it, so a create that
+    `contacts` to `companies`); a contact with no primary company has none. Clearing it
+    takes that type away; when the company is the only one linked, the link itself is removed, because HubSpot marks the
+    only company as primary again within a second (settled 2026-12-24, the same for deals). Create does not read it, so a create that
     worked is never reported as failed. `birthday` is not readable until the
     property that holds it is confirmed (unsettled, below).
   - lead: `leads`, a separate object that HubSpot creates only with an association to an existing contact. `name` is
@@ -295,7 +297,8 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
     HTML is unsettled. Links to contacts, companies, deals and leads (type ids 202, 190, 214, 855).
   - task: `tasks` (`0-27`). `hs_task_subject` is `subject`, `hs_task_body` is `body`, `hubspot_owner_id` is
     `ownerId`. `hs_timestamp` is `due`, always an `instant`: HubSpot keeps a moment, so `dueKinds` is `instant`
-    and core refuses a `date` due, and `due` is required on create because `hs_timestamp` is. `hs_task_status` is
+    and core refuses a `date` due, and `due` is required on create because `hs_timestamp` is. `subject` is not clearable: HubSpot refuses a
+    task without one. `hs_task_status` is
     `taskStatus`, its options read from the property; `done` is true when the status is `COMPLETED`. A write that
     names `taskStatus` sends it, and is `validation_failed` when `done` disagrees with it; one that names only `done`
     sends `COMPLETED` or `NOT_STARTED`. `hs_task_priority` `LOW`, `MEDIUM`, `HIGH` are `low`, `normal`, `high`; any
@@ -309,7 +312,8 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
     party's number: `hs_call_to_number` on an outbound call, `hs_call_from_number` on an inbound one, and not read when
     the direction is unknown. The direction says which property to send, so an update with only one of `phone`
     and `direction` reads the call for the other. A create with `phone` and no `direction`, or an update of a call that
-    has none, is `validation_failed`. `phone` is not clearable: HubSpot keeps both numbers. `hs_call_status` and the other
+    has none, is `validation_failed`. `phone` is not clearable: HubSpot keeps both numbers. `direction` is not either:
+    HubSpot takes the empty value and keeps the old one. `hs_call_status` and the other
     call properties are custom fields of the account. `bodyHtml` is not declared, as for tasks. Links to contacts,
     companies, deals and leads (type ids 194, 182, 206, 597).
   - meeting: `meetings` (`0-47`). It has no `listDeleted`: HubSpot answers 400, "Paging through deleted objects is
@@ -326,7 +330,7 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   - email: `emails` (`0-49`). `hs_email_subject` is `subject`, `hs_email_text` is `body`, `hs_email_html` is
     `bodyHtml`, `hubspot_owner_id` is `ownerId`, `hs_timestamp` is `at` (required on create, not clearable).
     `hs_email_direction` `EMAIL` is `outbound` and `INCOMING_EMAIL` is `inbound`; `FORWARDED_EMAIL` and any other value
-    are not read. `from`, `to` and `cc` are `create_only` and not clearable: the docs set them through the one
+    are not read. `direction` is not clearable: HubSpot refuses an email without one. `from`, `to` and `cc` are `create_only` and not clearable: the docs set them through the one
     `hs_email_headers` value (`from`, `to`, `cc`, `bcc`, each address an object with `email`), which a write sends whole
     when any of the three is given. `from` is read from `hs_email_from_email`. `to` and `cc` are unreadable: the docs do
     not say how `hs_email_to_email` lists several recipients, and no property holds the copied recipients. The field

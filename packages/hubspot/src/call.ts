@@ -44,7 +44,8 @@ export const calls: ObjectHandler<Call, CallCreate, CallUpdate> = {
 /**
  * What calls support. A call links only to contacts, companies, deals and leads. Its
  * time is required, because `hs_timestamp` is. The phone is the other party's number, so a create sends it with
- * the direction, and it is never emptied, because HubSpot keeps both numbers.
+ * the direction, and it is never emptied, because HubSpot keeps both numbers. A direction cannot be emptied: HubSpot
+ * takes the empty value and keeps the old one.
  */
 export const callFeatures: FeatureOf<'call'> = {
   modifiedSince: 'best_effort',
@@ -59,7 +60,7 @@ export const callFeatures: FeatureOf<'call'> = {
     bodyHtml: unreadable,
     ownerId: readWrite,
     at: { readable: true, writable: 'always', requiredOnCreate: true, clearable: false },
-    direction: readWrite,
+    direction: { ...readWrite, clearable: false },
     durationSeconds: readWrite,
     outcome: readWrite,
     phone: { readable: true, writable: 'always', requiredOnCreate: false, clearable: false },

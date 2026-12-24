@@ -581,7 +581,7 @@ The generator:
 - Makes readable values from built-in word lists (ASCII source, invented and common words): first and last names,
   company names, deal titles, task subjects, sentences for notes. No dependency for this.
 - Keeps every value fictional: email addresses at `example.com`, `example.org` and `example.net` (reserved by
-  RFC 2606), phone numbers in the fictional range 555-0100 to 555-0199, web sites under `example.com`, invented
+  RFC 2606), with the time of the run in it, because a CRM may refuse an address it already has, phone numbers in the range 555-0100 to 555-0199, web sites under `example.com`, invented
   street names.
 - Makes values per field type: text and textarea of several lengths up to the definition's `maxLength` (255 when it
   has none); number, percent and money as decimal strings with at most the definition's `decimals` (2 when it has

@@ -81,6 +81,8 @@ const primaryOf = (found: readonly Associated[], typeId: number) =>
 /** One kind of association: the objects, and its default type id. */
 export interface Relation extends Pair {
   readonly typeId: number;
+  /** True when HubSpot gives the type to the only record linked, and gives it back when it is taken away. */
+  readonly automatic?: true;
 }
 
 /** The id of the primary record of each record. A record's further pages are read only until it is found. */
@@ -101,6 +103,7 @@ export const contactToCompany: Relation = {
   to: 'companies',
   operation: 'contact.associations',
   typeId: 1,
+  automatic: true,
 };
 
 /** The primary company of each contact. */
@@ -117,7 +120,13 @@ export const leadToContact: Relation = { from: 'leads', to: 'contacts', operatio
 export const primaryContacts = (ctx: CallContext, ids: readonly string[]) => primaries(ctx, leadToContact, ids);
 
 /** The guide's default type id for "Deal to primary company". */
-export const dealToCompany: Relation = { from: 'deals', to: 'companies', operation: 'deal.associations', typeId: 5 };
+export const dealToCompany: Relation = {
+  from: 'deals',
+  to: 'companies',
+  operation: 'deal.associations',
+  typeId: 5,
+  automatic: true,
+};
 /** The guide's default type id for "Deal to contact". */
 export const dealToContact: Relation = { from: 'deals', to: 'contacts', operation: 'deal.associations', typeId: 3 };
 

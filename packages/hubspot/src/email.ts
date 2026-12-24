@@ -46,7 +46,8 @@ export const emailFeatures: FeatureOf<'email'> = {
     bodyHtml: readWrite,
     ownerId: readWrite,
     at: { readable: true, writable: 'always', requiredOnCreate: true, clearable: false },
-    direction: readWrite,
+    // HubSpot requires it.
+    direction: { ...readWrite, clearable: false },
     from: createOnly,
     to: { ...createOnly, readable: false },
     cc: { ...createOnly, readable: false },

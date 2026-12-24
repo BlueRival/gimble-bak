@@ -26,8 +26,9 @@ export const tasks: ObjectHandler<Task, TaskCreate, TaskUpdate> = objectHandler<
 });
 
 /**
- * What tasks support. A task links only to contacts, companies, deals and leads. Its due
- * time is required, and is a moment, never a date. Done is read from the status, so it is never empty.
+ * What tasks support. A task links only to contacts, companies, deals and leads. HubSpot
+ * requires its subject and its due time, which is a moment, never a date. Done is read from the status, so it is never
+ * empty.
  */
 export const taskFeatures: FeatureOf<'task'> = {
   modifiedSince: 'best_effort',
@@ -38,7 +39,7 @@ export const taskFeatures: FeatureOf<'task'> = {
   dueKinds: ['instant'],
   maxLinks: { user: 0, pipeline: 0, task: 0, call: 0, meeting: 0, note: 0, email: 0 },
   fields: {
-    subject: readWrite,
+    subject: { ...readWrite, clearable: false },
     body: readWrite,
     bodyHtml: unreadable,
     ownerId: readWrite,

@@ -72,8 +72,15 @@ describe('changing the primary company', () => {
     expect(same.sent.map(([request]) => request)).not.toContain('POST associations/contacts/companies/batch/create');
   });
 
-  it('only takes the mark away when the company is cleared', async () => {
-    const { got, sent } = await change(undefined, [linked(to('1', type(1))), done, record, nothing]);
+  it('unlinks the only company when it is cleared, because HubSpot would mark it again', async () => {
+    const { sent } = await change(undefined, [linked(to('1', type(1), type(279))), done, record, nothing]);
+    const unlink = { inputs: [{ from: { id: '901' }, to: [{ id: '1' }] }] };
+    expect(sent[2]).toEqual(['POST associations/contacts/companies/batch/archive', unlink]);
+  });
+
+  it('only takes the mark away when the company is cleared and others stay', async () => {
+    const two = linked(to('1', type(1)), to('2', type(279)));
+    const { got, sent } = await change(undefined, [two, done, record, nothing]);
     expect(sent[2]).toEqual(['POST associations/contacts/companies/batch/labels/archive', one('1', [1])]);
     expect(sent).toHaveLength(5);
     expect(got.ok && got.value.companyId).toBeUndefined();

@@ -95,6 +95,18 @@ async function take(change: Change, path: string, input: JsonValue): Promise<Out
 
 const defaultType = ({ typeId }: Relation) => ({ category: 'HUBSPOT_DEFINED', typeId });
 
+/**
+ * Takes the mark from a record. When it is the only one linked and nothing replaces it, HubSpot marks it again within a
+ * second (seen on 2026-12-24), so then the link itself goes.
+ */
+function unmark(change: Change, { toObjectId }: Associated, only: boolean): Promise<Outcome<void>> {
+  const { id, relink } = change;
+  const { relation, wanted } = relink;
+  if (only && wanted.length === 0 && relation.automatic === true)
+    return take(change, 'archive', { from: { id }, to: [{ id: toObjectId }] });
+  return take(change, 'labels/archive', labeled(id, toObjectId, [defaultType(relation)]));
+}
+
 /** Moves the mark of the primary record. The old one loses it first, because only one record can have it. */
 async function markPrimary(change: Change, found: readonly Associated[]): Promise<Outcome<void>> {
   const { id, relink } = change;
@@ -102,10 +114,8 @@ async function markPrimary(change: Change, found: readonly Associated[]): Promis
   const mark = defaultType(relink.relation);
   const old = found.find(({ associationTypes }) => associationTypes.some(isType(relink.relation.typeId)));
   if (old?.toObjectId === wanted) return noChange;
-  if (old !== undefined) {
-    const taken = await take(change, 'labels/archive', labeled(id, old.toObjectId, [mark]));
-    if (!taken.ok) return taken;
-  }
+  const taken = old === undefined ? noChange : await unmark(change, old, found.length === 1);
+  if (!taken.ok) return taken;
   if (wanted === undefined) return noChange;
   const labels = found.find(({ toObjectId }) => toObjectId === wanted)?.associationTypes ?? [];
   return add(change, [labeled(id, wanted, [...labels, mark])]);

@@ -555,7 +555,7 @@
             "readable": true,
             "writable": "always",
             "requiredOnCreate": false,
-            "clearable": true
+            "clearable": false
           },
           "body": {
             "readable": true,
@@ -671,7 +671,7 @@
             "readable": true,
             "writable": "always",
             "requiredOnCreate": false,
-            "clearable": true
+            "clearable": false
           },
           "durationSeconds": {
             "readable": true,
@@ -899,7 +899,7 @@
             "readable": true,
             "writable": "always",
             "requiredOnCreate": false,
-            "clearable": true
+            "clearable": false
           },
           "from": {
             "readable": true,

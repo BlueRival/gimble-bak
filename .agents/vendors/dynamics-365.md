@@ -257,8 +257,10 @@ it says it applies to Dynamics 365 online).
 - `customerid` of an opportunity is ApplicationRequired, which the forms ask for; an API write is not said to need it.
 - An array filter: `Microsoft.Dynamics.CRM.In(PropertyName=@p1,PropertyValues=@p2)`. A single quote inside a quoted value
   is written twice. webapi/query/filter-rows
-- Not stated: the name of the property that links an activity or a note to a lead or an opportunity (the reference pages
-  show `regardingobjectid_account`, `regardingobjectid_contact`, `objectid_account` and `objectid_contact`).
+- The property that links an activity to a record ends in both tables: `regardingobjectid_account_task`,
+  `regardingobjectid_contact_phonecall`, and for a note `objectid_account`. The pages show accounts and contacts, and
+  `regardingobjectid_opportunity_opportunityclose`; the names for leads and opportunities on a task, call, meeting or
+  note follow the same pattern, which no page states. webapi/reference/task, phonecall, appointment and annotation
 
 ## Index of NOT STATED IN DOCS and NOT READ items
 

@@ -4,6 +4,7 @@
     "paths": {
       "@gimble/core": ["./packages/core/src/index.ts"],
       "@gimble/core/connector": ["./packages/core/src/connector.ts"],
+      "@gimble/dynamics-365": ["./packages/dynamics-365/src/index.ts"],
       "@gimble/hubspot": ["./packages/hubspot/src/index.ts"],
       "@gimble/pipedrive": ["./packages/pipedrive/src/index.ts"],
       "@gimble/salesforce": ["./packages/salesforce/src/index.ts"],

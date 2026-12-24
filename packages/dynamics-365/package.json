@@ -1,0 +1,50 @@
+{
+  "name": "@gimble/dynamics-365",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "The Dynamics 365 Sales connector for Gimble.",
+  "homepage": "https://bluerival.com/oss/gimble/dynamics-365",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BlueRival/gimble.git",
+    "directory": "packages/dynamics-365"
+  },
+  "bugs": {
+    "url": "https://github.com/BlueRival/gimble/issues"
+  },
+  "license": "MIT",
+  "author": "BlueRival Software",
+  "main": "./dist/cjs/index.js",
+  "types": "./dist/cjs/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/esm/index.d.ts",
+        "default": "./dist/esm/index.js"
+      },
+      "require": {
+        "types": "./dist/cjs/index.d.ts",
+        "default": "./dist/cjs/index.js"
+      }
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && node ../../scripts/mark-commonjs.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "@gimble/core": "^0.0.120",
+    "zod": "^4.6.7"
+  }
+}

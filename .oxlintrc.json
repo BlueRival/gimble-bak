@@ -208,7 +208,12 @@
       // also in its scopes and its token header, which are in api.ts and never in a text for the client.
       "files": ["packages/*/src/**/*.ts"],
       "excludeFiles": ["packages/*/src/manifest.ts", "packages/*/src/setup.ts", "packages/zoho-crm/src/api.ts"],
-      "rules": { "gimble/no-vendor-name": ["error", { "names": ["HubSpot", "Pipedrive", "Salesforce", "Zoho"] }] }
+      "rules": {
+        "gimble/no-vendor-name": [
+          "error",
+          { "names": ["Dynamics", "Dataverse", "HubSpot", "Microsoft", "Pipedrive", "Salesforce", "Zoho"] }
+        ]
+      }
     },
     {
       // The only source files that may name the unknown type: where vendor bytes become a typed value, and the function

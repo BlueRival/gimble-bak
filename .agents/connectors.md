@@ -498,9 +498,10 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   for each entity: tasks, calls and meetings share `activity`, and pipelines need `pipeline` and `stage`. A stage that
   changes is an update of its pipeline. An activity whose type becomes another kind is `deleted` as the old kind and
   `created` as the new one. A delete with `merged_to_id` is `merged`.
-- Unsettled for changes: the scope that `POST /webhooks` needs (the API definition names `admin`); whether a delete of a
-  merged record always carries `merged_to_id`; what a restore sends; whether converting a lead sends a delete; the format
-  of `meta.timestamp` (the guide says 10 characters, its samples hold RFC 3339; anything else gives no `at`).
+- Unsettled for changes: whether the address keeps its query, which holds the id of the watch; the scope that `POST
+/webhooks` needs (the API definition names `admin`); whether a delete of a merged record always carries
+  `merged_to_id`; what a restore sends; whether converting a lead sends a delete; the format of `meta.timestamp` (the
+  guide says 10 characters, its samples hold RFC 3339; anything else gives no `at`).
 
 ## 4. Zoho CRM (`zoho-crm`)
 

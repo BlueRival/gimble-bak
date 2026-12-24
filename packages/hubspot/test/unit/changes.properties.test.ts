@@ -9,7 +9,10 @@ const runs = { seed: 20261223, numRuns: 500 };
 const now = 1_767_225_600_000;
 const { changes } = changesFor({ clientId: 'client-1', clientSecret: 'secret-1' });
 
-const id = fc.oneof(fc.constantFrom('1', '2', '', '0-1', '0-48', '__proto__'), fc.integer(), fc.jsonValue());
+/** Mostly a value the CRM could send. One that is not makes the whole body an error, so those are rare. */
+const mostly = <T>(usual: fc.Arbitrary<T>) =>
+  fc.oneof({ weight: 40, arbitrary: usual }, { weight: 1, arbitrary: fc.jsonValue() });
+const id = mostly(fc.oneof(fc.constantFrom('1', '2', '0-1', '0-48', '__proto__'), fc.integer()));
 const type = fc.constantFrom(
   'contact.creation',
   'company.merge',
@@ -22,10 +25,10 @@ const event = fc.record(
   {
     subscriptionType: type,
     eventType: type,
-    portalId: fc.constantFrom(33, '33', ''),
+    portalId: mostly(fc.constantFrom(33, '33')),
     objectId: id,
     objectTypeId: id,
-    occurredAt: fc.oneof(fc.constantFrom(0, now, 1e18), fc.jsonValue()),
+    occurredAt: mostly(fc.constantFrom(0, now)),
     primaryObjectId: id,
     mergedObjectIds: fc.array(id, { maxLength: 3 }),
     newObjectId: id,

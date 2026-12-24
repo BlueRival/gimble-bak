@@ -6,22 +6,22 @@ import { changes } from '../../src/changes.js';
 // The seed is fixed, so a run is the same every time.
 const runs = { seed: 20261223, numRuns: 500 };
 
-const id = fc.oneof(fc.constantFrom('1', '2', ''), fc.integer(), fc.jsonValue());
+/** Mostly a value the CRM could send. One that is not makes the whole body an error, so those are rare. */
+const mostly = <T>(usual: fc.Arbitrary<T>) =>
+  fc.oneof({ weight: 40, arbitrary: usual }, { weight: 1, arbitrary: fc.jsonValue() });
+const id = mostly(fc.oneof(fc.constantFrom('1', '2'), fc.integer()));
 const state = fc.option(
-  fc.record(
-    { type: fc.oneof(fc.constantFrom('call', 'meeting', ''), fc.jsonValue()), pipeline_id: id },
-    { requiredKeys: [] },
-  ),
+  fc.record({ type: mostly(fc.constantFrom('call', 'meeting', '')), pipeline_id: id }, { requiredKeys: [] }),
 );
 const event = fc.record({
   meta: fc.record(
     {
-      action: fc.constantFrom('create', 'change', 'delete', 'merge'),
+      action: mostly(fc.constantFrom('create', 'change', 'delete')),
       entity: fc.constantFrom('activity', 'stage', 'deal', 'person', 'toString', ''),
       entity_id: id,
-      company_id: fc.constantFrom(7, '7', ''),
+      company_id: mostly(fc.constantFrom(7, '7')),
       merged_to_id: id,
-      timestamp: fc.oneof(fc.constantFrom('2026-01-01T00:00:00Z', '1767225600', ''), fc.jsonValue()),
+      timestamp: mostly(fc.constantFrom('2026-01-01T00:00:00Z', '1767225600', '')),
     },
     { requiredKeys: ['action', 'entity', 'entity_id', 'company_id'] },
   ),

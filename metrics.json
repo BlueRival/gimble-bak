@@ -20,16 +20,16 @@
   "@gimble/hubspot": {
     "linesPct": 100,
     "branchesPct": 95.89,
-    "tests": 207,
+    "tests": 209,
     "testMs": 273,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 816783
+    "unpackedBytes": 816995
   },
   "@gimble/pipedrive": {
     "linesPct": 100,
     "branchesPct": 99.17,
-    "tests": 313,
+    "tests": 314,
     "testMs": 60,
     "lintProblems": 0,
     "strayFiles": 0,
@@ -47,7 +47,7 @@
   "@gimble/server": {
     "linesPct": 99.77,
     "branchesPct": 98.12,
-    "tests": 611,
+    "tests": 612,
     "testMs": 592,
     "lintProblems": 0,
     "strayFiles": 0,

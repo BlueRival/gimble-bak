@@ -1,0 +1,20 @@
+{
+  "source": "https://developers.freshworks.com/crm/api/#delete_a_deal",
+  "operation": "delete",
+  "input": {
+    "id": "30"
+  },
+  "request": {
+    "method": "DELETE",
+    "url": "https://example.myfreshworks.com/crm/sales/api/deals/30"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": true
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

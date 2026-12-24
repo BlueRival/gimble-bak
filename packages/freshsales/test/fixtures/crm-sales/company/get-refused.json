@@ -1,0 +1,25 @@
+{
+  "source": "https://developers.freshworks.com/crm/api/#error",
+  "operation": "get",
+  "input": {
+    "id": "10"
+  },
+  "responses": [
+    {
+      "status": 401,
+      "body": {
+        "errors": {
+          "code": 401,
+          "message": [
+            "Login failed"
+          ]
+        }
+      }
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "auth_required",
+    "retryable": false
+  }
+}

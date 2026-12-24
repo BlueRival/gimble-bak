@@ -28,7 +28,7 @@ describe('auth', () => {
     expect(Object.fromEntries(url.searchParams)).toEqual({
       client_id: 'client-1',
       redirect_uri: 'https://a.test/cb',
-      scope: 'oauth crm.objects.companies.read crm.objects.companies.write crm.objects.owners.read',
+      scope: 'oauth crm.objects.companies.read crm.objects.companies.write crm.objects.owners.read sales-email-read',
       state: 's1',
     });
   });
@@ -121,7 +121,7 @@ describe('setup', () => {
     expect(setup.plan({})).toEqual({ ok: true, value: { kind: 'authorization_code', attributes: {} } });
   });
 
-  it('asks for a private app token without the client id', () => {
+  it('asks for a service key or a private app token without the client id', () => {
     const setup = setupFor({});
     expect(setup.inputs().map(({ key }) => key)).toEqual(['accessToken']);
     expect(setup.plan({ accessToken: ' pat-1 ' })).toEqual({

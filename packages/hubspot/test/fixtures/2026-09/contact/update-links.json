@@ -1,0 +1,158 @@
+{
+  "source": "https://developers.hubspot.com/docs/api-reference/latest/crm/associations/associate-records/guide",
+  "operation": "update",
+  "input": {
+    "id": "601",
+    "changes": {
+      "companyId": "702"
+    },
+    "options": {}
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "id": "601",
+        "properties": {
+          "firstname": "Ada",
+          "lastname": "Example",
+          "jobtitle": "Lead engineer",
+          "hubspot_owner_id": null,
+          "email": "ada@example.com",
+          "phone": "+1 555 0100",
+          "mobilephone": "+1 555 0101",
+          "fax": "+1 555 0102",
+          "address": "1 Main Street",
+          "city": "Springfield",
+          "state": "OR",
+          "zip": "97477",
+          "country": "United States",
+          "createdate": "2026-01-02T03:04:05.000Z",
+          "lastmodifieddate": "2026-02-03T04:05:06.000Z",
+          "hs_object_id": "601",
+          "vip": "true"
+        },
+        "createdAt": "2026-01-02T03:04:05.000Z",
+        "updatedAt": "2026-03-01T00:00:00.000Z",
+        "archived": false
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "status": "COMPLETE",
+        "results": [
+          {
+            "from": {
+              "id": "601"
+            },
+            "to": [
+              {
+                "toObjectId": "701",
+                "associationTypes": [
+                  {
+                    "category": "HUBSPOT_DEFINED",
+                    "typeId": 1,
+                    "label": "Primary"
+                  },
+                  {
+                    "category": "HUBSPOT_DEFINED",
+                    "typeId": 279,
+                    "label": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "status": "COMPLETE",
+        "results": [],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
+      }
+    },
+    {
+      "status": 201,
+      "body": {
+        "status": "COMPLETE",
+        "results": [],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "id": "601",
+        "properties": {
+          "firstname": "Ada",
+          "lastname": "Example",
+          "jobtitle": "Lead engineer",
+          "hubspot_owner_id": null,
+          "email": "ada@example.com",
+          "phone": "+1 555 0100",
+          "mobilephone": "+1 555 0101",
+          "fax": "+1 555 0102",
+          "address": "1 Main Street",
+          "city": "Springfield",
+          "state": "OR",
+          "zip": "97477",
+          "country": "United States",
+          "createdate": "2026-01-02T03:04:05.000Z",
+          "lastmodifieddate": "2026-02-03T04:05:06.000Z",
+          "hs_object_id": "601",
+          "vip": "true"
+        },
+        "createdAt": "2026-01-02T03:04:05.000Z",
+        "updatedAt": "2026-03-01T00:00:00.000Z",
+        "archived": false
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "status": "COMPLETE",
+        "results": [
+          {
+            "from": {
+              "id": "601"
+            },
+            "to": [
+              {
+                "toObjectId": "702",
+                "associationTypes": [
+                  {
+                    "category": "HUBSPOT_DEFINED",
+                    "typeId": 1,
+                    "label": "Primary"
+                  },
+                  {
+                    "category": "HUBSPOT_DEFINED",
+                    "typeId": 279,
+                    "label": null
+                  }
+                ]
+              }
+            ]
+          }
+        ],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://api.hubapi.com/crm/objects/2026-09/contacts/601"
+  }
+}

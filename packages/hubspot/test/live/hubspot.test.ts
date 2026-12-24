@@ -10,7 +10,7 @@ const fixtures =
   process.env['GIMBLE_LIVE_RECORD'] === '1' ? { fixtures: fileURLToPath(new URL('../fixtures', import.meta.url)) } : {};
 
 test('the live suite passes against the sandbox', async () => {
-  expect(token, 'Set GIMBLE_HUBSPOT_TOKEN to the access token of a private app in a HubSpot sandbox.').not.toBe('');
+  expect(token, 'Set GIMBLE_HUBSPOT_TOKEN to a service key of a HubSpot test account.').not.toBe('');
   const report = await runLive({ connector: hubspot, options: {}, inputs: { accessToken: token }, seed, ...fixtures });
   expect(report).toMatchObject({ ok: true, live: { passed: true } });
 });

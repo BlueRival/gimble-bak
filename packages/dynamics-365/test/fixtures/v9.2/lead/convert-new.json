@@ -1,0 +1,43 @@
+{
+  "source": "https://learn.microsoft.com/en-us/previous-versions/dynamicscrm-2016/developers-guide/mt491164(v=crm.8)",
+  "operation": "convert",
+  "input": {
+    "id": "00000000-0000-4000-8000-000000000030",
+    "input": {
+      "contact": {
+        "mode": "create"
+      },
+      "company": {
+        "mode": "create"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "url": "https://example.api.crm4.dynamics.com/api/data/v9.2/leads(00000000-0000-4000-8000-000000000030)/Microsoft.Dynamics.CRM.QualifyLead",
+    "body": {
+      "CreateAccount": true,
+      "CreateContact": true,
+      "CreateOpportunity": false,
+      "Status": 3
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "contactid": "00000000-0000-4000-8000-000000000020"
+          },
+          {
+            "accountid": "00000000-0000-4000-8000-000000000010"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

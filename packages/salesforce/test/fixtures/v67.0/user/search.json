@@ -1,0 +1,44 @@
+{
+  "source": "https://developer.salesforce.com/docs/atlas.en-us.soql_sosl.meta/soql_sosl/sforce_api_calls_soql_select_comparisonoperators.htm",
+  "operation": "search",
+  "input": {
+    "field": "email",
+    "value": "ada@example.com"
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.my.salesforce.com/services/data/v67.0/query",
+    "query": {
+      "q": "SELECT Id, Name, FirstName, LastName, Email, IsActive, TimeZoneSidKey, CreatedDate, SystemModstamp FROM User WHERE IsActive = true AND Email = 'ada@example.com' ORDER BY Id"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "totalSize": 1,
+        "done": true,
+        "records": [
+          {
+            "attributes": {
+              "type": "User",
+              "url": "/services/data/v67.0/sobjects/User/005000000000001AAA"
+            },
+            "Id": "005000000000001AAA",
+            "Name": "Ada Example",
+            "FirstName": "Ada",
+            "LastName": "Example",
+            "Email": "ada@example.com",
+            "IsActive": true,
+            "TimeZoneSidKey": "America/Los_Angeles",
+            "CreatedDate": "2013-05-08T21:20:00.000+0000",
+            "SystemModstamp": "2013-05-08T21:20:00.000+0000"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

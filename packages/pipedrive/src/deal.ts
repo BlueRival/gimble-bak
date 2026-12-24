@@ -1,19 +1,30 @@
 // The deal handlers: Pipedrive deals. Written from:
 // https://developers.pipedrive.com/docs/api/v2/openapi.yaml (GET /deals: "all not archived deals"; GET
 // /deals/archived: "all archived deals", the same query parameters; status "deleted": "deals that have been deleted
-// up to 30 days ago")
+// up to 30 days ago"; GET /deals/search: "only full exact matches", "not case sensitive", limit up to 100)
 // The docs do not say whether a delete changes `update_time`, so every deleted deal is listed, without `deletedAt`.
 import { DeletedRecord, RemoteId, type Deal, type DealCreate, type DealUpdate, type ListQuery } from '@gimble/server';
-import type { Page } from '@gimble/server';
-import type { CallContext, DeletedQuery, FeatureOf, ObjectHandler, Outcome } from '@gimble/server/connector';
+import type { Page, SearchQuery } from '@gimble/server';
+import {
+  type CallContext,
+  type DeletedQuery,
+  fail,
+  type FeatureOf,
+  normalizeName,
+  type ObjectHandler,
+  type Outcome,
+} from '@gimble/server/connector';
 import { z } from 'zod';
 import { classify } from './classify.js';
 import { readOnly, readWrite } from './features.js';
 import { dealOf, dealSent } from './map/deal.js';
 import { bothLists, type PageOf } from './archive.js';
 import { nextOf, recordHandlers, request } from './records.js';
-import { VendorDeal } from './vendor/deal.js';
+import { DealSearch, VendorDeal } from './vendor/deal.js';
 import { NextCursor } from './vendor/value.js';
+
+/** The most hits on one page of a search. */
+const maxSearch = 100;
 
 const kind = { objectType: 'deal', schema: VendorDeal, read: dealOf, sent: dealSent } as const;
 const handlers = recordHandlers<VendorDeal, Deal, DealUpdate>({ ...kind, path: 'deals' });
@@ -54,6 +65,24 @@ function listDeleted(ctx: CallContext, query: DeletedQuery): Promise<Outcome<Pag
   return bothLists(read, query.cursor, true);
 }
 
+/** Finds the deals with exactly the title asked for. The vendor match ignores case; this does not. */
+async function search(ctx: CallContext, { field, value, cursor, pageSize }: SearchQuery): Promise<Outcome<Page<Deal>>> {
+  if (field !== 'name') return fail('unsupported', 'This CRM searches deals by name only.');
+  const query = {
+    term: value,
+    fields: 'title',
+    exact_match: 'true',
+    limit: String(Math.min(pageSize ?? maxSearch, maxSearch)),
+    ...(cursor === undefined ? {} : { cursor }),
+  };
+  const got = await ctx.http.json({ ...request(ctx, 'deal.search', 'deals/search'), query }, DealSearch, classify);
+  if (!got.ok) return got;
+  const { data, additional_data: more } = got.value.value;
+  const name = normalizeName(value);
+  const hits = (data?.items ?? []).filter(({ item }) => normalizeName(item.title ?? '') === name);
+  return handlers.found(ctx, { ids: hits.map(({ item }) => String(item.id)), next: nextOf(more?.next_cursor) });
+}
+
 export const deals: ObjectHandler<Deal, DealCreate, DealUpdate> = {
   list,
   get: (ctx, id, { fields }) => handlers.get(ctx, id, fields),
@@ -61,12 +90,13 @@ export const deals: ObjectHandler<Deal, DealCreate, DealUpdate> = {
   update: (ctx, id, { changes, options }) => handlers.update(ctx, id, { changes, clear: options.clear ?? [] }),
   delete: (ctx, id) => handlers.remove(ctx, id),
   listDeleted,
+  search,
 };
 
 /** What deals support. */
 export const dealFeatures: FeatureOf<'deal'> = {
   modifiedSince: 'reliable',
-  searchFields: [],
+  searchFields: ['name'],
   searchConsistency: 'eventual',
   customFields: true,
   optimisticConcurrency: false,

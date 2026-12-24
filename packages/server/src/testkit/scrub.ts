@@ -23,3 +23,28 @@ export function scrubOf(secrets: readonly string[]): (text: string) => string {
     }));
   return (text) => rules.reduce((scrubbed, { pattern, to }) => scrubbed.replace(pattern, to), text);
 }
+
+const host = /(?<![\w.-])[a-z0-9-]+(?:\.[a-z0-9-]+)+/gi;
+
+/**
+ * Gives a scrub that replaces the name of the account in an address of its own. `allowedHosts` is the manifest's: a
+ * suffix such as `*.example.com` stands for addresses that name an account, and an exact host is shared by all.
+ */
+export function scrubHosts(allowedHosts: readonly string[]): (text: string) => string {
+  const suffixes = allowedHosts.filter((allowed) => allowed.startsWith('*.')).map((allowed) => allowed.slice(1));
+  const namesAccount = (address: string) =>
+    !allowedHosts.includes(address) && suffixes.some((suffix) => address.endsWith(suffix));
+  return (text) =>
+    text.replace(host, (address) =>
+      namesAccount(address.toLowerCase()) ? `example-co${address.slice(address.indexOf('.'))}` : address,
+    );
+}
+
+// Not the name of a property, which can hold an at sign too.
+const email = /[\w.+-]+@((?:[\w-]+\.)+[\w-]+)(?![\w.-]*"\s*:)/g;
+const madeUp = /(^|\.)example\.(com|net|org)$/;
+
+/** Replaces every email address, except the made up ones the live suite writes. */
+export function scrubEmails(text: string): string {
+  return text.replace(email, (address, domain: string) => (madeUp.test(domain) ? address : 'person@example.com'));
+}

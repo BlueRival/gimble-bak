@@ -21,12 +21,13 @@ export type Options = z.infer<typeof Options>;
 
 /**
  * The scopes the supported operations need. `oauth` reads the account details. The companies scopes cover companies,
- * contacts, notes, tasks, calls, meetings, emails and their associations, whose endpoints all accept them. Users are
- * owners, which need `crm.objects.owners.read`.
+ * contacts, notes, tasks, calls, meetings and their associations, whose endpoints all accept them. Users are owners,
+ * which need `crm.objects.owners.read`. Emails need `sales-email-read` (settled by a call on 2026-12-23).
  */
 export const defaultScopes = [
   'oauth',
   'crm.objects.companies.read',
   'crm.objects.companies.write',
   'crm.objects.owners.read',
+  'sales-email-read',
 ] as const;

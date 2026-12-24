@@ -66,11 +66,16 @@ function optionsOf(property: Property, type: FieldType) {
   return { options };
 }
 
+/** The properties HubSpot works out from an association. They are written by changing the association. */
+const fromAssociations: ReadonlySet<string> = new Set(['hs_parent_company_id']);
+
+const isReadOnly = ({ name, modificationMetadata, calculated }: Property) =>
+  !fromAssociations.has(name) && (modificationMetadata?.readOnlyValue === true || calculated === true);
+
 /** The field definition of one property. */
 export function definitionOf(objectType: ObjectType, property: Property, unified: UnifiedProperties): FieldDefinition {
   const type = fieldType(property);
   const unifiedField = unified[property.name];
-  const readOnly = property.modificationMetadata?.readOnlyValue === true || property.calculated === true;
   return FieldDefinition.parse({
     objectType,
     key: property.name,
@@ -78,7 +83,7 @@ export function definitionOf(objectType: ObjectType, property: Property, unified
     type,
     custom: property.hubspotDefined !== true,
     required: false,
-    readOnly,
+    readOnly: isReadOnly(property),
     ...optionsOf(property, type),
     ...(unifiedField === undefined ? {} : { unifiedField }),
     ...(property.description === '' ? {} : { description: property.description }),

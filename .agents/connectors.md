@@ -162,7 +162,8 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
 - Search: email by SOQL equality (`immediate`); phone by SOSL in phone fields, then filtered exactly by core's
   normalizer (`eventual`, so contact and lead declare `eventual`); company domain by SOQL `LIKE` on `Website`, with the
   normalized domain anywhere in it and `%` and `_` escaped, filtered by the domain normalizer; names by SOQL equality,
-  filtered by the name normalizer, because SOQL compares text without case. Company search is `immediate`.
+  filtered by the name normalizer, because SOQL compares text without case. Built so far: companies by name and domain, contacts, leads and users by
+  email, deals by name, all `immediate`; phone is not built, and contact and lead become `eventual` with it.
 - Concurrency: `optimisticConcurrency: false` until `If-Match` on record updates is settled.
 - Custom fields: describe per object. The key is the field's API name (custom names end in `__c`). Picklist values
   come from describe and become `FieldOption`s.
@@ -203,10 +204,11 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
     Revoke endpoint exists.
   - `api_key` for a private app's static token or a service key: the host connecting its own account.
     `verifyApiKey` calls the account details endpoint.
-  - Default scopes: `oauth`, `crm.objects.companies.read`, `crm.objects.companies.write`, `crm.objects.owners.read`.
-    Each endpoint's reference lists the scopes it accepts, any one of them enough. The companies scopes are accepted by
-    the company, contact, note, task, call, meeting, email and association endpoints; the owners endpoints accept only
-    the owners scope among those an app would hold. A new object adds its scope here only when none of these is
+  - Default scopes: `oauth`, `crm.objects.companies.read`, `crm.objects.companies.write`, `crm.objects.owners.read`,
+    `sales-email-read`. Each endpoint's reference lists the scopes it accepts, any one of them enough. The companies scopes are accepted by
+    the company, contact, deal, lead, note, task, call, meeting and association endpoints; the owners endpoints accept
+    only the owners scope among those an app would hold. Emails, their properties included, need `sales-email-read`: a
+    key without it got 403 for both, and 200 for every other object (settled 2026-12-23). A new object adds its scope here only when none of these is
     accepted.
 - Tenancy: `one_per_grant`. `tenant.tenantId` is `portalId` from account details, read after every sign-in, so both
   grant kinds take it from the same place. `TenantSettings` from account details: `companyCurrency`,
@@ -229,7 +231,8 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
     field, and its queues show as `ownerId`. A queue made after the definitions were loaded shows as `ownerId` until
     they are loaded again.
   - company: `companies`. `name` falls back to the domain, then the id, when the record has none.
-    `parentCompanyId` (`hs_parent_company_id`) is read only; setting it is an association, left for later. `emails`
+    `parentCompanyId` (`hs_parent_company_id`) is written as the association
+    "Child to parent company" (type id 14); an update gives it back as written, because the property can lag behind. `emails`
     is not readable: a company has no email property. One phone (`phone`) and one address (the seven address
     properties); a write with more is `validation_failed`, an empty list empties them, and a written address replaces
     all seven properties. `status` is always `active`; archived companies are not listed. Revenue in a currency other
@@ -239,7 +242,7 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
     is `work` and primary, `mobilephone` is `mobile`, `fax` is `fax`; a written list sets all three and empties the
     kinds it leaves out, and a second number of one kind, or another kind, is `validation_failed`. One address
     (`address`, `city`, `state`, `zip`, `country`), as for companies. `companyId` is the primary company association
-    (category `HUBSPOT_DEFINED`, type 1), read only, from one batch association read per page (v4 `batch/read`,
+    (category `HUBSPOT_DEFINED`, type 1), from one batch association read per page (v4 `batch/read`,
     `contacts` to `companies`); a contact with no primary company has none. Create does not read it, so a create that
     worked is never reported as failed. `birthday` is not readable until the
     property that holds it is confirmed (unsettled, below).
@@ -255,19 +258,40 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
     conversion fields are not readable; `converted` reads as false. `convert` is not declared (no documented
     conversion). The companies scopes cover leads: the lead reference pages list them as alternatives to the leads
     scopes.
-  - deal: `deals`. `contactIds` and `companyId` from associations (primary company association for `companyId`).
-  - pipeline: the Pipelines API for deals. Stage probability from `metadata.probability`; how won and lost are read is
-    unsettled (below), and `outcome` depends on it.
+  - deal: `deals`. `dealname` is `name`, `amount` is `amount`, `pipeline` and `dealstage` are `pipelineId` and `stageId`,
+    `hubspot_owner_id` is `ownerId`. `companyId` is the primary company (type id 5) and `contactIds` every contact (type
+    id 3), read from associations. `closedate` is a moment:
+    `closeDate` is its day in the time zone of the account, and a write sends noon of that day there. `closedAt` is the
+    same moment on a won or lost deal. `outcome` is that of the deal's stage, so each page of deals also reads the
+    pipelines; a stage the account no longer has reads as `open`, and a deal without a stage has the stage id `none`. A
+    create without a stage goes to the first open stage of its pipeline, and a write that moves a deal sends both the
+    pipeline and the stage. `deal_currency_code` is not in the vendor's reference, so it is used only when it is among
+    the account's field definitions; without it, an account with several currencies reads amounts without a currency,
+    and a write in another currency than the account's is `validation_failed`. `probability`, `lostReason` and `source`
+    are not declared: the reference does not name their properties. Search is by name, `dealname` `EQ`. The deal pages
+    list the companies scopes as alternatives to the deals scopes.
+  - Links in an update (`relink.ts`): the fields are written first, or the record is read when there are none, so a
+    missing record is `not_found` before any link changes. Then the associations of the record are read and changed, and
+    the record is read again. For links to many (a deal's contacts, an activity's `links`) the missing ones are made
+    with `batch/create` and the others removed with `batch/archive`; those that stay keep their labels. For one primary
+    record (a contact's or deal's company, a company's parent) the mark is taken from the old one with
+    `batch/labels/archive`, which leaves it linked, and given to the new one together with the labels it has, because
+    `batch/create` replaces the labels of an existing association. A `207` with errors is `validation_failed`. A failure
+    part way has no `partial`, which names created records only; the same update sent again finishes the change.
+  - pipeline: the Pipelines API for deals (`0-3`), one answer without pages. A stage's `probability` is
+    `metadata.probability` times 100. `1.0` is won and `0.0` is lost, as the pipelines guide says; a stage whose
+    `metadata.isClosed` is `false` is open. The default pipeline is the one with the id `default`, else the first.
   - task, call, meeting, note, email: the five engagement objects, one to one. Links to records are associations created
     with the record (the documented default association type ids per pair). A create sets the time of the activity
     (`hs_timestamp`) to the handle's clock, except for a task, where it is the due time, a call, where it is the call's
     `at`, a meeting, where it is the start, and an email, where it is the email's `at`, and returns the links it sent
     without reading them back. Links are read with one batch association read per linked object, all pages, in paths
-    that use object type ids (`0-1` contacts, `0-2` companies, `0-3` deals). No engagement has a search field, so none
-    has `search`.
+    that use object type ids (`0-1` contacts, `0-2` companies, `0-3` deals, `0-136` leads). Leads exist only on some
+    plans, so `narrow` asks for one lead: when HubSpot refuses, `maxLinks.lead` is 0 on notes, tasks, calls and
+    meetings. A read of the links to leads that is refused for a missing permission counts as no links. No engagement
+    has a search field, so none has `search`.
   - note: `hs_note_body` is `body`; `subject` and `bodyHtml` are not declared, because whether the body comes back as
-    HTML is unsettled. Links to contacts, companies and deals. Leads are not linked yet (`maxLinks` 0): reading them
-    needs a scope only some plans have, and a missing scope would fail every note read.
+    HTML is unsettled. Links to contacts, companies, deals and leads (type ids 202, 190, 214, 855).
   - task: `tasks` (`0-27`). `hs_task_subject` is `subject`, `hs_task_body` is `body`, `hubspot_owner_id` is
     `ownerId`. `hs_timestamp` is `due`, always an `instant`: HubSpot keeps a moment, so `dueKinds` is `instant`
     and core refuses a `date` due, and `due` is required on create because `hs_timestamp` is. `hs_task_status` is
@@ -276,7 +300,7 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
     sends `COMPLETED` or `NOT_STARTED`. `hs_task_priority` `LOW`, `MEDIUM`, `HIGH` are `low`, `normal`, `high`; any
     other value is left out. `hs_task_type` and the other task properties are custom fields of the account.
     `completedAt` and `bodyHtml` are not declared: the docs name no completion time property, and whether the body
-    is HTML is unsettled. Links to contacts, companies and deals (type ids 204, 192, 216); leads not yet, as for notes.
+    is HTML is unsettled. Links to contacts, companies, deals and leads (type ids 204, 192, 216, 647).
   - call: `calls` (`0-48`). `hs_call_title` is `subject`, `hs_call_body` is `body`, `hubspot_owner_id` is `ownerId`,
     `hs_timestamp` is `at` (required on create, not clearable), `hs_call_direction` `INBOUND`, `OUTBOUND` is
     `direction`, `hs_call_duration` (milliseconds) is `durationSeconds`, rounded, and `hs_call_disposition` is
@@ -285,7 +309,7 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
     the direction is unknown. A write with `phone` and no `direction` is `validation_failed`, because the direction
     says which property to send. `phone` is not clearable: HubSpot keeps both numbers. `hs_call_status` and the other
     call properties are custom fields of the account. `bodyHtml` is not declared, as for tasks. Links to contacts,
-    companies and deals (type ids 194, 182, 206); leads not yet.
+    companies, deals and leads (type ids 194, 182, 206, 597).
   - meeting: `meetings` (`0-47`). `hs_meeting_title` is `subject`, `hs_meeting_body` is `body`, `hubspot_owner_id` is
     `ownerId`, `hs_meeting_location` is `location`. `hs_meeting_start_time` is `startAt`, and a write sends it as
     `hs_timestamp` too, because the docs ask for the two to match; a read with no start time uses `hs_timestamp`, then
@@ -294,8 +318,8 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
     unified model requires it; none of the four is clearable. HubSpot has no attendees and no all-day property, so
     `attendees` and `allDay` are listed unreadable and never writable: reads give an empty list and `false`, and core
     lets a write through only with those empty values. `hs_meeting_outcome` and the other meeting properties are custom
-    fields of the account. `bodyHtml` is not declared, as for tasks. Links to contacts, companies and deals (type ids
-    200, 188, 212); leads not yet.
+    fields of the account. `bodyHtml` is not declared, as for tasks. Links to contacts, companies, deals and leads (type
+    ids 200, 188, 212, 601).
   - email: `emails` (`0-49`). `hs_email_subject` is `subject`, `hs_email_text` is `body`, `hs_email_html` is
     `bodyHtml`, `hubspot_owner_id` is `ownerId`, `hs_timestamp` is `at` (required on create, not clearable).
     `hs_email_direction` `EMAIL` is `outbound` and `INCOMING_EMAIL` is `inbound`; `FORWARDED_EMAIL` and any other value
@@ -306,7 +330,8 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
     definitions name `hs_email_headers` as backing `from`, because core makes a field whose backing properties are all
     read-only unwritable, and `from` is also read from the read-only `hs_email_from_email`; `hs_email_to_email` backs
     no field and is a read-only custom field. `hs_email_status` and the other email properties are custom fields of
-    the account. Links to contacts, companies and deals (type ids 198, 186, 210); leads not yet.
+    the account. Links to contacts, companies and deals (type ids 198, 186, 210), not to leads: the
+    vendor's list of association types has none from an email to a lead.
   - Requests ask for every property key of the object from the field cache, because the vendor returns only a default
     set otherwise.
 - Sync: no modified-since list parameter. `list` with `modifiedSince` uses search filtered on the last-modified
@@ -343,9 +368,11 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
 - Errors: `{ status, message, category, errors[] }`. `429` with `policyName` `DAILY` is `quota_exhausted`, otherwise
   `rate_limited`. `423 Locked` retries after 2 seconds. `477` (account moving data centers) is `unavailable` with its
   `Retry-After`. `403` with missing scopes is `permission_denied`.
-- Unsettled: refresh token lifetime and rotation; PKCE; the won and lost markers of deal stages; deal currency property;
+- Unsettled: refresh token lifetime and rotation; PKCE; the properties that hold a deal's currency, lost reason and
+  probability; which pipeline is the default one when none has the id `default`; whether a deal can be without a stage;
+
   how long archived records are listed; how merged ids are reported for `mergedInto`; the error for a duplicate email on
-  create; the search delay in practice; the scopes of calls, meetings and emails; the URL length limit when every
+  create; the search delay in practice; the URL length limit when every
   property is requested (fall back to batch read if it is too short); the private app tier limits by plan; whether `IN`
   on `domain` matches regardless of case, as the docs say string filters do; the format of `hs_additional_emails`; which
   contact property holds a birthday, if any; whether the owners `email` filter ignores case; the largest `limit` the
@@ -353,9 +380,18 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   the guide differ; both are accepted); whether a contact with no companies comes back in `results` or in the `errors`
   of a `207`; whether a note, task, call or meeting body comes back as HTML; whether `hs_email_headers` without names is
   accepted; how `hs_email_to_email` lists several recipients; which property, if any, holds the time a task was
-  completed; whether reading a note's links to leads fails without the leads scope; which owner fields hold a queue's
-  name; which lead property holds the lead owner (the docs name only "Lead Owner"); how a converted lead can be told
-  apart; whether the companies scopes are enough for every lead endpoint in practice.
+  completed; whether an account without leads refuses the list of leads and an activity's links to leads, and with which
+  status; the type id of an email's association to a lead; which owner fields hold a queue's name; which
+  lead property holds the lead owner (the docs name only "Lead Owner"); how a converted lead can be told apart; whether the companies scopes are enough for every lead endpoint in practice.
+
+- Changes: proof `app`, with version 3 of the request signature and `clientSecret`; without it the connector reports no
+  changes. The operator subscribes once in the app's webhook settings, so `watch` sends nothing. Both the classic events
+  (`contact.creation`) and the `object.*` events are read. An `associationChange` is an update of the record it is from.
+  A merge gives one `merged` for each record that is gone and an update of the one that is left. Users are left out: the
+  event names a user record, not the owner that a unified user is.
+- Unsettled for changes: whether the type of an event is in `subscriptionType` or `eventType` (the guide's table and its
+  sample differ; both are read); whether `objectTypeId` can hold a name; whether an app whose sign-in is a service key can
+  receive events; how long events take.
 
 ## 3. Pipedrive (`pipedrive`)
 
@@ -453,7 +489,7 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   (webhooks carry it). The docs do not say whether a delete changes `update_time`, so every deleted deal is listed,
   without `deletedAt`, from `deals` and then `deals/archived`.
 - Search: the vendor search endpoints with `exact_match`: persons by email, phone and name; organizations by name; leads
-  by title, the unified `name`. Name matches keep only exact ones, case included. Phone matches are then filtered by
+  and deals by title, the unified `name`; users by email with `GET /users/find` (version 1), active ones only. Name matches keep only exact ones, case included. Phone matches are then filtered by
   core's normalizer. A lead hit carries only the id and title, and leads have no list by ids, so each hit is read with
   its own call; a lead search page holds at most 20 hits, and a hit whose lead is gone is left out. Company domain
   search is not declared (the website field is not searchable). Search is index-served: `searchConsistency: eventual`.
@@ -485,6 +521,15 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   change; whether a converted deal takes the lead's title, owner, person and organization (the docs state it only for
   `expected_close_date`); how long a conversion takes.
 
+- Changes: proof `watch`, with version 2 webhooks and basic auth, whose password is the secret of the watch. One webhook
+  for each entity: tasks, calls and meetings share `activity`, and pipelines need `pipeline` and `stage`. A stage that
+  changes is an update of its pipeline. An activity whose type becomes another kind is `deleted` as the old kind and
+  `created` as the new one. A delete with `merged_to_id` is `merged`.
+- Unsettled for changes: whether the address keeps its query, which holds the id of the watch; the scope that
+  managing webhooks needs (the API definition names `admin`); whether a delete of a merged record always carries
+  `merged_to_id`; what a restore sends; whether converting a lead sends a delete; the format of `meta.timestamp` (the
+  guide says 10 characters, its samples hold RFC 3339; anything else gives no `at`).
+
 ## 4. Zoho CRM (`zoho-crm`)
 
 - Notes: `vendors/zoho-crm.md`.
@@ -494,7 +539,8 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   ordinary OAuth grant. Data centers: the redirect carries `accounts-server`, and `exchange` sends the code to that
   accounts server (any other host fails with `invalid_client`). The token response's `api_domain` is kept in
   `credentials.attributes.apiDomain` and the accounts server in `credentials.attributes.accountsServer`, which
-  `refresh` and `revoke` use. Access tokens last 60 minutes. Refresh tokens do not expire, but a user keeps at most
+  `refresh` and `revoke` use. The client secret can differ per data center, so the option `clientSecret` is one secret, or
+  one per data center. Access tokens last 60 minutes. Refresh tokens do not expire, but a user keeps at most
   20 and the 21st invalidates the oldest (a README note says so). The vendor allows 10 refreshes per 10 minutes per
   refresh token, which core's refresh coordination keeps far below. `pkce: false` (not documented).
   `refreshTokenRotation: 'unknown'`. Revoke endpoint exists.
@@ -507,7 +553,7 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   data center's `zohoapis` domain). An `accounts-server` or `api_domain` outside the table fails the grant with
   `response_invalid`. The API domains of the data centers the docs do not show are unsettled.
 - Objects:
-  - user: `users`, read only; inactive users from the deactivated list.
+  - user: `users`, read only; every user, the inactive ones included, with the type `AllUsers`.
   - company: `Accounts`. contact: `Contacts`; `companyId` from the `Account_Name` lookup.
   - lead: `Leads`. `converted` from `Converted__s`; ids of the converted records from the convert fields.
   - lead convert: declared, one call. `existing` contact and company map to the vendor's `Contacts` and `Accounts`
@@ -516,17 +562,28 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   - deal: `Deals`. `contactIds` is `[Contact_Name]`; the contact roles list is not read in version 1. `outcome` from
     the stage's forecast type (`Open`, `Closed Won`, `Closed Lost`).
   - pipeline: the pipelines API, read for each deal layout. A tenant without pipelines gets one pipeline from the
-    `Stage` picklist. Stage probability is unsettled.
-  - task: `Tasks`. call: `Calls`. meeting: `Events`. note: `Notes`. email: not declared.
+    `Stage` picklist. A deal holds its pipeline and stage by name, so the stored names are the ids. The values of the
+    `Stage` field carry the forecast type and the probability of each stage (from the vendor's SDK), so a read of deals
+    reads that field too.
+  - task: `Tasks`; `done` is the status `Completed`. call: `Calls`; the length is read from the field in seconds and
+    written as hours and minutes. meeting: `Events`; a query does not give the participants, so a list reads them with a
+    second request, and a write sends no invitations. email: not declared.
+  - Links: `Who_Id` is a contact and `What_Id` any other record, with its module in `$se_module`. A list asks for the id
+    of the record in `What_Id` per module (`'What_Id->Accounts.id'`), because a query does not name the module.
+  - note: `Notes`, with its own endpoints, not queries: `GET /Notes` by page, for administrators only, without
+    `modifiedSince` and without a list of deleted notes.
 - Sync: `list` uses the query language (COQL), because the plain list endpoint returns at most 50 fields per call:
   `Modified_Time` at or after `modifiedSince`, ordered by `Modified_Time` and `id`, 2,000 rows per call. A query can
   reach 100,000 rows, so the cursor keeps the last timestamp and id and starts a new query from there
   (`modifiedSince: reliable`). `get` uses the record endpoint.
 - Deletes: the deleted-records endpoint with `If-Modified-Since`; entries stay 60 days (recycle bin) or 120 days
   (permanent). `mergedInto` is unsettled.
-- Search: the search endpoint's `email` and `phone` parameters, and `criteria` with `equals` for names and `Website`.
-  The vendor's `equals` matches like "contains", so core's exact filter always runs after it. Needs the vendor's
-  search scope as well. `searchConsistency: eventual` (inferred, not stated).
+- Search: names (companies and deals), `Email` and `Website` with COQL, which sees a record as soon as it is written.
+  The vendor has no search of users, so a search page of users is one page of the user list with only the exact email
+  addresses kept. Phone numbers with the
+  search endpoint's `phone` parameter, which finds a number in any phone field however it is written, but misses
+  records written a moment ago and needs the vendor's search scope as well. The exact value is always checked again.
+  `searchConsistency: eventual`, for the phone search.
 - Concurrency: the vendor takes `If-Unmodified-Since` on update, but the error on a mismatch is not documented, so
   `optimisticConcurrency: false` until a sandbox call proves it. Clearing a field sends `null`.
 - Writes: at most 100 records per call; a `207` means some records failed, each with its own code.
@@ -547,8 +604,17 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
 - Unsettled: the organization endpoint and its fields; the API domains of the CA, SA, JP, IN and AU data centers;
   refresh request parameters and rotation; PKCE; Retry-After; how a daily-budget `429` differs from a concurrency
   `429`; COQL's rules (required WHERE clause, field types it cannot select, date format); the `If-Unmodified-Since`
-  error; multi-currency fields; stage probability; activity link fields (`What_Id`, `Who_Id`); converting without a
-  company; merged records; search page size.
+  error; the unit of `Call_Duration` (the API pages say hours and minutes, the help pages minutes and seconds); the
+  times of an all-day event; a query over three modules of `What_Id`; a deal in a layout that is not the default one;
+  converting without a company; merged records; search page size.
+
+- Changes: proof `watch`, with one notification channel for all the modules of a watch and the secret as its token, which
+  comes back in the body. A channel lasts a week at most, and one hour when more is asked, so it is opened for a week less
+  five minutes, and `endsAt` is the earliest expiry in the answer. Notes and pipelines have no notifications. A
+  notification names no account, and gives the time it was sent and not the time of the change, so there is no `at`.
+- Unsettled for changes: whether the address keeps its query, which holds the id of the watch; the names of the operations
+  (the sample shows `insert`; an unknown one is read as an update); how a restored or merged record is reported; whether
+  `users.all`, which only an example names, works; the answer to closing a channel that has expired.
 
 ## 5. Dynamics 365 Sales (`dynamics-365`)
 
@@ -567,35 +633,42 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   `https://<org>.crm<N>.dynamics.com` (with `<N>` empty or a number) and derives the API host from it. Finding a user's
   environments through the Global Discovery Service comes later: the scope it needs and whether one refresh token
   serves several environments are unsettled.
-- Tenancy: `one_per_grant`. `tenant.tenantId` is the organization id from `WhoAmI` (unsettled: `WhoAmI` was not read).
-  `credentials.attributes` holds `environmentUrl` and `apiUrl`.
+- Tenancy: `one_per_grant`. `tenant.tenantId` is the organization id from `WhoAmI`. `credentials.attributes` holds
+  `environmentUrl`, from which the API address is made.
 - allowedHosts: `login.microsoftonline.com` and `*.dynamics.com`. Sovereign clouds (US government, China, the
   `microsoftdynamics.*` hosts) are not in version 1.
 - Objects:
   - user: `systemusers`, read only. `isdisabled` sets `active`. Application users (`applicationid` set) are left out.
   - company: `accounts`. contact: `contacts`; `companyId` from `parentcustomerid` when it points to an account, and
     written with `parentcustomerid_account@odata.bind`.
-  - lead: `leads`. `converted` is true when `statecode` is Qualified; the deal id comes from
-    `qualifyingopportunityid`. Qualified and disqualified leads are read only at the vendor; an update to one is
-    `rejected`.
+  - lead: `leads`. `converted` is true when `statecode` is Qualified; the contact, company and deal ids come from
+    `parentcontactid`, `parentaccountid` and `qualifyingopportunityid`. A disqualified lead is archived. The required
+    `subject` of a new lead is its company name, else its own name, unless `customFields` gives it.
   - lead convert: declared, the `QualifyLead` action (`CreateAccount`, `CreateContact`, `CreateOpportunity` from
-    `create` and `deal`; `OpportunityCustomerId` from an `existing` company; `OpportunityCurrencyId` from the deal's
-    currency or the organization's base currency). An `existing` contact is first set on the lead's
-    `parentcontactid`, then the action runs: two calls, with `partial` on failure. A `deal` with a name, stage or
-    close date is updated after the action: one more call, with `partial` on failure.
+    `create` and `deal`). An `existing` contact or company is first set on the lead. The name, stage, close date and
+    owner of the deal, and the owner of the new contact and company, are written after the action, with `partial` on
+    failure.
   - deal: `opportunities`. `amount` is `estimatedvalue` in the record's currency; `closeDate` is
     `estimatedclosedate`; `companyId` is `parentaccountid`; `contactIds` is `[parentcontactid]`. `outcome` from
     `statecode` (Open, Won, Lost).
-  - pipeline: each active business process flow on opportunities is one pipeline, and its process stages are the
-    stages, in order. Each pipeline also gets the synthetic stages `won:<processId>` and `lost:<processId>`. An update
-    to a won stage calls `WinOpportunity`, to a lost stage `LoseOpportunity` with the default lost status
-    (Canceled), each with an `opportunityclose` record. Won and lost opportunities are read only at the vendor:
-    moving one back to an open stage is `unsupported` in version 1. Stages have no probability (`closeprobability`
-    belongs to the deal). How a stage move within a flow is written (the flow instance's active stage) is unsettled.
+  - pipeline: each business process flow on opportunities, or on leads with stages for opportunities, is one pipeline;
+    one that is not in use is archived. Its process stages are the stages, by `stagecategory` (the docs state no
+    order). Each pipeline also gets the synthetic stages `won:<processId>` and `lost:<processId>`. The pipeline `default`
+    (`open`, `won:default`, `lost:default`) holds the deals in no flow. The default pipeline is the active opportunity
+    flow with the lowest `processorder`. Stages have no probability (`closeprobability` belongs to the deal).
+  - deal stage: read from the table of each flow, whose row for the deal holds `activestageid`; a running row counts
+    before a finished one, then the one changed last. This costs three requests for each page of deals and one more for
+    each flow, so a page holds at most 200 deals. A move goes through `RetrieveActivePath` and one `PATCH` of that row
+    for each stage. A won stage calls `WinOpportunity`, a lost stage `LoseOpportunity` with the default lost status
+    (Canceled), each with an `opportunityclose` record. Won and lost opportunities are read only at the vendor: moving
+    one is `unsupported` in version 1.
   - task: `tasks`. call: `phonecalls`. meeting: `appointments`. email: `emails`, `list` and `get` only. note:
     `annotations`, linked by `objectid`; attachment content is not read in version 1 (files come later).
-  - activity links: `regardingobjectid` fills the one link of the matching type. For calls and meetings, the contact
-    parties (`from`, `to`, `requiredattendees`) fill the contact links.
+  - activity links: one record, through `regardingobjectid_<table>_<activity>`. For calls and meetings, the contact
+    parties also fill the contact links on reading.
+  - task: `due` is an instant (`scheduledend`). A state cannot be set on create, so a task that starts done is created
+    and then closed, with `partial` on failure. call: created open, since a completed one is read only; `at` is
+    `scheduledstart`, else `actualstart`. meeting: attendees are written on create only, as records.
 - Sync: `list` filters `modifiedon` at or after `modifiedSince`, ordered by `modifiedon` and the primary key, with
   `Prefer: odata.maxpagesize` (at most 5,000). Pages follow `@odata.nextLink` unchanged; the cursor holds it.
   `modifiedSince: reliable` (inferred: a plain filter on a system column; the docs give no sync recipe).
@@ -603,22 +676,22 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   delta token, not from a time, and only on tables where an admin turned it on. A token-based delete feed is a
   contract change for later (roadmap). Merged accounts, contacts and leads are deactivated with `masterid` set, so
   they arrive through `list` as updates; `masterid` goes into `customFields`.
-- Search: `$filter` equality on `emailaddress1`, `emailaddress2` and `emailaddress3`, `telephone1`, `name` or
-  `fullname`, and `websiteurl`. Phone and website then pass core's exact filter. `searchConsistency: immediate`
-  (inferred: the filter reads the record store).
+- Search: `$filter` equality on `emailaddress1`, `emailaddress2` and `emailaddress3`; on `telephone1`, `telephone2` and
+  `mobilephone`; on `name` of companies and deals; on `internalemailaddress` of users; and `contains` on `websiteurl`, from which
+  only companies of exactly the domain are kept. `searchConsistency: immediate` (inferred: the filter reads the record store).
 - Concurrency: `optimisticConcurrency: true`. `version` is the record's `@odata.etag`; `expectedVersion` is sent as
   `If-Match`, and `412` with `ConcurrencyVersionMismatch` is `conflict`. Clearing a field sends `null`.
 - Duplicates: the vendor suppresses duplicate detection on API writes by default. The connector keeps that default,
   so the vendor never returns `duplicate` unless a later option turns detection on.
 - Custom fields: `EntityDefinitions(LogicalName=...)/Attributes`, custom ones where `IsCustomAttribute` is true. The
   key is the column's logical name (it carries the publisher prefix, for example `new_`). Type mapping: `String`
-  text (email, phone or url when its format says so; unsettled); `Memo` textarea; `Integer`, `BigInt`, `Decimal`,
+  text (email, phone or url when `FormatName` says so); `Memo` textarea; `Integer`, `BigInt`, `Decimal`,
   `Double` number; `Money` money; `Boolean` boolean; `DateTime` date when its behavior is date only, otherwise
   datetime; `Picklist` enum and `MultiSelectPicklist` multi_enum, with the option's integer value as the key;
-  `Lookup` and `Customer` reference; `Owner` user; every other type unknown. Lookups are written with the
+  `Lookup` and `Customer` reference, or user when a lookup points only to users; `Owner` user; `Status` enum; every
+  other type unsupported. A lookup with several tables, or a table outside the unified model, is read only. Lookups are written with the
   navigation property named in the relationship metadata.
-- Money: every record carries `transactioncurrencyid`; the connector reads `isocurrencycode` from
-  `transactioncurrencies` and caches it per tenant. Writes with a currency set `transactioncurrencyid` from that
+- Money: every record carries `transactioncurrencyid`; a read expands its `isocurrencycode`. Writes with a currency set `transactioncurrencyid` from that
   table; an unknown code is `validation_failed`.
 - Limits: the vendor counts per user and per web server, over a 5-minute sliding window: 6,000 requests, 20 minutes
   of execution time, and 52 at once. Defaults: `rate` 6,000 per 300 seconds per grant and `concurrency` 50 per grant
@@ -629,11 +702,20 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   after one refresh, `403` is `permission_denied`, `404` is `not_found`, `405` is `rejected`, `412` is
   `conflict` (or `duplicate` with `DuplicateRecord`), `413` is `validation_failed`, `429` is `rate_limited` with
   `Retry-After` in seconds, `503` is `unavailable`. A `500` with code `0x80040333` is `duplicate`.
-- Unsettled: `WhoAmI` and the organization id; the Global Discovery Service scope; whether a test environment with
-  the Sales tables is still free (unmanaged developer environments are suspended from 2026-12-15); the Web API
-  request and response bodies of `QualifyLead`, `WinOpportunity` and `LoseOpportunity` (only the SDK pages were
-  read); writing a stage move within a business process flow; reading a flow's stages by name; the converted
-  contact and company ids on a qualified lead; string column formats; which status a duplicate returns (412 or 500).
+- Unsettled: the Global Discovery Service scope; whether a test environment with the Sales tables is still free
+  (unmanaged developer environments are suspended from 2026-12-15); the answer of `QualifyLead`; the converted contact
+  and company ids on a qualified lead; the link names of activities and notes to leads and opportunities; the order of a
+  flow's stages; the address of `RetrieveActivePath` and the order of its answer; the link column of the vendor's own
+  flows; how attendees are written; the times of an all-day appointment; whether `lookuplogicalname` comes with a lookup
+  to one table; which status a duplicate returns (412 or 500), and a change of a closed record.
+
+- Changes: proof `watch`, with one service endpoint of the kind webhook for each watch and one asynchronous step for each
+  table and message (`Create`, `Update`, `Delete`; a user has no delete). The secret of the watch is the webhook key,
+  which comes back as `code` in the address. A step needs the id of its message and message filter, so `start` reads those
+  first. Deleting the endpoint deletes its steps. Pipelines have no changes, and a merge arrives as an update.
+- Unsettled for changes: whether the address keeps its own query next to `code`; which other columns a service endpoint
+  and a step need; whether a filter on `primaryobjecttypecode` takes the logical name; which security role may register
+  them (Microsoft's pages for the two tables do not say); whether moving a deal in its flow sends an update of the deal.
 
 ## 6. Freshsales (`freshsales`)
 
@@ -643,51 +725,70 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
 - Auth: `api_key` only. The vendor documents no OAuth for apps outside its marketplace. Each user has one key, sent as
   `Authorization: Token token=<key>`. The setup inputs are the API key and `bundleAlias` (the host name shown under
   the key, for example `example.myfreshworks.com`); `verifyApiKey` checks it with one call to the owners selector.
-  `pkce: false`, `refreshTokenRotation: 'none'`. No revoke. A `401` is `auth_required`, and the grant then needs a
-  new key.
+  `pkce: false`, `refreshTokenRotation: 'none'`. No revoke. A `401` is `auth_required`, and the grant then needs a new
+  key.
 - Tenancy: `one_per_grant`. One key reaches the CRM account named by the bundle alias, and the vendor offers no
   account id endpoint, so `tenant.tenantId` is the bundle alias in lower case.
 - allowedHosts: `*.myfreshworks.com` and `*.freshworks.com`. A bundle alias outside them is `validation_failed`.
 - Objects:
   - user: the owners selector, `list` only (id and name; no email, so user search is not declared).
-  - company: `sales_accounts`. contact: `contacts`; `companyId` is the entry of `sales_accounts` with
-    `is_primary`. The other links go into `customFields` until many to many links exist (roadmap).
+  - company: `sales_accounts`. contact: `contacts`; `companyId` is the entry of `sales_accounts` with `is_primary`. A
+    write of it keeps the other links. Those are not read until many to many links exist (roadmap).
   - lead: not declared. The reference has no lead endpoint; leads are contacts with a lifecycle stage.
   - deal: `deals`. `amount` and `currency_id` (code from the currencies selector, cached per tenant); `closeDate` is
-    `expected_close`; `companyId` is `sales_account_id`. `contactIds` is written as the difference against the
-    current list (`contacts_added_list`, `contacts_removed_list`), so an update that changes it reads first. How
-    contacts are read on a deal is unsettled.
-  - pipeline: the deal pipelines selector and each pipeline's stages. Closed stages carry `choice_type` 4; how a won
-    stage differs from a lost one is unsettled, and until it is settled `outcome` is not done. No stage probability.
-  - task: `tasks`. The list endpoint needs one filter, so `list` runs the open and the completed filter in turn.
-    meeting: `appointments`, the same way. note: `notes`, `create`, `update` and `delete` only (the reference has no
-    read). call: not declared (calls can be logged but not read). email: not declared.
-- Sync: there is no list without a view and no modified-since filter. `list` uses the account's default view of all
-  records (unsettled: which view that is), sorted by `updated_at` descending, and stops at the first record older
-  than `modifiedSince`. Records updated while a sync pages can move between pages, so `modifiedSince: best_effort`.
-  Page size is unsettled (default 25).
-- Deletes: not declared. The vendor has no deleted-records list.
+    `expected_close`; `companyId` is `sales_account_id`. `contactIds` is written as the difference against the current
+    list (`contacts_added_list`, `contacts_removed_list`), so an update that changes it reads first. How contacts are
+    read on a deal is unsettled: they are taken from `contact_ids`, from `contacts` in the deal, or from `contacts`
+    beside a single deal.
+  - pipeline: the deal pipelines selector and each pipeline's stages. Closed stages carry `choice_type` 4. Only the
+    name tells a won stage from a lost one: the word Won or Lost. A closed stage with neither is `response_invalid`,
+    never a guess. The default pipeline is the one whose stages `selector/deal_stages` gives. No stage probability.
+  - task: `tasks`. The list endpoint needs one filter, so `list` runs the open and the completed filter in turn. A
+    task's due is an instant. meeting: `appointments`, the same way; attendees are contacts or users and
+    `create_only`, since an update adds to them; `ownerId` is `creater_id`, read only. Each links to one contact,
+    company or deal. note: `notes`, `create`, `update` and `delete` only (the reference has no read). call: not
+    declared (calls can be logged but not read). email: not declared.
+- Sync: there is no list without a view and no modified-since filter. `list` uses the view whose name starts with All,
+  or for deals the view Recent Deals, which the vendor names for it (unsettled). With `modifiedSince` it sorts by
+  `updated_at` descending and stops at the first older record; without, by `created_at` ascending. Tasks and
+  appointments have no order to ask for, so all of them are read and the older ones left out. A listed record that
+  lacks fields the model needs is read on its own. Records updated while a sync pages can move between pages, so
+  `modifiedSince: best_effort`. Page size is unsettled (default 25). An answer does not name its page, so the cursor
+  holds the first record of the page before, and a page that starts with it again repeats the cursor.
+- Deletes: `delete` is declared, `recoverable` for contacts, companies and deals (inferred: the hard delete is a call
+  of its own) and `permanent` for the others. `list_deleted` is not declared: the vendor has no deleted-records list.
 - Search: the lookup endpoint, exact match on one field: contacts by email and name, companies and deals by name.
   Phone and website search are not declared (the lookup does not take them). `searchConsistency: eventual` (a guess:
   the docs do not say).
 - Concurrency: `optimisticConcurrency: false`. Clearing a field sends `null` (unsettled: the docs state it for reads).
-- Custom fields: `settings/<entity>/fields`, custom ones read from and written to the `custom_field` object with
-  `cf_` keys. The key is the field's `name`. Type mapping: `text` text; `textarea` and `paragraph` textarea;
-  `number` and `decimal` number; `checkbox` boolean; `date` date; `date_time` datetime; `dropdown` and `radio` enum
-  and `multi_select_dropdown` multi_enum, with the choice id as the option key (unsettled); `auto_complete`
-  reference (unsettled); every other type unknown.
+- Custom fields: `settings/<entity>/fields`, custom ones read from and written to the `custom_field` object with `cf_`
+  keys. The key is the field's `name`. Type mapping: `text` text; `textarea` and `paragraph` textarea; `number` and
+  `decimal` number; `checkbox` boolean; `date` date; `date_time` datetime; `dropdown` and `radio` enum and
+  `multi_select_dropdown` multi_enum, where the option key of a custom field is the text of the choice, since the
+  samples store that, and the option key of a standard field is the choice id; `auto_complete` reference by its
+  `lookup_type`, and user for `user`, read only when it names neither; every other type unknown. Several choices are
+  joined with semicolons (unsettled). Standard fields that back no unified field are read only. The number of
+  employees is a range, so it stays in `customFields`.
 - Money: `amount` in the deal's currency; `base_currency_amount` goes into `customFields`.
 - Limits: `rate` 400 per 60 seconds and 1,000 per 3,600 seconds per tenant (the Free and Growth plans; hosts on Pro
   and Enterprise override with 2,000 and 5,000 per hour). One vendor article says the limit is per account, another
   per user; the defaults assume per account, the stricter reading.
 - Errors: `{ errors: { code, message } }`. `400` is `validation_failed`, `401` is `auth_required`, `403` is
   `permission_denied`, `404` is `not_found`, `429` is `rate_limited` (no `Retry-After` is documented, so core's
-  backoff applies), `500` is `unavailable`. Accounts created before 2018-08-17 return `500` for validation errors;
-  the connector cannot tell those apart, which a README note says.
+  backoff applies), `500` is `unavailable`. Accounts created before 2018-08-17 return `500` for validation errors; the
+  connector cannot tell those apart, which a README note says.
 - Unsettled: the default all-records view and page size; reading a deal's contacts; won versus lost stages; reading
-  notes; how `null` clears a field; choice keys; whether limits count per account or per user; rate limit headers;
-  how duplicates are reported; the older `freshsales.io` hosts; whether a free test account exists beyond the
-  trial (14 days; no free plan was listed in December 2026).
+  notes; how `null` clears a field; choice keys; whether limits count per account or per user; rate limit headers; how
+  duplicates are reported; the older `freshsales.io` hosts; whether a free test account exists beyond the trial (14
+  days; no free plan was listed in December 2026).
+
+- Changes: proof `watch`, with `steps`: no API makes a workflow, so an administrator makes two for each object, one for new
+  records and one for new or updated ones. The secret of the watch is in the header `X-Gimble-Secret`, and the content is
+  one we define. Companies, contacts and deals only, because only their ids have a documented placeholder. Workflows have
+  no trigger for a delete. An update counts only when it changes a field in the conditions of the workflow, so
+  `modifiedSince` still finds the others.
+- Unsettled for changes: whether the address keeps its query, which holds the id of the watch; whether the placeholder of
+  an id gives digits only; whether "is changed" is offered for every type of field.
 
 ## Candidates for later
 

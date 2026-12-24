@@ -5,9 +5,10 @@
 import type { Contact, ContactCreate, ContactUpdate, SearchQuery } from '@gimble/server';
 import { type FeatureOf, normalizeEmail } from '@gimble/server/connector';
 import { contactOf, contactProperties } from './map/contact.js';
-import { primaryCompanies } from './links.js';
+import { contactToCompany, primaryCompanies } from './links.js';
 import { objectHandler, type Matcher } from './object.js';
 import { readOnly, readWrite, unreadable } from './features.js';
+import { primaryRelink } from './relink.js';
 
 /** The HubSpot filter for a search by email, and the test each record it returns must pass to be an exact match. */
 function matcherOf({ value }: SearchQuery): Matcher {
@@ -26,9 +27,20 @@ const contact = {
   properties: contactProperties,
 } as const;
 
+const companyRelink = primaryRelink('companyId', contactToCompany);
+
 export const contacts = objectHandler<Contact, ContactCreate, ContactUpdate>({
   ...contact,
   links: primaryCompanies,
+  created: ({ companyId }) => ({
+    ok: true,
+    value: {
+      properties: {},
+      associations: companyId === undefined ? [] : [{ id: companyId, typeId: contactToCompany.typeId }],
+      linked: companyId === undefined ? {} : { companyId },
+    },
+  }),
+  relinks: ({ companyId }, clear) => ({ ok: true, value: companyRelink(companyId, clear) }),
   matcherOf,
 });
 
@@ -49,7 +61,7 @@ export const contactFeatures: FeatureOf<'contact'> = {
     lastName: readWrite,
     title: readWrite,
     ownerId: readWrite,
-    companyId: readOnly,
+    companyId: readWrite,
     birthday: unreadable,
     emails: { ...readWrite, clearable: false },
     phones: { ...readWrite, clearable: false },

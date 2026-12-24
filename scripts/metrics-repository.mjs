@@ -12,13 +12,8 @@ const root = path.resolve(import.meta.dirname, '..');
 const recordedFile = path.join(root, 'metrics.json');
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
 
-/** `owner/name` of the repository, from the repository URL that the core package publishes. */
-function slug() {
-  const { url } = readJson(path.join(root, 'packages', 'server', 'package.json')).repository;
-  const match = /github\.com\/([^/]+\/[^/.]+)/.exec(url);
-  if (match?.[1] === undefined) throw new Error(`The repository URL ${url} names no GitHub repository.`);
-  return match[1];
-}
+/** The repository on GitHub. It is written here and not read from a file, so no file decides where a request goes. */
+const repo = 'BlueRival/gimble';
 
 function audit() {
   try {
@@ -56,7 +51,6 @@ async function latestRelease(repo) {
   return { mergedAt: commit.commit?.committer?.date, publishedAt: release.published_at };
 }
 
-const repo = slug();
 const scorecard = await scorecardOf(repo);
 const measured = measureRepository({
   audit: audit(),

@@ -9,6 +9,7 @@ import {
   startSetup,
 } from '../index.js';
 import type { Clock, Connector, JsonObject } from '../connector.js';
+import type { BrowserSignIn } from './browser-sign-in.js';
 import type { SetupFixture } from './fixtures.js';
 
 /** What `openCrm` needs: the connector as `fixtureConnector` marks it, and the network and clock to use. */
@@ -48,19 +49,22 @@ export interface SignInInput {
   readonly connector: Connector;
   readonly options: JsonObject;
   readonly setup: Partial<SetupFixture> | undefined;
+  /** A person who signs in. Absent means the setup's `callbackParams` answer the sign-in page. */
+  readonly browser?: BrowserSignIn;
   readonly fetch?: typeof globalThis.fetch;
   readonly clock?: Clock;
 }
 
 /** Runs the setup the way an application does, answering each step from `setup`, and gives the saved connection. */
 export async function signIn(input: SignInInput): Promise<{ readonly ok: true; readonly connection: string } | Failed> {
-  const { setup, ...target } = input;
+  const { setup, browser, ...target } = input;
   // Core's setup moves forward at each step (inputs, sign-in, account) or fails, so this loop ends.
-  let step = await startSetup({ ...target, returnUrl });
+  let step = await startSetup({ ...target, returnUrl: browser?.returnUrl ?? returnUrl });
   while (step.ok) {
     const { value } = step;
     if (value.kind === 'ready') return { ok: true, connection: value.connection };
-    step = await continueSetup({ ...target, setup: value.setup, input: answersOf(value, setup) });
+    const byPerson = value.kind === 'redirect' ? await browser?.authorize(value.url) : undefined;
+    step = await continueSetup({ ...target, setup: value.setup, input: byPerson ?? answersOf(value, setup) });
   }
   return { ok: false, message: `The setup failed: ${step.error.message}` };
 }

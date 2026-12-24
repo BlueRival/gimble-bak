@@ -205,10 +205,21 @@
     {
       // Text in core and connectors may reach the client, which never learns which CRM it has. The manifest and the
       // setup fields name the CRM on purpose: the operator and the person linking an account need it. Zoho's name is
-      // also in its scopes and its token header, which are in api.ts and never in a text for the client.
+      // also in its scopes and its token header, which are in api.ts and never in a text for the client. So is
+      // Microsoft's, in the namespace of the API's own names.
       "files": ["packages/*/src/**/*.ts"],
-      "excludeFiles": ["packages/*/src/manifest.ts", "packages/*/src/setup.ts", "packages/zoho-crm/src/api.ts"],
-      "rules": { "gimble/no-vendor-name": ["error", { "names": ["HubSpot", "Pipedrive", "Salesforce", "Zoho"] }] }
+      "excludeFiles": [
+        "packages/*/src/manifest.ts",
+        "packages/*/src/setup.ts",
+        "packages/zoho-crm/src/api.ts",
+        "packages/dynamics-365/src/api.ts"
+      ],
+      "rules": {
+        "gimble/no-vendor-name": [
+          "error",
+          { "names": ["Dynamics", "Dataverse", "HubSpot", "Microsoft", "Pipedrive", "Salesforce", "Zoho"] }
+        ]
+      }
     },
     {
       // The only source files that may name the unknown type: where vendor bytes become a typed value, and the function

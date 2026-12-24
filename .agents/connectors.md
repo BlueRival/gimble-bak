@@ -578,35 +578,42 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   `https://<org>.crm<N>.dynamics.com` (with `<N>` empty or a number) and derives the API host from it. Finding a user's
   environments through the Global Discovery Service comes later: the scope it needs and whether one refresh token
   serves several environments are unsettled.
-- Tenancy: `one_per_grant`. `tenant.tenantId` is the organization id from `WhoAmI` (unsettled: `WhoAmI` was not read).
-  `credentials.attributes` holds `environmentUrl` and `apiUrl`.
+- Tenancy: `one_per_grant`. `tenant.tenantId` is the organization id from `WhoAmI`. `credentials.attributes` holds
+  `environmentUrl`, from which the API address is made.
 - allowedHosts: `login.microsoftonline.com` and `*.dynamics.com`. Sovereign clouds (US government, China, the
   `microsoftdynamics.*` hosts) are not in version 1.
 - Objects:
   - user: `systemusers`, read only. `isdisabled` sets `active`. Application users (`applicationid` set) are left out.
   - company: `accounts`. contact: `contacts`; `companyId` from `parentcustomerid` when it points to an account, and
     written with `parentcustomerid_account@odata.bind`.
-  - lead: `leads`. `converted` is true when `statecode` is Qualified; the deal id comes from
-    `qualifyingopportunityid`. Qualified and disqualified leads are read only at the vendor; an update to one is
-    `rejected`.
+  - lead: `leads`. `converted` is true when `statecode` is Qualified; the contact, company and deal ids come from
+    `parentcontactid`, `parentaccountid` and `qualifyingopportunityid`. A disqualified lead is archived. The required
+    `subject` of a new lead is its company name, else its own name, unless `customFields` gives it.
   - lead convert: declared, the `QualifyLead` action (`CreateAccount`, `CreateContact`, `CreateOpportunity` from
-    `create` and `deal`; `OpportunityCustomerId` from an `existing` company; `OpportunityCurrencyId` from the deal's
-    currency or the organization's base currency). An `existing` contact is first set on the lead's
-    `parentcontactid`, then the action runs: two calls, with `partial` on failure. A `deal` with a name, stage or
-    close date is updated after the action: one more call, with `partial` on failure.
+    `create` and `deal`). An `existing` contact or company is first set on the lead. The name, stage, close date and
+    owner of the deal, and the owner of the new contact and company, are written after the action, with `partial` on
+    failure.
   - deal: `opportunities`. `amount` is `estimatedvalue` in the record's currency; `closeDate` is
     `estimatedclosedate`; `companyId` is `parentaccountid`; `contactIds` is `[parentcontactid]`. `outcome` from
     `statecode` (Open, Won, Lost).
-  - pipeline: each active business process flow on opportunities is one pipeline, and its process stages are the
-    stages, in order. Each pipeline also gets the synthetic stages `won:<processId>` and `lost:<processId>`. An update
-    to a won stage calls `WinOpportunity`, to a lost stage `LoseOpportunity` with the default lost status
-    (Canceled), each with an `opportunityclose` record. Won and lost opportunities are read only at the vendor:
-    moving one back to an open stage is `unsupported` in version 1. Stages have no probability (`closeprobability`
-    belongs to the deal). How a stage move within a flow is written (the flow instance's active stage) is unsettled.
+  - pipeline: each business process flow on opportunities, or on leads with stages for opportunities, is one pipeline;
+    one that is not in use is archived. Its process stages are the stages, by `stagecategory` (the docs state no
+    order). Each pipeline also gets the synthetic stages `won:<processId>` and `lost:<processId>`. The pipeline `default`
+    (`open`, `won:default`, `lost:default`) holds the deals in no flow. The default pipeline is the active opportunity
+    flow with the lowest `processorder`. Stages have no probability (`closeprobability` belongs to the deal).
+  - deal stage: read from the table of each flow, whose row for the deal holds `activestageid`; a running row counts
+    before a finished one, then the one changed last. This costs three requests for each page of deals and one more for
+    each flow, so a page holds at most 200 deals. A move goes through `RetrieveActivePath` and one `PATCH` of that row
+    for each stage. A won stage calls `WinOpportunity`, a lost stage `LoseOpportunity` with the default lost status
+    (Canceled), each with an `opportunityclose` record. Won and lost opportunities are read only at the vendor: moving
+    one is `unsupported` in version 1.
   - task: `tasks`. call: `phonecalls`. meeting: `appointments`. email: `emails`, `list` and `get` only. note:
     `annotations`, linked by `objectid`; attachment content is not read in version 1 (files come later).
-  - activity links: `regardingobjectid` fills the one link of the matching type. For calls and meetings, the contact
-    parties (`from`, `to`, `requiredattendees`) fill the contact links.
+  - activity links: one record, through `regardingobjectid_<table>_<activity>`. For calls and meetings, the contact
+    parties also fill the contact links on reading.
+  - task: `due` is an instant (`scheduledend`). A state cannot be set on create, so a task that starts done is created
+    and then closed, with `partial` on failure. call: created open, since a completed one is read only; `at` is
+    `scheduledstart`, else `actualstart`. meeting: attendees are written on create only, as records.
 - Sync: `list` filters `modifiedon` at or after `modifiedSince`, ordered by `modifiedon` and the primary key, with
   `Prefer: odata.maxpagesize` (at most 5,000). Pages follow `@odata.nextLink` unchanged; the cursor holds it.
   `modifiedSince: reliable` (inferred: a plain filter on a system column; the docs give no sync recipe).
@@ -614,8 +621,8 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   delta token, not from a time, and only on tables where an admin turned it on. A token-based delete feed is a
   contract change for later (roadmap). Merged accounts, contacts and leads are deactivated with `masterid` set, so
   they arrive through `list` as updates; `masterid` goes into `customFields`.
-- Search: `$filter` equality on `emailaddress1`, `emailaddress2` and `emailaddress3`, `telephone1`, `name` or
-  `fullname`, and `websiteurl`. Phone and website then pass core's exact filter. `searchConsistency: immediate`
+- Search: `$filter` equality on `emailaddress1`, `emailaddress2` and `emailaddress3`; on `telephone1`, `telephone2` and
+  `mobilephone`; on `name`; and `contains` on `websiteurl`, from which only companies of exactly the domain are kept. `searchConsistency: immediate`
   (inferred: the filter reads the record store).
 - Concurrency: `optimisticConcurrency: true`. `version` is the record's `@odata.etag`; `expectedVersion` is sent as
   `If-Match`, and `412` with `ConcurrencyVersionMismatch` is `conflict`. Clearing a field sends `null`.
@@ -623,13 +630,13 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   so the vendor never returns `duplicate` unless a later option turns detection on.
 - Custom fields: `EntityDefinitions(LogicalName=...)/Attributes`, custom ones where `IsCustomAttribute` is true. The
   key is the column's logical name (it carries the publisher prefix, for example `new_`). Type mapping: `String`
-  text (email, phone or url when its format says so; unsettled); `Memo` textarea; `Integer`, `BigInt`, `Decimal`,
+  text (email, phone or url when `FormatName` says so); `Memo` textarea; `Integer`, `BigInt`, `Decimal`,
   `Double` number; `Money` money; `Boolean` boolean; `DateTime` date when its behavior is date only, otherwise
   datetime; `Picklist` enum and `MultiSelectPicklist` multi_enum, with the option's integer value as the key;
-  `Lookup` and `Customer` reference; `Owner` user; every other type unknown. Lookups are written with the
+  `Lookup` and `Customer` reference, or user when a lookup points only to users; `Owner` user; `Status` enum; every
+  other type unsupported. A lookup with several tables, or a table outside the unified model, is read only. Lookups are written with the
   navigation property named in the relationship metadata.
-- Money: every record carries `transactioncurrencyid`; the connector reads `isocurrencycode` from
-  `transactioncurrencies` and caches it per tenant. Writes with a currency set `transactioncurrencyid` from that
+- Money: every record carries `transactioncurrencyid`; a read expands its `isocurrencycode`. Writes with a currency set `transactioncurrencyid` from that
   table; an unknown code is `validation_failed`.
 - Limits: the vendor counts per user and per web server, over a 5-minute sliding window: 6,000 requests, 20 minutes
   of execution time, and 52 at once. Defaults: `rate` 6,000 per 300 seconds per grant and `concurrency` 50 per grant
@@ -640,11 +647,12 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   after one refresh, `403` is `permission_denied`, `404` is `not_found`, `405` is `rejected`, `412` is
   `conflict` (or `duplicate` with `DuplicateRecord`), `413` is `validation_failed`, `429` is `rate_limited` with
   `Retry-After` in seconds, `503` is `unavailable`. A `500` with code `0x80040333` is `duplicate`.
-- Unsettled: `WhoAmI` and the organization id; the Global Discovery Service scope; whether a test environment with
-  the Sales tables is still free (unmanaged developer environments are suspended from 2026-12-15); the Web API
-  request and response bodies of `QualifyLead`, `WinOpportunity` and `LoseOpportunity` (only the SDK pages were
-  read); writing a stage move within a business process flow; reading a flow's stages by name; the converted
-  contact and company ids on a qualified lead; string column formats; which status a duplicate returns (412 or 500).
+- Unsettled: the Global Discovery Service scope; whether a test environment with the Sales tables is still free
+  (unmanaged developer environments are suspended from 2026-12-15); the answer of `QualifyLead`; the converted contact
+  and company ids on a qualified lead; the link names of activities and notes to leads and opportunities; the order of a
+  flow's stages; the address of `RetrieveActivePath` and the order of its answer; the link column of the vendor's own
+  flows; how attendees are written; the times of an all-day appointment; whether `lookuplogicalname` comes with a lookup
+  to one table; which status a duplicate returns (412 or 500), and a change of a closed record.
 
 ## 6. Freshsales (`freshsales`)
 

@@ -1,0 +1,650 @@
+{
+  "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/query-metadata-web-api",
+  "request": {
+    "method": "GET",
+    "url": "https://example.api.crm4.dynamics.com/api/data/v9.2/EntityDefinitions(LogicalName='opportunity')/Attributes",
+    "query": {
+      "$select": "LogicalName,AttributeType,AttributeTypeName,AttributeOf,IsCustomAttribute,IsValidForRead,IsValidForCreate,IsValidForUpdate,RequiredLevel,DisplayName"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "LogicalName": "opportunityid",
+            "AttributeType": "Uniqueidentifier",
+            "AttributeTypeName": {
+              "Value": "UniqueidentifierType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": false,
+            "IsValidForUpdate": false,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Opportunityid",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "name",
+            "AttributeType": "String",
+            "AttributeTypeName": {
+              "Value": "StringType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "ApplicationRequired",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Name",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "estimatedvalue",
+            "AttributeType": "Money",
+            "AttributeTypeName": {
+              "Value": "MoneyType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Estimatedvalue",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "closeprobability",
+            "AttributeType": "Integer",
+            "AttributeTypeName": {
+              "Value": "IntegerType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Closeprobability",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "estimatedclosedate",
+            "AttributeType": "DateTime",
+            "AttributeTypeName": {
+              "Value": "DateTimeType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Estimatedclosedate",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "parentaccountid",
+            "AttributeType": "Lookup",
+            "AttributeTypeName": {
+              "Value": "LookupType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Parentaccountid",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "parentcontactid",
+            "AttributeType": "Lookup",
+            "AttributeTypeName": {
+              "Value": "LookupType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Parentcontactid",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "statecode",
+            "AttributeType": "State",
+            "AttributeTypeName": {
+              "Value": "StateType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": false,
+            "IsValidForUpdate": false,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Statecode",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "createdon",
+            "AttributeType": "DateTime",
+            "AttributeTypeName": {
+              "Value": "DateTimeType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": false,
+            "IsValidForUpdate": false,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Createdon",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "modifiedon",
+            "AttributeType": "DateTime",
+            "AttributeTypeName": {
+              "Value": "DateTimeType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": false,
+            "IsValidForUpdate": false,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Modifiedon",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "ownerid",
+            "AttributeType": "Owner",
+            "AttributeTypeName": {
+              "Value": "OwnerType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Ownerid",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "transactioncurrencyid",
+            "AttributeType": "Lookup",
+            "AttributeTypeName": {
+              "Value": "LookupType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Transactioncurrencyid",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "new_region",
+            "AttributeType": "Picklist",
+            "AttributeTypeName": {
+              "Value": "PicklistType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": true,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "New Region",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "new_seats",
+            "AttributeType": "Integer",
+            "AttributeTypeName": {
+              "Value": "IntegerType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": true,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "New Seats",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "owneridname",
+            "AttributeTypeName": {
+              "Value": "StringType"
+            },
+            "AttributeOf": "ownerid",
+            "IsValidForRead": true
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "LogicalName": "name",
+            "MaxLength": 300,
+            "FormatName": {
+              "Value": "Text"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": []
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "LogicalName": "estimatedclosedate",
+            "DateTimeBehavior": {
+              "Value": "DateOnly"
+            }
+          },
+          {
+            "LogicalName": "createdon",
+            "DateTimeBehavior": {
+              "Value": "UserLocal"
+            }
+          },
+          {
+            "LogicalName": "modifiedon",
+            "DateTimeBehavior": {
+              "Value": "UserLocal"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "LogicalName": "estimatedvalue",
+            "Precision": 2
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": []
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "LogicalName": "parentaccountid",
+            "Targets": [
+              "account"
+            ]
+          },
+          {
+            "LogicalName": "parentcontactid",
+            "Targets": [
+              "contact"
+            ]
+          },
+          {
+            "LogicalName": "ownerid",
+            "Targets": [
+              "systemuser",
+              "team"
+            ]
+          },
+          {
+            "LogicalName": "transactioncurrencyid",
+            "Targets": [
+              "transactioncurrency"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "LogicalName": "new_region",
+            "OptionSet": {
+              "Options": [
+                {
+                  "Value": 1,
+                  "Label": {
+                    "LocalizedLabels": [],
+                    "UserLocalizedLabel": {
+                      "Label": "North",
+                      "LanguageCode": 1033
+                    }
+                  }
+                },
+                {
+                  "Value": 2,
+                  "Label": {
+                    "LocalizedLabels": [],
+                    "UserLocalizedLabel": {
+                      "Label": "South",
+                      "LanguageCode": 1033
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": []
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": []
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "objectType": "deal",
+      "key": "opportunityid",
+      "label": "Opportunityid",
+      "type": "unsupported",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "id"
+    },
+    {
+      "objectType": "deal",
+      "key": "name",
+      "label": "Name",
+      "type": "text",
+      "custom": false,
+      "required": true,
+      "readOnly": false,
+      "unifiedField": "name",
+      "maxLength": 300
+    },
+    {
+      "objectType": "deal",
+      "key": "estimatedvalue",
+      "label": "Estimatedvalue",
+      "type": "money",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "amount",
+      "decimals": 2
+    },
+    {
+      "objectType": "deal",
+      "key": "closeprobability",
+      "label": "Closeprobability",
+      "type": "number",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "probability"
+    },
+    {
+      "objectType": "deal",
+      "key": "estimatedclosedate",
+      "label": "Estimatedclosedate",
+      "type": "date",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "closeDate"
+    },
+    {
+      "objectType": "deal",
+      "key": "parentaccountid",
+      "label": "Parentaccountid",
+      "type": "reference",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "companyId",
+      "referenceTo": [
+        "company"
+      ]
+    },
+    {
+      "objectType": "deal",
+      "key": "parentcontactid",
+      "label": "Parentcontactid",
+      "type": "reference",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "contactIds",
+      "referenceTo": [
+        "contact"
+      ]
+    },
+    {
+      "objectType": "deal",
+      "key": "statecode",
+      "label": "Statecode",
+      "type": "unsupported",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "outcome"
+    },
+    {
+      "objectType": "deal",
+      "key": "createdon",
+      "label": "Createdon",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "createdAt"
+    },
+    {
+      "objectType": "deal",
+      "key": "modifiedon",
+      "label": "Modifiedon",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "updatedAt"
+    },
+    {
+      "objectType": "deal",
+      "key": "ownerid",
+      "label": "Ownerid",
+      "type": "user",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "ownerId"
+    },
+    {
+      "objectType": "deal",
+      "key": "transactioncurrencyid",
+      "label": "Transactioncurrencyid",
+      "type": "reference",
+      "custom": false,
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "deal",
+      "key": "new_region",
+      "label": "New Region",
+      "type": "enum",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "1",
+          "label": "North",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "2",
+          "label": "South",
+          "active": true,
+          "order": 1
+        }
+      ]
+    },
+    {
+      "objectType": "deal",
+      "key": "new_seats",
+      "label": "New Seats",
+      "type": "number",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    }
+  ]
+}

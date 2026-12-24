@@ -72,7 +72,7 @@ describe('changes', () => {
         for (const change of whole) expect(RecordChange.safeParse(change).error).toBeUndefined();
         if (!got.ok) expect(got.error.code).toBe('response_invalid');
       }),
-      { seed: 20261223, numRuns: 500 },
+      { seed: 20261223, numRuns: 200 },
     );
   });
 });

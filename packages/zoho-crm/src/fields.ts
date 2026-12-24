@@ -6,6 +6,7 @@ import { type FieldsContext, fail, type FieldsHandler, type Outcome, TenantSetti
 import { classify } from './classify.js';
 import { accountUnified } from './map/company.js';
 import { contactUnified } from './map/contact.js';
+import { dealUnified } from './map/deal.js';
 import { definitionOf } from './map/fields.js';
 import { leadUnified } from './map/lead.js';
 import { request } from './records.js';
@@ -17,6 +18,7 @@ const sources = {
   company: { module: 'Accounts', unified: accountUnified },
   contact: { module: 'Contacts', unified: contactUnified },
   lead: { module: 'Leads', unified: leadUnified },
+  deal: { module: 'Deals', unified: dealUnified },
 } as const;
 const hasSource = (objectType: string): objectType is keyof typeof sources => Object.hasOwn(sources, objectType);
 

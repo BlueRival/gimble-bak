@@ -7,17 +7,20 @@ import type { JsonObject, LeadConvert, LeadConvertResult, RemoteId } from '@gimb
 import { type CallContext, fail, type HttpRequest, type Outcome } from '@gimble/core/connector';
 import { classifyWrite, messages } from './classify.js';
 import { entry, invalid } from './map/record.js';
+import { pipelineSent, placeOf } from './pipeline.js';
 import { request } from './records.js';
 import { Converted } from './vendor/lead.js';
 import { zohoId } from './vendor/record.js';
 
 /** The deal to make, or why it cannot be made. */
-function dealPart({ deal }: LeadConvert): Outcome<JsonObject> {
+async function dealPart(ctx: CallContext, { deal }: LeadConvert): Promise<Outcome<JsonObject>> {
   if (deal === undefined) return { ok: true, value: {} };
-  const { name, closeDate, pipelineId, stageId } = deal;
+  const { name, closeDate } = deal;
   if (closeDate === undefined) return invalid('deal.closeDate', 'This CRM needs a close date on the deal.');
-  if (stageId === undefined) return invalid('deal.stageId', 'This CRM needs a stage for the deal.');
-  const fields = { Deal_Name: name, Closing_Date: closeDate, ...entry('Pipeline', pipelineId), Stage: stageId };
+  const place = await placeOf(ctx, 'lead.convert', deal);
+  if (!place.ok) return place;
+  const { pipelineId, stageId } = place.value;
+  const fields = { Deal_Name: name, Closing_Date: closeDate, ...pipelineSent(pipelineId), Stage: stageId };
   return { ok: true, value: { Deals: fields } };
 }
 
@@ -34,7 +37,7 @@ export async function convertLead(
   if (input.company.mode === 'none') {
     return fail('unsupported', 'This CRM converts a lead with a company only. Create one, or give an existing one.');
   }
-  const deal = dealPart(input);
+  const deal = await dealPart(ctx, input);
   if (!deal.ok) return deal;
   const body = {
     ...entry('Contacts', existing(input.contact)),

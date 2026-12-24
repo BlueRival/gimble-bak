@@ -118,7 +118,6 @@ describe('leads', () => {
   it.each([
     ['a conversion without a company', { company: { mode: 'none' } }, 'unsupported'],
     ['a deal without a close date', { deal: { name: 'x', stageId: 'Qualification' } }, 'validation_failed'],
-    ['a deal without a stage', { deal: { name: 'x', closeDate: '2026-03-01' } }, 'validation_failed'],
   ])('refuses %s before any request', async (_, more, expected) => {
     const { http, sent } = fakeHttp([]);
     const input = LeadConvert.parse({ contact: { mode: 'create' }, company: { mode: 'create' }, ...more });

@@ -101,12 +101,12 @@ interface Edit<Changes> {
   readonly id?: RemoteId;
 }
 
-/** Creates or changes a record, then reads it back: the answer to a write holds only its id and times. */
-async function write<Unified, Changes>(
+/** Creates or changes a record, and gives its id. */
+async function save<Unified, Changes>(
   kind: RecordKind<Unified, Changes>,
   ctx: CallContext,
   { changes, clear, id }: Edit<Changes>,
-): Promise<Outcome<Unified>> {
+): Promise<Outcome<RemoteId>> {
   if (id !== undefined && !zohoId.test(id)) return notFound();
   const view = await viewOf(ctx, kind.objectType);
   if (!view.ok) return view;
@@ -118,7 +118,17 @@ async function write<Unified, Changes>(
       : ({ ...request(ctx, `${kind.objectType}.update`, `${kind.module}/${id}`), method: 'PUT' } as const);
   const sent: HttpRequest = { ...target, body: { kind: 'json', value: { data: [body.value] } } };
   const got = await ctx.http.json(sent, Written, classifyWrite);
-  return got.ok ? get(kind, ctx, { id: got.value.value.data[0].details.id }) : got;
+  return got.ok ? { ok: true, value: got.value.value.data[0].details.id } : got;
+}
+
+/** Creates or changes a record, then reads it back: the answer to a write holds only its id and times. */
+async function write<Unified, Changes>(
+  kind: RecordKind<Unified, Changes>,
+  ctx: CallContext,
+  edit: Edit<Changes>,
+): Promise<Outcome<Unified>> {
+  const saved = await save(kind, ctx, edit);
+  return saved.ok ? get(kind, ctx, { id: saved.value }) : saved;
 }
 
 async function remove(kind: { objectType: ObjectType; module: string }, ctx: CallContext, id: RemoteId) {
@@ -192,6 +202,7 @@ export function recordHandlers<Unified, Changes>(kind: RecordKind<Unified, Chang
     get: (ctx: CallContext, id: RemoteId, fields: readonly FieldKey[] | undefined) => get(kind, ctx, { id, fields }),
     create: (ctx: CallContext, changes: Changes) => write(kind, ctx, { changes, clear: [] }),
     update: (ctx: CallContext, id: RemoteId, edit: Omit<Edit<Changes>, 'id'>) => write(kind, ctx, { ...edit, id }),
+    save: (ctx: CallContext, edit: Edit<Changes>) => save(kind, ctx, edit),
     remove: (ctx: CallContext, id: RemoteId) => remove(kind, ctx, id),
     listDeleted: (ctx: CallContext, query: DeletedQuery) => listDeleted(kind, ctx, query),
   };

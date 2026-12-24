@@ -42,7 +42,7 @@
     "testMs": 36,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 933312
+    "unpackedBytes": 933389
   },
   "@gimble/server": {
     "linesPct": 99.75,

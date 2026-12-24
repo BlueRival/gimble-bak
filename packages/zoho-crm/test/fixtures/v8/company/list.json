@@ -1,0 +1,142 @@
+{
+  "source": "https://www.zoho.com/crm/developer/docs/api/v8/Get-Records-through-COQL-Query.html",
+  "operation": "list",
+  "input": {
+    "pageSize": 1
+  },
+  "request": {
+    "method": "POST",
+    "url": "https://www.zohoapis.eu/crm/v8/coql",
+    "body": {
+      "select_query": "select id, Modified_Time, Account_Name, Phone, Fax, Website, Industry, Employees, Annual_Revenue, Parent_Account, Description, Billing_Street, Billing_City, Billing_State, Billing_Code, Billing_Country, Shipping_Street, Shipping_City, Shipping_State, Shipping_Code, Shipping_Country, Owner, Created_Time, Code, Memo, Seats, Share, Budget, Active, Renewal, Checked, Billing_Email, Desk, Portal, Region, Tags, Partner, Manager from Accounts where id is not null order by id limit 1"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "data": [
+          {
+            "id": "3652397000000649001",
+            "Account_Name": "Example Co",
+            "Phone": "+1 555 0100",
+            "Fax": null,
+            "Website": "https://www.example.test",
+            "Industry": "Technology",
+            "Employees": 50,
+            "Annual_Revenue": 1000000,
+            "Parent_Account": {
+              "name": "Sample Inc",
+              "id": "3652397000000649002"
+            },
+            "Description": "An example company",
+            "Billing_Street": "1 Example Street",
+            "Billing_City": "Berlin",
+            "Billing_State": null,
+            "Billing_Code": "10115",
+            "Billing_Country": "Germany",
+            "Shipping_Street": null,
+            "Shipping_City": null,
+            "Shipping_State": null,
+            "Shipping_Code": null,
+            "Shipping_Country": null,
+            "Owner": {
+              "name": "Ada Example",
+              "id": "3652397000000186017"
+            },
+            "Created_Time": "2026-01-05T11:00:00+01:00",
+            "Modified_Time": "2026-02-10T13:30:00+01:00",
+            "Code": "A-1",
+            "Memo": "First line",
+            "Seats": 25,
+            "Share": 12.5,
+            "Budget": 1500.75,
+            "Active": true,
+            "Renewal": "2026-12-31",
+            "Checked": "2026-02-01T10:00:00+01:00",
+            "Billing_Email": "billing@example.test",
+            "Desk": "+1 555 0101",
+            "Portal": "https://portal.example.test",
+            "Region": "north",
+            "Tags": [
+              "Red",
+              "Blue"
+            ],
+            "Partner": {
+              "name": "Sample Inc",
+              "id": "3652397000000649002"
+            },
+            "Manager": {
+              "name": "Ada Example",
+              "id": "3652397000000186017"
+            }
+          }
+        ],
+        "info": {
+          "count": 1,
+          "more_records": true
+        }
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "data": [
+          {
+            "id": "3652397000000649002",
+            "Account_Name": "Example Co",
+            "Phone": "+1 555 0100",
+            "Fax": null,
+            "Website": "https://www.example.test",
+            "Industry": "Technology",
+            "Employees": 50,
+            "Annual_Revenue": 1000000,
+            "Parent_Account": {
+              "name": "Sample Inc",
+              "id": "3652397000000649002"
+            },
+            "Description": "An example company",
+            "Billing_Street": "1 Example Street",
+            "Billing_City": "Berlin",
+            "Billing_State": null,
+            "Billing_Code": "10115",
+            "Billing_Country": "Germany",
+            "Shipping_Street": null,
+            "Shipping_City": null,
+            "Shipping_State": null,
+            "Shipping_Code": null,
+            "Shipping_Country": null,
+            "Owner": {
+              "name": "Ada Example",
+              "id": "3652397000000186017"
+            },
+            "Created_Time": "2026-01-05T11:00:00+01:00",
+            "Modified_Time": "2026-02-10T13:30:00+01:00",
+            "Code": null,
+            "Memo": null,
+            "Seats": null,
+            "Share": null,
+            "Budget": null,
+            "Active": null,
+            "Renewal": null,
+            "Checked": null,
+            "Billing_Email": null,
+            "Desk": null,
+            "Portal": null,
+            "Region": null,
+            "Tags": null,
+            "Partner": null,
+            "Manager": null
+          }
+        ],
+        "info": {
+          "count": 1,
+          "more_records": false
+        }
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

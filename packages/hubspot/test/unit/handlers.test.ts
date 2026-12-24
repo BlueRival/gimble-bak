@@ -292,7 +292,7 @@ describe('notes', () => {
 
   it('reads a note that links to nothing with no links', async () => {
     const empty = { status: 'COMPLETE', results: [] };
-    const { http } = fakeHttp([note, empty, empty, empty]);
+    const { http } = fakeHttp([note, empty, empty, empty, empty]);
     const got = await notes.get?.(context(http), RemoteId.parse('41'), { fields: [] });
     expect(got).toMatchObject({ ok: true, value: { body: 'Called back.', links: [] } });
   });

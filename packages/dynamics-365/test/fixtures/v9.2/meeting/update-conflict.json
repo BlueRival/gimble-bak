@@ -1,0 +1,29 @@
+{
+  "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/perform-conditional-operations-using-web-api",
+  "operation": "update",
+  "input": {
+    "id": "00000000-0000-4000-8000-000000000070",
+    "changes": {
+      "subject": "Second demo"
+    },
+    "options": {
+      "expectedVersion": "W/\"1000\""
+    }
+  },
+  "responses": [
+    {
+      "status": 412,
+      "body": {
+        "error": {
+          "code": "0x80060882",
+          "message": "The version of the existing row does not match the RowVersion property provided"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "conflict",
+    "retryable": false
+  }
+}

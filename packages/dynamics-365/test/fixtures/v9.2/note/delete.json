@@ -1,0 +1,20 @@
+{
+  "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/reference/entities/annotation",
+  "operation": "delete",
+  "input": {
+    "id": "00000000-0000-4000-8000-000000000080"
+  },
+  "request": {
+    "method": "DELETE",
+    "url": "https://example.api.crm4.dynamics.com/api/data/v9.2/annotations(00000000-0000-4000-8000-000000000080)"
+  },
+  "responses": [
+    {
+      "status": 204,
+      "body": ""
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

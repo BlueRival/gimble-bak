@@ -1,0 +1,23 @@
+{
+  "source": "https://www.zoho.com/crm/developer/docs/api/v8/status-codes.html",
+  "operation": "get",
+  "input": {
+    "id": "3652397000000649001"
+  },
+  "responses": [
+    {
+      "status": 429,
+      "body": {
+        "code": "TOO_MANY_REQUESTS",
+        "details": {},
+        "message": "limit reached",
+        "status": "error"
+      }
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "rate_limited",
+    "retryable": true
+  }
+}

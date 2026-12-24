@@ -1,0 +1,91 @@
+{
+  "source": "https://developers.freshworks.com/crm/api/#update_an_appointment",
+  "operation": "update",
+  "input": {
+    "id": "50",
+    "changes": {
+      "subject": "Second demo"
+    },
+    "options": {
+      "clear": [
+        "location"
+      ]
+    }
+  },
+  "request": {
+    "method": "PUT",
+    "url": "https://example.myfreshworks.com/crm/sales/api/appointments/50",
+    "body": {
+      "appointment": {
+        "location": null,
+        "title": "Second demo"
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "appointment": {
+          "id": 50
+        }
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "appointment": {
+          "id": 50,
+          "title": "Second demo",
+          "description": "Show the product",
+          "from_date": "2026-02-03T08:00:00Z",
+          "end_date": "2026-02-03T09:00:00Z",
+          "is_allday": false,
+          "location": null,
+          "creater_id": 1,
+          "targetable": {
+            "type": "contact",
+            "id": 20
+          },
+          "appointment_attendee_ids": [
+            71,
+            72
+          ],
+          "created_at": "2026-01-05T11:00:00+01:00",
+          "updated_at": "2026-02-10T13:30:00+01:00"
+        },
+        "users": [
+          {
+            "id": 1,
+            "display_name": "Ada Example"
+          }
+        ],
+        "contacts": [
+          {
+            "id": 20,
+            "display_name": "Cy Example"
+          }
+        ],
+        "appointment_attendees": [
+          {
+            "id": 71,
+            "attendee": {
+              "type": "user",
+              "id": 1
+            }
+          },
+          {
+            "id": 72,
+            "attendee": {
+              "type": "contact",
+              "id": 20
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

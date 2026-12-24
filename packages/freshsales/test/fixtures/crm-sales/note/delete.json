@@ -1,0 +1,27 @@
+{
+  "source": "https://developers.freshworks.com/crm/api/#delete_a_note",
+  "operation": "delete",
+  "input": {
+    "id": "60"
+  },
+  "request": {
+    "method": "DELETE",
+    "url": "https://example.myfreshworks.com/crm/sales/api/notes/60"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "note": {
+          "id": 60,
+          "description": "Asked for a quote",
+          "created_at": "2026-01-05T11:00:00+01:00",
+          "updated_at": "2026-02-10T13:30:00+01:00"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

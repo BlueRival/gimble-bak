@@ -23,6 +23,10 @@
       {
         "objectType": "deal",
         "id": "901"
+      },
+      {
+        "objectType": "lead",
+        "id": "1001"
       }
     ],
     "startAt": "2026-02-10T17:00:00.000Z",
@@ -114,6 +118,17 @@
             {
               "associationCategory": "HUBSPOT_DEFINED",
               "associationTypeId": 212
+            }
+          ]
+        },
+        {
+          "to": {
+            "id": "1001"
+          },
+          "types": [
+            {
+              "associationCategory": "HUBSPOT_DEFINED",
+              "associationTypeId": 601
             }
           ]
         }

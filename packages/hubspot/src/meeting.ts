@@ -27,9 +27,9 @@ export const meetings: ObjectHandler<Meeting, MeetingCreate, MeetingUpdate> = ob
 const required = { readable: true, writable: 'always', requiredOnCreate: true, clearable: false } as const;
 
 /**
- * What meetings support. A meeting links only to contacts, companies and deals, and only when it is created. Its title,
- * owner and start are required, because HubSpot requires them. HubSpot keeps no attendees and no all-day flag, so a
- * write may give them only empty.
+ * What meetings support. A meeting links only to contacts, companies, deals and leads, and only when it is created.
+ * Its title, owner and start are required, because HubSpot requires them. HubSpot keeps no attendees and no all-day
+ * flag, so a write may give them only empty.
  */
 export const meetingFeatures: FeatureOf<'meeting'> = {
   modifiedSince: 'best_effort',
@@ -37,7 +37,7 @@ export const meetingFeatures: FeatureOf<'meeting'> = {
   customFields: true,
   optimisticConcurrency: false,
   deletion: 'recoverable',
-  maxLinks: { user: 0, lead: 0, pipeline: 0, task: 0, call: 0, meeting: 0, note: 0, email: 0 },
+  maxLinks: { user: 0, pipeline: 0, task: 0, call: 0, meeting: 0, note: 0, email: 0 },
   fields: {
     subject: required,
     body: readWrite,

@@ -1,0 +1,1522 @@
+{
+  "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/query-metadata-web-api",
+  "request": {
+    "method": "GET",
+    "url": "https://example.api.crm4.dynamics.com/api/data/v9.2/EntityDefinitions(LogicalName='contact')/Attributes",
+    "query": {
+      "$select": "LogicalName,AttributeType,AttributeTypeName,AttributeOf,IsCustomAttribute,IsValidForRead,IsValidForCreate,IsValidForUpdate,RequiredLevel,DisplayName"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "LogicalName": "contactid",
+            "AttributeType": "Uniqueidentifier",
+            "AttributeTypeName": {
+              "Value": "UniqueidentifierType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": false,
+            "IsValidForUpdate": false,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Contactid",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "fullname",
+            "AttributeType": "String",
+            "AttributeTypeName": {
+              "Value": "StringType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": false,
+            "IsValidForUpdate": false,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Fullname",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "firstname",
+            "AttributeType": "String",
+            "AttributeTypeName": {
+              "Value": "StringType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Firstname",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "lastname",
+            "AttributeType": "String",
+            "AttributeTypeName": {
+              "Value": "StringType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "ApplicationRequired",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Lastname",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "jobtitle",
+            "AttributeType": "String",
+            "AttributeTypeName": {
+              "Value": "StringType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Jobtitle",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "parentcustomerid",
+            "AttributeType": "Customer",
+            "AttributeTypeName": {
+              "Value": "CustomerType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Parentcustomerid",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "birthdate",
+            "AttributeType": "DateTime",
+            "AttributeTypeName": {
+              "Value": "DateTimeType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Birthdate",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "statecode",
+            "AttributeType": "State",
+            "AttributeTypeName": {
+              "Value": "StateType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": false,
+            "IsValidForUpdate": false,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Statecode",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "emailaddress1",
+            "AttributeType": "String",
+            "AttributeTypeName": {
+              "Value": "StringType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Emailaddress1",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "emailaddress2",
+            "AttributeType": "String",
+            "AttributeTypeName": {
+              "Value": "StringType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Emailaddress2",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "emailaddress3",
+            "AttributeType": "String",
+            "AttributeTypeName": {
+              "Value": "StringType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Emailaddress3",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "telephone1",
+            "AttributeType": "String",
+            "AttributeTypeName": {
+              "Value": "StringType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Telephone1",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "mobilephone",
+            "AttributeType": "String",
+            "AttributeTypeName": {
+              "Value": "StringType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Mobilephone",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "telephone2",
+            "AttributeType": "String",
+            "AttributeTypeName": {
+              "Value": "StringType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Telephone2",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "fax",
+            "AttributeType": "String",
+            "AttributeTypeName": {
+              "Value": "StringType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Fax",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "address1_line1",
+            "AttributeType": "String",
+            "AttributeTypeName": {
+              "Value": "StringType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Address1 Line1",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "address1_line2",
+            "AttributeType": "String",
+            "AttributeTypeName": {
+              "Value": "StringType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Address1 Line2",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "address1_line3",
+            "AttributeType": "String",
+            "AttributeTypeName": {
+              "Value": "StringType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Address1 Line3",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "address1_city",
+            "AttributeType": "String",
+            "AttributeTypeName": {
+              "Value": "StringType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Address1 City",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "address1_stateorprovince",
+            "AttributeType": "String",
+            "AttributeTypeName": {
+              "Value": "StringType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Address1 Stateorprovince",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "address1_postalcode",
+            "AttributeType": "String",
+            "AttributeTypeName": {
+              "Value": "StringType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Address1 Postalcode",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "address1_country",
+            "AttributeType": "String",
+            "AttributeTypeName": {
+              "Value": "StringType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Address1 Country",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "address2_line1",
+            "AttributeType": "String",
+            "AttributeTypeName": {
+              "Value": "StringType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Address2 Line1",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "address2_line2",
+            "AttributeType": "String",
+            "AttributeTypeName": {
+              "Value": "StringType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Address2 Line2",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "address2_line3",
+            "AttributeType": "String",
+            "AttributeTypeName": {
+              "Value": "StringType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Address2 Line3",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "address2_city",
+            "AttributeType": "String",
+            "AttributeTypeName": {
+              "Value": "StringType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Address2 City",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "address2_stateorprovince",
+            "AttributeType": "String",
+            "AttributeTypeName": {
+              "Value": "StringType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Address2 Stateorprovince",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "address2_postalcode",
+            "AttributeType": "String",
+            "AttributeTypeName": {
+              "Value": "StringType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Address2 Postalcode",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "address2_country",
+            "AttributeType": "String",
+            "AttributeTypeName": {
+              "Value": "StringType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Address2 Country",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "createdon",
+            "AttributeType": "DateTime",
+            "AttributeTypeName": {
+              "Value": "DateTimeType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": false,
+            "IsValidForUpdate": false,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Createdon",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "modifiedon",
+            "AttributeType": "DateTime",
+            "AttributeTypeName": {
+              "Value": "DateTimeType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": false,
+            "IsValidForUpdate": false,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Modifiedon",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "ownerid",
+            "AttributeType": "Owner",
+            "AttributeTypeName": {
+              "Value": "OwnerType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Ownerid",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "transactioncurrencyid",
+            "AttributeType": "Lookup",
+            "AttributeTypeName": {
+              "Value": "LookupType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Transactioncurrencyid",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "new_region",
+            "AttributeType": "Picklist",
+            "AttributeTypeName": {
+              "Value": "PicklistType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": true,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "New Region",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "new_seats",
+            "AttributeType": "Integer",
+            "AttributeTypeName": {
+              "Value": "IntegerType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": true,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "New Seats",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "owneridname",
+            "AttributeTypeName": {
+              "Value": "StringType"
+            },
+            "AttributeOf": "ownerid",
+            "IsValidForRead": true
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "LogicalName": "fullname",
+            "MaxLength": 160,
+            "FormatName": {
+              "Value": "Text"
+            }
+          },
+          {
+            "LogicalName": "firstname",
+            "MaxLength": 50,
+            "FormatName": {
+              "Value": "Text"
+            }
+          },
+          {
+            "LogicalName": "lastname",
+            "MaxLength": 50,
+            "FormatName": {
+              "Value": "Text"
+            }
+          },
+          {
+            "LogicalName": "jobtitle",
+            "MaxLength": 100,
+            "FormatName": {
+              "Value": "Text"
+            }
+          },
+          {
+            "LogicalName": "emailaddress1",
+            "MaxLength": 100,
+            "FormatName": {
+              "Value": "Email"
+            }
+          },
+          {
+            "LogicalName": "emailaddress2",
+            "MaxLength": 100,
+            "FormatName": {
+              "Value": "Email"
+            }
+          },
+          {
+            "LogicalName": "emailaddress3",
+            "MaxLength": 100,
+            "FormatName": {
+              "Value": "Email"
+            }
+          },
+          {
+            "LogicalName": "telephone1",
+            "MaxLength": 50,
+            "FormatName": {
+              "Value": "Phone"
+            }
+          },
+          {
+            "LogicalName": "mobilephone",
+            "MaxLength": 50,
+            "FormatName": {
+              "Value": "Phone"
+            }
+          },
+          {
+            "LogicalName": "telephone2",
+            "MaxLength": 50,
+            "FormatName": {
+              "Value": "Phone"
+            }
+          },
+          {
+            "LogicalName": "fax",
+            "MaxLength": 50,
+            "FormatName": {
+              "Value": "Phone"
+            }
+          },
+          {
+            "LogicalName": "address1_line1",
+            "MaxLength": 250,
+            "FormatName": {
+              "Value": "Text"
+            }
+          },
+          {
+            "LogicalName": "address1_line2",
+            "MaxLength": 250,
+            "FormatName": {
+              "Value": "Text"
+            }
+          },
+          {
+            "LogicalName": "address1_line3",
+            "MaxLength": 250,
+            "FormatName": {
+              "Value": "Text"
+            }
+          },
+          {
+            "LogicalName": "address1_city",
+            "MaxLength": 250,
+            "FormatName": {
+              "Value": "Text"
+            }
+          },
+          {
+            "LogicalName": "address1_stateorprovince",
+            "MaxLength": 250,
+            "FormatName": {
+              "Value": "Text"
+            }
+          },
+          {
+            "LogicalName": "address1_postalcode",
+            "MaxLength": 250,
+            "FormatName": {
+              "Value": "Text"
+            }
+          },
+          {
+            "LogicalName": "address1_country",
+            "MaxLength": 250,
+            "FormatName": {
+              "Value": "Text"
+            }
+          },
+          {
+            "LogicalName": "address2_line1",
+            "MaxLength": 250,
+            "FormatName": {
+              "Value": "Text"
+            }
+          },
+          {
+            "LogicalName": "address2_line2",
+            "MaxLength": 250,
+            "FormatName": {
+              "Value": "Text"
+            }
+          },
+          {
+            "LogicalName": "address2_line3",
+            "MaxLength": 250,
+            "FormatName": {
+              "Value": "Text"
+            }
+          },
+          {
+            "LogicalName": "address2_city",
+            "MaxLength": 250,
+            "FormatName": {
+              "Value": "Text"
+            }
+          },
+          {
+            "LogicalName": "address2_stateorprovince",
+            "MaxLength": 250,
+            "FormatName": {
+              "Value": "Text"
+            }
+          },
+          {
+            "LogicalName": "address2_postalcode",
+            "MaxLength": 250,
+            "FormatName": {
+              "Value": "Text"
+            }
+          },
+          {
+            "LogicalName": "address2_country",
+            "MaxLength": 250,
+            "FormatName": {
+              "Value": "Text"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": []
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "LogicalName": "birthdate",
+            "DateTimeBehavior": {
+              "Value": "DateOnly"
+            }
+          },
+          {
+            "LogicalName": "createdon",
+            "DateTimeBehavior": {
+              "Value": "UserLocal"
+            }
+          },
+          {
+            "LogicalName": "modifiedon",
+            "DateTimeBehavior": {
+              "Value": "UserLocal"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": []
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": []
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "LogicalName": "parentcustomerid",
+            "Targets": [
+              "account",
+              "contact"
+            ]
+          },
+          {
+            "LogicalName": "ownerid",
+            "Targets": [
+              "systemuser",
+              "team"
+            ]
+          },
+          {
+            "LogicalName": "transactioncurrencyid",
+            "Targets": [
+              "transactioncurrency"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "LogicalName": "new_region",
+            "OptionSet": {
+              "Options": [
+                {
+                  "Value": 1,
+                  "Label": {
+                    "LocalizedLabels": [],
+                    "UserLocalizedLabel": {
+                      "Label": "North",
+                      "LanguageCode": 1033
+                    }
+                  }
+                },
+                {
+                  "Value": 2,
+                  "Label": {
+                    "LocalizedLabels": [],
+                    "UserLocalizedLabel": {
+                      "Label": "South",
+                      "LanguageCode": 1033
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": []
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": []
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "objectType": "contact",
+      "key": "contactid",
+      "label": "Contactid",
+      "type": "unsupported",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "id"
+    },
+    {
+      "objectType": "contact",
+      "key": "fullname",
+      "label": "Fullname",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "name",
+      "maxLength": 160
+    },
+    {
+      "objectType": "contact",
+      "key": "firstname",
+      "label": "Firstname",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "firstName",
+      "maxLength": 50
+    },
+    {
+      "objectType": "contact",
+      "key": "lastname",
+      "label": "Lastname",
+      "type": "text",
+      "custom": false,
+      "required": true,
+      "readOnly": false,
+      "unifiedField": "lastName",
+      "maxLength": 50
+    },
+    {
+      "objectType": "contact",
+      "key": "jobtitle",
+      "label": "Jobtitle",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "title",
+      "maxLength": 100
+    },
+    {
+      "objectType": "contact",
+      "key": "parentcustomerid",
+      "label": "Parentcustomerid",
+      "type": "reference",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "companyId",
+      "referenceTo": [
+        "company",
+        "contact"
+      ]
+    },
+    {
+      "objectType": "contact",
+      "key": "birthdate",
+      "label": "Birthdate",
+      "type": "date",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "birthday"
+    },
+    {
+      "objectType": "contact",
+      "key": "statecode",
+      "label": "Statecode",
+      "type": "unsupported",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "status"
+    },
+    {
+      "objectType": "contact",
+      "key": "emailaddress1",
+      "label": "Emailaddress1",
+      "type": "email",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "emails",
+      "maxLength": 100
+    },
+    {
+      "objectType": "contact",
+      "key": "emailaddress2",
+      "label": "Emailaddress2",
+      "type": "email",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "emails",
+      "maxLength": 100
+    },
+    {
+      "objectType": "contact",
+      "key": "emailaddress3",
+      "label": "Emailaddress3",
+      "type": "email",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "emails",
+      "maxLength": 100
+    },
+    {
+      "objectType": "contact",
+      "key": "telephone1",
+      "label": "Telephone1",
+      "type": "phone",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "phones",
+      "maxLength": 50
+    },
+    {
+      "objectType": "contact",
+      "key": "mobilephone",
+      "label": "Mobilephone",
+      "type": "phone",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "phones",
+      "maxLength": 50
+    },
+    {
+      "objectType": "contact",
+      "key": "telephone2",
+      "label": "Telephone2",
+      "type": "phone",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "phones",
+      "maxLength": 50
+    },
+    {
+      "objectType": "contact",
+      "key": "fax",
+      "label": "Fax",
+      "type": "phone",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "phones",
+      "maxLength": 50
+    },
+    {
+      "objectType": "contact",
+      "key": "address1_line1",
+      "label": "Address1 Line1",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses",
+      "maxLength": 250
+    },
+    {
+      "objectType": "contact",
+      "key": "address1_line2",
+      "label": "Address1 Line2",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses",
+      "maxLength": 250
+    },
+    {
+      "objectType": "contact",
+      "key": "address1_line3",
+      "label": "Address1 Line3",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses",
+      "maxLength": 250
+    },
+    {
+      "objectType": "contact",
+      "key": "address1_city",
+      "label": "Address1 City",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses",
+      "maxLength": 250
+    },
+    {
+      "objectType": "contact",
+      "key": "address1_stateorprovince",
+      "label": "Address1 Stateorprovince",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses",
+      "maxLength": 250
+    },
+    {
+      "objectType": "contact",
+      "key": "address1_postalcode",
+      "label": "Address1 Postalcode",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses",
+      "maxLength": 250
+    },
+    {
+      "objectType": "contact",
+      "key": "address1_country",
+      "label": "Address1 Country",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses",
+      "maxLength": 250
+    },
+    {
+      "objectType": "contact",
+      "key": "address2_line1",
+      "label": "Address2 Line1",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses",
+      "maxLength": 250
+    },
+    {
+      "objectType": "contact",
+      "key": "address2_line2",
+      "label": "Address2 Line2",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses",
+      "maxLength": 250
+    },
+    {
+      "objectType": "contact",
+      "key": "address2_line3",
+      "label": "Address2 Line3",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses",
+      "maxLength": 250
+    },
+    {
+      "objectType": "contact",
+      "key": "address2_city",
+      "label": "Address2 City",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses",
+      "maxLength": 250
+    },
+    {
+      "objectType": "contact",
+      "key": "address2_stateorprovince",
+      "label": "Address2 Stateorprovince",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses",
+      "maxLength": 250
+    },
+    {
+      "objectType": "contact",
+      "key": "address2_postalcode",
+      "label": "Address2 Postalcode",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses",
+      "maxLength": 250
+    },
+    {
+      "objectType": "contact",
+      "key": "address2_country",
+      "label": "Address2 Country",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses",
+      "maxLength": 250
+    },
+    {
+      "objectType": "contact",
+      "key": "createdon",
+      "label": "Createdon",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "createdAt"
+    },
+    {
+      "objectType": "contact",
+      "key": "modifiedon",
+      "label": "Modifiedon",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "updatedAt"
+    },
+    {
+      "objectType": "contact",
+      "key": "ownerid",
+      "label": "Ownerid",
+      "type": "user",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "ownerId"
+    },
+    {
+      "objectType": "contact",
+      "key": "transactioncurrencyid",
+      "label": "Transactioncurrencyid",
+      "type": "reference",
+      "custom": false,
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "contact",
+      "key": "new_region",
+      "label": "New Region",
+      "type": "enum",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "1",
+          "label": "North",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "2",
+          "label": "South",
+          "active": true,
+          "order": 1
+        }
+      ]
+    },
+    {
+      "objectType": "contact",
+      "key": "new_seats",
+      "label": "New Seats",
+      "type": "number",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    }
+  ]
+}

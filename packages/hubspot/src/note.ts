@@ -23,14 +23,14 @@ export const notes: ObjectHandler<Note, NoteCreate, NoteUpdate> = objectHandler<
   created: noteCreated,
 });
 
-/** What notes support. A note links only to contacts, companies and deals, and only when it is created. */
+/** What notes support. A note links only to contacts, companies, deals and leads, and only when it is created. */
 export const noteFeatures: FeatureOf<'note'> = {
   modifiedSince: 'best_effort',
   searchFields: [],
   customFields: true,
   optimisticConcurrency: false,
   deletion: 'recoverable',
-  maxLinks: { user: 0, lead: 0, pipeline: 0, task: 0, call: 0, meeting: 0, note: 0, email: 0 },
+  maxLinks: { user: 0, pipeline: 0, task: 0, call: 0, meeting: 0, note: 0, email: 0 },
   fields: {
     subject: unreadable,
     body: readWrite,

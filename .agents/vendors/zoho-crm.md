@@ -184,6 +184,12 @@ Read from the pages named; D8 as above. None of these has been tried against an 
   (D8 multi-dc.html). So the connector's options need a secret per data center.
 - A 429 has one description for the daily budget and for the concurrency limit, and no Retry-After is named (D8
   status-codes.html).
+- Standard field names of each module are in GH-TS `core/com/zoho/crm/api/record/field.ts`. It lists `Currency` and
+  `Exchange_Rate` on Leads, Accounts and Deals, `Probability` and `Expected_Revenue` on Deals, `Converted_Deal` on Leads,
+  `Outgoing_Call_Status` on Calls (the insert page writes `Outbound_Call_Status`; which one the API takes is unsettled),
+  and `Employees`, `Billing_Code` and `Shipping_Code` on Accounts.
+- A record written a moment ago can be missing from the search endpoint, which then answers 204; "To fetch records without
+  any delay, use the Query API" (D8 search-records.html).
 
 ## 13. Official SDKs
 

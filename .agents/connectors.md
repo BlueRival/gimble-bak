@@ -494,7 +494,8 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   ordinary OAuth grant. Data centers: the redirect carries `accounts-server`, and `exchange` sends the code to that
   accounts server (any other host fails with `invalid_client`). The token response's `api_domain` is kept in
   `credentials.attributes.apiDomain` and the accounts server in `credentials.attributes.accountsServer`, which
-  `refresh` and `revoke` use. Access tokens last 60 minutes. Refresh tokens do not expire, but a user keeps at most
+  `refresh` and `revoke` use. The client secret can differ per data center, so the option `clientSecret` is one secret, or
+  one per data center. Access tokens last 60 minutes. Refresh tokens do not expire, but a user keeps at most
   20 and the 21st invalidates the oldest (a README note says so). The vendor allows 10 refreshes per 10 minutes per
   refresh token, which core's refresh coordination keeps far below. `pkce: false` (not documented).
   `refreshTokenRotation: 'unknown'`. Revoke endpoint exists.
@@ -524,9 +525,10 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   (`modifiedSince: reliable`). `get` uses the record endpoint.
 - Deletes: the deleted-records endpoint with `If-Modified-Since`; entries stay 60 days (recycle bin) or 120 days
   (permanent). `mergedInto` is unsettled.
-- Search: the search endpoint's `email` and `phone` parameters, and `criteria` with `equals` for names and `Website`.
-  The vendor's `equals` matches like "contains", so core's exact filter always runs after it. Needs the vendor's
-  search scope as well. `searchConsistency: eventual` (inferred, not stated).
+- Search: names, `Email` and `Website` with COQL, which sees a record as soon as it is written. Phone numbers with the
+  search endpoint's `phone` parameter, which finds a number in any phone field however it is written, but misses
+  records written a moment ago and needs the vendor's search scope as well. The exact value is always checked again.
+  `searchConsistency: eventual`, for the phone search.
 - Concurrency: the vendor takes `If-Unmodified-Since` on update, but the error on a mismatch is not documented, so
   `optimisticConcurrency: false` until a sandbox call proves it. Clearing a field sends `null`.
 - Writes: at most 100 records per call; a `207` means some records failed, each with its own code.

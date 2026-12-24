@@ -70,4 +70,14 @@ describe('recordingFetch', () => {
     await expect(recording.fetch('https://api.example.com/me')).rejects.toThrow('The network is down.');
     expect(recording.take()).toEqual([]);
   });
+
+  test.each([
+    ['an answer with a token', '', { access_token: 'a-2' }],
+    ['a request with a refresh token', 'grant_type=refresh_token&refresh_token=r-1', { error: 'invalid_grant' }],
+    ['a request with a client secret', '{"client_secret":"s-1"}', {}],
+  ])('never keeps %s', async (_, body, answer) => {
+    const recording = recordingFetch(answering(() => json(200, answer)).fetch);
+    await recording.fetch('https://login.example.com/token', { method: 'POST', body });
+    expect(recording.take()).toEqual([]);
+  });
 });

@@ -12,7 +12,7 @@ export const manifest: ConnectorManifest = {
   pkce: false,
   refreshTokenRotation: 'unknown',
   allowedHosts: ['api.hubapi.com', 'api.hubspot.com'],
-  // The limits of a marketplace app. A private app overrides them per connection (see the README).
+  // The limits of a marketplace app. A service key or a private app overrides them per connection (see the README).
   limits: [
     { kind: 'rate', scope: 'tenant', limit: 110, windowMs: 10_000 },
     {

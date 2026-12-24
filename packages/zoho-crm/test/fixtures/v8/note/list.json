@@ -1,0 +1,85 @@
+{
+  "source": "https://www.zoho.com/crm/developer/docs/api/v8/get-notes.html",
+  "operation": "list",
+  "input": {
+    "pageSize": 1
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://www.zohoapis.eu/crm/v8/Notes",
+    "query": {
+      "fields": "Note_Title,Note_Content,Owner,Parent_Id,Created_Time,Modified_Time",
+      "page": "1",
+      "per_page": "1"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "data": [
+          {
+            "id": "2423488000000496148",
+            "Note_Title": "First talk",
+            "Note_Content": "Asked for a quote",
+            "Owner": {
+              "name": "Ada Example",
+              "id": "3652397000000186017"
+            },
+            "Created_Time": "2026-01-05T11:00:00+01:00",
+            "Modified_Time": "2026-02-10T13:30:00+01:00",
+            "Parent_Id": {
+              "module": {
+                "api_name": "Contacts",
+                "id": "3652397000000000129"
+              },
+              "name": "Bo Example",
+              "id": "3652397000000649020"
+            }
+          }
+        ],
+        "info": {
+          "per_page": 1,
+          "count": 1,
+          "page": 1,
+          "more_records": true
+        }
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "data": [
+          {
+            "id": "2423488000000496149",
+            "Note_Title": "First talk",
+            "Note_Content": "Asked for a quote",
+            "Owner": {
+              "name": "Ada Example",
+              "id": "3652397000000186017"
+            },
+            "Created_Time": "2026-01-05T11:00:00+01:00",
+            "Modified_Time": "2026-02-10T13:30:00+01:00",
+            "Parent_Id": {
+              "module": {
+                "api_name": "Contacts",
+                "id": "3652397000000000129"
+              },
+              "name": "Bo Example",
+              "id": "3652397000000649020"
+            }
+          }
+        ],
+        "info": {
+          "per_page": 1,
+          "count": 1,
+          "page": 2,
+          "more_records": false
+        }
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

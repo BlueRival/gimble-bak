@@ -29,6 +29,14 @@ export type SavedConnection = z.infer<typeof SavedConnection>;
 export const SavedSetup = z.string().min(1).brand<'SavedSetup'>();
 export type SavedSetup = z.infer<typeof SavedSetup>;
 
+/** The id of one watch. It is in the address that the CRM calls. */
+export const WatchId = z.string().min(22).max(128).brand<'WatchId'>();
+export type WatchId = z.infer<typeof WatchId>;
+
+/** An opaque value that holds a watch and its secret. The application stores it as a secret, by the id of the watch. */
+export const SavedWatch = z.string().min(1).brand<'SavedWatch'>();
+export type SavedWatch = z.infer<typeof SavedWatch>;
+
 /** The id of one customer account in a CRM. */
 export const TenantId = z.string().min(1).max(256).brand<'TenantId'>();
 export type TenantId = z.infer<typeof TenantId>;

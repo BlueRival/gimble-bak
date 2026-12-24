@@ -676,6 +676,22 @@ export const ObjectCapabilities = z
 export const Capabilities = z
   .object({
     objects: z.partialRecord(ObjectType, ObjectCapabilities).readonly(),
+    changes: ChangeKinds.optional(), // what `changes.watch` can report; absent when there is nothing
+  })
+  .readonly();
+
+export const ChangeKind = z.enum(['created', 'updated', 'deleted', 'restored', 'merged']);
+export const ChangeKinds = z.partialRecord(ObjectType, z.array(ChangeKind).min(1).readonly()).readonly();
+
+// One record that changed at the CRM (architecture section 9). It never holds the record's data.
+export const RecordChange = z
+  .object({
+    tenantId: TenantId,
+    objectType: ObjectType,
+    id: RemoteId,
+    change: ChangeKind,
+    mergedInto: RemoteId.optional(), // present when `change` is merged, and only then
+    at: Instant.optional(), // absent when the CRM does not say
   })
   .readonly();
 ```
@@ -903,6 +919,6 @@ export const SetupData = z
 
 Custom objects, products, price books and deal line items, quotes, files and attachments, sending email, sequences
 and cadences, campaigns and marketing lists, tickets and cases, territories, teams and queues as owners, many to
-many links between contacts and companies, record merging through Gimble, bulk and async export APIs, webhooks,
+many links between contacts and companies, record merging through Gimble, bulk and async export APIs,
 and creating or changing field definitions. Each is a later design decision, made in this file before any code.
 The roadmap places the ones already planned.

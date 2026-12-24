@@ -1,6 +1,6 @@
 import type { Connector } from '../contract/connector.js';
 import type { JsonObject } from '../contract/json.js';
-import { fail, type Failure } from '../contract/outcome.js';
+import { fail } from '../contract/outcome.js';
 import type { Limiter } from '../contract/services.js';
 import type { Result } from '../model/result.js';
 import type { Crm } from './api.js';
@@ -39,22 +39,42 @@ export const missingVersion = fail(
   'The connector does not have this version. Choose one it has with change().',
 );
 
-/** Opens a saved connection. It sends nothing. */
-export async function connect(input: ConnectInput): Promise<Result<Crm>> {
+/** The session of a saved connection, and where its failures happen. */
+function openTarget(input: ConnectInput) {
   const { connector, options, connection, update, connectionId, fieldCacheTtlMs: ttlMs = defaultTtlMs } = input;
   const { manifest } = connector;
   const configured = connector.configure(options);
   const env = createEnvironment(input);
   const own = connectionId === undefined ? {} : { connectionId };
-  const refuse = (version: string, failure: Failure) =>
-    finish<Crm>({ env, origin: { connectorId: manifest.id, version, ...own }, operation: 'connect' }, failure);
+  const at = (version: string) => ({ env, origin: { connectorId: manifest.id, version, ...own } });
 
   const opened = openConnection(connection, manifest.id);
-  if (!opened.ok) return refuse('unknown', opened);
+  if (!opened.ok) return { ...at('unknown'), session: opened };
   const data = opened.value;
   const version = versionOf(configured, data.connectorVersion);
-  if (version === undefined) return refuse(data.connectorVersion, missingVersion);
+  if (version === undefined) return { ...at(data.connectorVersion), session: missingVersion };
   const limiter = input.limiter ?? createLimiter(env);
   const session = openSession({ env, manifest, configured, data, update, limiter, ttlMs, ...own }, version);
-  return { ok: true, value: createCrm(session) };
+  return { ...at(data.connectorVersion), session: { ok: true, value: session } as const };
+}
+
+/** Opens a saved connection. It sends nothing. */
+export async function connect(input: ConnectInput): Promise<Result<Crm>> {
+  const { session, ...site } = openTarget(input);
+  return session.ok
+    ? { ok: true, value: createCrm(session.value) }
+    : finish({ ...site, operation: 'connect' }, session);
+}
+
+/**
+ * Refreshes the access token of a saved connection when it has ended, without reading a record. Some CRMs end a sign-in
+ * that is not used for weeks. An error `auth_required` means that a person must sign in again.
+ */
+export async function renew(input: ConnectInput): Promise<Result<void>> {
+  const { session, ...site } = openTarget(input);
+  if (!session.ok) return finish({ ...site, operation: 'renew' }, session);
+  const { context, versionName, close } = session.value;
+  const got = await context(versionName);
+  await close();
+  return finish({ ...site, operation: 'renew' }, got.ok ? { ok: true, value: undefined } : got);
 }

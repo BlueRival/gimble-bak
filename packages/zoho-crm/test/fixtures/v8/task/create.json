@@ -1,0 +1,136 @@
+{
+  "source": "https://www.zoho.com/crm/developer/docs/api/v8/insert-records.html",
+  "operation": "create",
+  "input": {
+    "subject": "Follow up",
+    "body": "Ask about the renewal",
+    "due": {
+      "kind": "date",
+      "date": "2026-03-02"
+    },
+    "done": false,
+    "taskStatus": "Not Started",
+    "ownerId": "3652397000000186017",
+    "priority": "high",
+    "links": [
+      {
+        "objectType": "contact",
+        "id": "3652397000000649020"
+      },
+      {
+        "objectType": "deal",
+        "id": "3652397000000649030"
+      }
+    ],
+    "customFields": {
+      "Region": {
+        "type": "enum",
+        "value": "north"
+      },
+      "Seats": {
+        "type": "number",
+        "value": "25"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "url": "https://www.zohoapis.eu/crm/v8/Tasks",
+    "body": {
+      "data": [
+        {
+          "Owner": {
+            "id": "3652397000000186017"
+          },
+          "Subject": "Follow up",
+          "Description": "Ask about the renewal",
+          "Priority": "High",
+          "Due_Date": "2026-03-02",
+          "Status": "Not Started",
+          "Who_Id": {
+            "id": "3652397000000649020"
+          },
+          "What_Id": {
+            "id": "3652397000000649030"
+          },
+          "$se_module": "Deals",
+          "Region": "north",
+          "Seats": 25
+        }
+      ]
+    }
+  },
+  "responses": [
+    {
+      "status": 201,
+      "body": {
+        "data": [
+          {
+            "code": "SUCCESS",
+            "details": {
+              "Modified_Time": "2026-02-10T13:30:00+01:00",
+              "Modified_By": {
+                "name": "Ada Example",
+                "id": "3652397000000186017"
+              },
+              "Created_Time": "2026-01-05T11:00:00+01:00",
+              "id": "3652397000000649050",
+              "Created_By": {
+                "name": "Ada Example",
+                "id": "3652397000000186017"
+              }
+            },
+            "message": "record added",
+            "status": "success"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "data": [
+          {
+            "id": "3652397000000649050",
+            "Subject": "Follow up",
+            "Due_Date": "2026-03-02",
+            "Status": "Not Started",
+            "Priority": "High",
+            "Closed_Time": null,
+            "Description": "Ask about the renewal",
+            "Who_Id": {
+              "name": "Bo Example",
+              "id": "3652397000000649020"
+            },
+            "Owner": {
+              "name": "Ada Example",
+              "id": "3652397000000186017"
+            },
+            "Created_Time": "2026-01-05T11:00:00+01:00",
+            "Modified_Time": "2026-02-10T13:30:00+01:00",
+            "Region": "north",
+            "Seats": 25,
+            "What_Id": {
+              "name": "First order",
+              "id": "3652397000000649030"
+            },
+            "$se_module": "Deals"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "customFields": {
+      "Region": {
+        "type": "enum",
+        "value": "north"
+      },
+      "Seats": {
+        "type": "number",
+        "value": "25"
+      }
+    }
+  }
+}

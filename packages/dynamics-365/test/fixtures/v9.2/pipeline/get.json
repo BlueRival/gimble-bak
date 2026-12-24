@@ -1,0 +1,60 @@
+{
+  "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/reference/entities/processstage",
+  "operation": "get",
+  "input": {
+    "id": "00000000-0000-4000-8000-000000000200"
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://example.api.crm4.dynamics.com/api/data/v9.2/workflows",
+    "query": {
+      "$select": "name,uniquename,statecode,processorder,primaryentity",
+      "$filter": "category eq 4 and type eq 1 and (primaryentity eq 'opportunity' or primaryentity eq 'lead')"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "workflowid": "00000000-0000-4000-8000-000000000200",
+            "name": "Opportunity Sales Process",
+            "uniquename": "opportunitysalesprocess",
+            "statecode": 1,
+            "processorder": 1,
+            "primaryentity": "opportunity"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "processstageid": "00000000-0000-4000-8000-000000000202",
+            "stagename": "Propose",
+            "stagecategory": 2,
+            "_processid_value": "00000000-0000-4000-8000-000000000200"
+          },
+          {
+            "processstageid": "00000000-0000-4000-8000-000000000201",
+            "stagename": "Develop",
+            "stagecategory": 1,
+            "_processid_value": "00000000-0000-4000-8000-000000000200"
+          },
+          {
+            "processstageid": "00000000-0000-4000-8000-000000000203",
+            "stagename": "Close",
+            "stagecategory": 3,
+            "_processid_value": "00000000-0000-4000-8000-000000000200"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

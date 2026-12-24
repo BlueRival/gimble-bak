@@ -1,0 +1,33 @@
+{
+  "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/reference/entities/systemuser",
+  "operation": "get",
+  "input": {
+    "id": "00000000-0000-4000-8000-000000000001"
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://example.api.crm4.dynamics.com/api/data/v9.2/systemusers(00000000-0000-4000-8000-000000000001)",
+    "query": {
+      "$select": "createdon,modifiedon,fullname,firstname,lastname,internalemailaddress,isdisabled"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "@odata.etag": "W/\"5001\"",
+        "systemuserid": "00000000-0000-4000-8000-000000000001",
+        "fullname": "Ada Example",
+        "firstname": "Ada",
+        "lastname": "Example",
+        "internalemailaddress": "ada@example.test",
+        "isdisabled": false,
+        "createdon": "2026-01-05T10:00:00Z",
+        "modifiedon": "2026-02-10T12:30:00Z"
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

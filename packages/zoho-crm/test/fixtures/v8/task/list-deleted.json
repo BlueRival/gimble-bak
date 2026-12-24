@@ -1,0 +1,48 @@
+{
+  "source": "https://www.zoho.com/crm/developer/docs/api/v8/get-deleted-records.html",
+  "operation": "list_deleted",
+  "input": {
+    "since": "2025-12-15T00:00:00.000Z"
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://www.zohoapis.eu/crm/v8/Tasks/deleted",
+    "query": {
+      "type": "all",
+      "page": "1",
+      "per_page": "200"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "data": [
+          {
+            "deleted_by": {
+              "name": "Ada Example",
+              "id": "3652397000000186017"
+            },
+            "id": "3652397000000649055",
+            "display_name": "Old",
+            "type": "recycle",
+            "created_by": {
+              "name": "Ada Example",
+              "id": "3652397000000186017"
+            },
+            "deleted_time": "2025-12-20T10:00:00+01:00"
+          }
+        ],
+        "info": {
+          "per_page": 200,
+          "count": 1,
+          "page": 1,
+          "more_records": false
+        }
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

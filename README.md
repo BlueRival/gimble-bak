@@ -170,6 +170,8 @@ const received = await receiveChanges({ connector, options, request: { method, u
 - When it succeeds, store the changes, answer with status 200, and do your work after that. Answer with 401 when the
   error code is `permission_denied`, since the request does not come from the CRM, and with 500 for any other error, so
   that the CRM can send it again.
+- When a watch has `steps`, show them to an administrator of the CRM account, who sets the changes up by hand. They hold
+  the secret of the watch, so show them to nobody else.
 - When a watch has an `endsAt`, start one that `replaces` it before then.
 - A change can arrive twice, late or not at all, so also list with `modifiedSince` now and then.
 - `crm.capabilities()` says which changes a connection can report. `crm.changes.stop({ watch })` ends a watch.

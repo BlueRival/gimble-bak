@@ -53,16 +53,17 @@ async function firstContactNames(crm: Crm): Promise<string[]> {
 
 ## Functions
 
-| Function                          | What it does                                                         |
-| --------------------------------- | -------------------------------------------------------------------- |
-| [`startSetup`](#startsetup)       | Starts to link a customer's CRM account and gives the first step.    |
-| [`continueSetup`](#continuesetup) | Takes the answers to a step and gives the next, until it is `ready`. |
-| [`connect`](#connect)             | Opens a saved connection and gives a `Crm` handle.                   |
-| [`inspect`](#inspect)             | Tells what is in a saved connection, without its credentials.        |
-| [`change`](#change)               | Gives a saved connection with another connector version or limits.   |
-| [`revoke`](#revoke)               | Ends the sign-in at the CRM.                                         |
-| [`createLimiter`](#createlimiter) | Makes a rate limiter that handles of the same account can share.     |
-| [`UsageError`](#usageerror)       | The error thrown when gimble is used in a way that can never work.   |
+| Function                            | What it does                                                         |
+| ----------------------------------- | -------------------------------------------------------------------- |
+| [`startSetup`](#startsetup)         | Starts to link a customer's CRM account and gives the first step.    |
+| [`continueSetup`](#continuesetup)   | Takes the answers to a step and gives the next, until it is `ready`. |
+| [`connect`](#connect)               | Opens a saved connection and gives a `Crm` handle.                   |
+| [`inspect`](#inspect)               | Tells what is in a saved connection, without its credentials.        |
+| [`change`](#change)                 | Gives a saved connection with another connector version or limits.   |
+| [`revoke`](#revoke)                 | Ends the sign-in at the CRM.                                         |
+| [`receiveChanges`](#receivechanges) | Reads a request in which a CRM says that records have changed.       |
+| [`createLimiter`](#createlimiter)   | Makes a rate limiter that handles of the same account can share.     |
+| [`UsageError`](#usageerror)         | The error thrown when gimble is used in a way that can never work.   |
 
 ## Usage
 
@@ -147,6 +148,31 @@ const ended = await revoke({ connector, options, connection: saved });
 ```
 
 Ends the sign-in at the CRM. Deleting the saved connection is up to your application.
+
+## receiveChanges
+
+A CRM can call your application when records change. Start a watch, and store what it gives under its `watchId`:
+
+```ts
+const started = await crm.changes.watch({ address: 'https://app.example.com/crm/changes', objectTypes: ['contact'] });
+if (started.ok) await saveWatch(started.value.watchId, started.value.watch);
+```
+
+Then pass every request that arrives at that address to `receiveChanges`, with its body as bytes, unchanged:
+
+```ts
+const received = await receiveChanges({ connector, options, request: { method, url, headers, body }, findWatch });
+```
+
+- `findWatch` gets a `watchId` and returns the stored watch, or `undefined`.
+- Each change has the `tenantId`, `objectType`, `id` and `change` of a record, and never its data. Read the record with
+  `get`.
+- When it succeeds, store the changes, answer with status 200, and do your work after that. Answer with 401 when the
+  error code is `permission_denied`, since the request does not come from the CRM, and with 500 for any other error, so
+  that the CRM can send it again.
+- When a watch has an `endsAt`, start one that `replaces` it before then.
+- A change can arrive twice, late or not at all, so also list with `modifiedSince` now and then.
+- `crm.capabilities()` says which changes a connection can report. `crm.changes.stop({ watch })` ends a watch.
 
 ## createLimiter
 

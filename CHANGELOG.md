@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.122 - 2026-12-24
+
+- Added: the package `@gimble/server`, which holds the code. Import from it. `gimble` passes on the same functions and keeps working.
+
 ## 0.0.121 - 2026-12-24
 
 - Internal: the repository metrics no longer name the retired Best Practices level.

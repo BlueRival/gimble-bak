@@ -207,6 +207,21 @@ describe('runLiveSuite on a CRM that breaks the contract', () => {
     expect(messages).toEqual(['create: Create did not return a record.', 'update: internal: Broken on purpose.']);
   });
 
+  test('reports an update that returns only a part of the record', async () => {
+    const partial = (crm: Crm): Crm => ({
+      ...crm,
+      contacts: {
+        ...crm.contacts,
+        update: async (...input) => {
+          const got = await crm.contacts.update(...input);
+          return got.ok ? { ok: true, value: { ...got.value, emails: [] } } : got;
+        },
+      },
+    });
+    const { messages } = await run({}, new Map(), partial);
+    expect(messages).toEqual([expect.stringMatching(/^update: The record it returned: emails is \[\]/)]);
+  });
+
   test('deletes what it created when a call throws', async () => {
     const throwing = (crm: Crm): Crm => ({
       ...crm,

@@ -26,8 +26,9 @@ function stringType(property: Property): FieldType {
 function enumType(property: Property): FieldType {
   if (property.fieldType === 'booleancheckbox') return 'boolean';
   if (property.referencedObjectType === 'OWNER') return 'user';
-  // Options kept outside the property (such as pipelines) cannot be listed, so the values cannot be checked.
-  if (property.externalOptions === true) return 'unsupported';
+  // Options kept outside the property (such as pipelines) cannot be listed, so the values cannot be checked. The same
+  // holds for a list without options, such as hs_all_contact_vids, which holds record ids (seen on 2026-12-23).
+  if (property.externalOptions === true || property.options.length === 0) return 'unsupported';
   return property.fieldType === 'checkbox' ? 'multi_enum' : 'enum';
 }
 

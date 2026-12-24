@@ -13,6 +13,8 @@ interface Pair {
 }
 
 const decimal = /^(-?)0*(\d+?)(?:\.(\d*?)0*)?$/;
+/** The kind of an email address, a phone number or an address, by its path. */
+const contactKind = /^(?:emails|phones|addresses)\[\d+\]\.kind$/;
 const instant = /^\d{4}-\d{2}-\d{2}T/;
 
 export function isList(value: JsonValue | undefined): value is readonly JsonValue[] {
@@ -52,6 +54,12 @@ function sameScalars(expected: readonly Scalar[], actual: readonly JsonValue[]):
   return scalars.length === actual.length && expected.length === actual.length && keys(expected) === keys(scalars);
 }
 
+/** A CRM that keeps no kinds of contact point, or not the written one, gives `other`. */
+function sameScalar(path: string, expected: Scalar, actual: JsonValue | undefined): boolean {
+  if (actual === 'other' && contactKind.test(path)) return true;
+  return isScalar(actual) && keyOf(expected) === keyOf(actual);
+}
+
 /** Compares one pair, and puts the parts of an object or a list on the stack. */
 function compare({ path, expected, actual }: Pair, stack: Pair[]): boolean {
   if (isList(expected)) {
@@ -70,7 +78,7 @@ function compare({ path, expected, actual }: Pair, stack: Pair[]): boolean {
     });
     return true;
   }
-  return isScalar(actual) && keyOf(expected) === keyOf(actual);
+  return sameScalar(path, expected, actual);
 }
 
 /** Where the record differs from what was written, one sentence per field, sorted. */
@@ -113,7 +121,10 @@ export function afterUpdate(created: JsonObject, { changes, clear }: Generated['
   const custom = { ...customOf(created), ...Object.fromEntries(changed) };
   const kept = Object.entries(custom).filter(([, value]) => !isClear(value));
   const merged = withCustom({ ...created, ...changes }, Object.fromEntries(kept));
-  const expected = Object.fromEntries(Object.entries(merged).filter(([name]) => !clear.includes(name)));
+  // The status of a task decides whether it is done, and only the CRM knows how.
+  const unknown = 'taskStatus' in changes && !('done' in changes) ? ['done'] : [];
+  const gone = [...clear, ...unknown];
+  const expected = Object.fromEntries(Object.entries(merged).filter(([name]) => !gone.includes(name)));
   const emptied = changed.filter(([, value]) => isClear(value)).map(([key]) => `customFields.${key}`);
   return { expected, cleared: [...clear, ...emptied] };
 }

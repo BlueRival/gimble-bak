@@ -8,6 +8,16 @@ describe('differences', () => {
     expect(differences(expected, actual)).toEqual([]);
   });
 
+  test('takes the kind "other" for a kind the CRM cannot keep, and no other kind', () => {
+    const written = { emails: [{ address: 'a@example.com', kind: 'work' }], due: { kind: 'date' } };
+    expect(differences(written, { ...written, emails: [{ address: 'a@example.com', kind: 'other' }] })).toEqual([]);
+    const wrong = { emails: [{ address: 'a@example.com', kind: 'personal' }], due: { kind: 'other' } };
+    expect(differences(written, wrong)).toEqual([
+      'due.kind is "other", expected "date".',
+      'emails[0].kind is "personal", expected "work".',
+    ]);
+  });
+
   test('compares decimals by value and instants by time', () => {
     const expected = { amount: '12.50', at: '2026-01-01T10:00:00Z', count: '7', neg: '-0.0' };
     const actual = { amount: '12.5', at: '2026-01-01T10:00:00.000Z', count: 7, neg: '0' };
@@ -61,6 +71,13 @@ describe('comparable', () => {
 });
 
 describe('afterUpdate', () => {
+  test('expects nothing of done after a write of the task status, which decides it', () => {
+    const { expected } = afterUpdate({ subject: 'A', done: false }, { changes: { taskStatus: 'closed' }, clear: [] });
+    expect(expected).toEqual({ subject: 'A', taskStatus: 'closed' });
+    const both = afterUpdate({ subject: 'A', done: false }, { changes: { done: true }, clear: [] });
+    expect(both.expected).toEqual({ subject: 'A', done: true });
+  });
+
   test('applies the changes and leaves out what the update empties', () => {
     const custom = { f: { type: 'text', value: 'x' }, g: { type: 'boolean', value: true } };
     const created = { name: 'A', website: 'w', customFields: custom };

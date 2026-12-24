@@ -56,6 +56,12 @@ async function readBack(run: Run, held: Held, { step, written, cleared }: Check)
   return found.map((message) => problem(objectType, step, message));
 }
 
+/** Compares the record a create or an update returned with what was written. */
+function returned({ objectType, capabilities }: Target, { step, written, cleared }: Check, value: JsonValue) {
+  const wrong = [...differences(comparable(readable(written, capabilities)), value), ...stillHeld(value, cleared)];
+  return wrong.map((message) => problem(objectType, step, `The record it returned: ${message}`));
+}
+
 /** Updates the record and reads it back. Gives what the record holds after the update. */
 async function updated(run: Run, held: Held, { create, update }: Generated) {
   const { objectType, id } = held;
@@ -64,7 +70,9 @@ async function updated(run: Run, held: Held, { create, update }: Generated) {
   const input = { id, changes: update.changes, ...options };
   const result = checked(await runCall(run.crm, { objectType, operation: 'update', input }));
   if (!result.ok) return { written: create, problems: [problem(objectType, 'update', result.message)] };
-  return { written: expected, problems: await readBack(run, held, { step: 'update', written: expected, cleared }) };
+  const check: Check = { step: 'update', written: expected, cleared };
+  const problems = [...returned(held, check, result.value), ...(await readBack(run, held, check))];
+  return { written: expected, problems };
 }
 
 function first(list: JsonValue | undefined, key: string): JsonValue | undefined {
@@ -117,7 +125,8 @@ async function created(run: Run, target: Target, refs: Refs) {
   if (!result.ok) return result.message;
   if (result.id === undefined) return 'Create did not return a record.';
   run.created.push({ objectType, id: RemoteId.parse(result.id) });
-  return { held: { ...target, id: result.id }, generated };
+  const check: Check = { step: 'create', written: generated.create, cleared: [] };
+  return { held: { ...target, id: result.id }, generated, problems: returned(target, check, result.value) };
 }
 
 /** Creates one record and checks it through every listed operation but delete. */
@@ -125,7 +134,8 @@ export async function exercise(run: Run, target: Target, refs: Refs): Promise<Li
   const made = await created(run, target, refs);
   if (typeof made === 'string') return [problem(target.objectType, 'create', made)];
   const { held, generated } = made;
-  const problems = await readBack(run, held, { step: 'create', written: generated.create, cleared: [] });
+  const read = await readBack(run, held, { step: 'create', written: generated.create, cleared: [] });
+  const problems = [...made.problems, ...read];
   const after = target.capabilities.operations.includes('update')
     ? await updated(run, held, generated)
     : { written: generated.create, problems: [] };

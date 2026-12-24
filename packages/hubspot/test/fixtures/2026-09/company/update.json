@@ -23,6 +23,22 @@
       "body": {
         "id": "512",
         "properties": {
+          "domain": null,
+          "createdate": "2026-01-02T03:04:05.000Z",
+          "hs_lastmodifieddate": "2026-03-01T00:00:00.000Z",
+          "hs_object_id": "512",
+          "tier_note": "Silver partner"
+        },
+        "createdAt": "2026-01-02T03:04:05.000Z",
+        "updatedAt": "2026-03-01T00:00:00.000Z",
+        "archived": false
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "id": "512",
+        "properties": {
           "name": "Example Ltd",
           "domain": null,
           "website": "https://example.com",

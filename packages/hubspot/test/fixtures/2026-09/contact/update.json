@@ -18,6 +18,22 @@
       "body": {
         "id": "601",
         "properties": {
+          "jobtitle": "Lead engineer",
+          "hubspot_owner_id": null,
+          "createdate": "2026-01-02T03:04:05.000Z",
+          "lastmodifieddate": "2026-02-03T04:05:06.000Z",
+          "hs_object_id": "601"
+        },
+        "createdAt": "2026-01-02T03:04:05.000Z",
+        "updatedAt": "2026-03-01T00:00:00.000Z",
+        "archived": false
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "id": "601",
+        "properties": {
           "firstname": "Ada",
           "lastname": "Example",
           "jobtitle": "Lead engineer",

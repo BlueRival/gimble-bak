@@ -241,15 +241,13 @@ async function create<R, U, L>(at: At<R, U, L>, changes: U): Promise<Outcome<R>>
 async function update<R, U, L>(at: At<R, U, L>, id: string, edit: Omit<Write<U, L>, 'sent'>): Promise<Outcome<R>> {
   const relinks = at.target.relinks?.(edit.changes, edit.clear) ?? { ok: true, value: [] };
   if (!relinks.ok) return relinks;
-  const sent: HttpRequest = { ...request(at.target, 'update', recordUrl(at.target, id)), method: 'PATCH' };
-  if (relinks.value.length === 0) {
-    const got = await write(at, { sent, ...edit });
-    return got.ok ? readOne(at, got.value.record, got.value.view) : got;
-  }
+  const read = request(at.target, 'get', recordUrl(at.target, id));
   // The fields go first: that call says whether the record exists. With no field to write, a read says it.
-  const got = await write(at, { sent, ...edit, whenEmpty: request(at.target, 'get', recordUrl(at.target, id)) });
+  const sent: HttpRequest = { ...read, operation: operation(at.target, 'update'), method: 'PATCH' };
+  const got = await write(at, { sent, ...edit, whenEmpty: read });
   if (!got.ok) return got;
   const done = await relinked(at.ctx, id, relinks.value);
+  // The answer to an update holds only the properties that changed (seen on 2026-12-23), so the record is read.
   return done.ok ? get(at, id, undefined) : done;
 }
 

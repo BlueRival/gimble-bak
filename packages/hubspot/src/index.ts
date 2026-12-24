@@ -11,7 +11,7 @@ import { dealFeatures, deals } from './deal.js';
 import { fields } from './fields.js';
 import { leadFeatures, leads } from './lead.js';
 import { manifest } from './manifest.js';
-import { withLeadLinks } from './narrow.js';
+import { narrow } from './narrow.js';
 import { noteFeatures, notes } from './note.js';
 import { Options } from './options.js';
 import { pipelineFeatures, pipelines } from './pipeline.js';
@@ -49,7 +49,7 @@ const version = {
     email: emails,
   },
   fields,
-  narrow: withLeadLinks,
+  narrow,
 };
 
 /** The HubSpot connector. Its options are `Options`. */

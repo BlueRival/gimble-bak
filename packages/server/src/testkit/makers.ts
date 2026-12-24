@@ -95,7 +95,8 @@ const addresses = (ctx: Context): readonly Address[] => [
 const contactPoints = { emails, phones, addresses };
 
 function links(ctx: Context): readonly RecordRef[] | undefined {
-  const link = reference(ctx, linkTypes);
+  const allowed = linkTypes.filter((type) => ctx.capabilities.maxLinks?.[type] !== 0);
+  const link = reference(ctx, allowed);
   return link === undefined ? undefined : [link];
 }
 

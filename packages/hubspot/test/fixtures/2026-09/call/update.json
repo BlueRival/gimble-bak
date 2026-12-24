@@ -5,7 +5,8 @@
     "id": "801",
     "changes": {
       "body": "Demo booked.",
-      "direction": "outbound"
+      "direction": "outbound",
+      "phone": "+1 555 0100"
     },
     "options": {
       "clear": [
@@ -19,6 +20,24 @@
       "body": {
         "id": "801",
         "properties": {
+          "hs_call_body": "Demo booked.",
+          "hs_call_direction": "OUTBOUND",
+          "hs_call_duration": "",
+          "hs_createdate": "2026-01-02T03:04:05.000Z",
+          "hs_lastmodifieddate": "2026-03-01T00:00:00.000Z",
+          "hs_object_id": "801",
+          "hs_call_to_number": "+1 555 0100"
+        },
+        "createdAt": "2026-01-02T03:04:05.000Z",
+        "updatedAt": "2026-03-01T00:00:00.000Z",
+        "archived": false
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "id": "801",
+        "properties": {
           "hs_call_title": "Discovery call",
           "hs_call_body": "Demo booked.",
           "hubspot_owner_id": "77",
@@ -27,7 +46,7 @@
           "hs_call_duration": "",
           "hs_call_disposition": "f240bbac-87c9-4f6e-bf70-924b57d47db7",
           "hs_call_from_number": "+1 555 0100",
-          "hs_call_to_number": "+1 555 0199",
+          "hs_call_to_number": "+1 555 0100",
           "hs_call_status": "COMPLETED",
           "hs_createdate": "2026-01-02T03:04:05.000Z",
           "hs_lastmodifieddate": "2026-03-01T00:00:00.000Z",
@@ -122,7 +141,8 @@
       "properties": {
         "hs_call_body": "Demo booked.",
         "hs_call_direction": "OUTBOUND",
-        "hs_call_duration": ""
+        "hs_call_duration": "",
+        "hs_call_to_number": "+1 555 0100"
       }
     }
   }

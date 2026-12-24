@@ -15,8 +15,9 @@ describe('fieldType', () => {
   });
 
   it('maps option lists by how they are picked', () => {
-    expect(typeOf({ type: 'enumeration', fieldType: 'select' })).toBe('enum');
-    expect(typeOf({ type: 'enumeration', fieldType: 'checkbox' })).toBe('multi_enum');
+    const options = [{ value: 'a', label: 'A', hidden: false }];
+    expect(typeOf({ type: 'enumeration', fieldType: 'select', options })).toBe('enum');
+    expect(typeOf({ type: 'enumeration', fieldType: 'checkbox', options })).toBe('multi_enum');
     expect(typeOf({ type: 'enumeration', fieldType: 'booleancheckbox' })).toBe('boolean');
   });
 
@@ -25,6 +26,11 @@ describe('fieldType', () => {
       typeOf({ type: 'enumeration', fieldType: 'select', referencedObjectType: 'OWNER', externalOptions: true }),
     ).toBe('user');
     expect(typeOf({ type: 'enumeration', fieldType: 'select', externalOptions: true })).toBe('unsupported');
+  });
+
+  it('does not support a list without options, whose values HubSpot fills with ids or addresses', () => {
+    expect(typeOf({ name: 'hs_all_contact_vids', type: 'enumeration', fieldType: 'select' })).toBe('unsupported');
+    expect(typeOf({ type: 'enumeration', fieldType: 'checkbox' })).toBe('unsupported');
   });
 
   it('maps currency numbers to money and keeps percentages as numbers', () => {

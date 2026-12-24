@@ -103,12 +103,40 @@ function withCustom(unified: Readonly<Record<string, JsonValue>>, custom: Readon
   return Object.keys(custom).length === 0 ? unified : { ...unified, customFields: custom };
 }
 
+/** Fields that an update changes together: a stage belongs to a pipeline, and a meeting ends after it starts. */
+const together: readonly (readonly string[])[] = [
+  ['pipelineId', 'stageId'],
+  ['startAt', 'endAt'],
+];
+
+/** The chosen slots, with the ones that must change together with them. */
+function withPartners(chosen: readonly Slot[], slots: readonly Slot[]): readonly Slot[] {
+  const names = chosen.map(({ name }) => name);
+  const partners = together.filter((group) => group.some((name) => names.includes(name))).flat();
+  return slots.filter(({ name }) => names.includes(name) || partners.includes(name));
+}
+
+const without = (slots: readonly Slot[], name: string) => slots.filter((slot) => slot.name !== name);
+const has = (slots: readonly Slot[], name: string) => slots.some((slot) => slot.name === name);
+
+/** The empty value of each field that the write schema requires and the connection cannot write. */
+function requiredEmpty(input: GenerateInput, slots: readonly Slot[], context: (slot: Slot) => Context) {
+  const optional = optionalFields(input.objectType);
+  const required = slots.filter((slot) => !slot.writable('create') && !optional.includes(slot.name));
+  return Object.fromEntries(
+    Object.entries(fill(required, context)).flatMap(([name, value]): [string, JsonValue][] => {
+      if (Array.isArray(value)) return [[name, []]];
+      return typeof value === 'boolean' ? [[name, false]] : [];
+    }),
+  );
+}
+
 /** About half of the fields, and at least one when there is one, chosen by the seed. */
 function some(input: GenerateInput, slots: readonly Slot[]): readonly Slot[] {
   const random = randomOf(input.seed, `${input.objectType}/@update`);
   const chosen = slots.filter(() => random.bool());
   const first = slots[random.int(slots.length)];
-  return chosen.length > 0 || first === undefined ? chosen : [first];
+  return withPartners(chosen.length > 0 || first === undefined ? chosen : [first], slots);
 }
 
 interface UpdatePlan {
@@ -117,21 +145,25 @@ interface UpdatePlan {
 }
 
 /** plain: change some fields. hard: empty every field that may be emptied, and change the rest. */
-function planUpdate(input: GenerateInput, slots: readonly Slot[]): UpdatePlan {
-  if (input.profile !== 'hard') return { write: some(input, slots), clear: [] };
+function planUpdate(input: GenerateInput, slots: readonly Slot[], context: (slot: Slot) => Context): UpdatePlan {
+  if (input.profile !== 'hard') {
+    const filled = slots.filter((slot) => slot.make(context(slot)) !== undefined);
+    return { write: some(input, filled), clear: [] };
+  }
   return { write: slots.filter((slot) => !slot.clearable), clear: slots.filter((slot) => slot.clearable) };
+}
+
+/** The plan with the status of a task or whether it is done, not both: only the CRM knows which statuses are done. */
+function oneStatus({ write, clear }: UpdatePlan): UpdatePlan {
+  if (has(write, 'taskStatus')) return { write: without(write, 'done'), clear };
+  return { write, clear: has(write, 'done') ? without(clear, 'taskStatus') : clear };
 }
 
 function update(input: GenerateInput, unified: readonly Slot[], custom: readonly Slot[]): Generated['update'] {
   const context = contextOf(input, 'update');
-  const fields = planUpdate(
-    input,
-    unified.filter((slot) => slot.writable('update')),
-  );
-  const extra = planUpdate(
-    input,
-    custom.filter((slot) => slot.writable('update')),
-  );
+  const writable = (slot: Slot) => slot.writable('update');
+  const fields = oneStatus(planUpdate(input, unified.filter(writable), context));
+  const extra = planUpdate(input, custom.filter(writable), context);
   const cleared: Readonly<Record<string, CustomFieldChange>> = Object.fromEntries(
     extra.clear.map((slot) => [slot.name, { type: 'clear' }]),
   );
@@ -145,6 +177,9 @@ export function generate(input: GenerateInput): Generated {
   const custom = customSlots(input);
   const context = contextOf(input, 'create');
   const writable = (slot: Slot) => slot.writable('create');
-  const create = withCustom(fill(unified.filter(writable), context), fill(custom.filter(writable), context));
+  const written = unified.filter(writable);
+  const fields = has(written, 'done') ? without(written, 'taskStatus') : written;
+  const empty = requiredEmpty(input, unified, context);
+  const create = withCustom({ ...empty, ...fill(fields, context) }, fill(custom.filter(writable), context));
   return { create, update: update(input, unified, custom) };
 }

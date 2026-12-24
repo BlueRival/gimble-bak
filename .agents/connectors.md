@@ -288,7 +288,8 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
     without reading them back. Links are read with one batch association read per linked object, all pages, in paths
     that use object type ids (`0-1` contacts, `0-2` companies, `0-3` deals, `0-136` leads). Leads exist only on some
     plans, so `narrow` asks for one lead: when HubSpot refuses, `maxLinks.lead` is 0 on notes, tasks, calls and
-    meetings. A read of the links to leads that is refused for a missing permission counts as no links. No engagement
+    meetings. A read of the links to leads that is refused for a missing permission counts as no links. `narrow` also asks for one email: a key without
+    `sales-email-read` gets 403, and the connection then has no emails. No engagement
     has a search field, so none has `search`.
   - note: `hs_note_body` is `body`; `subject` and `bodyHtml` are not declared, because whether the body comes back as
     HTML is unsettled. Links to contacts, companies, deals and leads (type ids 202, 190, 214, 855).
@@ -306,11 +307,13 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
     `direction`, `hs_call_duration` (milliseconds) is `durationSeconds`, rounded, and `hs_call_disposition` is
     `outcome`, the key of one of the account's outcomes, which the field definition lists. `phone` is the other
     party's number: `hs_call_to_number` on an outbound call, `hs_call_from_number` on an inbound one, and not read when
-    the direction is unknown. A write with `phone` and no `direction` is `validation_failed`, because the direction
-    says which property to send. `phone` is not clearable: HubSpot keeps both numbers. `hs_call_status` and the other
+    the direction is unknown. The direction says which property to send, so an update with only one of `phone`
+    and `direction` reads the call for the other. A create with `phone` and no `direction`, or an update of a call that
+    has none, is `validation_failed`. `phone` is not clearable: HubSpot keeps both numbers. `hs_call_status` and the other
     call properties are custom fields of the account. `bodyHtml` is not declared, as for tasks. Links to contacts,
     companies, deals and leads (type ids 194, 182, 206, 597).
-  - meeting: `meetings` (`0-47`). `hs_meeting_title` is `subject`, `hs_meeting_body` is `body`, `hubspot_owner_id` is
+  - meeting: `meetings` (`0-47`). It has no `listDeleted`: HubSpot answers 400, "Paging through deleted objects is
+    not yet supported for object type 0-47" (settled 2026-12-23). `hs_meeting_title` is `subject`, `hs_meeting_body` is `body`, `hubspot_owner_id` is
     `ownerId`, `hs_meeting_location` is `location`. `hs_meeting_start_time` is `startAt`, and a write sends it as
     `hs_timestamp` too, because the docs ask for the two to match; a read with no start time uses `hs_timestamp`, then
     the creation time. `hs_meeting_end_time` is `endAt`; a read with no end time uses the start. `subject`, `ownerId`
@@ -359,7 +362,11 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   Types: `html` is `textarea`; an enumeration shown as `booleancheckbox` is `boolean`; a number with a currency hint is
   `money`, in the account's currency; a percentage is a `number`, because how it is stored is unsettled. `file`,
   `json`, `object_coordinates` and an enumeration whose options live outside the property (`externalOptions`) are
-  `unsupported`.
+  `unsupported`. So is an enumeration without options: `hs_all_contact_vids` and `hs_all_attendee_emails` hold ids and
+  addresses (settled 2026-12-23).
+- Settled on 2026-12-23 against a test account: the answer to an update holds only the properties that changed, so every
+  update reads the record afterwards. A record without links comes back in the `errors` of a `207` association read.
+  `hs_email_headers` is accepted without names.
 - Limits: the manifest carries the limits of a marketplace app, `rate` 110 per 10 seconds per tenant, and `rate` 5 per
   second per tenant for the `<object>.search` operations only. A private app has lower limits by plan (100 per 10
   seconds on Free and Starter, and a daily quota of 250,000); the README tells its operator to set `limitsOverride`.
@@ -377,9 +384,7 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   on `domain` matches regardless of case, as the docs say string filters do; the format of `hs_additional_emails`; which
   contact property holds a birthday, if any; whether the owners `email` filter ignores case; the largest `limit` the
   owners list accepts; whether the batch association read gives `toObjectId` as text or as a number (the reference and
-  the guide differ; both are accepted); whether a contact with no companies comes back in `results` or in the `errors`
-  of a `207`; whether a note, task, call or meeting body comes back as HTML; whether `hs_email_headers` without names is
-  accepted; how `hs_email_to_email` lists several recipients; which property, if any, holds the time a task was
+  the guide differ; both are accepted); whether a note, task, call or meeting body comes back as HTML; how `hs_email_to_email` lists several recipients; which property, if any, holds the time a task was
   completed; whether an account without leads refuses the list of leads and an activity's links to leads, and with which
   status; the type id of an email's association to a lead; which owner fields hold a queue's name; which
   lead property holds the lead owner (the docs name only "Lead Owner"); how a converted lead can be told apart; whether the companies scopes are enough for every lead endpoint in practice.

@@ -67,7 +67,8 @@ The connector asks for these by default:
 - `crm.objects.companies.read` and `crm.objects.companies.write`: companies, contacts, leads, deals,
   pipelines, notes, tasks, calls and meetings, and the links between them.
 - `crm.objects.owners.read`: users. HubSpot has no way to write owners. To change who owns a record, write its `ownerId`.
-- `sales-email-read`: emails. HubSpot refuses the fields and the list of emails without it.
+- `sales-email-read`: emails. HubSpot refuses the fields and the list of emails without it, and `capabilities()` then has no
+  emails.
 
 If your app has other scopes, pass the same list in the connector's `scopes` option.
 
@@ -163,10 +164,12 @@ one of them, pass the limits of that plan in `limitsOverride`.
   when it is `COMPLETED`. The time a task was completed is not read.
 - Calls: the same operations as notes, with the same links. A call's `at` is required on create and is the time it
   took place. `phone` is the other party's number: the number called on an outbound call, the calling number on an
-  inbound one. A write that sends `phone` also sends `direction`, and `phone` cannot be cleared. `durationSeconds` is
+  inbound one. A create that gives `phone` also gives `direction`, and an update with only one of them
+  reads the call for the other. `phone` cannot be cleared. `durationSeconds` is
   rounded to whole seconds. `outcome` is the key of one of the account's call outcomes, listed in the options of the
   `outcome` field.
-- Meetings: the same operations as notes, with the same links. `subject`, `ownerId`, `startAt` and `endAt` are
+- Meetings: the same operations as notes, with the same links, but not list deleted: HubSpot does not list deleted
+  meetings. `subject`, `ownerId`, `startAt` and `endAt` are
   required on create and cannot be cleared. HubSpot keeps no attendees and no all-day flag: a meeting reads with
   `allDay` false and no attendees, and a write may give them only as `false` and an empty list. A meeting with no end
   time reads as ending when it starts. HubSpot's meeting outcome is the custom field `hs_meeting_outcome`.
@@ -187,6 +190,8 @@ one of them, pass the limits of that plan in `limitsOverride`.
   `outcome` comes from the probability of the deal's stage: 100% is won and 0% is lost. `closedAt` is the close date of
   a deal that is won or lost. A new deal without a stage goes to the first open stage of its pipeline. In an account
   with several currencies, an amount whose currency is not known is read without one.
+- An update reads the record afterwards, because HubSpot answers with the changed fields only.
+- A custom field that is a list without options, such as `hs_all_contact_vids`, has the type `unsupported`.
 - A deal's probability, lost reason and source are not read into the unified fields yet. HubSpot's own fields for them
   are among the custom fields.
 - Pipelines: list and get, read only, for deals.

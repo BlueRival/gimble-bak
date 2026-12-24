@@ -211,11 +211,12 @@ describe('deal handlers', () => {
     });
   });
 
-  it('sends the pipeline with a new stage', async () => {
+  it('sends the pipeline with a new stage, and reads the deal, whose other fields the answer leaves out', async () => {
     const none = { results: [] };
-    const { http, sent } = fakeHttp([pipelines, record({ dealstage: 'won' }), none, none, pipelines]);
+    const changed = { ...record(), properties: { dealstage: 'won' } };
+    const { http, sent } = fakeHttp([pipelines, changed, record({ dealstage: 'won' }), none, none, pipelines]);
     const got = await deals.update?.(context(http), id, { changes: update({ stageId: 'won' }), options: {} });
-    expect(got).toMatchObject({ ok: true, value: { stageId: 'won', outcome: 'won' } });
+    expect(got).toMatchObject({ ok: true, value: { name: 'Renewal', stageId: 'won', outcome: 'won' } });
     expect(sent[1]?.body).toEqual({
       kind: 'json',
       value: { properties: { pipeline: 'default', dealstage: 'won' } },
@@ -224,9 +225,9 @@ describe('deal handlers', () => {
 
   it('does not read the pipelines before an update that moves nothing', async () => {
     const none = { results: [] };
-    const { http, sent } = fakeHttp([record(), none, none, pipelines]);
+    const { http, sent } = fakeHttp([record(), record(), none, none, pipelines]);
     await deals.update?.(context(http), id, { changes: update({ name: 'New' }), options: {} });
-    expect(sent.map(({ method }) => method)).toEqual(['PATCH', 'POST', 'POST', 'GET']);
+    expect(sent.map(({ method }) => method)).toEqual(['PATCH', 'GET', 'POST', 'POST', 'GET']);
   });
 
   it('returns the failure when the pipelines cannot be read, and creates nothing', async () => {

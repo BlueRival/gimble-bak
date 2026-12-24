@@ -47,6 +47,18 @@
       "body": {
         "id": "901",
         "properties": {
+          "jobtitle": "Lead engineer"
+        },
+        "createdAt": "2026-01-02T03:04:05.000Z",
+        "updatedAt": "2026-02-03T04:05:06.000Z",
+        "archived": false
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "id": "901",
+        "properties": {
           "firstname": "Ada",
           "lastname": "Example",
           "jobtitle": "Lead engineer",
@@ -57,6 +69,20 @@
         },
         "createdAt": "2026-01-02T03:04:05.000Z",
         "updatedAt": "2026-02-03T04:05:06.000Z",
+        "archived": false
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "id": "801",
+        "properties": {
+          "hs_lead_label": "COLD",
+          "hs_lastmodifieddate": "2026-02-03T04:05:06.000Z",
+          "hs_object_id": "801"
+        },
+        "createdAt": "2026-01-02T03:04:05.000Z",
+        "updatedAt": "2026-03-01T00:00:00.000Z",
         "archived": false
       }
     },

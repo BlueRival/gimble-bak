@@ -9,12 +9,7 @@ import { meetingCreated, meetingLinks, meetingOf, meetingProperties } from './ma
 import { objectHandler } from './object.js';
 import { activityRelinks } from './relink.js';
 
-export const meetings: ObjectHandler<Meeting, MeetingCreate, MeetingUpdate> = objectHandler<
-  Meeting,
-  MeetingCreate,
-  MeetingUpdate,
-  readonly Link[]
->({
+const { listDeleted: _, ...handlers } = objectHandler<Meeting, MeetingCreate, MeetingUpdate, readonly Link[]>({
   objectType: 'meeting',
   path: 'meetings',
   modifiedProperty: 'hs_lastmodifieddate',
@@ -24,6 +19,9 @@ export const meetings: ObjectHandler<Meeting, MeetingCreate, MeetingUpdate> = ob
   created: meetingCreated,
   relinks: activityRelinks(meetingLinks),
 });
+
+/** HubSpot does not list deleted meetings: "not yet supported for object type 0-47" (seen on 2026-12-23). */
+export const meetings: ObjectHandler<Meeting, MeetingCreate, MeetingUpdate> = handlers;
 
 /** A field HubSpot requires on a meeting: given on create, and never emptied. */
 const required = { readable: true, writable: 'always', requiredOnCreate: true, clearable: false } as const;

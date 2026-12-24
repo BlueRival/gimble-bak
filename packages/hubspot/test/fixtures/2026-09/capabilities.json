@@ -6,6 +6,12 @@
       "body": {
         "results": []
       }
+    },
+    {
+      "status": 200,
+      "body": {
+        "results": []
+      }
     }
   ],
   "request": {
@@ -783,8 +789,7 @@
           "get",
           "create",
           "update",
-          "delete",
-          "list_deleted"
+          "delete"
         ]
       },
       "note": {

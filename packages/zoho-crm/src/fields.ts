@@ -7,6 +7,7 @@ import { classify } from './classify.js';
 import { accountUnified } from './map/company.js';
 import { contactUnified } from './map/contact.js';
 import { definitionOf } from './map/fields.js';
+import { leadUnified } from './map/lead.js';
 import { request } from './records.js';
 import { Organizations } from './vendor/auth.js';
 import { Fields } from './vendor/field.js';
@@ -15,6 +16,7 @@ import { Fields } from './vendor/field.js';
 const sources = {
   company: { module: 'Accounts', unified: accountUnified },
   contact: { module: 'Contacts', unified: contactUnified },
+  lead: { module: 'Leads', unified: leadUnified },
 } as const;
 const hasSource = (objectType: string): objectType is keyof typeof sources => Object.hasOwn(sources, objectType);
 

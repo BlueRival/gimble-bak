@@ -27,6 +27,8 @@ export interface RecordKind<Unified, Changes> {
   readonly module: string;
   readonly read: (record: Row, view: View) => Unified;
   readonly sent: (changes: Changes, view: View, clear: readonly string[]) => Outcome<JsonObject>;
+  /** Fields a list always reads, whether or not the account lists them as fields. */
+  readonly columns?: readonly string[];
 }
 
 export async function viewOf(ctx: CallContext, objectType: ObjectType): Promise<Outcome<View>> {
@@ -71,7 +73,7 @@ async function selected<Unified, Changes>(
     ...rest,
     module: kind.module,
     operation: `${kind.objectType}.${operation}`,
-    columns: view.definitions.map(({ key }) => key),
+    columns: [...(kind.columns ?? []), ...view.definitions.map(({ key }) => key)],
     ...(modifiedSince === undefined ? {} : { since: modifiedSince }),
   });
   if (!page.ok) return page;

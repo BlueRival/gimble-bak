@@ -156,6 +156,34 @@ Source abbreviations: D8 = https://www.zoho.com/crm/developer/docs/api/v8/ (page
 - HIPAA setting "Restrict Data access through API" nulls sensitive values (D8 get-records.html).
 - Credits are also consumed by Deluge integration tasks.
 
+## 12a. Answers found on 2026-12-23
+
+Read from the pages named; D8 as above. None of these has been tried against an account yet.
+
+- Organization: `GET /org`, scope ZohoCRM.org.READ. Answer `{ "org": [ {...} ] }` with `id`, `company_name`, `type`
+  (production, sandbox, bigin, developer), `iso_code` (home currency, such as "USD"; `currency` is a label such as
+  "US Dollar - USD"), `mc_status` (true when multi-currency is on), `time_zone`, `zgid`, `domain_name` (D8
+  get-org-data.html).
+- Refresh: `POST {accounts}/oauth/v2/token` with refresh_token, client_id, client_secret, grant_type=refresh_token. The
+  sample answer has access_token, expires_in, api_domain and token_type, and no refresh_token (D8 refresh.html).
+- Stale update: `If-Unmodified-Since` that no longer holds gives HTTP 412 with code ALREADY_MODIFIED (D8
+  update-records.html).
+- Activity links: `Who_Id` (a contact) and `What_Id` (any other record), each `{ name, id }`, with `$se_module` naming
+  the module of `What_Id`; `$se_module` is mandatory when `What_Id` is given (D8 insert-records.html).
+- COQL: at most 2 criteria per pair of brackets, so three are written `(A and (B and C))`; 25 criteria, 10 fields in ORDER
+  BY, 500 in SELECT; times are ISO 8601 in quotes, with any offset. Not selectable: multi-select lookups, image and file
+  upload fields, territory fields in criteria, `Participants` of Events, line items. Notes only for administrators. Every
+  sample has a WHERE clause; whether it is required is NOT STATED (D8 COQL-Limitations.html,
+  Get-Records-through-COQL-Query.html).
+- Search answers carry `info.per_page` 200, `page` and `more_records` in the samples (D8 search-records.html).
+- API domains shown: `www.zohoapis.com`, `www.zohoapis.eu`, `www.zohoapis.com.cn`, `sandbox.zohoapis.eu`,
+  `developer.zohoapis.au`. That last one ends in `.au`, while the accounts server ends in `.com.au`. IN, JP, CA and SA are
+  still not shown (D8 access-refresh.html, multi-dc.html).
+- The client id is the same in every data center; the client secret differs unless the operator chose one secret for all
+  (D8 multi-dc.html). So the connector's options need a secret per data center.
+- A 429 has one description for the daily budget and for the concurrency limit, and no Retry-After is named (D8
+  status-codes.html).
+
 ## 13. Official SDKs
 
 - TypeScript SDK for API v8: GH-TS; license Apache-2.0; latest release 4.0.0 published 2026-10-15; repository pushed 2026-10-15; not archived (GitHub API metadata). Release 3.0.0 on 2025-12-27.

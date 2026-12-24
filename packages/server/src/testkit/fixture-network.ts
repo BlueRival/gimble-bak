@@ -4,8 +4,11 @@ import { mockFetch, type Sent } from './mock-fetch.js';
 /** The request header that names the fixture file that answers the request. */
 export const fixtureHeader = 'x-gimble-testkit-fixture';
 
-/** The responses of each fixture file, by its path below the fixtures directory. */
-export type Routes = Readonly<Record<string, readonly FixtureResponse[]>>;
+/** Gives the response to a request. */
+export type Answer = (request: Sent) => FixtureResponse;
+
+/** The responses of each fixture file, or what picks one, by its path below the fixtures directory. */
+export type Routes = Readonly<Record<string, readonly FixtureResponse[] | Answer>>;
 
 /** A request the network answered: the fixture file that answered it, and the time it was sent. */
 export interface Sending extends Sent {
@@ -47,7 +50,8 @@ export function fixtureNetwork(routes: Routes, fallback: string, now: () => numb
     const responses = routes[file] ?? [];
     const index = used.get(file) ?? 0;
     used.set(file, index + 1);
-    const response = responses[Math.min(index, responses.length - 1)];
+    const response =
+      typeof responses === 'function' ? responses(request) : responses[Math.min(index, responses.length - 1)];
     if (response !== undefined) return responseOf(response);
     if (!missing.includes(file)) missing.push(file);
     return new Response('No fixture answers this request.', { status: 500 });

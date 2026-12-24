@@ -1,0 +1,8 @@
+schema: 2
+type: content
+label: Freshsales
+title: The Freshsales connector for gimble - BlueRival
+description: Reads and writes a Freshsales account through the one interface of gimble.
+hero:
+  title: The Freshsales connector for gimble
+  lead: Reads and writes a Freshsales account through the one interface of gimble.

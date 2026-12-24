@@ -1,0 +1,258 @@
+{
+  "source": "https://developers.hubspot.com/docs/apps/legacy-apps/public-apps/create-generic-webhook-subscriptions",
+  "received": [
+    {
+      "at": "2026-01-01T00:00:01Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes",
+        "headers": {
+          "x-hubspot-signature-v3": "bLhL4lGk2yObOUNNAMJXlFr60oc7b4ylIVxWx3jeIC8=",
+          "x-hubspot-request-timestamp": "1767225600000"
+        },
+        "body": [
+          {
+            "eventId": 1,
+            "subscriptionId": 2,
+            "portalId": 33,
+            "appId": 4,
+            "occurredAt": 1767225600000,
+            "attemptNumber": 0,
+            "eventType": "contact.creation",
+            "objectId": 1
+          },
+          {
+            "eventId": 1,
+            "subscriptionId": 2,
+            "portalId": 33,
+            "appId": 4,
+            "occurredAt": 1767225600000,
+            "attemptNumber": 0,
+            "subscriptionType": "contact.propertyChange",
+            "objectId": 1,
+            "propertyName": "firstname",
+            "propertyValue": "Ada"
+          },
+          {
+            "eventId": 1,
+            "subscriptionId": 2,
+            "portalId": 33,
+            "appId": 4,
+            "occurredAt": 1767225600000,
+            "attemptNumber": 0,
+            "subscriptionType": "company.merge",
+            "objectId": 5,
+            "primaryObjectId": 5,
+            "mergedObjectIds": [
+              6
+            ],
+            "newObjectId": 7
+          },
+          {
+            "eventId": 1,
+            "subscriptionId": 2,
+            "portalId": 33,
+            "appId": 4,
+            "occurredAt": 1767225600000,
+            "attemptNumber": 0,
+            "subscriptionType": "deal.creation",
+            "objectId": 9
+          }
+        ]
+      },
+      "changes": [
+        {
+          "tenantId": "33",
+          "objectType": "contact",
+          "id": "1",
+          "change": "created",
+          "at": "2026-01-01T00:00:00.000Z"
+        },
+        {
+          "tenantId": "33",
+          "objectType": "contact",
+          "id": "1",
+          "change": "updated",
+          "at": "2026-01-01T00:00:00.000Z"
+        },
+        {
+          "tenantId": "33",
+          "objectType": "company",
+          "id": "6",
+          "change": "merged",
+          "mergedInto": "7",
+          "at": "2026-01-01T00:00:00.000Z"
+        },
+        {
+          "tenantId": "33",
+          "objectType": "company",
+          "id": "5",
+          "change": "merged",
+          "mergedInto": "7",
+          "at": "2026-01-01T00:00:00.000Z"
+        },
+        {
+          "tenantId": "33",
+          "objectType": "company",
+          "id": "7",
+          "change": "updated",
+          "at": "2026-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "at": "2026-01-01T00:00:01Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?from=crm%3Aone",
+        "headers": {
+          "x-hubspot-signature-v3": "0WEGr1tk0Nq6pNfAt6gdzY+45BzKTZHaAxHraKGjQ60=",
+          "x-hubspot-request-timestamp": "1767225600000"
+        },
+        "body": [
+          {
+            "eventId": 1,
+            "subscriptionId": 2,
+            "portalId": 33,
+            "appId": 4,
+            "occurredAt": 1767225600000,
+            "attemptNumber": 0,
+            "subscriptionType": "object.creation",
+            "objectTypeId": "0-136",
+            "objectId": 11
+          },
+          {
+            "eventId": 1,
+            "subscriptionId": 2,
+            "portalId": 33,
+            "appId": 4,
+            "occurredAt": 1767225600000,
+            "attemptNumber": 0,
+            "subscriptionType": "object.deletion",
+            "objectTypeId": "0-27",
+            "objectId": 12
+          },
+          {
+            "eventId": 1,
+            "subscriptionId": 2,
+            "portalId": 33,
+            "appId": 4,
+            "occurredAt": 1767225600000,
+            "attemptNumber": 0,
+            "subscriptionType": "object.restore",
+            "objectTypeId": "0-48",
+            "objectId": 13
+          },
+          {
+            "eventId": 1,
+            "subscriptionId": 2,
+            "portalId": 33,
+            "appId": 4,
+            "occurredAt": 1767225600000,
+            "attemptNumber": 0,
+            "subscriptionType": "object.propertyChange",
+            "objectTypeId": "0-47",
+            "objectId": 14
+          },
+          {
+            "eventId": 1,
+            "subscriptionId": 2,
+            "portalId": 33,
+            "appId": 4,
+            "occurredAt": 1767225600000,
+            "attemptNumber": 0,
+            "subscriptionType": "object.creation",
+            "objectTypeId": "0-46",
+            "objectId": 15
+          },
+          {
+            "eventId": 1,
+            "subscriptionId": 2,
+            "portalId": 33,
+            "appId": 4,
+            "occurredAt": 1767225600000,
+            "attemptNumber": 0,
+            "subscriptionType": "object.creation",
+            "objectTypeId": "0-49",
+            "objectId": 16
+          },
+          {
+            "eventId": 1,
+            "subscriptionId": 2,
+            "portalId": 33,
+            "appId": 4,
+            "occurredAt": 1767225600000,
+            "attemptNumber": 0,
+            "subscriptionType": "object.associationChange",
+            "fromObjectTypeId": "0-1",
+            "fromObjectId": 17,
+            "toObjectTypeId": "0-2",
+            "toObjectId": 18
+          },
+          {
+            "eventId": 1,
+            "subscriptionId": 2,
+            "portalId": 33,
+            "appId": 4,
+            "occurredAt": 1767225600000,
+            "attemptNumber": 0,
+            "subscriptionType": "object.creation",
+            "objectTypeId": "0-3",
+            "objectId": 19
+          }
+        ]
+      },
+      "changes": [
+        {
+          "tenantId": "33",
+          "objectType": "lead",
+          "id": "11",
+          "change": "created",
+          "at": "2026-01-01T00:00:00.000Z"
+        },
+        {
+          "tenantId": "33",
+          "objectType": "task",
+          "id": "12",
+          "change": "deleted",
+          "at": "2026-01-01T00:00:00.000Z"
+        },
+        {
+          "tenantId": "33",
+          "objectType": "call",
+          "id": "13",
+          "change": "restored",
+          "at": "2026-01-01T00:00:00.000Z"
+        },
+        {
+          "tenantId": "33",
+          "objectType": "meeting",
+          "id": "14",
+          "change": "updated",
+          "at": "2026-01-01T00:00:00.000Z"
+        },
+        {
+          "tenantId": "33",
+          "objectType": "note",
+          "id": "15",
+          "change": "created",
+          "at": "2026-01-01T00:00:00.000Z"
+        },
+        {
+          "tenantId": "33",
+          "objectType": "email",
+          "id": "16",
+          "change": "created",
+          "at": "2026-01-01T00:00:00.000Z"
+        },
+        {
+          "tenantId": "33",
+          "objectType": "contact",
+          "id": "17",
+          "change": "updated",
+          "at": "2026-01-01T00:00:00.000Z"
+        }
+      ]
+    }
+  ]
+}

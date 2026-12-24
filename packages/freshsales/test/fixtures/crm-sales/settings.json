@@ -1,0 +1,25 @@
+{
+  "source": "https://developers.freshworks.com/crm/api/#admin_configuration",
+  "request": {
+    "method": "GET",
+    "url": "https://example.myfreshworks.com/crm/sales/api/selector/currencies"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "currencies": [
+          {
+            "id": 601,
+            "currency_code": "EUR",
+            "is_active": true
+          }
+        ]
+      }
+    }
+  ],
+  "settings": {
+    "defaultCurrency": "EUR",
+    "multiCurrency": false
+  }
+}

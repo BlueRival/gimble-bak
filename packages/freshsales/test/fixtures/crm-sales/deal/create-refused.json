@@ -1,0 +1,49 @@
+{
+  "source": "https://developers.freshworks.com/crm/api/#error",
+  "operation": "create",
+  "input": {
+    "name": "First order",
+    "amount": {
+      "amount": "1200.5",
+      "currency": "EUR"
+    },
+    "pipelineId": "201",
+    "stageId": "301",
+    "probability": "40",
+    "closeDate": "2026-06-30",
+    "companyId": "10",
+    "contactIds": [
+      "20"
+    ],
+    "ownerId": "1",
+    "source": "801",
+    "customFields": {
+      "cf_segment": {
+        "type": "enum",
+        "value": "Retail"
+      },
+      "cf_seats": {
+        "type": "number",
+        "value": "25"
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 400,
+      "body": {
+        "errors": {
+          "code": 400,
+          "message": [
+            "Name can't be blank"
+          ]
+        }
+      }
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "validation_failed",
+    "retryable": false
+  }
+}

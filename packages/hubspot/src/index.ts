@@ -2,6 +2,7 @@ import { type Connector, UsageError } from '@gimble/server/connector';
 import { API_VERSION } from './api.js';
 import { authFor } from './auth.js';
 import { callFeatures, calls } from './call.js';
+import { changesFor } from './changes.js';
 import { emailFeatures, emails } from './email.js';
 import { meetingFeatures, meetings } from './meeting.js';
 import { companies, companyFeatures } from './company.js';
@@ -58,6 +59,7 @@ export const hubspot: Connector = {
       auth: authFor(options),
       versions: { [API_VERSION]: version },
       defaultVersion: options.defaultVersion ?? API_VERSION,
+      ...changesFor(options),
     };
   },
 };

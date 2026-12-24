@@ -44,6 +44,7 @@ export interface ConfiguredConnector {
   readonly auth: ConnectorAuth;
   readonly versions: Readonly<Record<string, ConnectorVersion>>; // one adapter per supported version, by name
   readonly defaultVersion: string; // a key of `versions`
+  readonly changes?: ChangesHandler; // section 11; absent when the vendor cannot report changes
 }
 
 // One adapter. Everything that can differ between the vendor's API versions is in here (architecture 3.7).
@@ -445,6 +446,11 @@ against the mock fetch:
 10. Nothing of the vendor reaches the client: for every fixture, no returned error contains the vendor's name, code or
     message from that fixture.
 11. Versions agree: the same record, given as a fixture in each version's format, has the same id and field keys.
+12. Changes (section 11): every received request of the changes fixture gives exactly its changes. With another secret
+    (proof `watch`), or without its headers or with a changed body (proof `app`), it returns `permission_denied`. For
+    proof `watch`, a body that cannot be read returns `response_invalid`, and starting and stopping a watch sends
+    exactly the requests of the fixture. The fixture shows a change of every object that `supports` lists, and no
+    other kind.
 
 `runConnectorContract` returns a promise of a report. It does not call a test framework itself, so the testkit depends
 on none. A connector's test asserts that the report has no failures, in whatever framework it uses. The testkit also
@@ -461,7 +467,7 @@ charged to a single test. Each entry:
 - The check names are those of section 8 (`manifest`, `versions`, `features`, `fields`, `deletion`, `search`, `grants`,
   `limits`, `concurrency`), then `fixtures`, then one name for each numbered check above: 1 `read`, 2 `errors`, 3 `pages`,
   4 `request`, 5 `refresh`, 6 `rate_limit`, 7 `custom_fields`, 8 `hosts`, 9 `client`, 10 `vendor_leak`,
-  11 `agreement`.
+  11 `agreement`, 12 `changes`.
 - `fixtures` fails for a fixture version the connector does not have, for fixtures of an object that has no handlers in
   that version, and for a call fixture whose operation has no handler.
 
@@ -510,7 +516,8 @@ How the suite runs a call fixture, the way an application would:
 Fixture layout per connector: `test/fixtures/<version>/<object>/<case>.json` for one call,
 `test/fixtures/<version>/fields/<object>.json` for the object's field definitions,
 `test/fixtures/<version>/settings.json` for the tenant settings, `test/fixtures/<version>/capabilities.json` for what
-`narrow` reads, and `test/fixtures/<version>/setup.json` for the sign-in. Every fixture names its source.
+`narrow` reads, `test/fixtures/<version>/setup.json` for the sign-in, and `test/fixtures/<version>/changes.json` for
+the changes. Every fixture names its source.
 Sandbox fixtures are scrubbed (see AGENTS.md). One call's fixture:
 
 ```ts
@@ -538,10 +545,12 @@ Sandbox fixtures are scrubbed (see AGENTS.md). One call's fixture:
   `crm.capabilities()` must give after `narrow` reads those responses; a version that narrows with requests needs one. A
   setup file has `source` and `responses` as above, the answers to the setup form as `inputs?`, the parameters the
   browser brings back from the vendor's sign-in page (without `state`) as `callbackParams?`, and the tenant id to choose
-  when the grant reaches several as `account?` (the first one otherwise).
+  when the grant reaches several as `account?` (the first one otherwise). A changes file has `source`, `received`, and for
+  proof `watch` also `watch`: the `secret`, the `objectTypes`, and the `responses` and `requests` of starting and
+  stopping it. `received` holds each request of the CRM with the time it arrives `at` and the `changes` it gives.
 - The same `<case>` name under two versions is the same record in each version's format (check 11).
 - `loadFixtures(directory)` reads the tree into one value, `{ [version]: { calls, fields, settings?, capabilities?,
-setup? } }`, and checks each file with a zod schema. A file outside the layout, a file that is not JSON, and a file
+setup?, changes? } }`, and checks each file with a zod schema. A file outside the layout, a file that is not JSON, and a file
   that fails its schema are faults; if there is any, it throws a `UsageError` that lists every fault with its file and
   the place in the file. `runConnectorContract` takes that value and never reads files itself.
 
@@ -617,12 +626,13 @@ construction; ids that identify the tenant are still scrubbed. The library write
 - `recordingFetch(fetch)` wraps the fetch the caller passes to `connect`, and returns `{ fetch, take }`. `take()` gives
   the exchanges sent since the last `take`, oldest first, and forgets them. An exchange is the request (method, the URL
   without its query, the query, the body) and the response (status, headers without `set-cookie`, body). A body that
-  parses as JSON is kept as JSON and any other as text; an empty request body is left out.
+  parses as JSON is kept as JSON and any other as text; an empty request body is left out. An exchange whose bodies or
+  query name an `access_token`, a `refresh_token` or a `client_secret` is never kept.
 - `runLiveSuite` takes `record: { take, save, scrub }`. Before each call it makes through an object of the `Crm`
-  (`fields`, `capabilities` and `limits` are not recorded), it calls `take` and drops what it gives; after the call it
-  calls `take` again. When the call sent a request, it builds one call fixture: `source` is `sandbox <date of the run>`,
-  `operation` and `input` are the call's in the form of section 9, `request` is the first exchange's, `responses` are
-  every exchange's in order, and `expect` is how the call ended, without `customFields`.
+  (`users`, who are real people, `fields`, `capabilities` and `limits` are not recorded), it calls `take` and drops what
+  it gives; after the call it calls `take` again. When the call sent a request, it builds one call fixture: `source` is
+  `sandbox <date of the run>`, `operation` and `input` are the call's in the form of section 9, `request` is the first
+  exchange's, `responses` are every exchange's in order, and `expect` is how the call ended, without `customFields`.
 - `scrub(text)` gets the fixture as JSON text and returns it with the ids that identify the tenant replaced. The caller
   writes it, because only the caller knows which ids those are. The suite hands the result to `save(file, fixture)`,
   with `file` `<object>/live-<n>-<operation>.json` and `n` the number of the call in the run, three digits. The caller
@@ -636,18 +646,53 @@ construction; ids that identify the tenant are still scrubbed. The library write
   from another file, so that fixture does not replay. The caller runs `runConnectorContract` on the saved fixtures
   before keeping them, which names each one that does not.
 
-Running against a sandbox: `runLive({ connector, options, inputs, seed, fixtures?, fetch?, clock?, log? })` is what a
+Running against a sandbox: `runLive({ connector, options, inputs, signIn?, seed, fixtures?, fetch?, clock?, log? })` is what a
 connector's `test/live/` file calls.
 
-- It runs the connector's setup with `inputs` as the answers to its form, so it needs a grant that a form completes
-  (`api_key`); a sign-in in a browser cannot be answered. It resolves to `{ ok: false, message }` when the setup fails.
+- It runs the connector's setup with `inputs` as the answers to its form. It resolves to `{ ok: false, message }` when
+  the setup fails.
+- A connector that signs in at the CRM's own page passes `signIn: await browserSignIn({ port, log? })`. It listens on
+  `http://localhost:<port>/callback`, logs the address a person opens, and gives core what the browser
+  brings back. It never logs that, because it holds the sign-in code.
 - It connects with a `fieldCacheTtlMs` of one day and calls `runLiveSuite` once.
 - With `fixtures`, the connector's fixture directory, it records the run: `save` writes each fixture to
-  `<fixtures>/<version of the connection>/<file>`, and `scrub` is `scrubOf` of every input value and the connection's
-  tenant id. The connector's contract test then replays them in `npm test`, which names each one that does not.
+  `<fixtures>/<version of the connection>/<file>`, and `scrub` replaces the name of the account in its own address
+  (`scrubHosts` of the manifest's `allowedHosts`), every email address outside `example.com`, `.net` and `.org`
+  (`scrubEmails`), and then every input value, the tenant id and the tenant's name (`scrubOf`). A person reads the saved
+  files before they are committed. The connector's contract test then replays them in `npm test`, which names each one
+  that does not.
 - It resolves to `{ ok: true, live }`, with the live suite's report.
 - `scrubOf(secrets)` replaces each secret where it stands alone, not inside a longer word or number: the n-th by
   `secret-<n>`, or by a number of the same length when it is all digits, so the JSON still parses.
 - The `test/live/` file reads the token from an environment variable named in the connector's README, and fails at once
   without sending a request when it is not set. `npm run test:live -w @gimble/<connector>` runs it; `npm test` and CI
   never do.
+
+## 11. Changes
+
+```ts
+type ChangesHandler = AppChanges | WatchChanges;
+
+interface AppChanges {
+  readonly proof: 'app'; // the CRM signs with a secret of the operator's app, which `configure` closes over
+  readonly supports: ChangeKinds; // the kinds of change, by object
+  read(request: IncomingRequest, input: { now: number }): Outcome<readonly VendorChange[]>;
+}
+interface WatchChanges {
+  readonly proof: 'watch'; // the CRM proves each request with the secret of one watch
+  readonly supports: ChangeKinds;
+  start(ctx: CallContext, input: { address; secret; objectTypes }): Promise<Outcome<{ endsAt?; attributes }>>;
+  stop(ctx: CallContext, input: { attributes }): Promise<Outcome<void>>;
+  read(request: IncomingRequest, input: { now: number; secret: string }): Outcome<readonly VendorChange[]>;
+}
+```
+
+- The handler belongs to the connector and not to a version, because a request arrives before a connection is known. Core
+  leaves out the objects the connection's version does not have.
+- `read` is pure: it sends nothing and never throws. It checks the proof first, with `sameSecret`, which compares in
+  constant time. `IncomingRequest` has header names in lower case and the body as text.
+- A connector whose proof is `app` always gives the `tenantId` of a change, equal to the one of its sign-in. One whose
+  proof is `watch` gives it when the request names an account, and core compares it.
+- `start` leaves nothing behind when it fails. `stop` returns `not_found` for a watch that is gone, which core counts as
+  stopped.
+- An event about something that has no unified object gives no change. It is not an error.

@@ -1,0 +1,8 @@
+schema: 2
+type: content
+label: Zoho CRM
+title: The Zoho CRM connector for gimble - BlueRival
+description: Reads and writes a Zoho CRM organization through the one interface of gimble.
+hero:
+  title: The Zoho CRM connector for gimble
+  lead: Reads and writes a Zoho CRM organization through the one interface of gimble.

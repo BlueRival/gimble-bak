@@ -14,6 +14,7 @@ import {
   httpFixtures,
   listCompanies,
   narrowingConnector,
+  request,
   setup,
   source,
 } from '../../testkit/http-connector.js';
@@ -317,6 +318,22 @@ const calls = (cases: Readonly<Record<string, CallFixture>>) =>
   versionOf({ calls: { company: cases }, fields: { company: noFields } });
 const retryFaults = (fixtures: Fixtures, connector = httpConnector()) => faultsIn(retryChecks, fixtures, connector);
 
+/** Lists companies after it looked up where they are, which only the first page does. */
+const lookingUp = (nextOf: (next: string | undefined, cursor: string | undefined) => string | undefined) => {
+  const list = async (ctx: CallContext, query: ListQuery) => {
+    if (query.cursor === undefined) {
+      const views = await ctx.http.json(request('company.views', 'https://api.example.com/views'), Links, classify);
+      if (!views.ok) return views;
+    }
+    const listed = await listCompanies(ctx, query);
+    if (!listed.ok) return listed;
+    const next = nextOf(listed.value.nextCursor, query.cursor);
+    return { ok: true as const, value: { items: listed.value.items, ...(next && { nextCursor: next }) } };
+  };
+  return httpConnector({ objects: { company: { ...companies(), list } } });
+};
+const lookedUp = calls({ pages: list([{ status: 200, body: { links: [] } }, page('c-1', 'p2'), page('c-2')]) });
+
 describe('checks pages, request, refresh and rate_limit', () => {
   test('pass a connector that walks pages, sends the request, refreshes once and waits as asked', async () => {
     const fixtures = calls({
@@ -365,6 +382,22 @@ describe('checks pages, request, refresh and rate_limit', () => {
         'Version "v1", company case "pages": walking pages whose cursor repeats: it should return internal ' +
           'and succeeded.',
       ],
+    ]);
+  });
+
+  test('pass a connector whose first page needs a request that the others do not', async () => {
+    expect(
+      await retryFaults(
+        lookedUp,
+        lookingUp((next) => next),
+      ),
+    ).toEqual([]);
+  });
+
+  test('fail pages, and end, when a connector counts on through pages that repeat', async () => {
+    const counting = lookingUp((next, cursor = '') => next && `${cursor}+`);
+    expect(await retryFaults(lookedUp, counting)).toEqual([
+      ['pages', expect.stringContaining('walking pages whose cursor repeats: it should return internal')],
     ]);
   });
 

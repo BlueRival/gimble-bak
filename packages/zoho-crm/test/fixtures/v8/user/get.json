@@ -1,0 +1,34 @@
+{
+  "source": "https://www.zoho.com/crm/developer/docs/api/v8/get-users.html",
+  "operation": "get",
+  "input": {
+    "id": "3652397000000186017"
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://www.zohoapis.eu/crm/v8/users/3652397000000186017"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "users": [
+          {
+            "id": "3652397000000186017",
+            "full_name": "Ada Example",
+            "first_name": "Ada",
+            "last_name": "Example",
+            "email": "ada@example.test",
+            "status": "active",
+            "time_zone": "Europe/Berlin",
+            "created_time": "2026-01-05T11:00:00+01:00",
+            "Modified_Time": "2026-02-10T13:30:00+01:00"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

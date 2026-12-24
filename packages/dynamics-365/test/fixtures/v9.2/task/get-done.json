@@ -1,0 +1,39 @@
+{
+  "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/reference/entities/task",
+  "operation": "get",
+  "input": {
+    "id": "00000000-0000-4000-8000-000000000050"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "@odata.etag": "W/\"1001\"",
+        "createdon": "2026-01-05T10:00:00Z",
+        "modifiedon": "2026-02-10T12:30:00Z",
+        "_ownerid_value": "00000000-0000-4000-8000-000000000001",
+        "_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "systemuser",
+        "_transactioncurrencyid_value": "00000000-0000-4000-8000-000000000100",
+        "transactioncurrencyid": {
+          "transactioncurrencyid": "00000000-0000-4000-8000-000000000100",
+          "isocurrencycode": "EUR"
+        },
+        "activityid": "00000000-0000-4000-8000-000000000050",
+        "subject": "Follow up",
+        "description": "Ask about the renewal",
+        "scheduledend": "2026-03-02T09:00:00Z",
+        "prioritycode": 2,
+        "statuscode": 5,
+        "actualend": "2026-02-10T12:30:00Z",
+        "new_region": 1,
+        "new_seats": 25,
+        "statecode": 1,
+        "_regardingobjectid_value": "00000000-0000-4000-8000-000000000040",
+        "_regardingobjectid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "opportunity"
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

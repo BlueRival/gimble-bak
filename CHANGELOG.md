@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.124 - 2026-12-24
+
+- Internal: add the Dynamics 365 Sales connector, which is not published yet.
+
 ## 0.0.123 - 2026-12-24
 
 - Internal: a Zoho CRM connector is in development, and is not published yet.

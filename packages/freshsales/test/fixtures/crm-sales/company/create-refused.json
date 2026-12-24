@@ -1,0 +1,103 @@
+{
+  "source": "https://developers.freshworks.com/crm/api/#error",
+  "operation": "create",
+  "input": {
+    "name": "Example Co",
+    "website": "https://example.test",
+    "industry": "401",
+    "annualRevenue": {
+      "amount": "1000000",
+      "currency": "EUR"
+    },
+    "parentCompanyId": "11",
+    "ownerId": "1",
+    "phones": [
+      {
+        "number": "+1 555 0100",
+        "kind": "work",
+        "primary": true
+      }
+    ],
+    "addresses": [
+      {
+        "kind": "other",
+        "line1": "1 Example Street",
+        "line2": "Floor 2",
+        "city": "Springfield",
+        "region": "OR",
+        "postalCode": "97477",
+        "country": "United States"
+      }
+    ],
+    "customFields": {
+      "cf_code": {
+        "type": "text",
+        "value": "A-1"
+      },
+      "cf_memo": {
+        "type": "textarea",
+        "value": "First line"
+      },
+      "cf_seats": {
+        "type": "number",
+        "value": "25"
+      },
+      "cf_active": {
+        "type": "boolean",
+        "value": true
+      },
+      "cf_renewal": {
+        "type": "date",
+        "value": "2026-12-31"
+      },
+      "cf_checked": {
+        "type": "datetime",
+        "value": "2026-02-01T09:00:00.000Z"
+      },
+      "cf_segment": {
+        "type": "enum",
+        "value": "Retail"
+      },
+      "cf_size": {
+        "type": "enum",
+        "value": "Large"
+      },
+      "cf_tags": {
+        "type": "multi_enum",
+        "value": [
+          "Red",
+          "Blue"
+        ]
+      },
+      "cf_partner": {
+        "type": "reference",
+        "value": {
+          "objectType": "company",
+          "id": "11"
+        }
+      },
+      "cf_manager": {
+        "type": "user",
+        "value": "1"
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 400,
+      "body": {
+        "errors": {
+          "code": 400,
+          "message": [
+            "Name can't be blank"
+          ]
+        }
+      }
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "validation_failed",
+    "retryable": false
+  }
+}

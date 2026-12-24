@@ -18,6 +18,7 @@ import { dealName, dealOf, type DealLinks, dealProperties } from './map/deal.js'
 import { entry } from './map/record.js';
 import { objectHandler, type Matcher, type ObjectSpec } from './object.js';
 import { everyPipeline, placeOf } from './pipeline.js';
+import { primaryRelink, type Relink } from './relink.js';
 
 const readPipelines = 'deal.pipelines';
 
@@ -50,6 +51,13 @@ function matcherOf({ value }: SearchQuery): Matcher {
   };
 }
 
+const companyRelink = primaryRelink('companyId', dealToCompany);
+
+function contactRelink(contactIds: DealUpdate['contactIds'], clear: readonly string[]): readonly Relink[] {
+  const wanted = contactIds ?? (clear.includes('contactIds') ? [] : undefined);
+  return wanted === undefined ? [] : [{ field: 'contactIds', relation: dealToContact, wanted, primary: false }];
+}
+
 const spec: ObjectSpec<Deal, DealUpdate, DealLinks> = {
   objectType: 'deal',
   path: 'deals',
@@ -57,6 +65,10 @@ const spec: ObjectSpec<Deal, DealUpdate, DealLinks> = {
   links: dealLinks,
   read: dealOf,
   properties: dealProperties,
+  relinks: ({ companyId, contactIds }, clear) => ({
+    ok: true,
+    value: [...companyRelink(companyId, clear), ...contactRelink(contactIds, clear)],
+  }),
   matcherOf,
 };
 const base = objectHandler<Deal, DealCreate, DealUpdate, DealLinks>(spec);
@@ -97,9 +109,7 @@ async function update(ctx: CallContext, id: RemoteId, { changes, options }: Edit
 
 export const deals: ObjectHandler<Deal, DealCreate, DealUpdate> = { ...base, create, update };
 
-const onCreate = { readable: true, writable: 'create_only', requiredOnCreate: false, clearable: false } as const;
-
-/** What deals support. The company and the contacts of a deal are set when it is created. */
+/** What deals support. */
 export const dealFeatures: FeatureOf<'deal'> = {
   modifiedSince: 'best_effort',
   searchFields: ['name'],
@@ -113,14 +123,14 @@ export const dealFeatures: FeatureOf<'deal'> = {
     probability: unreadable,
     closeDate: readWrite,
     lostReason: unreadable,
-    companyId: onCreate,
+    companyId: readWrite,
     ownerId: readWrite,
     source: unreadable,
     pipelineId: { ...readWrite, clearable: false },
     stageId: { ...readWrite, clearable: false },
     outcome: readOnly,
     closedAt: readOnly,
-    contactIds: onCreate,
+    contactIds: readWrite,
     status: readOnly,
   },
 };

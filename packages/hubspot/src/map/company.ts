@@ -85,13 +85,14 @@ function detailsOf(properties: Properties, settings: TenantSettings) {
   };
 }
 
-/** The unified company of a HubSpot company record. */
-export function companyOf(record: VendorRecord, view: View): Company {
+/** The unified company of a HubSpot company record. A new company does not show its parent, so `parentId` gives it. */
+export function companyOf(record: VendorRecord, view: View, parentId?: string): Company {
   const { properties } = record;
   const details = detailsOf(properties, view.settings);
   return Company.parse({
     ...metaOf(record, view),
     ...details,
+    ...entry('parentCompanyId', parentId),
     name: details['name'] ?? details['domain'] ?? record.id,
     emails: [],
     phones: phonesOf(properties),

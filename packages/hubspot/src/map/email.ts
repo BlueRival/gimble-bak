@@ -58,7 +58,12 @@ const targets = [
 ] as const;
 
 /** Where the links of emails are read from. */
-export const emailLinks: LinkSource = { object: '0-49', operation: 'email.associations', targets };
+export const emailLinks: LinkSource = {
+  object: '0-49',
+  operation: 'email.associations',
+  targets,
+  refusal: 'An email in this CRM links only to contacts, companies and deals.',
+};
 
 function directionOf(value: string | undefined) {
   return Object.entries(directions).find(([, name]) => name === value)?.[0];
@@ -108,5 +113,5 @@ export function emailProperties(changes: LoggedEmailUpdate, view: View, clear: r
 
 /** What the create of an email sends besides its fields: its links. */
 export function emailCreated({ links = [] }: LoggedEmailUpdate): Outcome<Created<readonly Link[]>> {
-  return linksCreated(links, targets, 'A email in this CRM links only to contacts, companies and deals.');
+  return linksCreated(links, emailLinks);
 }

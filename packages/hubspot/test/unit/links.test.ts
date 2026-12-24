@@ -101,9 +101,10 @@ describe('linkedRecords', () => {
   const source = {
     object: '0-46',
     operation: 'note.associations',
+    refusal: 'No.',
     targets: [
-      { objectType: 'contact', object: '0-1' },
-      { objectType: 'company', object: '0-2' },
+      { objectType: 'contact', object: '0-1', typeId: 202 },
+      { objectType: 'company', object: '0-2', typeId: 190 },
     ],
   } as const;
   const url = (to: string) => `https://api.hubapi.com/crm/associations/2026-09/0-46/${to}/batch/read`;
@@ -175,8 +176,8 @@ describe('linkedRecords', () => {
         request.url === url('0-136') ? fail('permission_denied', 'No.') : http.json(request, schema, classifier),
     };
     const targets = [
-      { objectType: 'contact', object: '0-1' },
-      { objectType: 'lead', object: '0-136', optional: true },
+      { objectType: 'contact', object: '0-1', typeId: 202 },
+      { objectType: 'lead', object: '0-136', typeId: 855, optional: true },
     ] as const;
     expect(await linkedRecords(callContext(denied), { ...source, targets }, ['41'])).toEqual({
       ok: true,
@@ -187,7 +188,7 @@ describe('linkedRecords', () => {
   it('returns a failure to read the links to such an object that is not about permission', async () => {
     const down = fail('unavailable', 'Down.', { retryable: true });
     const http: HttpClient = { json: async () => down, text: async () => down };
-    const targets = [{ objectType: 'lead', object: '0-136', optional: true }] as const;
+    const targets = [{ objectType: 'lead', object: '0-136', typeId: 855, optional: true }] as const;
     expect(await linkedRecords(callContext(http), { ...source, targets }, ['41'])).toEqual(down);
   });
 });

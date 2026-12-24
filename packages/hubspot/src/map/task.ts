@@ -45,7 +45,12 @@ const targets = [
 ] as const;
 
 /** Where the links of tasks are read from. */
-export const taskLinks: LinkSource = { object: '0-27', operation: 'task.associations', targets };
+export const taskLinks: LinkSource = {
+  object: '0-27',
+  operation: 'task.associations',
+  targets,
+  refusal: 'A task in this CRM links only to contacts, companies, deals and leads.',
+};
 
 const COMPLETED = 'COMPLETED';
 const priorities = { low: 'LOW', normal: 'MEDIUM', high: 'HIGH' } as const;
@@ -99,5 +104,5 @@ export function taskProperties(changes: TaskUpdate, view: View, clear: readonly 
 
 /** What the create of a task sends besides its fields: its links. */
 export function taskCreated({ links = [] }: TaskUpdate): Outcome<Created<readonly Link[]>> {
-  return linksCreated(links, targets, 'A task in this CRM links only to contacts, companies, deals and leads.');
+  return linksCreated(links, taskLinks);
 }

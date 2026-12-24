@@ -7,6 +7,7 @@ import { readWrite } from './features.js';
 import { type Link, linkedRecords } from './links.js';
 import { emailCreated, emailLinks, emailOf, emailProperties } from './map/email.js';
 import { objectHandler } from './object.js';
+import { activityRelinks } from './relink.js';
 
 export const emails: ObjectHandler<LoggedEmail, LoggedEmailCreate, LoggedEmailUpdate> = objectHandler<
   LoggedEmail,
@@ -21,13 +22,14 @@ export const emails: ObjectHandler<LoggedEmail, LoggedEmailCreate, LoggedEmailUp
   read: emailOf,
   properties: emailProperties,
   created: emailCreated,
+  relinks: activityRelinks(emailLinks),
 });
 
 /** A field written once, when the email is logged. */
 const createOnly = { readable: true, writable: 'create_only', requiredOnCreate: false, clearable: false } as const;
 
 /**
- * What emails support. An email links only to contacts, companies and deals, and only when it is created. Its time is
+ * What emails support. An email links only to contacts, companies and deals. Its time is
  * required, because `hs_timestamp` is. The sender and recipients are written together as the email's headers, so
  * they are given when the email is logged. The recipients are not read back.
  */
@@ -48,6 +50,6 @@ export const emailFeatures: FeatureOf<'email'> = {
     from: createOnly,
     to: { ...createOnly, readable: false },
     cc: { ...createOnly, readable: false },
-    links: { readable: true, writable: 'create_only', requiredOnCreate: true, clearable: false },
+    links: { readable: true, writable: 'always', requiredOnCreate: true, clearable: false },
   },
 };

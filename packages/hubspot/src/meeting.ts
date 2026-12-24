@@ -7,6 +7,7 @@ import { readWrite, unreadable } from './features.js';
 import { type Link, linkedRecords } from './links.js';
 import { meetingCreated, meetingLinks, meetingOf, meetingProperties } from './map/meeting.js';
 import { objectHandler } from './object.js';
+import { activityRelinks } from './relink.js';
 
 export const meetings: ObjectHandler<Meeting, MeetingCreate, MeetingUpdate> = objectHandler<
   Meeting,
@@ -21,13 +22,14 @@ export const meetings: ObjectHandler<Meeting, MeetingCreate, MeetingUpdate> = ob
   read: meetingOf,
   properties: meetingProperties,
   created: meetingCreated,
+  relinks: activityRelinks(meetingLinks),
 });
 
 /** A field HubSpot requires on a meeting: given on create, and never emptied. */
 const required = { readable: true, writable: 'always', requiredOnCreate: true, clearable: false } as const;
 
 /**
- * What meetings support. A meeting links only to contacts, companies, deals and leads, and only when it is created.
+ * What meetings support. A meeting links only to contacts, companies, deals and leads.
  * Its title, owner and start are required, because HubSpot requires them. HubSpot keeps no attendees and no all-day
  * flag, so a write may give them only empty.
  */
@@ -48,6 +50,6 @@ export const meetingFeatures: FeatureOf<'meeting'> = {
     allDay: unreadable,
     location: readWrite,
     attendees: unreadable,
-    links: { readable: true, writable: 'create_only', requiredOnCreate: true, clearable: false },
+    links: { readable: true, writable: 'always', requiredOnCreate: true, clearable: false },
   },
 };

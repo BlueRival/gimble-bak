@@ -2,7 +2,7 @@
 // https://developers.hubspot.com/docs/api-reference/latest/crm/properties/guide
 import { Address, CountryCode, type CustomFieldWrite, type FieldDefinition, Instant } from '@gimble/server';
 import { fail, type Outcome, type TenantSettings } from '@gimble/server/connector';
-import type { Link, LinkTarget } from '../links.js';
+import type { Link, LinkSource, LinkTarget } from '../links.js';
 import type { VendorRecord } from '../vendor/record.js';
 import type { UnifiedProperties } from './fields.js';
 import { readValue, writeValue } from './values.js';
@@ -144,22 +144,24 @@ export interface Created<L> {
   readonly linked: L;
 }
 
-/** An object a new activity can link to, with the default type id of the association from the activity to it. */
-export interface CreateTarget extends LinkTarget {
-  readonly typeId: number;
+/** The links with the target of each, or the refusal of the first one that cannot be made. */
+export function linksTo(
+  links: readonly Link[],
+  { targets, refusal }: LinkSource,
+): Outcome<readonly { readonly id: string; readonly target: LinkTarget }[]> {
+  const found: { readonly id: string; readonly target: LinkTarget }[] = [];
+  for (const [index, { objectType, id }] of links.entries()) {
+    const target = targets.find((candidate) => candidate.objectType === objectType);
+    if (target === undefined) return invalid(`links.${index}`, refusal);
+    found.push({ id, target });
+  }
+  return { ok: true, value: found };
 }
 
 /** What the create of an activity sends to link it: one association of the default type per link. */
-export function linksCreated(
-  links: readonly Link[],
-  targets: readonly CreateTarget[],
-  message: string,
-): Outcome<Created<readonly Link[]>> {
-  const associations: { readonly id: string; readonly typeId: number }[] = [];
-  for (const [index, { objectType, id }] of links.entries()) {
-    const target = targets.find((candidate) => candidate.objectType === objectType);
-    if (target === undefined) return invalid(`links.${index}`, message);
-    associations.push({ id, typeId: target.typeId });
-  }
+export function linksCreated(links: readonly Link[], source: LinkSource): Outcome<Created<readonly Link[]>> {
+  const found = linksTo(links, source);
+  if (!found.ok) return found;
+  const associations = found.value.map(({ id, target }) => ({ id, typeId: target.typeId }));
   return { ok: true, value: { properties: {}, associations, linked: links } };
 }

@@ -269,7 +269,7 @@ describe('deal handlers', () => {
     const { http, sent } = fakeHttp([pipelines, record()]);
     const got = await deals.create?.(context(http), DealCreate.parse({ name: 'Renewal' }));
     expect(got).toMatchObject({ ok: true, value: { contactIds: [] } });
-    expect(sent[1]?.body).toMatchObject({ value: { associations: [] } });
+    expect(sent[1]?.body).not.toHaveProperty('value.associations');
   });
 
   it('keeps only the deals whose name is the one searched for', async () => {

@@ -57,7 +57,12 @@ const targets = [
 ] as const;
 
 /** Where the links of calls are read from. */
-export const callLinks: LinkSource = { object: '0-48', operation: 'call.associations', targets };
+export const callLinks: LinkSource = {
+  object: '0-48',
+  operation: 'call.associations',
+  targets,
+  refusal: 'A call in this CRM links only to contacts, companies, deals and leads.',
+};
 
 function directionOf(value: string | undefined) {
   return Object.entries(directions).find(([, name]) => name === value)?.[0];
@@ -116,5 +121,5 @@ export function callProperties(changes: CallUpdate, view: View, clear: readonly 
 
 /** What the create of a call sends besides its fields: its links. */
 export function callCreated({ links = [] }: CallUpdate): Outcome<Created<readonly Link[]>> {
-  return linksCreated(links, targets, 'A call in this CRM links only to contacts, companies, deals and leads.');
+  return linksCreated(links, callLinks);
 }

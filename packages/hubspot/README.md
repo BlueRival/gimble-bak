@@ -46,7 +46,7 @@ one of them, pass the limits of that plan in `limitsOverride`.
 - A company, contact, note, task, call, meeting or email owned by a queue has no `ownerId`. Its queue is in the
   read-only custom field `owner_queue`, whose options are the account's queues.
 - Notes: list, list by time of change, list deleted, get, create, update and delete. A note links to contacts,
-  companies, deals and leads, set when it is created. It is placed on the timeline at the time it is created. Some
+  companies, deals and leads. Writing `links` in an update makes them exactly the ones given. It is placed on the timeline at the time it is created. Some
   HubSpot plans have no leads: there `capabilities()` allows no links to leads (`maxLinks.lead` is 0), and links to
   leads are left out of what is read.
 - Tasks: the same operations as notes, with the same links. A task's `due` is a moment (`kind: 'instant'`), and is
@@ -72,7 +72,8 @@ one of them, pass the limits of that plan in `limitsOverride`.
   contact that was made. `leadStatus` is HubSpot's lead label. A lead's owner and conversion are not read yet, and
   `converted` reads as false.
 - Deals: list, list by time of change, list deleted, get, create, update, delete and search by name. `companyId` is the
-  deal's primary company and `contactIds` are all its contacts; both are set when the deal is created. HubSpot keeps the
+  deal's primary company and `contactIds` are all its contacts; writing
+  `contactIds` in an update makes them exactly the ones given. HubSpot keeps the
   close date as a moment: `closeDate` is its day in the time zone of the account, and a write sends noon of the day.
   `outcome` comes from the probability of the deal's stage: 100% is won and 0% is lost. `closedAt` is the close date of
   a deal that is won or lost. A new deal without a stage goes to the first open stage of its pipeline. In an account
@@ -82,7 +83,9 @@ one of them, pass the limits of that plan in `limitsOverride`.
 - Pipelines: list and get, read only, for deals.
 - Company search: by name or domain. Contact search: by email address. Lead and deal search: by name.
 - A contact has one email address, up to three phone numbers (work, mobile and fax, one each) and one address.
-  A contact's company is its primary company, read only. A contact's birthday is not read yet.
+  A contact's company is its primary company. Changing the company of a contact or a deal moves the primary mark: the
+  company it had stays linked in HubSpot, without the mark. An update that changes links takes several calls. When one
+  fails, part of the change can be done; sending the same update again finishes it. A contact's birthday is not read yet.
 
 ## Changes
 

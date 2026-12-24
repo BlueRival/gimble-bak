@@ -230,7 +230,8 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
     field, and its queues show as `ownerId`. A queue made after the definitions were loaded shows as `ownerId` until
     they are loaded again.
   - company: `companies`. `name` falls back to the domain, then the id, when the record has none.
-    `parentCompanyId` (`hs_parent_company_id`) is read only; setting it is an association, left for later. `emails`
+    `parentCompanyId` (`hs_parent_company_id`) is written as the association
+    "Child to parent company" (type id 14); an update gives it back as written, because the property can lag behind. `emails`
     is not readable: a company has no email property. One phone (`phone`) and one address (the seven address
     properties); a write with more is `validation_failed`, an empty list empties them, and a written address replaces
     all seven properties. `status` is always `active`; archived companies are not listed. Revenue in a currency other
@@ -240,7 +241,7 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
     is `work` and primary, `mobilephone` is `mobile`, `fax` is `fax`; a written list sets all three and empties the
     kinds it leaves out, and a second number of one kind, or another kind, is `validation_failed`. One address
     (`address`, `city`, `state`, `zip`, `country`), as for companies. `companyId` is the primary company association
-    (category `HUBSPOT_DEFINED`, type 1), read only, from one batch association read per page (v4 `batch/read`,
+    (category `HUBSPOT_DEFINED`, type 1), from one batch association read per page (v4 `batch/read`,
     `contacts` to `companies`); a contact with no primary company has none. Create does not read it, so a create that
     worked is never reported as failed. `birthday` is not readable until the
     property that holds it is confirmed (unsettled, below).
@@ -258,7 +259,7 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
     scopes.
   - deal: `deals`. `dealname` is `name`, `amount` is `amount`, `pipeline` and `dealstage` are `pipelineId` and `stageId`,
     `hubspot_owner_id` is `ownerId`. `companyId` is the primary company (type id 5) and `contactIds` every contact (type
-    id 3), read from associations and `create_only`: changing them takes calls of their own. `closedate` is a moment:
+    id 3), read from associations. `closedate` is a moment:
     `closeDate` is its day in the time zone of the account, and a write sends noon of that day there. `closedAt` is the
     same moment on a won or lost deal. `outcome` is that of the deal's stage, so each page of deals also reads the
     pipelines; a stage the account no longer has reads as `open`, and a deal without a stage has the stage id `none`. A
@@ -268,6 +269,14 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
     and a write in another currency than the account's is `validation_failed`. `probability`, `lostReason` and `source`
     are not declared: the reference does not name their properties. Search is by name, `dealname` `EQ`. The deal pages
     list the companies scopes as alternatives to the deals scopes.
+  - Links in an update (`relink.ts`): the fields are written first, or the record is read when there are none, so a
+    missing record is `not_found` before any link changes. Then the associations of the record are read and changed, and
+    the record is read again. For links to many (a deal's contacts, an activity's `links`) the missing ones are made
+    with `batch/create` and the others removed with `batch/archive`; those that stay keep their labels. For one primary
+    record (a contact's or deal's company, a company's parent) the mark is taken from the old one with
+    `batch/labels/archive`, which leaves it linked, and given to the new one together with the labels it has, because
+    `batch/create` replaces the labels of an existing association. A `207` with errors is `validation_failed`. A failure
+    part way has no `partial`, which names created records only; the same update sent again finishes the change.
   - pipeline: the Pipelines API for deals (`0-3`), one answer without pages. A stage's `probability` is
     `metadata.probability` times 100. `1.0` is won and `0.0` is lost, as the pipelines guide says; a stage whose
     `metadata.isClosed` is `false` is open. The default pipeline is the one with the id `default`, else the first.

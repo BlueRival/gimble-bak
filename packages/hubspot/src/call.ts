@@ -7,6 +7,7 @@ import { readWrite, unreadable } from './features.js';
 import { type Link, linkedRecords } from './links.js';
 import { callCreated, callLinks, callOf, callProperties } from './map/call.js';
 import { objectHandler } from './object.js';
+import { activityRelinks } from './relink.js';
 
 export const calls: ObjectHandler<Call, CallCreate, CallUpdate> = objectHandler<
   Call,
@@ -21,10 +22,11 @@ export const calls: ObjectHandler<Call, CallCreate, CallUpdate> = objectHandler<
   read: callOf,
   properties: callProperties,
   created: callCreated,
+  relinks: activityRelinks(callLinks),
 });
 
 /**
- * What calls support. A call links only to contacts, companies, deals and leads, and only when it is created. Its
+ * What calls support. A call links only to contacts, companies, deals and leads. Its
  * time is required, because `hs_timestamp` is. The phone is the other party's number, so a write sends it with the
  * direction, and it is never emptied, because HubSpot keeps both numbers.
  */
@@ -45,6 +47,6 @@ export const callFeatures: FeatureOf<'call'> = {
     durationSeconds: readWrite,
     outcome: readWrite,
     phone: { readable: true, writable: 'always', requiredOnCreate: false, clearable: false },
-    links: { readable: true, writable: 'create_only', requiredOnCreate: true, clearable: false },
+    links: { readable: true, writable: 'always', requiredOnCreate: true, clearable: false },
   },
 };

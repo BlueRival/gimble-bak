@@ -38,7 +38,12 @@ const targets = [
 ] as const;
 
 /** Where the links of notes are read from. */
-export const noteLinks: LinkSource = { object: '0-46', operation: 'note.associations', targets };
+export const noteLinks: LinkSource = {
+  object: '0-46',
+  operation: 'note.associations',
+  targets,
+  refusal: 'A note in this CRM links only to contacts, companies, deals and leads.',
+};
 
 /** The unified note of a HubSpot note, with the records it links to. */
 export function noteOf(record: VendorRecord, view: View, links: readonly Link[] = []): Note {
@@ -53,11 +58,9 @@ export function noteProperties(changes: NoteUpdate, view: View, clear: readonly 
   ]);
 }
 
-const unlinkable = 'A note in this CRM links only to contacts, companies, deals and leads.';
-
 /** What the create of a note sends besides its fields: the time it happened (now) and its links. */
 export function noteCreated({ links = [] }: NoteUpdate, now: number): Outcome<Created<readonly Link[]>> {
-  const linked = linksCreated(links, targets, unlinkable);
+  const linked = linksCreated(links, noteLinks);
   if (!linked.ok) return linked;
   return { ok: true, value: { ...linked.value, properties: { hs_timestamp: new Date(now).toISOString() } } };
 }

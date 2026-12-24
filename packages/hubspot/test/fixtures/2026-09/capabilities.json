@@ -124,9 +124,9 @@
           },
           "parentCompanyId": {
             "readable": true,
-            "writable": "never",
+            "writable": "always",
             "requiredOnCreate": false,
-            "clearable": false
+            "clearable": true
           },
           "ownerId": {
             "readable": true,
@@ -211,9 +211,9 @@
           },
           "companyId": {
             "readable": true,
-            "writable": "never",
+            "writable": "always",
             "requiredOnCreate": false,
-            "clearable": false
+            "clearable": true
           },
           "birthday": {
             "readable": false,
@@ -427,9 +427,9 @@
           },
           "companyId": {
             "readable": true,
-            "writable": "create_only",
+            "writable": "always",
             "requiredOnCreate": false,
-            "clearable": false
+            "clearable": true
           },
           "ownerId": {
             "readable": true,
@@ -469,9 +469,9 @@
           },
           "contactIds": {
             "readable": true,
-            "writable": "create_only",
+            "writable": "always",
             "requiredOnCreate": false,
-            "clearable": false
+            "clearable": true
           },
           "status": {
             "readable": true,
@@ -601,7 +601,7 @@
           },
           "links": {
             "readable": true,
-            "writable": "create_only",
+            "writable": "always",
             "requiredOnCreate": true,
             "clearable": false
           }
@@ -687,7 +687,7 @@
           },
           "links": {
             "readable": true,
-            "writable": "create_only",
+            "writable": "always",
             "requiredOnCreate": true,
             "clearable": false
           }
@@ -773,7 +773,7 @@
           },
           "links": {
             "readable": true,
-            "writable": "create_only",
+            "writable": "always",
             "requiredOnCreate": true,
             "clearable": false
           }
@@ -829,7 +829,7 @@
           },
           "links": {
             "readable": true,
-            "writable": "create_only",
+            "writable": "always",
             "requiredOnCreate": true,
             "clearable": false
           }
@@ -916,7 +916,7 @@
           },
           "links": {
             "readable": true,
-            "writable": "create_only",
+            "writable": "always",
             "requiredOnCreate": true,
             "clearable": false
           }

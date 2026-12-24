@@ -236,6 +236,7 @@ const opened = await app.open({ owner: 'customer-1', connectionId });
 | `POST /setups/:id`        | Takes the answers to a form and gives the next step.                    |
 | `GET /callback`           | Takes the browser back from the CRM.                                    |
 | `GET /connections`        | Lists the connections of the customer.                                  |
+| `POST /changes`           | Takes the changes a CRM reports, when you pass `onChanges`.             |
 | `DELETE /connections/:id` | Ends the sign-in at the CRM and deletes the connection.                 |
 
 A connection stays when the CRM cannot be reached to end its sign-in. Add `?force=true` to delete it anyway.
@@ -246,8 +247,21 @@ encrypted, and passed to your `target` function as its third argument, `own`. `a
 names of the targets, and `app.options.delete({ owner, target })` removes the options of one. Connections made with a
 client id need the same one to stay alive.
 
-Call `app.maintain()` about once an hour. It renews connections that were not used for a week, deletes setups that
-ended, and names the connections that need a person to sign in again.
+To hear about changes, pass `onChanges` to `createApp` and start a watch:
+
+```ts
+const app = createApp({ ...settings, onChanges: async ({ owner, connectionId, changes }) => store(changes) });
+const started = await app.watch({ owner: 'customer-1', connectionId, objectTypes: ['contact', 'deal'] });
+```
+
+The CRM then calls `POST <publicUrl>/changes`, which must be reachable from the internet. Pass these requests to `handle`
+with their body unread. `onChanges` stores the changes and leaves longer work for later. When it throws, the CRM is told
+to send them again. [`receiveChanges`](#receivechanges) says what a change holds and what `steps` are.
+`app.unwatch({ owner, connectionId })` ends the watch. For a CRM that has one address for all accounts, set
+`<publicUrl>/changes?target=<name>` as that address in your app at the CRM.
+
+Call `app.maintain()` about once an hour. It renews connections that were not used for a week, replaces
+watches before they end, deletes setups that ended, and names the connections that need a person to sign in again.
 
 ## UsageError
 

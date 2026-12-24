@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { JsonObject } from '../contract/json.js';
 import type { ClassifiedError } from '../contract/outcome.js';
+import type { RecordChange } from '../model/changes.js';
 import { InputField } from '../model/setup.js';
 import type { Target } from '../runtime/connect.js';
 import type { Runtime } from '../runtime/environment.js';
@@ -26,9 +27,33 @@ export interface AppInput extends Runtime {
   /**
    * Gives the connector and options of a target, or undefined when this customer may not use it. `own` holds the
    * options stored for this customer with `options.set`, for the application to combine with its own.
+   * `owner` is undefined for a request that a CRM sends for all customers at once.
    */
-  readonly target: (name: string, owner: string, own: JsonObject | undefined) => Promise<Target | undefined>;
+  readonly target: (
+    name: string,
+    owner: string | undefined,
+    own: JsonObject | undefined,
+  ) => Promise<Target | undefined>;
+  /**
+   * Stores the changes of a watched connection. A CRM is told to send them again when it throws, so do the work that
+   * takes long after it. The same change can arrive twice. Needed only for `watch`.
+   */
+  readonly onChanges?: ((received: ReceivedChanges) => Promise<void>) | undefined;
 }
+
+/** One connection of one customer. */
+export interface Owned {
+  readonly owner: string;
+  readonly connectionId: string;
+}
+
+/** The records of one connection that a CRM says have changed. */
+export interface ReceivedChanges extends Owned {
+  readonly changes: readonly RecordChange[];
+}
+
+/** The due time of what does not end. */
+export const never = '9999-12-31T23:59:59.999Z';
 
 /** What the parts of the shared layer have in common. */
 export interface AppContext {
@@ -59,6 +84,8 @@ export const StoredConnection = z
     connection: z.string(),
     account: z.string().exactOptional(),
     signInNeeded: z.boolean(),
+    /** The watch that reports the changes of this connection. */
+    watchId: z.string().exactOptional(),
   })
   .readonly();
 export type StoredConnection = z.infer<typeof StoredConnection>;

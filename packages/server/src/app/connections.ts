@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { fail, type Outcome } from '../contract/outcome.js';
 import { connect, type ConnectInput, renew } from '../runtime/connect.js';
 import { inspect, revoke } from '../runtime/manage.js';
-import { type AppContext, type Ended, StoredConnection } from './context.js';
+import { type AppContext, type Ended, type Owned, StoredConnection } from './context.js';
 import { targetFor } from './options.js';
 import type { Entry, EntryKey } from './storage.js';
 
@@ -14,12 +14,6 @@ export interface ConnectionInfo {
   readonly account?: string;
   /** Whether a person must sign in again before the connection works. */
   readonly signInNeeded: boolean;
-}
-
-/** One connection of one customer. */
-export interface Owned {
-  readonly owner: string;
-  readonly connectionId: string;
 }
 
 const dayMs = 24 * 60 * 60_000;
@@ -42,6 +36,19 @@ export async function heldBy({ input, vault }: AppContext, { owner, connectionId
   if (entry?.owner !== owner) return missing;
   const stored = vault.open(entry, StoredConnection);
   return stored.ok ? { ok: true, value: { entry, stored: stored.value } } : stored;
+}
+
+/** Changes what is stored about a connection. Gives false when there is no such connection. */
+export async function amend(
+  { input, vault }: AppContext,
+  { connectionId }: Owned,
+  edit: (stored: StoredConnection) => StoredConnection,
+): Promise<boolean> {
+  return input.storage.change(keyOf(connectionId), async (current) => {
+    const now = vault.open(current, StoredConnection);
+    if (!now.ok) return Promise.resolve(current);
+    return Promise.resolve({ value: vault.seal(current, edit(now.value)), dueAt: current.dueAt });
+  });
 }
 
 export interface NewConnection {
@@ -68,7 +75,12 @@ export async function keep(ctx: AppContext, made: NewConnection): Promise<Outcom
   const saved =
     replaces === undefined
       ? await storage.insert({ ...place, ...content })
-      : await storage.change(place, async () => Promise.resolve(content));
+      : await storage.change(place, async (current) => {
+          const old = ctx.vault.open(current, StoredConnection);
+          const watchId = old.ok ? old.value.watchId : undefined;
+          if (watchId === undefined) return Promise.resolve(content);
+          return Promise.resolve({ ...content, value: ctx.vault.seal(place, { ...stored, watchId }) });
+        });
   return saved ? { ok: true, value: place.id } : missing;
 }
 
@@ -113,7 +125,7 @@ export async function listConnections(
       runtime.logger?.warn('stored_connection_unreadable', { connectionId });
       return [];
     }
-    const { connection: _, ...shown } = stored.value;
+    const { connection: _, watchId: __, ...shown } = stored.value;
     return [{ connectionId, ...shown }];
   });
 }

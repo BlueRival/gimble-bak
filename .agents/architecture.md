@@ -575,15 +575,17 @@ receiveChanges({ ...target, request, findWatch }): Promise<Result<readonly Recor
 connections. Nothing else in the library uses it, and an application can do without it. It adds no dependency.
 
 ```ts
-createApp({ publicUrl, returnTo, storage, keys, target, ...runtime }): App;
+createApp({ publicUrl, returnTo, storage, keys, target, onChanges?, ...runtime }): App;
 
 interface App {
   handle(request: Request, caller: { user: string; owner: string } | undefined): Promise<Response>;
   open(i: { owner: string; connectionId: string }): Promise<Result<Crm>>;
   connections(i: { owner: string; after?: string }): Promise<readonly ConnectionInfo[]>;
   disconnect(i: { owner: string; connectionId: string; force?: boolean }): Promise<Ended<void>>;
+  watch(i: { owner: string; connectionId: string; objectTypes: readonly ObjectType[] }): Promise<Ended<{ endsAt?; steps? }>>;
+  unwatch(i: { owner: string; connectionId: string }): Promise<Ended<void>>;
   options: { set(i): Promise<Ended>; list(i): Promise<readonly string[]>; delete(i): Promise<boolean> };
-  maintain(): Promise<{ renewed: number; signInNeeded: readonly Owned[]; failed: readonly Owned[] }>;
+  maintain(): Promise<{ renewed: number; signInNeeded: readonly Owned[]; failed: readonly Owned[]; watchesFailed: readonly Owned[] }>;
 }
 ```
 
@@ -606,6 +608,7 @@ Routes, under `publicUrl`:
 | `GET /callback`           | Takes the browser back from the CRM, and sends it to `returnTo` with `connection`, `setup` or `error`. |
 | `GET /connections`        | The connections of the caller's customer, 100 at a time; `?after=` an id gives the next ones.          |
 | `DELETE /connections/:id` | Disconnects. `?force=true` deletes even when the CRM cannot be told.                                   |
+| `POST /changes`           | Takes the changes that a CRM reports, when there is an `onChanges`.                                    |
 
 Rules:
 
@@ -624,6 +627,15 @@ Rules:
   connector first, and nothing gives them back except to the application's `target` function, whose third argument they
   are. That function decides how they combine with the application's own. No route changes them, because only the
   application knows who is an administrator.
+- `POST /changes` receives the requests of section 9 and is the one route without a caller: the request proves itself. It
+  answers 200 after `onChanges` has stored the changes, 401 without a valid proof, and 500 otherwise, so the CRM sends
+  them again. Without `onChanges` there is no such route, and `watch` throws.
+- A connection has one watch. A new one takes its place, and requests for the old one count for another day. `maintain`
+  replaces a watch when half its time is over. One server takes each watch, and a failure is tried again after an hour.
+- When a CRM calls one address for all accounts, that address is `<publicUrl>/changes?target=<name>`. Every connection
+  that watches the account gets the changes. `target` is called without an owner for it, so options that a customer
+  brought cannot be used there.
+- `disconnect` ends the watch first, then the sign-in.
 - `maintain` renews connections that were not refreshed for 7 days, and deletes setups that ended. A connection that
   fails is tried again after a day. It looks at 100 of each at a time and starts no timer: the application calls it.
 - An error of the storage is thrown to the caller, because only the application can say what it means.

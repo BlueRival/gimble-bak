@@ -175,6 +175,17 @@ describe('a sign-in', () => {
     expect(count.codes).toBe(0);
   });
 
+  it('sends no code when the setup ends while the application looks up the target', async () => {
+    const { back, clock, count, server, shown } = world();
+    const { setupId } = await shown('POST', '/setups', { body: { target: 'crm' } });
+    const target = async () => {
+      clock.advance(hourMs);
+      return Promise.resolve({ connector: mockConnector(), options: {} });
+    };
+    expect((await back(setupId, 'c-1', { on: server({ target }) })).get('error')).toBe('not_found');
+    expect(count.codes).toBe(0);
+  });
+
   it('lets the person choose one of several accounts after the browser came back', async () => {
     const { a, back, shown } = world({ accounts: ['t-1', 't-2'] });
     const { setupId } = await shown('POST', '/setups', { body: { target: 'crm' } });
@@ -289,6 +300,17 @@ describe('a stored connection', () => {
     expect(count).toMatchObject({ refreshes: 1, refused: 0 });
   });
 
+  it('works again after a new sign-in when its stored value was damaged in the meantime', async () => {
+    const { a, back, rows, shown, signIn } = world();
+    const connectionId = await signIn('c-1');
+    const { setupId } = await shown('POST', '/setups', { body: { connectionId } });
+    const key = `connection/${connectionId}`;
+    const row = rows.get(key);
+    if (row !== undefined) rows.set(key, { ...row, value: 'short' });
+    expect((await back(setupId, 'c-2')).get('connection')).toBe(connectionId);
+    expect(await use(a, connectionId)).toBe(worked);
+  });
+
   it('opens with an old key that is still given, and neither without it nor in another row', async () => {
     const { a, keys, rows, server, signIn } = world();
     const [id, second] = [await signIn('c-1'), await signIn('c-2')];
@@ -347,7 +369,7 @@ describe('maintain', () => {
     const { a, b, clock, count, rows, shown, signIn } = world();
     await signIn('c-1');
     await shown('POST', '/setups', { body: { target: 'crm' } });
-    expect(await a.maintain()).toEqual({ renewed: 0, signInNeeded: [], failed: [] });
+    expect(await a.maintain()).toEqual({ renewed: 0, signInNeeded: [], failed: [], watchesFailed: [] });
     clock.advance(weekMs + 1);
     await Promise.all([a.maintain(), b.maintain()]);
     expect(count).toMatchObject({ refreshes: 1, refused: 0 });

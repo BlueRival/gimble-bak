@@ -4,7 +4,7 @@ import type { JsonObject, JsonValue } from '../contract/json.js';
 import { fail } from '../contract/outcome.js';
 import { UsageError } from '../contract/usage-error.js';
 import type { Target } from '../runtime/connect.js';
-import type { AppContext, Ended } from './context.js';
+import { type AppContext, type Ended, never } from './context.js';
 import type { EntryKey } from './storage.js';
 
 /** A target of one customer. */
@@ -27,8 +27,6 @@ type Refused = Extract<Ended<void>, { readonly ok: false }>;
 const Json: z.ZodType<JsonValue> = z.json();
 const Stored = z.strictObject({ target: z.string(), options: z.record(z.string(), Json) }).readonly();
 
-/** Options do not end. */
-const never = '9999-12-31T23:59:59.999Z';
 const limit = 100;
 
 const noTarget = fail('not_found', 'This CRM cannot be connected here.');
@@ -43,8 +41,8 @@ const keyOf = ({ owner, target }: OwnedTarget): EntryKey => ({
 type Found = { readonly ok: true; readonly value: Target } | Refused;
 
 /** The connector and options of a target, with what this customer brought. */
-export async function targetFor({ input, vault }: AppContext, name: string, owner: string): Promise<Found> {
-  const entry = await input.storage.read(keyOf({ owner, target: name }));
+export async function targetFor({ input, vault }: AppContext, name: string, owner: string | undefined): Promise<Found> {
+  const entry = owner === undefined ? undefined : await input.storage.read(keyOf({ owner, target: name }));
   const own = entry && vault.open(entry, Stored);
   if (own?.ok === false) return own;
   const target = await input.target(name, owner, own?.value.options);

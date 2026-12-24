@@ -1,5 +1,8 @@
-/** What an entry is about: a setup that is not finished, a connection, or connector options of a customer. */
-export type Collection = 'setup' | 'connection' | 'options';
+/**
+ * What an entry is about: a setup that is not finished, a connection, connector options of a customer, a watch, or the
+ * watches of one account at a CRM.
+ */
+export type Collection = 'setup' | 'connection' | 'options' | 'watch' | 'account';
 
 export interface EntryKey {
   readonly collection: Collection;
@@ -16,7 +19,7 @@ export interface EntryContent {
 }
 
 export interface Entry extends EntryKey, EntryContent {
-  /** The customer of the application that the entry belongs to. */
+  /** The customer of the application that the entry belongs to, or `*` for all of them. */
   readonly owner: string;
 }
 

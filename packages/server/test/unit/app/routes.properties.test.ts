@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 import * as fc from 'fast-check';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createApp } from '../../../src/app.js';
 import { memoryStorage } from '../../support/memory-storage.js';
 
@@ -42,5 +42,22 @@ describe('handle', () => {
       }),
       settings,
     );
+  });
+
+  it('refuses any report of changes without a proof, whatever its query and body are', async () => {
+    const target = async () => Promise.resolve(undefined);
+    const { rows, storage } = memoryStorage();
+    const onChanges = vi.fn();
+    const app = createApp({ publicUrl, returnTo: publicUrl, storage, keys: [randomBytes(32)], target, onChanges });
+    await fc.assert(
+      fc.property(fc.webQueryParameters(), fc.uint8Array(), async (query, bytes) => {
+        const url = `${publicUrl}/changes?target=crm&${query}`;
+        const got = await app.handle(new Request(url, { method: 'POST', body: bytes }), undefined);
+        expect(got.status).toBe(401);
+        expect(rows.size).toBe(0);
+      }),
+      settings,
+    );
+    expect(onChanges).not.toHaveBeenCalled();
   });
 });

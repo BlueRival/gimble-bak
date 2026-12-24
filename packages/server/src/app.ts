@@ -4,24 +4,31 @@ import { UsageError } from './contract/usage-error.js';
 import type { Result } from './model/result.js';
 import {
   type ConnectionInfo,
-  disconnect,
   listConnections,
   openConnection,
-  type Owned,
   type Renewal,
   renewConnection,
 } from './app/connections.js';
-import type { AppContext, AppInput, Caller, Ended } from './app/context.js';
+import type { AppContext, AppInput, Caller, Ended, Owned } from './app/context.js';
 import { type OptionsStore, optionsStore } from './app/options.js';
 import { handle } from './app/routes.js';
+import {
+  disconnectAll,
+  endWatch,
+  renewWatch,
+  type StartedWatch,
+  startWatch,
+  type WatchRequest,
+} from './app/watches.js';
 import { createVault } from './app/vault.js';
 import type { Crm } from './runtime/api.js';
 import { finish } from './runtime/report.js';
 import { createEnvironment, systemClock } from './runtime/environment.js';
 
-export type { ConnectionInfo, Owned } from './app/connections.js';
+export type { ConnectionInfo } from './app/connections.js';
+export type { StartedWatch, WatchRequest } from './app/watches.js';
 export type { OptionsStore, OwnedTarget } from './app/options.js';
-export type { AppInput, Caller, Ended, ShownStep } from './app/context.js';
+export type { AppInput, Caller, Ended, Owned, ReceivedChanges, ShownStep } from './app/context.js';
 export type { Collection, Entry, EntryContent, EntryKey, Storage } from './app/storage.js';
 
 /** What one run of `maintain` did. */
@@ -31,6 +38,8 @@ export interface Maintained {
   readonly signInNeeded: readonly Owned[];
   /** The connections that could not be renewed now. They are tried again after a day. */
   readonly failed: readonly Owned[];
+  /** The connections whose watch will end and could not be started again now. That is tried again after an hour. */
+  readonly watchesFailed: readonly Owned[];
 }
 
 export interface App {
@@ -42,6 +51,13 @@ export interface App {
   connections: (query: { readonly owner: string; readonly after?: string }) => Promise<readonly ConnectionInfo[]>;
   /** Ends the sign-in at the CRM and deletes the connection, which stays when that fails, unless `force` is true. */
   disconnect: (connection: Owned & { readonly force?: boolean }) => Promise<Ended<void>>;
+  /**
+   * Asks the CRM to report the changes of a connection, which go to `onChanges`. A connection has one watch, and a new
+   * one takes the place of the old one. Show `steps`, when there are any, to an administrator of the CRM account.
+   */
+  watch: (input: WatchRequest) => Promise<Ended<StartedWatch>>;
+  /** Ends the watch of a connection. It stays when the CRM cannot end it. */
+  unwatch: (connection: Owned) => Promise<Ended<void>>;
   /** Connector options that customers bring themselves. Let only an administrator of the customer change them. */
   readonly options: OptionsStore;
   /**
@@ -54,7 +70,7 @@ export interface App {
 const pageSize = 100;
 
 function contextOf(input: AppInput): AppContext {
-  const { publicUrl, returnTo, storage: _, keys, target: __, ...runtime } = input;
+  const { publicUrl, returnTo, storage: _, keys, target: __, onChanges: ___, ...runtime } = input;
   if (!URL.canParse(publicUrl) || !URL.canParse(returnTo)) {
     throw new UsageError('Give publicUrl and returnTo as whole addresses, such as https://app.example.com/crm.');
   }
@@ -84,8 +100,18 @@ async function maintained(ctx: AppContext): Promise<Maintained> {
   for (const entry of await storage.due({ collection: 'connection', ...due })) {
     looked.push({ owned: { owner: entry.owner, connectionId: entry.id }, came: await renewConnection(ctx, entry) });
   }
+  const watchesFailed: Owned[] = [];
+  for (const entry of await storage.due({ collection: 'watch', ...due })) {
+    const connection = await renewWatch(ctx, entry);
+    if (connection !== undefined) watchesFailed.push(connection);
+  }
   const those = (came: Renewal) => looked.filter((each) => each.came === came).map(({ owned }) => owned);
-  return { renewed: those('renewed').length, signInNeeded: those('sign_in_needed'), failed: those('failed') };
+  return {
+    renewed: those('renewed').length,
+    signInNeeded: those('sign_in_needed'),
+    failed: those('failed'),
+    watchesFailed,
+  };
 }
 
 /** Puts together the routes and the stored connections of an application. It sends nothing and starts no timer. */
@@ -95,7 +121,9 @@ export function createApp(input: AppInput): App {
     handle: async (request, caller) => handle(ctx, request, caller),
     open: async (owned) => opened(ctx, owned),
     connections: async (query) => listConnections(ctx, { ...query, limit: pageSize }),
-    disconnect: async ({ force = false, ...owned }) => disconnect(ctx, owned, force),
+    disconnect: async ({ force = false, ...owned }) => disconnectAll(ctx, owned, force),
+    watch: async (asked) => startWatch(ctx, asked),
+    unwatch: async (owned) => endWatch(ctx, owned, false),
     options: optionsStore(ctx),
     maintain: async () => maintained(ctx),
   };

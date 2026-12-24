@@ -2,8 +2,10 @@ import { z } from 'zod';
 import { fail } from '../contract/outcome.js';
 import type { ErrorCode } from '../model/errors.js';
 import { parseJson } from '../runtime/parse.js';
-import { disconnect, listConnections } from './connections.js';
+import { listConnections } from './connections.js';
 import type { AppContext, Caller, Ended, ShownStep } from './context.js';
+import { receive } from './incoming.js';
+import { disconnectAll } from './watches.js';
 import { answerSetup, beginSetup, readSetup, StartRequest } from './setups.js';
 
 const statuses: Partial<Record<ErrorCode, number>> = {
@@ -75,7 +77,7 @@ async function cameBack({ ctx, caller, query }: Asked): Promise<Response> {
 }
 
 async function disconnected({ ctx, caller: { owner }, query, id: connectionId }: Asked): Promise<Response> {
-  const ended = await disconnect(ctx, { owner, connectionId }, query.get('force') === 'true');
+  const ended = await disconnectAll(ctx, { owner, connectionId }, query.get('force') === 'true');
   return ended.ok ? answer(200, {}) : reply(ended);
 }
 
@@ -88,18 +90,39 @@ const routes: readonly (readonly [method: string, path: RegExp, run: (asked: Ask
   ['DELETE', /^\/connections\/([\w-]+)$/, disconnected],
 ];
 
-/** Answers one request. The address comes from the settings, never from a header, which the sender can choose. */
-export async function handle(ctx: AppContext, request: Request, caller: Caller | undefined): Promise<Response> {
-  const own = new URL(ctx.input.publicUrl);
-  const { pathname, searchParams: query } = new URL(request.url);
+interface Place {
+  readonly own: URL;
+  /** The part of the address after `publicUrl`, or an empty text for an address that is not under it. */
+  readonly path: string;
+  readonly query: URLSearchParams;
+}
+
+function placeOf({ input }: AppContext, { url }: Request): Place {
+  const own = new URL(input.publicUrl);
+  const { pathname, searchParams: query } = new URL(url);
   const base = own.pathname === '/' ? '' : own.pathname;
-  const path = pathname.startsWith(`${base}/`) ? pathname.slice(base.length) : '';
-  const matched = routes.flatMap(([method, pattern, run]) => {
-    const id = method === request.method ? pattern.exec(path)?.[1] : undefined;
+  return { own, query, path: pathname.startsWith(`${base}/`) ? pathname.slice(base.length) : '' };
+}
+
+function find(method: string, path: string) {
+  return routes.flatMap(([own, pattern, run]) => {
+    const id = own === method ? pattern.exec(path)?.[1] : undefined;
     return id === undefined ? [] : [{ run, id }];
   })[0];
+}
+
+/** Whether a CRM reports changes, to an application that takes them. */
+const isReport = ({ input }: AppContext, method: string, path: string) =>
+  method === 'POST' && path === '/changes' && input.onChanges !== undefined;
+
+/** Answers one request. The address comes from the settings, never from a header, which the sender can choose. */
+export async function handle(ctx: AppContext, request: Request, caller: Caller | undefined): Promise<Response> {
+  const { own, path, query } = placeOf(ctx, request);
+  const { method } = request;
+  if (isReport(ctx, method, path)) return receive(ctx, request);
+  const matched = find(method, path);
   if (matched === undefined) return reply(noRoute);
   if (caller === undefined) return matched.run === cameBack ? back(ctx, noCaller) : reply(noCaller);
-  if (request.method !== 'GET' && request.headers.get('origin') !== own.origin) return reply(otherSite);
+  if (method !== 'GET' && request.headers.get('origin') !== own.origin) return reply(otherSite);
   return matched.run({ ctx, caller, request, query, id: matched.id });
 }

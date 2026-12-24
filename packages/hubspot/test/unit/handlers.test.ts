@@ -292,7 +292,7 @@ describe('notes', () => {
 
   it('reads a note that links to nothing with no links', async () => {
     const empty = { status: 'COMPLETE', results: [] };
-    const { http } = fakeHttp([note, empty, empty, empty]);
+    const { http } = fakeHttp([note, empty, empty, empty, empty]);
     const got = await notes.get?.(context(http), RemoteId.parse('41'), { fields: [] });
     expect(got).toMatchObject({ ok: true, value: { body: 'Called back.', links: [] } });
   });
@@ -420,10 +420,11 @@ describe('deleted companies', () => {
 });
 
 describe('fields', () => {
-  it('has no fields for an object this connector does not read', async () => {
+  const none = { ok: true, value: { items: [] } };
+  it('has no fields for users and pipelines, and asks nothing', async () => {
     const { http, sent } = fakeHttp([]);
-    const got = await fields.list(context(http), 'deal');
-    expect([got.ok || got.error.code, sent]).toEqual(['unsupported', []]);
+    const got = [await fields.list(context(http), 'user'), await fields.list(context(http), 'pipeline')];
+    expect([got, sent]).toEqual([[none, none], []]);
   });
   const property = (name: string) => ({
     name,

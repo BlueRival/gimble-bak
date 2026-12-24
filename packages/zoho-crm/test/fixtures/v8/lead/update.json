@@ -1,0 +1,94 @@
+{
+  "source": "https://www.zoho.com/crm/developer/docs/api/v8/update-records.html",
+  "operation": "update",
+  "input": {
+    "id": "3652397000000649040",
+    "changes": {
+      "leadStatus": "Lost Lead"
+    },
+    "options": {
+      "clear": [
+        "website"
+      ]
+    }
+  },
+  "request": {
+    "method": "PUT",
+    "url": "https://www.zohoapis.eu/crm/v8/Leads/3652397000000649040",
+    "body": {
+      "data": [
+        {
+          "Website": null,
+          "Lead_Status": "Lost Lead"
+        }
+      ]
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "data": [
+          {
+            "code": "SUCCESS",
+            "details": {
+              "Modified_Time": "2026-02-10T13:30:00+01:00",
+              "Modified_By": {
+                "name": "Ada Example",
+                "id": "3652397000000186017"
+              },
+              "Created_Time": "2026-01-05T11:00:00+01:00",
+              "id": "3652397000000649040",
+              "Created_By": {
+                "name": "Ada Example",
+                "id": "3652397000000186017"
+              }
+            },
+            "message": "record added",
+            "status": "success"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "data": [
+          {
+            "id": "3652397000000649040",
+            "First_Name": "Cy",
+            "Last_Name": "Example",
+            "Full_Name": "Cy Example",
+            "Company": "Sample Inc",
+            "Designation": "Buyer",
+            "Email": "cy@example.test",
+            "Secondary_Email": null,
+            "Phone": "+1 555 0103",
+            "Mobile": null,
+            "Fax": null,
+            "Website": null,
+            "Lead_Source": "Web Site",
+            "Lead_Status": "Lost Lead",
+            "Street": null,
+            "City": "Berlin",
+            "State": null,
+            "Zip_Code": null,
+            "Country": null,
+            "Owner": {
+              "name": "Ada Example",
+              "id": "3652397000000186017"
+            },
+            "Created_Time": "2026-01-05T11:00:00+01:00",
+            "Modified_Time": "2026-02-10T13:30:00+01:00",
+            "Region": "north",
+            "Seats": 25,
+            "Converted__s": false
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

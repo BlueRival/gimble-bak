@@ -1,5 +1,6 @@
-// The shape of a batch read of associations, from:
-// https://developers.hubspot.com/docs/api-reference/latest/crm/associations/associate-records/batch/get-associations
+// The shapes of a batch read and a batch create of associations, from:
+// https://developers.hubspot.com/docs/api-reference/latest/crm/associations/associate-records/batch/ and there
+// the pages get-associations and create-associations-labeled
 // https://developers.hubspot.com/docs/api-reference/latest/crm/associations/associate-records/guide
 import { z } from 'zod';
 
@@ -22,3 +23,6 @@ const Associations = z.looseObject({
 
 /** The body of a 200 and of a 207. A 207 also lists errors, for records whose associations were not read. */
 export const AssociationBatch = z.looseObject({ results: z.array(Associations) });
+
+/** The body of a 201 and of a 207. A 207 lists errors, for associations that were not made. */
+export const CreatedAssociations = z.looseObject({ errors: z.array(z.looseObject({})).optional() });

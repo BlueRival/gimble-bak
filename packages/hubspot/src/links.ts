@@ -68,19 +68,23 @@ async function associations(
   return { ok: true, value: found };
 }
 
+/** Whether an association is of HubSpot's own type `typeId`. */
+export const isType =
+  (typeId: number) =>
+  (type: AssociationType): boolean =>
+    type.category === 'HUBSPOT_DEFINED' && type.typeId === typeId;
+
 /** The record in `found` HubSpot marks with the default association type `typeId`. */
 const primaryOf = (found: readonly Associated[], typeId: number) =>
-  found.find(({ associationTypes }) =>
-    associationTypes.some((type: AssociationType) => type.category === 'HUBSPOT_DEFINED' && type.typeId === typeId),
-  );
+  found.find(({ associationTypes }) => associationTypes.some(isType(typeId)));
 
-/** One kind of primary record: the objects, and the default type id of the primary association between them. */
-interface Primary extends Pair {
+/** One kind of association: the objects, and its default type id. */
+export interface Relation extends Pair {
   readonly typeId: number;
 }
 
 /** The id of the primary record of each record. A record's further pages are read only until it is found. */
-async function primaries(ctx: CallContext, primary: Primary, ids: readonly string[]): Promise<Outcome<Links<string>>> {
+async function primaries(ctx: CallContext, primary: Relation, ids: readonly string[]): Promise<Outcome<Links<string>>> {
   const { typeId } = primary;
   const got = await associations(ctx, primary, { ids, enough: (found) => primaryOf(found, typeId) !== undefined });
   if (!got.ok) return got;
@@ -92,7 +96,12 @@ async function primaries(ctx: CallContext, primary: Primary, ids: readonly strin
 }
 
 /** The guide's default type id for "Contact to primary company". */
-const contactToCompany: Primary = { from: 'contacts', to: 'companies', operation: 'contact.associations', typeId: 1 };
+export const contactToCompany: Relation = {
+  from: 'contacts',
+  to: 'companies',
+  operation: 'contact.associations',
+  typeId: 1,
+};
 
 /** The primary company of each contact. */
 export async function primaryCompanies(ctx: CallContext, ids: readonly string[]): Promise<Outcome<Links>> {
@@ -102,10 +111,36 @@ export async function primaryCompanies(ctx: CallContext, ids: readonly string[])
 }
 
 /** The guide's default type id for "Lead to primary contact". */
-export const leadToContact: Primary = { from: 'leads', to: 'contacts', operation: 'lead.associations', typeId: 578 };
+export const leadToContact: Relation = { from: 'leads', to: 'contacts', operation: 'lead.associations', typeId: 578 };
 
 /** The id of the primary contact of each lead. */
 export const primaryContacts = (ctx: CallContext, ids: readonly string[]) => primaries(ctx, leadToContact, ids);
+
+/** The guide's default type id for "Deal to primary company". */
+export const dealToCompany: Relation = { from: 'deals', to: 'companies', operation: 'deal.associations', typeId: 5 };
+/** The guide's default type id for "Deal to contact". */
+export const dealToContact: Relation = { from: 'deals', to: 'contacts', operation: 'deal.associations', typeId: 3 };
+
+/** The id of the primary company of each deal. */
+export const primaryDealCompanies = (ctx: CallContext, ids: readonly string[]) => primaries(ctx, dealToCompany, ids);
+
+/** The guide's default type id for "Child to parent company". */
+export const companyToParent: Relation = {
+  from: 'companies',
+  to: 'companies',
+  operation: 'company.associations',
+  typeId: 14,
+};
+
+/** The ids of every contact of each deal. */
+export async function dealContacts(
+  ctx: CallContext,
+  ids: readonly string[],
+): Promise<Outcome<Links<readonly string[]>>> {
+  const got = await associations(ctx, dealToContact, { ids, enough: () => false });
+  if (!got.ok) return got;
+  return { ok: true, value: new Map([...got.value].map(([id, to]) => [id, to.map(({ toObjectId }) => toObjectId)])) };
+}
 
 /** One record a record links to. The mapping turns it into a unified `RecordRef`. */
 export interface Link {
@@ -117,6 +152,10 @@ export interface Link {
 export interface LinkTarget {
   readonly objectType: ObjectType;
   readonly object: string;
+  /** The default type id of the association from the record to it. */
+  readonly typeId: number;
+  /** True for an object some accounts do not have. Links to it are left out when HubSpot does not let them be read. */
+  readonly optional?: true;
 }
 
 /** The HubSpot object type id of the records whose links are read, and the objects they can link to. */
@@ -124,6 +163,19 @@ export interface LinkSource {
   readonly object: string;
   readonly operation: string;
   readonly targets: readonly LinkTarget[];
+  /** What to say about a link to another object. */
+  readonly refusal: string;
+}
+
+/** The associations to one target. An optional object gives none when HubSpot does not let it be read. */
+async function targetLinks(
+  ctx: CallContext,
+  { object, operation, target }: Pick<LinkSource, 'object' | 'operation'> & { readonly target: LinkTarget },
+  ids: readonly string[],
+): Promise<Outcome<Found>> {
+  const got = await associations(ctx, { from: object, to: target.object, operation }, { ids, enough: () => false });
+  const absent = target.optional === true && !got.ok && got.error.code === 'permission_denied';
+  return absent ? { ok: true, value: new Map() } : got;
 }
 
 /** Every record each record is associated with, of every target object, read with one batch per object and page. */
@@ -134,13 +186,23 @@ export async function linkedRecords(
 ): Promise<Outcome<Links<readonly Link[]>>> {
   const links = new Map<string, readonly Link[]>();
   if (ids.length === 0) return { ok: true, value: links };
-  for (const { objectType, object: to } of targets) {
-    const got = await associations(ctx, { from: object, to, operation }, { ids, enough: () => false });
+  for (const target of targets) {
+    const got = await targetLinks(ctx, { object, operation, target }, ids);
     if (!got.ok) return got;
     for (const [id, found] of got.value) {
-      const refs = found.map(({ toObjectId }) => ({ objectType, id: toObjectId }));
+      const refs = found.map(({ toObjectId }) => ({ objectType: target.objectType, id: toObjectId }));
       links.set(id, [...(links.get(id) ?? []), ...refs]);
     }
   }
   return { ok: true, value: links };
+}
+
+/** Every record one record is associated with through a relation, whatever the types of the associations. */
+export async function associatedWith(
+  ctx: CallContext,
+  relation: Relation,
+  id: string,
+): Promise<Outcome<readonly Associated[]>> {
+  const got = await associations(ctx, relation, { ids: [id], enough: () => false });
+  return got.ok ? { ok: true, value: got.value.get(id) ?? [] } : got;
 }

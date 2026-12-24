@@ -45,10 +45,16 @@ const targets = [
   { objectType: 'contact', object: '0-1', typeId: 200 },
   { objectType: 'company', object: '0-2', typeId: 188 },
   { objectType: 'deal', object: '0-3', typeId: 212 },
+  { objectType: 'lead', object: '0-136', typeId: 601, optional: true },
 ] as const;
 
 /** Where the links of meetings are read from. */
-export const meetingLinks: LinkSource = { object: '0-47', operation: 'meeting.associations', targets };
+export const meetingLinks: LinkSource = {
+  object: '0-47',
+  operation: 'meeting.associations',
+  targets,
+  refusal: 'A meeting in this CRM links only to contacts, companies, deals and leads.',
+};
 
 /**
  * The unified meeting of a HubSpot meeting, with the records it links to. HubSpot keeps no attendees and no all-day
@@ -91,5 +97,5 @@ export function meetingProperties(changes: MeetingUpdate, view: View, clear: rea
 
 /** What the create of a meeting sends besides its fields: its links. */
 export function meetingCreated({ links = [] }: MeetingUpdate): Outcome<Created<readonly Link[]>> {
-  return linksCreated(links, targets, 'A meeting in this CRM links only to contacts, companies and deals.');
+  return linksCreated(links, meetingLinks);
 }

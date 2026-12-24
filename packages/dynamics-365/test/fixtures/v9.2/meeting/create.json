@@ -1,0 +1,115 @@
+{
+  "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/create-table-row",
+  "operation": "create",
+  "input": {
+    "subject": "Demo",
+    "startAt": "2026-03-02T09:00:00Z",
+    "endAt": "2026-03-02T10:00:00Z",
+    "allDay": false,
+    "body": "Show the product",
+    "ownerId": "00000000-0000-4000-8000-000000000001",
+    "location": "Room 1",
+    "attendees": [
+      {
+        "ref": {
+          "objectType": "contact",
+          "id": "00000000-0000-4000-8000-000000000020"
+        }
+      }
+    ],
+    "links": [
+      {
+        "objectType": "company",
+        "id": "00000000-0000-4000-8000-000000000010"
+      }
+    ],
+    "customFields": {
+      "new_region": {
+        "type": "enum",
+        "value": "1"
+      },
+      "new_seats": {
+        "type": "number",
+        "value": "25"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "url": "https://example.api.crm4.dynamics.com/api/data/v9.2/appointments",
+    "body": {
+      "subject": "Demo",
+      "description": "Show the product",
+      "location": "Room 1",
+      "scheduledstart": "2026-03-02T09:00:00Z",
+      "scheduledend": "2026-03-02T10:00:00Z",
+      "isalldayevent": false,
+      "appointment_activity_parties": [
+        {
+          "partyid_contact@odata.bind": "/contacts(00000000-0000-4000-8000-000000000020)",
+          "participationtypemask": 5
+        }
+      ],
+      "ownerid@odata.bind": "/systemusers(00000000-0000-4000-8000-000000000001)",
+      "regardingobjectid_account_appointment@odata.bind": "/accounts(00000000-0000-4000-8000-000000000010)",
+      "new_region": 1,
+      "new_seats": 25
+    },
+    "query": {
+      "$select": "activityid"
+    }
+  },
+  "responses": [
+    {
+      "status": 201,
+      "body": {
+        "activityid": "00000000-0000-4000-8000-000000000070"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "@odata.etag": "W/\"1001\"",
+        "createdon": "2026-01-05T10:00:00Z",
+        "modifiedon": "2026-02-10T12:30:00Z",
+        "_ownerid_value": "00000000-0000-4000-8000-000000000001",
+        "_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "systemuser",
+        "_transactioncurrencyid_value": "00000000-0000-4000-8000-000000000100",
+        "transactioncurrencyid": {
+          "transactioncurrencyid": "00000000-0000-4000-8000-000000000100",
+          "isocurrencycode": "EUR"
+        },
+        "activityid": "00000000-0000-4000-8000-000000000070",
+        "subject": "Demo",
+        "description": "Show the product",
+        "scheduledstart": "2026-03-02T09:00:00Z",
+        "scheduledend": "2026-03-02T10:00:00Z",
+        "isalldayevent": false,
+        "location": "Room 1",
+        "new_region": 1,
+        "new_seats": 25,
+        "_regardingobjectid_value": "00000000-0000-4000-8000-000000000010",
+        "_regardingobjectid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "account",
+        "appointment_activity_parties": [
+          {
+            "activitypartyid": "00000000-0000-4000-8000-000000000905",
+            "participationtypemask": 5,
+            "addressused": "bo@example.test",
+            "_partyid_value": "00000000-0000-4000-8000-000000000020",
+            "_partyid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "contact"
+          },
+          {
+            "activitypartyid": "00000000-0000-4000-8000-000000000907",
+            "participationtypemask": 7,
+            "addressused": "ada@example.test",
+            "_partyid_value": "00000000-0000-4000-8000-000000000001",
+            "_partyid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "systemuser"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

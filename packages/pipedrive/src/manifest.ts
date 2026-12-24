@@ -22,7 +22,7 @@ export const manifest: ConnectorManifest = {
     {
       kind: 'rate',
       scope: 'grant',
-      operations: ['company.search', 'contact.search', 'lead.search'],
+      operations: ['company.search', 'contact.search', 'lead.search', 'deal.search'],
       limit: 10,
       windowMs: 2000,
     },

@@ -1,0 +1,798 @@
+{
+  "source": "https://www.zoho.com/crm/developer/docs/api/v8/field-meta.html",
+  "request": {
+    "method": "GET",
+    "url": "https://www.zohoapis.eu/crm/v8/settings/fields",
+    "query": {
+      "module": "Contacts"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "fields": [
+          {
+            "api_name": "First_Name",
+            "field_label": "First Name",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 40
+          },
+          {
+            "api_name": "Last_Name",
+            "field_label": "Last Name",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": true,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 80
+          },
+          {
+            "api_name": "Full_Name",
+            "field_label": "Full Name",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": true,
+            "read_only": true,
+            "operation_type": {
+              "web_create": false,
+              "web_update": false,
+              "api_create": false,
+              "api_update": false
+            },
+            "length": 80
+          },
+          {
+            "api_name": "Email",
+            "field_label": "Email",
+            "data_type": "email",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 100
+          },
+          {
+            "api_name": "Secondary_Email",
+            "field_label": "Secondary Email",
+            "data_type": "email",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 100
+          },
+          {
+            "api_name": "Phone",
+            "field_label": "Phone",
+            "data_type": "phone",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 30
+          },
+          {
+            "api_name": "Mobile",
+            "field_label": "Mobile",
+            "data_type": "phone",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 30
+          },
+          {
+            "api_name": "Home_Phone",
+            "field_label": "Home Phone",
+            "data_type": "phone",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 30
+          },
+          {
+            "api_name": "Other_Phone",
+            "field_label": "Other Phone",
+            "data_type": "phone",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 30
+          },
+          {
+            "api_name": "Fax",
+            "field_label": "Fax",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 30
+          },
+          {
+            "api_name": "Title",
+            "field_label": "Title",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 100
+          },
+          {
+            "api_name": "Account_Name",
+            "field_label": "Account Name",
+            "data_type": "lookup",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "lookup": {
+              "module": {
+                "api_name": "Accounts",
+                "id": "3652397000000000001"
+              }
+            }
+          },
+          {
+            "api_name": "Date_of_Birth",
+            "field_label": "Date of Birth",
+            "data_type": "date",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            }
+          },
+          {
+            "api_name": "Mailing_Street",
+            "field_label": "Mailing Street",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 250
+          },
+          {
+            "api_name": "Mailing_City",
+            "field_label": "Mailing City",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 250
+          },
+          {
+            "api_name": "Mailing_State",
+            "field_label": "Mailing State",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 250
+          },
+          {
+            "api_name": "Mailing_Zip",
+            "field_label": "Mailing Zip",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 250
+          },
+          {
+            "api_name": "Mailing_Country",
+            "field_label": "Mailing Country",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 250
+          },
+          {
+            "api_name": "Other_Street",
+            "field_label": "Other Street",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 250
+          },
+          {
+            "api_name": "Other_City",
+            "field_label": "Other City",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 250
+          },
+          {
+            "api_name": "Other_State",
+            "field_label": "Other State",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 250
+          },
+          {
+            "api_name": "Other_Zip",
+            "field_label": "Other Zip",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 250
+          },
+          {
+            "api_name": "Other_Country",
+            "field_label": "Other Country",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 250
+          },
+          {
+            "api_name": "Owner",
+            "field_label": "Owner",
+            "data_type": "ownerlookup",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            }
+          },
+          {
+            "api_name": "Created_Time",
+            "field_label": "Created Time",
+            "data_type": "datetime",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": true,
+            "read_only": true,
+            "operation_type": {
+              "web_create": false,
+              "web_update": false,
+              "api_create": false,
+              "api_update": false
+            }
+          },
+          {
+            "api_name": "Modified_Time",
+            "field_label": "Modified Time",
+            "data_type": "datetime",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": true,
+            "read_only": true,
+            "operation_type": {
+              "web_create": false,
+              "web_update": false,
+              "api_create": false,
+              "api_update": false
+            }
+          },
+          {
+            "api_name": "Region",
+            "field_label": "Region",
+            "data_type": "picklist",
+            "custom_field": true,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "pick_list_values": [
+              {
+                "display_value": "North",
+                "sequence_number": 1,
+                "actual_value": "north",
+                "type": "used"
+              },
+              {
+                "display_value": "South",
+                "sequence_number": 2,
+                "actual_value": "south",
+                "type": "used"
+              }
+            ]
+          },
+          {
+            "api_name": "Seats",
+            "field_label": "Seats",
+            "data_type": "integer",
+            "custom_field": true,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "objectType": "contact",
+      "key": "First_Name",
+      "label": "First Name",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "firstName",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 40
+    },
+    {
+      "objectType": "contact",
+      "key": "Last_Name",
+      "label": "Last Name",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "lastName",
+      "required": true,
+      "readOnly": false,
+      "maxLength": 80
+    },
+    {
+      "objectType": "contact",
+      "key": "Full_Name",
+      "label": "Full Name",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "name",
+      "required": false,
+      "readOnly": true,
+      "maxLength": 80
+    },
+    {
+      "objectType": "contact",
+      "key": "Email",
+      "label": "Email",
+      "type": "email",
+      "custom": false,
+      "unifiedField": "emails",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 100
+    },
+    {
+      "objectType": "contact",
+      "key": "Secondary_Email",
+      "label": "Secondary Email",
+      "type": "email",
+      "custom": false,
+      "unifiedField": "emails",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 100
+    },
+    {
+      "objectType": "contact",
+      "key": "Phone",
+      "label": "Phone",
+      "type": "phone",
+      "custom": false,
+      "unifiedField": "phones",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 30
+    },
+    {
+      "objectType": "contact",
+      "key": "Mobile",
+      "label": "Mobile",
+      "type": "phone",
+      "custom": false,
+      "unifiedField": "phones",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 30
+    },
+    {
+      "objectType": "contact",
+      "key": "Home_Phone",
+      "label": "Home Phone",
+      "type": "phone",
+      "custom": false,
+      "unifiedField": "phones",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 30
+    },
+    {
+      "objectType": "contact",
+      "key": "Other_Phone",
+      "label": "Other Phone",
+      "type": "phone",
+      "custom": false,
+      "unifiedField": "phones",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 30
+    },
+    {
+      "objectType": "contact",
+      "key": "Fax",
+      "label": "Fax",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "phones",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 30
+    },
+    {
+      "objectType": "contact",
+      "key": "Title",
+      "label": "Title",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "title",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 100
+    },
+    {
+      "objectType": "contact",
+      "key": "Account_Name",
+      "label": "Account Name",
+      "type": "reference",
+      "custom": false,
+      "unifiedField": "companyId",
+      "required": false,
+      "readOnly": false,
+      "referenceTo": [
+        "company"
+      ]
+    },
+    {
+      "objectType": "contact",
+      "key": "Date_of_Birth",
+      "label": "Date of Birth",
+      "type": "date",
+      "custom": false,
+      "unifiedField": "birthday",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "contact",
+      "key": "Mailing_Street",
+      "label": "Mailing Street",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "addresses",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 250
+    },
+    {
+      "objectType": "contact",
+      "key": "Mailing_City",
+      "label": "Mailing City",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "addresses",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 250
+    },
+    {
+      "objectType": "contact",
+      "key": "Mailing_State",
+      "label": "Mailing State",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "addresses",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 250
+    },
+    {
+      "objectType": "contact",
+      "key": "Mailing_Zip",
+      "label": "Mailing Zip",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "addresses",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 250
+    },
+    {
+      "objectType": "contact",
+      "key": "Mailing_Country",
+      "label": "Mailing Country",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "addresses",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 250
+    },
+    {
+      "objectType": "contact",
+      "key": "Other_Street",
+      "label": "Other Street",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "addresses",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 250
+    },
+    {
+      "objectType": "contact",
+      "key": "Other_City",
+      "label": "Other City",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "addresses",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 250
+    },
+    {
+      "objectType": "contact",
+      "key": "Other_State",
+      "label": "Other State",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "addresses",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 250
+    },
+    {
+      "objectType": "contact",
+      "key": "Other_Zip",
+      "label": "Other Zip",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "addresses",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 250
+    },
+    {
+      "objectType": "contact",
+      "key": "Other_Country",
+      "label": "Other Country",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "addresses",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 250
+    },
+    {
+      "objectType": "contact",
+      "key": "Owner",
+      "label": "Owner",
+      "type": "user",
+      "custom": false,
+      "unifiedField": "ownerId",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "contact",
+      "key": "Created_Time",
+      "label": "Created Time",
+      "type": "datetime",
+      "custom": false,
+      "unifiedField": "createdAt",
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "contact",
+      "key": "Modified_Time",
+      "label": "Modified Time",
+      "type": "datetime",
+      "custom": false,
+      "unifiedField": "updatedAt",
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "contact",
+      "key": "Region",
+      "label": "Region",
+      "type": "enum",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "north",
+          "label": "North",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "south",
+          "label": "South",
+          "active": true,
+          "order": 1
+        }
+      ]
+    },
+    {
+      "objectType": "contact",
+      "key": "Seats",
+      "label": "Seats",
+      "type": "number",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    }
+  ]
+}

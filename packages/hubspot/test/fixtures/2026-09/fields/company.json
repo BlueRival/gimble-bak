@@ -414,7 +414,7 @@
       "type": "number",
       "custom": false,
       "required": false,
-      "readOnly": true,
+      "readOnly": false,
       "unifiedField": "parentCompanyId"
     },
     {

@@ -1,0 +1,37 @@
+{
+  "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/compose-http-requests-handle-errors",
+  "operation": "create",
+  "input": {
+    "subject": "Follow up",
+    "body": "Ask about the renewal",
+    "due": {
+      "kind": "instant",
+      "at": "2026-03-02T09:00:00Z"
+    },
+    "done": false,
+    "ownerId": "00000000-0000-4000-8000-000000000001",
+    "priority": "high",
+    "links": [
+      {
+        "objectType": "deal",
+        "id": "00000000-0000-4000-8000-000000000040"
+      }
+    ]
+  },
+  "responses": [
+    {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "0x80048d19",
+          "message": "Error identified in Payload provided by the user"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "validation_failed",
+    "retryable": false
+  }
+}

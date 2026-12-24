@@ -7,6 +7,7 @@ import { readWrite, unreadable } from './features.js';
 import { type Link, linkedRecords } from './links.js';
 import { noteCreated, noteLinks, noteOf, noteProperties } from './map/note.js';
 import { objectHandler } from './object.js';
+import { activityRelinks } from './relink.js';
 
 export const notes: ObjectHandler<Note, NoteCreate, NoteUpdate> = objectHandler<
   Note,
@@ -21,21 +22,22 @@ export const notes: ObjectHandler<Note, NoteCreate, NoteUpdate> = objectHandler<
   read: noteOf,
   properties: noteProperties,
   created: noteCreated,
+  relinks: activityRelinks(noteLinks),
 });
 
-/** What notes support. A note links only to contacts, companies and deals, and only when it is created. */
+/** What notes support. A note links only to contacts, companies, deals and leads. */
 export const noteFeatures: FeatureOf<'note'> = {
   modifiedSince: 'best_effort',
   searchFields: [],
   customFields: true,
   optimisticConcurrency: false,
   deletion: 'recoverable',
-  maxLinks: { user: 0, lead: 0, pipeline: 0, task: 0, call: 0, meeting: 0, note: 0, email: 0 },
+  maxLinks: { user: 0, pipeline: 0, task: 0, call: 0, meeting: 0, note: 0, email: 0 },
   fields: {
     subject: unreadable,
     body: readWrite,
     bodyHtml: unreadable,
     ownerId: readWrite,
-    links: { readable: true, writable: 'create_only', requiredOnCreate: true, clearable: false },
+    links: { readable: true, writable: 'always', requiredOnCreate: true, clearable: false },
   },
 };

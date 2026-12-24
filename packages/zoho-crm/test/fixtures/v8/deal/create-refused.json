@@ -1,0 +1,44 @@
+{
+  "source": "https://www.zoho.com/crm/developer/docs/api/v8/insert-records.html",
+  "operation": "create",
+  "input": {
+    "name": "First order",
+    "amount": {
+      "amount": "1200.5",
+      "currency": "EUR"
+    },
+    "pipelineId": "Standard (Standard)",
+    "stageId": "Qualification",
+    "companyId": "3652397000000649001",
+    "contactIds": [
+      "3652397000000649020"
+    ],
+    "probability": "10",
+    "closeDate": "2026-06-30",
+    "ownerId": "3652397000000186017",
+    "source": "Web Site"
+  },
+  "responses": [
+    {
+      "status": 202,
+      "body": {
+        "data": [
+          {
+            "code": "INVALID_DATA",
+            "details": {
+              "expected_data_type": "integer",
+              "api_name": "Seats"
+            },
+            "message": "invalid data",
+            "status": "error"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "validation_failed",
+    "retryable": false
+  }
+}

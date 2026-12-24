@@ -148,3 +148,38 @@ describe('deals: writing', () => {
     expect(sent[0]).toMatchObject({ method: 'DELETE', url: `${base}/1`, operation: 'deal.delete' });
   });
 });
+
+describe('the search of deals by name', () => {
+  const hit = (id: number, title: string) => ({ item: { id, title } });
+
+  it('searches titles exactly, then reads the deals whose title matches', async () => {
+    const found = { data: { items: [hit(1, 'Renewal'), hit(2, 'RENEWAL')] }, additional_data: { next_cursor: 'c2' } };
+    const { http, sent } = fakeHttp([
+      found,
+      { data: [{ id: 1, title: 'Renewal', status: 'open', pipeline_id: 1, stage_id: 3 }] },
+    ]);
+    const got = await deals.search?.(callContext(http), { field: 'name', value: 'Renewal', cursor: 'c1' });
+    const query = { term: 'Renewal', fields: 'title', exact_match: 'true', limit: '100', cursor: 'c1' };
+    expect(sent[0]).toMatchObject({ operation: 'deal.search', query });
+    expect(sent[1]?.query).toEqual({ ids: '1' });
+    expect(got).toMatchObject({ ok: true, value: { items: [{ id: '1' }], nextCursor: 'c2' } });
+  });
+
+  it('makes one call when nothing matches', async () => {
+    const untitled = { data: { items: [{ item: { id: 1 } }] }, additional_data: null };
+    const { http, sent } = fakeHttp([{ data: null, additional_data: null }, untitled]);
+    const query = { field: 'name', value: 'Renewal', pageSize: 5 } as const;
+    const none = { ok: true, value: { items: [] } };
+    expect(await deals.search?.(callContext(http), query)).toEqual(none);
+    expect(await deals.search?.(callContext(http), query)).toEqual(none);
+    expect(sent.map((request) => request.query?.['limit'])).toEqual(['5', '5']);
+  });
+
+  it('gives a failure, and refuses another field without a request', async () => {
+    const failed = await deals.search?.(callContext(fakeHttp([{ data: 1 }]).http), { field: 'name', value: 'A' });
+    expect(failed?.ok === false && failed.error.code).toBe('response_invalid');
+    const { http, sent } = fakeHttp([]);
+    const refused = await deals.search?.(callContext(http), { field: 'email', value: 'a@example.com' });
+    expect([refused?.ok === false && refused.error.code, sent]).toEqual(['unsupported', []]);
+  });
+});

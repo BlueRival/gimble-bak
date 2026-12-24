@@ -81,13 +81,14 @@ const fixtures = await loadFixtures('/path/to/my-connector/test/fixtures');
 
 It reads this layout, where `<version>` is a version of the connector:
 
-| File                             | What it holds                                                 |
-| -------------------------------- | ------------------------------------------------------------- |
-| `<version>/<object>/<case>.json` | One call: its input, the responses, and the expected outcome. |
-| `<version>/fields/<object>.json` | The object's field definitions.                               |
-| `<version>/settings.json`        | The settings of the CRM account.                              |
-| `<version>/capabilities.json`    | What the connection supports after the connector narrows it.  |
-| `<version>/setup.json`           | The sign-in.                                                  |
+| File                             | What it holds                                                  |
+| -------------------------------- | -------------------------------------------------------------- |
+| `<version>/<object>/<case>.json` | One call: its input, the responses, and the expected outcome.  |
+| `<version>/fields/<object>.json` | The object's field definitions.                                |
+| `<version>/settings.json`        | The settings of the CRM account.                               |
+| `<version>/capabilities.json`    | What the connection supports after the connector narrows it.   |
+| `<version>/setup.json`           | The sign-in.                                                   |
+| `<version>/changes.json`         | Starting and stopping a watch, and the requests the CRM sends. |
 
 One call, `v1/company/not-found.json`:
 

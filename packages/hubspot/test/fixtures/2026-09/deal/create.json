@@ -1,0 +1,131 @@
+{
+  "source": "https://developers.hubspot.com/docs/api-reference/latest/crm/objects/deals/guide",
+  "operation": "create",
+  "input": {
+    "name": "Renewal",
+    "amount": {
+      "amount": "1500.00",
+      "currency": "USD"
+    },
+    "closeDate": "2026-03-31",
+    "ownerId": "77",
+    "pipelineId": "default",
+    "stageId": "contractsent",
+    "customFields": {
+      "region": {
+        "type": "text",
+        "value": "West"
+      }
+    },
+    "companyId": "701",
+    "contactIds": [
+      "601",
+      "602"
+    ]
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "id": "default",
+            "label": "Sales Pipeline",
+            "displayOrder": 0,
+            "createdAt": "2025-12-01T00:00:00.000Z",
+            "updatedAt": "2025-12-01T00:00:00.000Z",
+            "archived": false,
+            "stages": [
+              {
+                "id": "appointmentscheduled",
+                "label": "Appointment Scheduled",
+                "displayOrder": 0,
+                "metadata": {
+                  "isClosed": "false",
+                  "probability": "0.2"
+                },
+                "createdAt": "2025-12-01T00:00:00.000Z",
+                "updatedAt": "2025-12-01T00:00:00.000Z",
+                "archived": false,
+                "writePermissions": "CRM_PERMISSIONS_ENFORCEMENT"
+              },
+              {
+                "id": "contractsent",
+                "label": "Contract Sent",
+                "displayOrder": 1,
+                "metadata": {
+                  "isClosed": "false",
+                  "probability": "0.9"
+                },
+                "createdAt": "2025-12-01T00:00:00.000Z",
+                "updatedAt": "2025-12-01T00:00:00.000Z",
+                "archived": false,
+                "writePermissions": "CRM_PERMISSIONS_ENFORCEMENT"
+              },
+              {
+                "id": "closedwon",
+                "label": "Closed Won",
+                "displayOrder": 2,
+                "metadata": {
+                  "isClosed": "true",
+                  "probability": "1.0"
+                },
+                "createdAt": "2025-12-01T00:00:00.000Z",
+                "updatedAt": "2025-12-01T00:00:00.000Z",
+                "archived": false,
+                "writePermissions": "CRM_PERMISSIONS_ENFORCEMENT"
+              },
+              {
+                "id": "closedlost",
+                "label": "Closed Lost",
+                "displayOrder": 3,
+                "metadata": {
+                  "isClosed": "true",
+                  "probability": "0.0"
+                },
+                "createdAt": "2025-12-01T00:00:00.000Z",
+                "updatedAt": "2025-12-01T00:00:00.000Z",
+                "archived": false,
+                "writePermissions": "CRM_PERMISSIONS_ENFORCEMENT"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "status": 201,
+      "body": {
+        "id": "901",
+        "properties": {
+          "dealname": "Renewal",
+          "amount": "1500.00",
+          "closedate": "2026-03-31T16:00:00.000Z",
+          "pipeline": "default",
+          "dealstage": "contractsent",
+          "hubspot_owner_id": "77",
+          "createdate": "2026-01-02T03:04:05.000Z",
+          "hs_lastmodifieddate": "2026-02-03T04:05:06.000Z",
+          "hs_object_id": "901",
+          "region": "West"
+        },
+        "createdAt": "2026-01-02T03:04:05.000Z",
+        "updatedAt": "2026-02-03T04:05:06.000Z",
+        "archived": false
+      }
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "customFields": {
+      "region": {
+        "type": "text",
+        "value": "West"
+      }
+    }
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://api.hubapi.com/crm/pipelines/2026-09/0-3"
+  }
+}

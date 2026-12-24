@@ -52,7 +52,8 @@ The library is code only. It has no data of its own:
 
 - Nothing is kept at module level, and importing a package does nothing. There is no library object to create first.
   State lives in memory in a `Crm`, or in an object the application created and passed in, such as a limiter.
-- The library never reads or writes a database, file or environment variable, and has no interface for one. The
+- The library never reads or writes a database, file or environment variable. Only the optional layer of section 10 has
+  an interface for a database, which the application implements or takes from a package. The
   application passes in everything a handle needs, and receives everything worth keeping as a return value or through
   the `update` function it passed in.
 - The library has no ids for the application's customers or connections and no list of either. Which customer may use
@@ -116,6 +117,7 @@ interface Functions {
       },
   ): Promise<Result<SetupStep>>;
   connect(i: ConnectInput): Promise<Result<Crm>>;
+  renew(i: ConnectInput): Promise<Result<void>>;
   revoke(i: Target & Runtime & { connection: string }): Promise<Result<void>>;
   inspect(i: Target & { connection: string }): Result<ConnectionSummary>;
   change(
@@ -224,6 +226,9 @@ When something fails:
 A refresh answer without a new refresh token keeps the old one (RFC 6749 section 6). An access token without an expiry
 time is refreshed only after the vendor refuses it.
 
+Some CRMs end a sign-in that is not used for weeks. `renew` refreshes the access token when it has ended, the same way,
+and reads no record. An application calls it now and then for connections nobody uses.
+
 The refresh HTTP timeout is 20 s by default, so a lock held by `update` lasts no longer than that plus one save.
 
 ### 3.5 Setup (client view)
@@ -316,6 +321,7 @@ interface Crm {
     list(objectType: ObjectType): Promise<Result<readonly FieldDefinition[]>>;
     refresh(objectType: ObjectType): void;
   };
+  readonly changes: ChangesApi; // section 9
   close(): Promise<void>; // section 3.3
   capabilities(): Promise<Result<Capabilities>>;
   limits(): Promise<Result<readonly QuotaReading[]>>; // the last known remaining quota; empty when not known
@@ -323,7 +329,7 @@ interface Crm {
 ```
 
 - `Crm` has `users`, `companies`, `contacts`, `leads`, `deals`, `pipelines`, `tasks`, `calls`, `meetings`, `notes`,
-  `emails`, `fields`, `capabilities()`, `limits()` and `close()`. All are always present.
+  `emails`, `fields`, `changes`, `capabilities()`, `limits()` and `close()`. All are always present.
 - Every object type has the same operation set: `list`, `all` (async iterator over every page), `get`, `create`,
   `update`, `delete`, `search`, `listDeleted`. Leads also have `convert`. Every method always exists. One the
   connector does not support returns `unsupported` before anything is sent.
@@ -516,13 +522,120 @@ vendorMessage })` for every error a call returns. The logger gets the same event
 - Logs and hooks are for operators. The docs tell hosts not to feed them back into client code.
 - Hooks are awaited for at most 5 s and their failures are logged, never propagated into the data call.
 
-## 9. Webhooks (later milestone)
+## 9. Changes
 
-Each connector will offer `webhooks.verify(headers, rawBody, secret)` returning unified change events
-(`{ connectionHint, objectType, id, change: 'created' | 'updated' | 'deleted' | 'merged' }`), and where the vendor
-allows it by API, `webhooks.subscribe` and `webhooks.unsubscribe` per connection. Hosts use events as a trigger to
-fetch with `get` or sync with `modifiedSince`, never as the data itself. Not in version 1.
+A CRM can tell the application that records have changed, by sending a request to an address of the application. The
+application starts a watch on a connection, and passes every request it receives to one function.
 
-The same swap rule applies: the host passes every webhook request to one function, with the target the webhook address
-belongs to, and gets back unified events, each with the account it came from in a form the host can match to a saved
-connection. The client never sees the connector's `verify` or a vendor payload.
+```ts
+interface Crm {
+  readonly changes: {
+    watch(input: { address: string; objectTypes: readonly ObjectType[]; replaces?: string }): Promise<Result<Watch>>;
+    stop(input: { watch: string }): Promise<Result<void>>;
+  };
+}
+interface Watch {
+  readonly watchId: WatchId; // in the address of every request
+  readonly watch: SavedWatch; // opaque; holds a secret; the application stores it under watchId
+  readonly endsAt?: Instant; // when the CRM ends the watch by itself
+  readonly steps?: readonly WatchStep[]; // what a person must do at the CRM first: { text, values: { label, value }[] }
+}
+
+receiveChanges({ ...target, request, findWatch }): Promise<Result<readonly RecordChange[]>>;
+// request: { method, url, headers, body: Uint8Array }; findWatch(watchId): Promise<string | undefined>
+```
+
+- A change says which record changed and how, never what is in it (`RecordChange`, unified-model section 8). The
+  application reads the record with `get`, or syncs with `modifiedSince`. A change can arrive twice, late or out of
+  order, and one can be lost, so a sync with `modifiedSince` still runs now and then.
+- `capabilities().changes` lists the kinds of change by object. An object that is not listed returns `unsupported` from
+  `watch`. When nothing is listed, `changes` is absent.
+- One address serves every connection of a target. Core adds `?watch=<watchId>` to it.
+- Core makes the secret of a watch and keeps it in the `SavedWatch`. The `watchId` alone proves nothing.
+- Some CRMs prove a request with a secret of the operator's app and call one address for all accounts. The operator sets
+  that address up at the CRM once. `watch` then sends nothing, and `receiveChanges` does not call `findWatch`. The
+  application's code is the same.
+- A CRM that has no API for this can still have a page where an administrator sets it up. `watch` then sends nothing and
+  returns `steps`: texts to show to that administrator, with the values to enter, the secret included. The application
+  shows them whenever they are present, for any CRM. `stop` cannot undo them, but a request is refused once the
+  application has forgotten the watch.
+- The account of a change comes from the watch. A request that names another account is refused. Without a watch it comes
+  from the request, which the app's secret has proven.
+- `receiveChanges` sends nothing and never throws for a request. One without a valid proof, or for a watch that does not
+  exist, returns `permission_denied`. One that cannot be read returns `response_invalid`. A `findWatch` that throws
+  returns `unavailable`. Secrets are compared in constant time.
+- It gives only changes of the objects the watch is for, and each change once.
+- `replaces` starts the new watch before it stops the old one, so no change is missed. The application keeps the old one
+  until its `endsAt`, or for a day, because requests for it can still arrive. When the old one cannot be stopped, the
+  new one still counts, and the operator is told.
+
+## 10. The optional layer for an application's server
+
+`@gimble/server/app` holds what most applications write themselves around section 3: sign-in routes and stored
+connections. Nothing else in the library uses it, and an application can do without it. It adds no dependency.
+
+```ts
+createApp({ publicUrl, returnTo, storage, keys, target, onChanges?, ...runtime }): App;
+
+interface App {
+  handle(request: Request, caller: { user: string; owner: string } | undefined): Promise<Response>;
+  open(i: { owner: string; connectionId: string }): Promise<Result<Crm>>;
+  connections(i: { owner: string; after?: string }): Promise<readonly ConnectionInfo[]>;
+  disconnect(i: { owner: string; connectionId: string; force?: boolean }): Promise<Ended<void>>;
+  watch(i: { owner: string; connectionId: string; objectTypes: readonly ObjectType[] }): Promise<Ended<{ endsAt?; steps? }>>;
+  unwatch(i: { owner: string; connectionId: string }): Promise<Ended<void>>;
+  options: { set(i): Promise<Ended>; list(i): Promise<readonly string[]>; delete(i): Promise<boolean> };
+  maintain(): Promise<{ renewed: number; signInNeeded: readonly Owned[]; failed: readonly Owned[]; watchesFailed: readonly Owned[] }>;
+}
+```
+
+There are three parts, and the outer two do not know each other:
+
+- A package for a web framework turns the framework's request into a `Request`, says who the caller is, and sends the
+  `Response`. It decides nothing.
+- `createApp` holds every rule: who may do what, what is encrypted, when something ends.
+- A package for a database implements `Storage`: `insert`, `read`, `change`, `list` and `due`. It sees a collection, an
+  id, an owner, encrypted text and a time, and never what they mean. `change` runs its work alone on one key in every
+  process and at most once. `storageChecks` of the testkit has one check for each rule.
+
+Routes, under `publicUrl`:
+
+| Route                     | What it does                                                                                           |
+| ------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `POST /setups`            | Starts a setup from `{ target }`, or `{ connectionId }` to sign in again.                              |
+| `GET /setups/:id`         | The step a setup is at.                                                                                |
+| `POST /setups/:id`        | Takes the answers to a form.                                                                           |
+| `GET /callback`           | Takes the browser back from the CRM, and sends it to `returnTo` with `connection`, `setup` or `error`. |
+| `GET /connections`        | The connections of the caller's customer, 100 at a time; `?after=` an id gives the next ones.          |
+| `DELETE /connections/:id` | Disconnects. `?force=true` deletes even when the CRM cannot be told.                                   |
+| `POST /changes`           | Takes the changes that a CRM reports, when there is an `onChanges`.                                    |
+
+Rules:
+
+- Everything stored is encrypted with AES-256-GCM and bound to its collection, id and owner, so a value copied to
+  another row does not open. The first key encrypts and all of them decrypt, so keys can be changed.
+- An answer never holds a token, a saved connection or a saved setup. Every answer says `no-store`.
+- A setup belongs to the person who started it, and ends after 30 minutes. For anyone else it does not exist, and
+  neither does a connection of another customer.
+- The answers to a step are taken under the lock of the setup, so a sign-in code is sent to the CRM once.
+- A request that changes something must have the `Origin` of `publicUrl`. No address is taken from a header.
+- The refresh of a connection is saved inside `change` (section 3.4).
+- `disconnect` ends the sign-in at the CRM first. When the CRM cannot be reached, the connection stays and the error is
+  returned, unless `force` is set. A CRM that cannot end a sign-in, or has ended it already, is no obstacle.
+- A stored connection that no key opens is left out of the list and named in the operator's log. `force` deletes it.
+- `options` stores connector options that a customer brings, such as a client id of its own. `set` checks them with the
+  connector first, and nothing gives them back except to the application's `target` function, whose third argument they
+  are. That function decides how they combine with the application's own. No route changes them, because only the
+  application knows who is an administrator.
+- `POST /changes` receives the requests of section 9 and is the one route without a caller: the request proves itself. It
+  answers 200 after `onChanges` has stored the changes, 401 without a valid proof, and 500 otherwise, so the CRM sends
+  them again. Without `onChanges` there is no such route, and `watch` throws.
+- A connection has one watch. A new one takes its place, and requests for the old one count for another day. `maintain`
+  replaces a watch when half its time is over. One server takes each watch, and a failure is tried again after an hour.
+- When a CRM calls one address for all accounts, that address is `<publicUrl>/changes?target=<name>`. Every connection
+  that watches the account gets the changes. `target` is called without an owner for it, so options that a customer
+  brought cannot be used there.
+- `disconnect` ends the watch first, then the sign-in.
+- `maintain` renews connections that were not refreshed for 7 days, and deletes setups that ended. A connection that
+  fails is tried again after a day. It looks at 100 of each at a time and starts no timer: the application calls it.
+- An error of the storage is thrown to the caller, because only the application can say what it means.

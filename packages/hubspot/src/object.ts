@@ -14,6 +14,7 @@ import { classify } from './classify.js';
 import { deletedPage } from './deleted.js';
 import type { Linked, Links } from './links.js';
 import type { Created, Sent, View } from './map/record.js';
+import { relinked, type Relinks } from './relink.js';
 import { maxSearchPage, search, syncPage, type Filter } from './search.js';
 import { RecordPage, VendorRecord } from './vendor/record.js';
 
@@ -41,6 +42,8 @@ export interface ObjectSpec<R, U, L = Linked> {
   readonly properties: (changes: U, view: View, clear: readonly string[]) => Outcome<Sent>;
   /** What a create sends besides the properties of the fields, at the time `now`. Absent when it sends nothing more. */
   readonly created?: (changes: U, now: number) => Outcome<Created<L>>;
+  /** The changes to its links an update asks for. Absent for an object whose links an update does not change. */
+  readonly relinks?: Relinks<U>;
   /** The search for a query. Absent for an object that cannot be searched. */
   readonly matcherOf?: (query: SearchQuery) => Matcher;
 }
@@ -128,6 +131,8 @@ interface Write<U, L> {
   readonly changes: U;
   readonly clear: readonly string[];
   readonly created?: Created<L>;
+  /** What to send instead when there is no property to write. */
+  readonly whenEmpty?: HttpRequest;
 }
 
 /** The body of a create or an update: the properties, and on a create the records to associate the new one with. */
@@ -137,18 +142,21 @@ function bodyOf<L>(properties: Sent, created: Created<L> | undefined): HttpBody 
     to: { id },
     types: [{ associationCategory: 'HUBSPOT_DEFINED', associationTypeId: typeId }],
   }));
-  return { kind: 'json', value: { properties: { ...properties, ...created.properties }, associations } };
+  const value = { properties: { ...properties, ...created.properties } };
+  return { kind: 'json', value: associations.length === 0 ? value : { ...value, associations } };
 }
 
 /** Sends a create or an update, and returns the record HubSpot returns. */
 async function write<R, U, L>(
   at: At<R, U, L>,
-  { sent, changes, clear, created }: Write<U, L>,
+  { sent, changes, clear, created, whenEmpty }: Write<U, L>,
 ): Promise<Outcome<Fetched>> {
   const view = await viewOf(at);
   if (!view.ok) return view;
   const properties = at.target.properties(changes, view.value, clear);
   if (!properties.ok) return properties;
+  if (whenEmpty !== undefined && Object.keys(properties.value).length === 0)
+    return fetchRecord(at, whenEmpty, view.value);
   return fetchRecord(at, { ...sent, body: bodyOf(properties.value, created) }, view.value);
 }
 
@@ -231,9 +239,18 @@ async function create<R, U, L>(at: At<R, U, L>, changes: U): Promise<Outcome<R>>
 }
 
 async function update<R, U, L>(at: At<R, U, L>, id: string, edit: Omit<Write<U, L>, 'sent'>): Promise<Outcome<R>> {
+  const relinks = at.target.relinks?.(edit.changes, edit.clear) ?? { ok: true, value: [] };
+  if (!relinks.ok) return relinks;
   const sent: HttpRequest = { ...request(at.target, 'update', recordUrl(at.target, id)), method: 'PATCH' };
-  const got = await write(at, { sent, ...edit });
-  return got.ok ? readOne(at, got.value.record, got.value.view) : got;
+  if (relinks.value.length === 0) {
+    const got = await write(at, { sent, ...edit });
+    return got.ok ? readOne(at, got.value.record, got.value.view) : got;
+  }
+  // The fields go first: that call says whether the record exists. With no field to write, a read says it.
+  const got = await write(at, { sent, ...edit, whenEmpty: request(at.target, 'get', recordUrl(at.target, id)) });
+  if (!got.ok) return got;
+  const done = await relinked(at.ctx, id, relinks.value);
+  return done.ok ? get(at, id, undefined) : done;
 }
 
 async function remove<R, U, L>({ ctx, target }: At<R, U, L>, id: string): Promise<Outcome<void>> {

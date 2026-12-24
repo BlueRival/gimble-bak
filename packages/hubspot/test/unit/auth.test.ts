@@ -121,7 +121,7 @@ describe('setup', () => {
     expect(setup.plan({})).toEqual({ ok: true, value: { kind: 'authorization_code', attributes: {} } });
   });
 
-  it('asks for a private app token without the client id', () => {
+  it('asks for a service key or a private app token without the client id', () => {
     const setup = setupFor({});
     expect(setup.inputs().map(({ key }) => key)).toEqual(['accessToken']);
     expect(setup.plan({ accessToken: ' pat-1 ' })).toEqual({

@@ -1,9 +1,13 @@
+import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { get } from 'node:http';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { text } from 'node:stream/consumers';
 import { expect, test, vi } from 'vitest';
 import { browserSignIn } from '../../../src/testkit/browser-sign-in.js';
 import { runLive } from '../../../src/testkit/live-connection.js';
 import { httpConnector } from '../../testkit/http-connector.js';
+import { vendorFetch } from '../../testkit/http-vendor.js';
 
 const page = 'https://login.example.com/?state=s-1';
 
@@ -63,8 +67,17 @@ test('runLive signs in through the browser with the address it returns to', asyn
   expect(opened.map(({ hostname }) => hostname)).toEqual(['login.example.com']);
 });
 
-test('runLive refuses to record a run that signs in through the browser, and opens nothing', async () => {
-  const signIn = { returnUrl: 'http://localhost:8765/callback', authorize: () => Promise.reject(new Error('opened')) };
-  const report = await runLive({ ...live, signIn, fixtures: '/nowhere' });
-  expect(report).toEqual({ ok: false, message: expect.stringContaining('cannot be recorded') });
+test('runLive records a run that signs in through the browser, without the token', async () => {
+  const directory = await mkdtemp(path.join(tmpdir(), 'gimble-browser-'));
+  const authorize = async (url: string) =>
+    Promise.resolve({ code: 'c-1', state: new URL(url).searchParams.get('state') ?? '' });
+  const signIn = { returnUrl: 'http://localhost:8765/callback', authorize };
+  await runLive({ ...live, fetch: vendorFetch().fetch, signIn, fixtures: directory });
+  const files = await readdir(path.join(directory, 'v1', 'company'));
+  const saved = await Promise.all(
+    files.map(async (file) => readFile(path.join(directory, 'v1', 'company', file), 'utf8')),
+  );
+  await rm(directory, { recursive: true });
+  expect(saved.length).toBeGreaterThan(1);
+  expect(saved.join('')).not.toMatch(/access_token|\ba-1\b|\bt-1\b/);
 });

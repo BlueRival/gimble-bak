@@ -8,14 +8,14 @@ import type { Recorder } from './live-record.js';
 import { type LiveReport, runLiveSuite } from './live-suite.js';
 import { heldConnection, signIn } from './open-crm.js';
 import { type RecordingFetch, recordingFetch } from './recording.js';
-import { scrubOf } from './scrub.js';
+import { scrubEmails, scrubHosts, scrubOf } from './scrub.js';
 
 export interface LiveRunInput {
   readonly connector: Connector;
   readonly options: JsonObject;
   /** The answers to the connector's setup form, such as the API token of the sandbox. */
   readonly inputs: Readonly<Record<string, string>>;
-  /** Has a person sign in, for a connector that signs in at the CRM's own page. Such a run cannot be recorded. */
+  /** Has a person sign in, for a connector that signs in at the CRM's own page. */
   readonly signIn?: BrowserSignIn;
   readonly seed: number;
   /**
@@ -37,20 +37,24 @@ export type LiveRunReport =
 // Longer than any run, so no call reads the field definitions again and each call records only its own requests.
 const fieldCacheTtlMs = 24 * 60 * 60 * 1000;
 
-// Its calls can hold new tokens and the address of the account, which the scrub does not know.
-const unrecorded = 'A run that signs in through the browser cannot be recorded. Run it without `fixtures`.';
-
 /** The value of a step that cannot fail on what the step before it made. */
 export function must<T>(result: Result<T>, step: string): T {
   if (result.ok) return result.value;
   throw new Error(`${step} failed, which is a bug in Gimble: ${result.error.message}`);
 }
 
-/** Saves each fixture as `<directory>/<version>/<file>`, with the secrets replaced. */
-function recorder(directory: string, { take }: RecordingFetch, secrets: readonly string[]): Recorder {
+/** Replaces the address of the account, email addresses, and then the secrets. */
+function scrubFor({ manifest }: Connector, secrets: readonly string[]): Recorder['scrub'] {
+  const hosts = scrubHosts(manifest.allowedHosts);
+  const rest = scrubOf(secrets);
+  return (text) => rest(scrubEmails(hosts(text)));
+}
+
+/** Saves each fixture as `<directory>/<version>/<file>`, scrubbed. */
+function recorder(directory: string, { take }: RecordingFetch, scrub: Recorder['scrub']): Recorder {
   return {
     take,
-    scrub: scrubOf(secrets),
+    scrub,
     save: async (file, fixture) => {
       const target = path.join(directory, file);
       await mkdir(path.dirname(target), { recursive: true });
@@ -71,18 +75,17 @@ async function open(input: LiveRunInput) {
   const update = heldConnection(connection);
   const opened = await connect({ ...runtime, connector, options, connection, update, fieldCacheTtlMs });
   const crm = must(opened, 'Opening the new connection');
-  const secrets = [...Object.values(inputs), summary.tenantId];
+  const scrub = scrubFor(connector, [...Object.values(inputs), summary.tenantId, summary.tenantName ?? '']);
   const folder = fixtures === undefined ? undefined : path.join(fixtures, summary.connectorVersion);
-  const record = folder === undefined ? {} : { record: recorder(folder, recording, secrets) };
+  const record = folder === undefined ? {} : { record: recorder(folder, recording, scrub) };
   return { ok: true as const, crm, suite: { ...suite, ...record } };
 }
 
 /**
  * Signs in with `inputs`, opens the connection and runs the live suite once. With `fixtures`, it saves every call the
- * suite makes as a call fixture, with the inputs and the tenant id replaced.
+ * suite makes as a call fixture, with the inputs, the account and email addresses replaced.
  */
 export async function runLive(input: LiveRunInput): Promise<LiveRunReport> {
-  if (input.signIn !== undefined && input.fixtures !== undefined) return { ok: false, message: unrecorded };
   const opened = await open(input);
   if (!opened.ok) return opened;
   const { crm, suite } = opened;

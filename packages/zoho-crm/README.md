@@ -13,11 +13,12 @@ once it passes the connector checks against a Zoho CRM test organization.
 `npm run test:live -w @gimble/zoho-crm` runs the connector checks against a real Zoho CRM organization. It is never part of
 `npm test` or CI. It reads these environment variables, and stops before any request when a required one is missing:
 
-| Variable                    | What it holds                                                                                                    |
-| --------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `GIMBLE_ZOHO_CLIENT_ID`     | Required: the client id of your server-based client, in the US data center.                                      |
-| `GIMBLE_ZOHO_CLIENT_SECRET` | Required: its client secret.                                                                                     |
-| `GIMBLE_LIVE_SEED`          | Optional: the number that picks the test data. Each run logs the seed it used, so a failing run can be repeated. |
+| Variable                    | What it holds                                                                                                                                                                    |
+| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GIMBLE_ZOHO_CLIENT_ID`     | Required: the client id of your server-based client, in the US data center.                                                                                                      |
+| `GIMBLE_ZOHO_CLIENT_SECRET` | Required: its client secret.                                                                                                                                                     |
+| `GIMBLE_LIVE_SEED`          | Optional: the number that picks the test data. Each run logs the seed it used, so a failing run can be repeated.                                                                 |
+| `GIMBLE_LIVE_RECORD`        | Optional: `1` saves every call of the run under `test/fixtures/`, without tokens and with the account replaced, for `npm test` to replay. Read the files before you commit them. |
 
 The run prints an address. Open it in a browser and sign in to the test account. The browser then returns to
 `http://localhost:8765/callback` on your machine, so add that address to the app at the CRM first.

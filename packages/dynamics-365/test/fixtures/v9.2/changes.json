@@ -1,0 +1,789 @@
+{
+  "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/use-webhooks",
+  "watch": {
+    "secret": "watch-secret",
+    "objectTypes": [
+      "user",
+      "company",
+      "contact",
+      "lead",
+      "deal",
+      "task",
+      "call",
+      "meeting",
+      "email",
+      "note"
+    ],
+    "responses": [
+      {
+        "status": 200,
+        "body": {
+          "value": [
+            {
+              "sdkmessagefilterid": "00000000-0000-4000-8000-000000000100",
+              "primaryobjecttypecode": "systemuser",
+              "sdkmessageid": {
+                "sdkmessageid": "00000000-0000-4000-8000-000000000001",
+                "name": "Create"
+              }
+            },
+            {
+              "sdkmessagefilterid": "00000000-0000-4000-8000-000000000101",
+              "primaryobjecttypecode": "systemuser",
+              "sdkmessageid": {
+                "sdkmessageid": "00000000-0000-4000-8000-000000000002",
+                "name": "Update"
+              }
+            },
+            {
+              "sdkmessagefilterid": "00000000-0000-4000-8000-000000000102",
+              "primaryobjecttypecode": "account",
+              "sdkmessageid": {
+                "sdkmessageid": "00000000-0000-4000-8000-000000000001",
+                "name": "Create"
+              }
+            },
+            {
+              "sdkmessagefilterid": "00000000-0000-4000-8000-000000000103",
+              "primaryobjecttypecode": "account",
+              "sdkmessageid": {
+                "sdkmessageid": "00000000-0000-4000-8000-000000000002",
+                "name": "Update"
+              }
+            },
+            {
+              "sdkmessagefilterid": "00000000-0000-4000-8000-000000000104",
+              "primaryobjecttypecode": "account",
+              "sdkmessageid": {
+                "sdkmessageid": "00000000-0000-4000-8000-000000000003",
+                "name": "Delete"
+              }
+            },
+            {
+              "sdkmessagefilterid": "00000000-0000-4000-8000-000000000105",
+              "primaryobjecttypecode": "contact",
+              "sdkmessageid": {
+                "sdkmessageid": "00000000-0000-4000-8000-000000000001",
+                "name": "Create"
+              }
+            },
+            {
+              "sdkmessagefilterid": "00000000-0000-4000-8000-000000000106",
+              "primaryobjecttypecode": "contact",
+              "sdkmessageid": {
+                "sdkmessageid": "00000000-0000-4000-8000-000000000002",
+                "name": "Update"
+              }
+            },
+            {
+              "sdkmessagefilterid": "00000000-0000-4000-8000-000000000107",
+              "primaryobjecttypecode": "contact",
+              "sdkmessageid": {
+                "sdkmessageid": "00000000-0000-4000-8000-000000000003",
+                "name": "Delete"
+              }
+            },
+            {
+              "sdkmessagefilterid": "00000000-0000-4000-8000-000000000108",
+              "primaryobjecttypecode": "lead",
+              "sdkmessageid": {
+                "sdkmessageid": "00000000-0000-4000-8000-000000000001",
+                "name": "Create"
+              }
+            },
+            {
+              "sdkmessagefilterid": "00000000-0000-4000-8000-000000000109",
+              "primaryobjecttypecode": "lead",
+              "sdkmessageid": {
+                "sdkmessageid": "00000000-0000-4000-8000-000000000002",
+                "name": "Update"
+              }
+            },
+            {
+              "sdkmessagefilterid": "00000000-0000-4000-8000-000000000110",
+              "primaryobjecttypecode": "lead",
+              "sdkmessageid": {
+                "sdkmessageid": "00000000-0000-4000-8000-000000000003",
+                "name": "Delete"
+              }
+            },
+            {
+              "sdkmessagefilterid": "00000000-0000-4000-8000-000000000111",
+              "primaryobjecttypecode": "opportunity",
+              "sdkmessageid": {
+                "sdkmessageid": "00000000-0000-4000-8000-000000000001",
+                "name": "Create"
+              }
+            },
+            {
+              "sdkmessagefilterid": "00000000-0000-4000-8000-000000000112",
+              "primaryobjecttypecode": "opportunity",
+              "sdkmessageid": {
+                "sdkmessageid": "00000000-0000-4000-8000-000000000002",
+                "name": "Update"
+              }
+            },
+            {
+              "sdkmessagefilterid": "00000000-0000-4000-8000-000000000113",
+              "primaryobjecttypecode": "opportunity",
+              "sdkmessageid": {
+                "sdkmessageid": "00000000-0000-4000-8000-000000000003",
+                "name": "Delete"
+              }
+            },
+            {
+              "sdkmessagefilterid": "00000000-0000-4000-8000-000000000114",
+              "primaryobjecttypecode": "task",
+              "sdkmessageid": {
+                "sdkmessageid": "00000000-0000-4000-8000-000000000001",
+                "name": "Create"
+              }
+            },
+            {
+              "sdkmessagefilterid": "00000000-0000-4000-8000-000000000115",
+              "primaryobjecttypecode": "task",
+              "sdkmessageid": {
+                "sdkmessageid": "00000000-0000-4000-8000-000000000002",
+                "name": "Update"
+              }
+            },
+            {
+              "sdkmessagefilterid": "00000000-0000-4000-8000-000000000116",
+              "primaryobjecttypecode": "task",
+              "sdkmessageid": {
+                "sdkmessageid": "00000000-0000-4000-8000-000000000003",
+                "name": "Delete"
+              }
+            },
+            {
+              "sdkmessagefilterid": "00000000-0000-4000-8000-000000000117",
+              "primaryobjecttypecode": "phonecall",
+              "sdkmessageid": {
+                "sdkmessageid": "00000000-0000-4000-8000-000000000001",
+                "name": "Create"
+              }
+            },
+            {
+              "sdkmessagefilterid": "00000000-0000-4000-8000-000000000118",
+              "primaryobjecttypecode": "phonecall",
+              "sdkmessageid": {
+                "sdkmessageid": "00000000-0000-4000-8000-000000000002",
+                "name": "Update"
+              }
+            },
+            {
+              "sdkmessagefilterid": "00000000-0000-4000-8000-000000000119",
+              "primaryobjecttypecode": "phonecall",
+              "sdkmessageid": {
+                "sdkmessageid": "00000000-0000-4000-8000-000000000003",
+                "name": "Delete"
+              }
+            },
+            {
+              "sdkmessagefilterid": "00000000-0000-4000-8000-000000000120",
+              "primaryobjecttypecode": "appointment",
+              "sdkmessageid": {
+                "sdkmessageid": "00000000-0000-4000-8000-000000000001",
+                "name": "Create"
+              }
+            },
+            {
+              "sdkmessagefilterid": "00000000-0000-4000-8000-000000000121",
+              "primaryobjecttypecode": "appointment",
+              "sdkmessageid": {
+                "sdkmessageid": "00000000-0000-4000-8000-000000000002",
+                "name": "Update"
+              }
+            },
+            {
+              "sdkmessagefilterid": "00000000-0000-4000-8000-000000000122",
+              "primaryobjecttypecode": "appointment",
+              "sdkmessageid": {
+                "sdkmessageid": "00000000-0000-4000-8000-000000000003",
+                "name": "Delete"
+              }
+            },
+            {
+              "sdkmessagefilterid": "00000000-0000-4000-8000-000000000123",
+              "primaryobjecttypecode": "email",
+              "sdkmessageid": {
+                "sdkmessageid": "00000000-0000-4000-8000-000000000001",
+                "name": "Create"
+              }
+            },
+            {
+              "sdkmessagefilterid": "00000000-0000-4000-8000-000000000124",
+              "primaryobjecttypecode": "email",
+              "sdkmessageid": {
+                "sdkmessageid": "00000000-0000-4000-8000-000000000002",
+                "name": "Update"
+              }
+            },
+            {
+              "sdkmessagefilterid": "00000000-0000-4000-8000-000000000125",
+              "primaryobjecttypecode": "email",
+              "sdkmessageid": {
+                "sdkmessageid": "00000000-0000-4000-8000-000000000003",
+                "name": "Delete"
+              }
+            },
+            {
+              "sdkmessagefilterid": "00000000-0000-4000-8000-000000000126",
+              "primaryobjecttypecode": "annotation",
+              "sdkmessageid": {
+                "sdkmessageid": "00000000-0000-4000-8000-000000000001",
+                "name": "Create"
+              }
+            },
+            {
+              "sdkmessagefilterid": "00000000-0000-4000-8000-000000000127",
+              "primaryobjecttypecode": "annotation",
+              "sdkmessageid": {
+                "sdkmessageid": "00000000-0000-4000-8000-000000000002",
+                "name": "Update"
+              }
+            },
+            {
+              "sdkmessagefilterid": "00000000-0000-4000-8000-000000000128",
+              "primaryobjecttypecode": "annotation",
+              "sdkmessageid": {
+                "sdkmessageid": "00000000-0000-4000-8000-000000000003",
+                "name": "Delete"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "serviceendpointid": "00000000-0000-4000-8000-000000000050"
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "sdkmessageprocessingstepid": "00000000-0000-4000-8000-000000000200"
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "sdkmessageprocessingstepid": "00000000-0000-4000-8000-000000000201"
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "sdkmessageprocessingstepid": "00000000-0000-4000-8000-000000000202"
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "sdkmessageprocessingstepid": "00000000-0000-4000-8000-000000000203"
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "sdkmessageprocessingstepid": "00000000-0000-4000-8000-000000000204"
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "sdkmessageprocessingstepid": "00000000-0000-4000-8000-000000000205"
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "sdkmessageprocessingstepid": "00000000-0000-4000-8000-000000000206"
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "sdkmessageprocessingstepid": "00000000-0000-4000-8000-000000000207"
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "sdkmessageprocessingstepid": "00000000-0000-4000-8000-000000000208"
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "sdkmessageprocessingstepid": "00000000-0000-4000-8000-000000000209"
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "sdkmessageprocessingstepid": "00000000-0000-4000-8000-000000000210"
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "sdkmessageprocessingstepid": "00000000-0000-4000-8000-000000000211"
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "sdkmessageprocessingstepid": "00000000-0000-4000-8000-000000000212"
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "sdkmessageprocessingstepid": "00000000-0000-4000-8000-000000000213"
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "sdkmessageprocessingstepid": "00000000-0000-4000-8000-000000000214"
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "sdkmessageprocessingstepid": "00000000-0000-4000-8000-000000000215"
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "sdkmessageprocessingstepid": "00000000-0000-4000-8000-000000000216"
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "sdkmessageprocessingstepid": "00000000-0000-4000-8000-000000000217"
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "sdkmessageprocessingstepid": "00000000-0000-4000-8000-000000000218"
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "sdkmessageprocessingstepid": "00000000-0000-4000-8000-000000000219"
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "sdkmessageprocessingstepid": "00000000-0000-4000-8000-000000000220"
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "sdkmessageprocessingstepid": "00000000-0000-4000-8000-000000000221"
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "sdkmessageprocessingstepid": "00000000-0000-4000-8000-000000000222"
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "sdkmessageprocessingstepid": "00000000-0000-4000-8000-000000000223"
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "sdkmessageprocessingstepid": "00000000-0000-4000-8000-000000000224"
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "sdkmessageprocessingstepid": "00000000-0000-4000-8000-000000000225"
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "sdkmessageprocessingstepid": "00000000-0000-4000-8000-000000000226"
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "sdkmessageprocessingstepid": "00000000-0000-4000-8000-000000000227"
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "sdkmessageprocessingstepid": "00000000-0000-4000-8000-000000000228"
+        }
+      },
+      {
+        "status": 204,
+        "body": ""
+      }
+    ],
+    "requests": [
+      "GET https://example.api.crm4.dynamics.com/api/data/v9.2/sdkmessagefilters",
+      "POST https://example.api.crm4.dynamics.com/api/data/v9.2/serviceendpoints",
+      "POST https://example.api.crm4.dynamics.com/api/data/v9.2/sdkmessageprocessingsteps",
+      "POST https://example.api.crm4.dynamics.com/api/data/v9.2/sdkmessageprocessingsteps",
+      "POST https://example.api.crm4.dynamics.com/api/data/v9.2/sdkmessageprocessingsteps",
+      "POST https://example.api.crm4.dynamics.com/api/data/v9.2/sdkmessageprocessingsteps",
+      "POST https://example.api.crm4.dynamics.com/api/data/v9.2/sdkmessageprocessingsteps",
+      "POST https://example.api.crm4.dynamics.com/api/data/v9.2/sdkmessageprocessingsteps",
+      "POST https://example.api.crm4.dynamics.com/api/data/v9.2/sdkmessageprocessingsteps",
+      "POST https://example.api.crm4.dynamics.com/api/data/v9.2/sdkmessageprocessingsteps",
+      "POST https://example.api.crm4.dynamics.com/api/data/v9.2/sdkmessageprocessingsteps",
+      "POST https://example.api.crm4.dynamics.com/api/data/v9.2/sdkmessageprocessingsteps",
+      "POST https://example.api.crm4.dynamics.com/api/data/v9.2/sdkmessageprocessingsteps",
+      "POST https://example.api.crm4.dynamics.com/api/data/v9.2/sdkmessageprocessingsteps",
+      "POST https://example.api.crm4.dynamics.com/api/data/v9.2/sdkmessageprocessingsteps",
+      "POST https://example.api.crm4.dynamics.com/api/data/v9.2/sdkmessageprocessingsteps",
+      "POST https://example.api.crm4.dynamics.com/api/data/v9.2/sdkmessageprocessingsteps",
+      "POST https://example.api.crm4.dynamics.com/api/data/v9.2/sdkmessageprocessingsteps",
+      "POST https://example.api.crm4.dynamics.com/api/data/v9.2/sdkmessageprocessingsteps",
+      "POST https://example.api.crm4.dynamics.com/api/data/v9.2/sdkmessageprocessingsteps",
+      "POST https://example.api.crm4.dynamics.com/api/data/v9.2/sdkmessageprocessingsteps",
+      "POST https://example.api.crm4.dynamics.com/api/data/v9.2/sdkmessageprocessingsteps",
+      "POST https://example.api.crm4.dynamics.com/api/data/v9.2/sdkmessageprocessingsteps",
+      "POST https://example.api.crm4.dynamics.com/api/data/v9.2/sdkmessageprocessingsteps",
+      "POST https://example.api.crm4.dynamics.com/api/data/v9.2/sdkmessageprocessingsteps",
+      "POST https://example.api.crm4.dynamics.com/api/data/v9.2/sdkmessageprocessingsteps",
+      "POST https://example.api.crm4.dynamics.com/api/data/v9.2/sdkmessageprocessingsteps",
+      "POST https://example.api.crm4.dynamics.com/api/data/v9.2/sdkmessageprocessingsteps",
+      "POST https://example.api.crm4.dynamics.com/api/data/v9.2/sdkmessageprocessingsteps",
+      "POST https://example.api.crm4.dynamics.com/api/data/v9.2/sdkmessageprocessingsteps",
+      "POST https://example.api.crm4.dynamics.com/api/data/v9.2/sdkmessageprocessingsteps",
+      "DELETE https://example.api.crm4.dynamics.com/api/data/v9.2/serviceendpoints(00000000-0000-4000-8000-000000000050)"
+    ]
+  },
+  "received": [
+    {
+      "at": "2026-01-01T00:00:01Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1&code=watch-secret",
+        "headers": {
+          "content-type": "application/json",
+          "x-ms-dynamics-entity-name": "systemuser",
+          "x-ms-dynamics-request-name": "Update"
+        },
+        "body": {
+          "MessageName": "Update",
+          "Mode": 1,
+          "OperationCreatedOn": "/Date(1767225600000-0700)/",
+          "OrganizationId": "00000000-0000-4000-8000-000000000099",
+          "PrimaryEntityId": "00000000-0000-4000-8000-000000000001",
+          "PrimaryEntityName": "systemuser",
+          "SecondaryEntityName": "none",
+          "Stage": 40
+        }
+      },
+      "changes": [
+        {
+          "tenantId": "00000000-0000-4000-8000-000000000099",
+          "objectType": "user",
+          "id": "00000000-0000-4000-8000-000000000001",
+          "change": "updated",
+          "at": "2026-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "at": "2026-01-01T00:00:01Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1&code=watch-secret",
+        "headers": {
+          "content-type": "application/json",
+          "x-ms-dynamics-entity-name": "account",
+          "x-ms-dynamics-request-name": "Update"
+        },
+        "body": {
+          "MessageName": "Update",
+          "Mode": 1,
+          "OperationCreatedOn": "/Date(1767225600000-0700)/",
+          "OrganizationId": "00000000-0000-4000-8000-000000000099",
+          "PrimaryEntityId": "00000000-0000-4000-8000-000000000002",
+          "PrimaryEntityName": "account",
+          "SecondaryEntityName": "none",
+          "Stage": 40
+        }
+      },
+      "changes": [
+        {
+          "tenantId": "00000000-0000-4000-8000-000000000099",
+          "objectType": "company",
+          "id": "00000000-0000-4000-8000-000000000002",
+          "change": "updated",
+          "at": "2026-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "at": "2026-01-01T00:00:01Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1&code=watch-secret",
+        "headers": {
+          "content-type": "application/json",
+          "x-ms-dynamics-entity-name": "contact",
+          "x-ms-dynamics-request-name": "Delete"
+        },
+        "body": {
+          "MessageName": "Delete",
+          "Mode": 1,
+          "OperationCreatedOn": "/Date(1767225600000-0700)/",
+          "OrganizationId": "00000000-0000-4000-8000-000000000099",
+          "PrimaryEntityId": "00000000-0000-4000-8000-000000000003",
+          "PrimaryEntityName": "contact",
+          "SecondaryEntityName": "none",
+          "Stage": 40
+        }
+      },
+      "changes": [
+        {
+          "tenantId": "00000000-0000-4000-8000-000000000099",
+          "objectType": "contact",
+          "id": "00000000-0000-4000-8000-000000000003",
+          "change": "deleted",
+          "at": "2026-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "at": "2026-01-01T00:00:01Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1&code=watch-secret",
+        "headers": {
+          "content-type": "application/json",
+          "x-ms-dynamics-entity-name": "lead",
+          "x-ms-dynamics-request-name": "Create"
+        },
+        "body": {
+          "MessageName": "Create",
+          "Mode": 1,
+          "OperationCreatedOn": "/Date(1767225600000-0700)/",
+          "OrganizationId": "00000000-0000-4000-8000-000000000099",
+          "PrimaryEntityId": "00000000-0000-4000-8000-000000000004",
+          "PrimaryEntityName": "lead",
+          "SecondaryEntityName": "none",
+          "Stage": 40
+        }
+      },
+      "changes": [
+        {
+          "tenantId": "00000000-0000-4000-8000-000000000099",
+          "objectType": "lead",
+          "id": "00000000-0000-4000-8000-000000000004",
+          "change": "created",
+          "at": "2026-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "at": "2026-01-01T00:00:01Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1&code=watch-secret",
+        "headers": {
+          "content-type": "application/json",
+          "x-ms-dynamics-entity-name": "opportunity",
+          "x-ms-dynamics-request-name": "Update"
+        },
+        "body": {
+          "MessageName": "Update",
+          "Mode": 1,
+          "OperationCreatedOn": "/Date(1767225600000-0700)/",
+          "OrganizationId": "00000000-0000-4000-8000-000000000099",
+          "PrimaryEntityId": "00000000-0000-4000-8000-000000000005",
+          "PrimaryEntityName": "opportunity",
+          "SecondaryEntityName": "none",
+          "Stage": 40
+        }
+      },
+      "changes": [
+        {
+          "tenantId": "00000000-0000-4000-8000-000000000099",
+          "objectType": "deal",
+          "id": "00000000-0000-4000-8000-000000000005",
+          "change": "updated",
+          "at": "2026-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "at": "2026-01-01T00:00:01Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1&code=watch-secret",
+        "headers": {
+          "content-type": "application/json",
+          "x-ms-dynamics-entity-name": "task",
+          "x-ms-dynamics-request-name": "Delete"
+        },
+        "body": {
+          "MessageName": "Delete",
+          "Mode": 1,
+          "OperationCreatedOn": "/Date(1767225600000-0700)/",
+          "OrganizationId": "00000000-0000-4000-8000-000000000099",
+          "PrimaryEntityId": "00000000-0000-4000-8000-000000000006",
+          "PrimaryEntityName": "task",
+          "SecondaryEntityName": "none",
+          "Stage": 40
+        }
+      },
+      "changes": [
+        {
+          "tenantId": "00000000-0000-4000-8000-000000000099",
+          "objectType": "task",
+          "id": "00000000-0000-4000-8000-000000000006",
+          "change": "deleted",
+          "at": "2026-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "at": "2026-01-01T00:00:01Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1&code=watch-secret",
+        "headers": {
+          "content-type": "application/json",
+          "x-ms-dynamics-entity-name": "phonecall",
+          "x-ms-dynamics-request-name": "Create"
+        },
+        "body": {
+          "MessageName": "Create",
+          "Mode": 1,
+          "OperationCreatedOn": "/Date(1767225600000-0700)/",
+          "OrganizationId": "00000000-0000-4000-8000-000000000099",
+          "PrimaryEntityId": "00000000-0000-4000-8000-000000000007",
+          "PrimaryEntityName": "phonecall",
+          "SecondaryEntityName": "none",
+          "Stage": 40
+        }
+      },
+      "changes": [
+        {
+          "tenantId": "00000000-0000-4000-8000-000000000099",
+          "objectType": "call",
+          "id": "00000000-0000-4000-8000-000000000007",
+          "change": "created",
+          "at": "2026-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "at": "2026-01-01T00:00:01Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1&code=watch-secret",
+        "headers": {
+          "content-type": "application/json",
+          "x-ms-dynamics-entity-name": "appointment",
+          "x-ms-dynamics-request-name": "Update"
+        },
+        "body": {
+          "MessageName": "Update",
+          "Mode": 1,
+          "OperationCreatedOn": "/Date(1767225600000-0700)/",
+          "OrganizationId": "00000000-0000-4000-8000-000000000099",
+          "PrimaryEntityId": "00000000-0000-4000-8000-000000000008",
+          "PrimaryEntityName": "appointment",
+          "SecondaryEntityName": "none",
+          "Stage": 40
+        }
+      },
+      "changes": [
+        {
+          "tenantId": "00000000-0000-4000-8000-000000000099",
+          "objectType": "meeting",
+          "id": "00000000-0000-4000-8000-000000000008",
+          "change": "updated",
+          "at": "2026-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "at": "2026-01-01T00:00:01Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1&code=watch-secret",
+        "headers": {
+          "content-type": "application/json",
+          "x-ms-dynamics-entity-name": "email",
+          "x-ms-dynamics-request-name": "Delete"
+        },
+        "body": {
+          "MessageName": "Delete",
+          "Mode": 1,
+          "OperationCreatedOn": "/Date(1767225600000-0700)/",
+          "OrganizationId": "00000000-0000-4000-8000-000000000099",
+          "PrimaryEntityId": "00000000-0000-4000-8000-000000000009",
+          "PrimaryEntityName": "email",
+          "SecondaryEntityName": "none",
+          "Stage": 40
+        }
+      },
+      "changes": [
+        {
+          "tenantId": "00000000-0000-4000-8000-000000000099",
+          "objectType": "email",
+          "id": "00000000-0000-4000-8000-000000000009",
+          "change": "deleted",
+          "at": "2026-01-01T00:00:00.000Z"
+        }
+      ]
+    },
+    {
+      "at": "2026-01-01T00:00:01Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1&code=watch-secret",
+        "headers": {
+          "content-type": "application/json",
+          "x-ms-dynamics-entity-name": "annotation",
+          "x-ms-dynamics-request-name": "Create"
+        },
+        "body": {
+          "MessageName": "Create",
+          "Mode": 1,
+          "OperationCreatedOn": "/Date(1767225600000-0700)/",
+          "OrganizationId": "00000000-0000-4000-8000-000000000099",
+          "PrimaryEntityId": "00000000-0000-4000-8000-000000000010",
+          "PrimaryEntityName": "annotation",
+          "SecondaryEntityName": "none",
+          "Stage": 40
+        }
+      },
+      "changes": [
+        {
+          "tenantId": "00000000-0000-4000-8000-000000000099",
+          "objectType": "note",
+          "id": "00000000-0000-4000-8000-000000000010",
+          "change": "created",
+          "at": "2026-01-01T00:00:00.000Z"
+        }
+      ]
+    }
+  ]
+}

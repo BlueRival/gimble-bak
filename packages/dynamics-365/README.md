@@ -67,6 +67,16 @@ Microsoft asks and tries again.
 - Deleted records are not listed, since Microsoft reports them only to a client that keeps a token between calls.
 - Settings: the base currency of the organization. A record keeps all its amounts in one currency.
 
+## Changes
+
+`crm.changes.watch` registers a webhook in the environment, with one step for each table and kind of change, and
+`crm.changes.stop` removes them. Every object is reported when it is created, updated or deleted, except pipelines, which
+are not reported, and users, who are not deleted.
+
+- The user who signed in must be allowed to register webhooks. Most users are not.
+- Starting a watch sends up to three requests for each object, and two more.
+- Dynamics 365 tries a request again only once, and only when the network fails. So list with `modifiedSince` too.
+
 ## Not yet checked against a Dynamics 365 Sales environment
 
 These are inferred from the documentation, or are not stated in it, and wait for the live tests:
@@ -79,5 +89,7 @@ These are inferred from the documentation, or are not stated in it, and wait for
 - How attendees are written, and how the times of an all-day meeting are kept.
 - Whether the table a lookup points to is named for a lookup with only one possible table.
 - The status of the answer to a duplicate, and to a change of a record that is closed.
+- What registering a webhook needs, which role allows it, and whether the address keeps its own query.
+- Whether moving a deal in its flow is reported as an update of the deal.
 
 Home page: https://bluerival.com/oss/gimble/dynamics-365

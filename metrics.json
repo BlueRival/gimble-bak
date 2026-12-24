@@ -1,12 +1,12 @@
 {
   "@gimble/dynamics-365": {
-    "linesPct": 99.36,
-    "branchesPct": 86.6,
-    "tests": 102,
+    "linesPct": 99.4,
+    "branchesPct": 87.27,
+    "tests": 110,
     "testMs": 876,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 1093377
+    "unpackedBytes": 1136121
   },
   "@gimble/freshsales": {
     "linesPct": 99.56,
@@ -51,7 +51,7 @@
     "testMs": 592,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 2801294
+    "unpackedBytes": 2802938
   },
   "@gimble/zoho-crm": {
     "linesPct": 99.78,

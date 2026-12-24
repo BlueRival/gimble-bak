@@ -680,6 +680,14 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   flows; how attendees are written; the times of an all-day appointment; whether `lookuplogicalname` comes with a lookup
   to one table; which status a duplicate returns (412 or 500), and a change of a closed record.
 
+- Changes: proof `watch`, with one service endpoint of the kind webhook for each watch and one asynchronous step for each
+  table and message (`Create`, `Update`, `Delete`; a user has no delete). The secret of the watch is the webhook key,
+  which comes back as `code` in the address. A step needs the id of its message and message filter, so `start` reads those
+  first. Deleting the endpoint deletes its steps. Pipelines have no changes, and a merge arrives as an update.
+- Unsettled for changes: whether the address keeps its own query next to `code`; which other columns a service endpoint
+  and a step need; whether a filter on `primaryobjecttypecode` takes the logical name; which security role may register
+  them (Microsoft's pages for the two tables do not say); whether moving a deal in its flow sends an update of the deal.
+
 ## 6. Freshsales (`freshsales`)
 
 - Notes: `vendors/freshsales.md`. The vendor's reference is one page with inconsistent samples, so more items than

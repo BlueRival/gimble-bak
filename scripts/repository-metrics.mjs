@@ -21,21 +21,32 @@ function minutesBetween(start, end) {
   return Math.round(numberOf(ms, 'release report: merge or publish time') / 6000) / 10;
 }
 
-/** `audit` is `npm audit --json`, `scorecard` the Scorecard API's project, `release` the latest release's times. */
+/** Whether a status says that the service has no answer today, rather than that our request is wrong. */
+export const outageOf = (status) => status === 404 || status >= 500;
+
+/**
+ * `audit` is `npm audit --json`, `release` the latest release's times, and `scorecard` the Scorecard API's project,
+ * or `{ unavailable }` with the reason when that service did not answer. The score is then left out.
+ */
 export function measureRepository({ audit, scorecard, release }) {
+  const down = scorecard?.unavailable !== undefined;
   return {
     vulnerabilities: numberOf(audit?.metadata?.vulnerabilities?.total, 'npm audit report'),
-    scorecardScore: numberOf(scorecard?.score, 'Scorecard report'),
+    ...(down ? {} : { scorecardScore: numberOf(scorecard?.score, 'Scorecard report') }),
     releaseMinutes: minutesBetween(release?.mergedAt, release?.publishedAt),
   };
 }
 
 function judge({ better, slack = 1 }, bar, actual) {
+  if (actual === undefined) return true;
   if (bar === undefined) return false;
   return better === 'higher' ? actual >= bar : actual <= bar * slack;
 }
 
-/** One row per metric, in the shape of the package rows. A metric with no recorded bar fails. */
+/**
+ * One row per metric, in the shape of the package rows. A metric with no recorded bar fails, and one that could not be
+ * measured passes with no `actual`.
+ */
 export function compareRepository(recorded, measured) {
   return repositoryMetrics.map((rule) => {
     const bar = recorded[rule.metric];
@@ -50,6 +61,7 @@ export function improveRepository(recorded, measured) {
     const before = recorded[metric];
     const after = measured[metric];
     if (before === undefined) return [metric, after];
+    if (after === undefined) return [metric, before];
     return [metric, better === 'higher' ? Math.max(before, after) : Math.min(before, after)];
   });
   return { ...Object.fromEntries(values), notMeasured: recorded.notMeasured ?? {} };

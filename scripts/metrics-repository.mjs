@@ -6,7 +6,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { compareRepository, improveRepository, measureRepository } from './repository-metrics.mjs';
+import { compareRepository, improveRepository, measureRepository, outageOf } from './repository-metrics.mjs';
 
 const root = path.resolve(import.meta.dirname, '..');
 const recordedFile = path.join(root, 'metrics.json');
@@ -36,6 +36,16 @@ async function getJson(url, headers = {}) {
   return response.json();
 }
 
+/** The project at Scorecard's public API, or why that service gave no answer. */
+async function scorecardOf(repo) {
+  const url = `https://api.securityscorecards.dev/projects/github.com/${repo}`;
+  const response = await fetch(url).catch((error) => ({ failed: error.message }));
+  if (response.failed !== undefined) return { unavailable: `${url} did not answer: ${response.failed}.` };
+  if (outageOf(response.status)) return { unavailable: `${url} answered ${response.status}.` };
+  if (!response.ok) throw new Error(`${url} answered ${response.status}.`);
+  return response.json();
+}
+
 /** The latest release: when its commit was made, which is when the queue merged it, and when it was published. */
 async function latestRelease(repo) {
   const token = process.env.GITHUB_TOKEN;
@@ -47,9 +57,10 @@ async function latestRelease(repo) {
 }
 
 const repo = slug();
+const scorecard = await scorecardOf(repo);
 const measured = measureRepository({
   audit: audit(),
-  scorecard: await getJson(`https://api.securityscorecards.dev/projects/github.com/${repo}`),
+  scorecard,
   release: await latestRelease(repo),
 });
 const all = readJson(recordedFile);
@@ -58,10 +69,13 @@ const rows = compareRepository(recorded, measured);
 const lines = rows.map(({ metric, bar, actual, pass }) => [
   metric,
   String(bar),
-  String(actual),
+  actual === undefined ? 'not measured' : String(actual),
   pass ? 'pass' : 'FAIL',
 ]);
 console.log(['metric | bar | actual | result', ...lines.map((line) => line.join(' | '))].join('\n'));
+// GitHub shows a line that starts with ::warning:: on the run's page.
+if (scorecard.unavailable !== undefined)
+  console.log(`::warning::scorecardScore not measured: ${scorecard.unavailable}`);
 for (const [metric, reason] of Object.entries(recorded.notMeasured ?? {}))
   console.log(`${metric}: not measured, ${reason}`);
 if (process.argv.includes('--update')) {

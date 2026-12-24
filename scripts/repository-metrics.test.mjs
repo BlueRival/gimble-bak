@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { compareRepository, improveRepository, measureRepository } from './repository-metrics.mjs';
+import { compareRepository, improveRepository, measureRepository, outageOf } from './repository-metrics.mjs';
 
 const audit = { metadata: { vulnerabilities: { info: 0, low: 1, moderate: 0, high: 1, critical: 0, total: 2 } } };
 const scorecard = { date: '2026-12-20T06:28:03Z', score: 7.1, checks: [] };
@@ -18,6 +18,26 @@ describe('measureRepository', () => {
     expect(() => measureRepository({ ...reports, audit: { message: 'offline' } })).toThrow(/npm audit/);
     expect(() => measureRepository({ ...reports, scorecard: { error: 'not found' } })).toThrow(/Scorecard/);
     expect(() => measureRepository({ ...reports, release: { mergedAt: 'x', publishedAt: '' } })).toThrow(/release/);
+  });
+});
+
+describe('a Scorecard service that does not answer', () => {
+  const down = { ...reports, scorecard: { unavailable: 'https://example.com answered 404.' } };
+
+  it('is told apart from a request of ours that is wrong', () => {
+    expect([404, 500, 503].map(outageOf)).toEqual([true, true, true]);
+    expect([400, 401, 403].map(outageOf)).toEqual([false, false, false]);
+  });
+
+  it('leaves the score out, passes it, and keeps the recorded one', () => {
+    const measured = measureRepository(down);
+    expect(measured).toEqual({ vulnerabilities: 2, releaseMinutes: 5.1 });
+    expect(compareRepository(recorded, measured)[1]).toMatchObject({ metric: 'scorecardScore', bar: 7, pass: true });
+    expect(improveRepository(recorded, measured).scorecardScore).toBe(7);
+  });
+
+  it('still fails another metric that got worse', () => {
+    expect(compareRepository(recorded, measureRepository(down))[0]?.pass).toBe(false);
   });
 });
 

@@ -97,3 +97,9 @@ export const classifyToken: Classifier = (response) => {
   if (error === 'Access Denied') return { kind: 'retry', reason: 'rate_limited', diagnostic: { code: error } };
   return refused(['auth_required', messages.auth], { code: error });
 };
+
+const WriteFailure = z.looseObject({ data: z.tuple([z.looseObject({ status: z.literal('error') })]) });
+
+/** The meaning of the answer to a write of one record, which can hold the record's failure in a successful answer. */
+export const classifyWrite: Classifier = (response) =>
+  parseJson(response.bodyText, WriteFailure).ok ? failed(response) : classify(response);

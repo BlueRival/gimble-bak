@@ -1,31 +1,46 @@
 import {
   type AuthContext,
   type CallContext,
+  type Classifier,
   Credentials,
+  fail,
   type FieldCache,
   type HttpClient,
   type HttpRequest,
+  type HttpResponse,
+  type Outcome,
+  parseJson,
   TenantSettings,
   TenantSummary,
 } from '@gimble/core/connector';
 import { fakeClock } from '@gimble/core/testkit';
 
-/** An HTTP client that answers each request with the next body in `bodies`, and keeps the requests. */
-export function fakeHttp(bodies: readonly object[]) {
+/**
+ * An HTTP client that answers each request with the next body in `bodies`, and keeps the requests. A null is an empty
+ * answer with status 204. The classifier decides about each answer, as it does in core.
+ */
+export function fakeHttp(bodies: readonly (object | null)[]) {
   const sent: HttpRequest[] = [];
-  const answer = (request: HttpRequest) => {
+  const answer = (request: HttpRequest, classify: Classifier): Outcome<HttpResponse> => {
     sent.push(request);
-    const body = bodies[sent.length - 1] ?? {};
-    return { status: 200, headers: {}, bodyText: JSON.stringify(body) };
+    const body = bodies[sent.length - 1];
+    const bodyText = body === null ? '' : JSON.stringify(body ?? {});
+    const response = { status: body === null ? 204 : 200, headers: {}, bodyText };
+    const meaning = classify(response);
+    if (meaning.kind === 'ok') return { ok: true, value: response };
+    if (meaning.kind === 'error') return { ok: false, error: meaning.error };
+    return fail(meaning.reason, 'retry');
   };
   const http: HttpClient = {
-    json: async (request, schema) => {
-      const response = answer(request);
-      const parsed = schema.safeParse(JSON.parse(response.bodyText));
-      if (!parsed.success) return { ok: false, error: { code: 'response_invalid', message: 'bad', retryable: false } };
-      return { ok: true, value: { value: parsed.data, response } };
+    json: async (request, schema, classify) => {
+      const got = answer(request, classify);
+      if (!got.ok) return got;
+      const parsed = parseJson(got.value.bodyText, schema);
+      return parsed.ok
+        ? { ok: true, value: { value: parsed.value, response: got.value } }
+        : fail('response_invalid', 'bad');
     },
-    text: async (request) => ({ ok: true, value: answer(request) }),
+    text: async (request, classify) => answer(request, classify),
   };
   return { http, sent };
 }

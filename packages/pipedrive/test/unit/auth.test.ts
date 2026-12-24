@@ -102,7 +102,7 @@ describe('auth', () => {
     const { http, sent } = fakeHttp([me]);
     const got = await authFor({}).verifyApiKey?.(authContext(http), { apiKey: 'key-1', attributes: {} });
     expect(sent[0]).toMatchObject({
-      url: 'https://api.pipedrive.com/api/v1/users/me',
+      url: 'https://api.pipedrive.com/v1/users/me',
       headers: { 'x-api-token': 'key-1' },
     });
     expect(got).toEqual({

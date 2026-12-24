@@ -133,6 +133,7 @@ To receive changes, see [Changes](#changes).
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GIMBLE_PIPEDRIVE_TOKEN` | Required: the personal API token of a user in a Pipedrive sandbox. Without it the run stops before sending any request.                                                                                             |
 | `GIMBLE_LIVE_SEED`       | Optional: the number that picks the test data. Each run logs the seed it used, so a failing run can be repeated.                                                                                                    |
+| `GIMBLE_LIVE_PROFILE`    | Optional: `hard` writes names with quotes and accents and empties every field that can be emptied.                                                                                                                  |
 | `GIMBLE_LIVE_RECORD`     | Optional: `1` saves every call of the run under `test/fixtures/`, with the token and the account id replaced, for `npm test` to replay.                                                                             |
 | `GIMBLE_LIVE_ADDRESS`    | Optional: a public https address that forwards to `http://localhost:8766` on your machine, such as that of a tunnel. With it, the run also checks that the CRM reports the records it creates, updates and deletes. |
 
@@ -140,8 +141,8 @@ The run creates records in the account and deletes them at the end.
 
 ## Request limits
 
-The connector paces requests to the limits of Pipedrive's lowest plan for each sign-in: 80 per 2 seconds with OAuth,
-20 per 2 seconds with an API token, and searches to 10 per 2 seconds with either. Higher plans allow more; pass your
+The connector paces requests to the limits of Pipedrive's lowest plan for each sign-in: 80 per 2.5 seconds with OAuth,
+18 per 2.5 seconds with an API token, and searches to 10 per 2.5 seconds with either. Higher plans allow more; pass your
 plan's limits in `limitsOverride` to use them.
 
 ## Objects

@@ -596,13 +596,16 @@ The generator:
   clearing every optional field on update.
 - Writes what any connection can take: a pipeline and its stage together, the start and the end of a meeting together,
   links only to the types that `maxLinks` allows, a field the schema requires and the connection cannot write at its
-  empty value, and `done` or `taskStatus` of a task but never both, because only the CRM knows which statuses are done.
+  empty value, `done` or `taskStatus` of a task but never both, because only the CRM knows which statuses are done, a
+  lost reason only with a lost stage, and a call of at most a day.
 
 What the live suite does, for each listed object and operation, in order:
 
 1. Create a record with every writable listed field, then `get` it and compare field by field: text exactly, decimals
    by value, enums by option key, dates by date. The kind of an email address, a phone number or an address may come
-   back as `other`, for a CRM that does not keep it. The record that the create returned is compared in the same way.
+   back as `other`, for a CRM that does not keep it. A deal written to a won or lost stage is compared by its `outcome`,
+   because a CRM may keep the real stage beside it, and not by its close date, which is then the day it was closed. Links
+   nobody wrote are ignored: a CRM may add the contact and company of a linked deal. The record that the create returned is compared in the same way.
 2. Update a part of the fields, and compare the record it returned and what `get` gives.
 3. Find it by `search` on each listed search field. Where `searchConsistency` is `eventual`, it asks again until the
    record appears or a deadline passes; it waits for the record, not for a fixed time.

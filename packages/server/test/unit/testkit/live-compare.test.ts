@@ -1,5 +1,13 @@
+import { RemoteId } from '@gimble/server';
 import { describe, expect, test } from 'vitest';
-import { afterUpdate, comparable, differences, stillHeld } from '../../../src/testkit/live-compare.js';
+import {
+  afterUpdate,
+  closedDeal,
+  comparable,
+  differences,
+  emptyOf,
+  stillHeld,
+} from '../../../src/testkit/live-compare.js';
 
 describe('differences', () => {
   test('passes equal values and ignores what only the record has', () => {
@@ -70,12 +78,62 @@ describe('comparable', () => {
   });
 });
 
+describe('links', () => {
+  const [contact, deal] = [
+    { objectType: 'contact', id: '1' },
+    { objectType: 'deal', id: '1' },
+  ] as const;
+
+  test('may come back in another order, and with ones the CRM added', () => {
+    const company = { objectType: 'company', id: '9' };
+    expect(differences({ links: [contact, deal] }, { links: [company, deal, contact] })).toEqual([]);
+  });
+
+  test('must hold every one that was written', () => {
+    expect(differences({ links: [contact, deal] }, { links: [contact] })).toHaveLength(1);
+    expect(differences({ links: [deal] }, { links: [contact, 'x'] })).toHaveLength(1);
+    expect(differences({ links: [deal] }, { name: 'A' })).toEqual(['links is missing.']);
+  });
+});
+
+describe('closedDeal', () => {
+  const stage = { name: 'A', order: 0, status: 'active' } as const;
+  const stages = [
+    { ...stage, id: RemoteId.parse('o'), outcome: 'open' as const },
+    { ...stage, id: RemoteId.parse('w'), outcome: 'won' as const },
+  ];
+  const refs = { users: [], records: [], pipelines: [{ id: RemoteId.parse('p'), stages }] };
+
+  test('gives back its outcome, and not the stage or the close date it was given', () => {
+    const won = { name: 'A', stageId: 'w', closeDate: '2027-01-01' };
+    expect(closedDeal(won, refs)).toEqual({ name: 'A', outcome: 'won' });
+  });
+
+  test('has a close date even when the update cleared it, unlike an open deal', () => {
+    expect(emptyOf({ outcome: 'won' }, ['closeDate', 'amount'])).toEqual(['amount']);
+    expect(emptyOf({ stageId: 'o' }, ['closeDate'])).toEqual(['closeDate']);
+  });
+
+  test('changes nothing of an open deal or another record', () => {
+    for (const written of [{ stageId: 'o', closeDate: '2027-01-01' }, { name: 'A' }]) {
+      expect(closedDeal(written, refs)).toBe(written);
+    }
+  });
+});
+
 describe('afterUpdate', () => {
   test('expects nothing of done after a write of the task status, which decides it', () => {
     const { expected } = afterUpdate({ subject: 'A', done: false }, { changes: { taskStatus: 'closed' }, clear: [] });
     expect(expected).toEqual({ subject: 'A', taskStatus: 'closed' });
     const both = afterUpdate({ subject: 'A', done: false }, { changes: { done: true }, clear: [] });
     expect(both.expected).toEqual({ subject: 'A', done: true });
+  });
+
+  test('expects no lost reason after a change of stage without one', () => {
+    const lost = { stageId: '1', lostReason: 'Price' };
+    expect(afterUpdate(lost, { changes: { stageId: '2' }, clear: [] }).expected).toEqual({ stageId: '2' });
+    const again = { stageId: '1', lostReason: 'Other' };
+    expect(afterUpdate(lost, { changes: again, clear: [] }).expected).toEqual(again);
   });
 
   test('applies the changes and leaves out what the update empties', () => {

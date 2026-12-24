@@ -41,7 +41,7 @@ describe('users', () => {
 
   it('lists every user in one page from the shared host, and leaves out inactive users unless asked', async () => {
     const { sent, got } = list();
-    expect(sent[0]?.url).toBe('https://api.pipedrive.com/api/v1/users');
+    expect(sent[0]?.url).toBe('https://api.pipedrive.com/v1/users');
     const page = await got;
     expect(page?.ok && page.value.items.map(({ id }) => id)).toEqual(['1']);
     expect(page?.ok && page.value.nextCursor).toBeUndefined();
@@ -52,7 +52,7 @@ describe('users', () => {
   it('reads one user, and an inactive one as archived', async () => {
     const { http, sent } = fakeHttp([{ success: true, data: person(2, false) }]);
     const got = await users.get?.(callContext(http), RemoteId.parse('2'), {});
-    expect(sent[0]?.url).toBe('https://api.pipedrive.com/api/v1/users/2');
+    expect(sent[0]?.url).toBe('https://api.pipedrive.com/v1/users/2');
     expect(got?.ok && got.value.status).toBe('archived');
   });
 

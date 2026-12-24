@@ -33,21 +33,23 @@ import { moneySent } from './values.js';
 
 /** The deal fields a clear empties, by field code. */
 const dealCleared: UnifiedFields = {
-  value: 'amount',
   probability: 'probability',
   expected_close_date: 'closeDate',
   lost_reason: 'lostReason',
   org_id: 'companyId',
-  owner_id: 'ownerId',
   person_id: 'contactIds',
 };
+/** Pipedrive refuses null for these. */
+const emptyDeal = { expected_close_date: '', lost_reason: '' };
 
 /** The deal fields that back unified fields, by field code. */
 export const dealUnified: UnifiedFields = {
   ...dealCleared,
   id: 'id',
   title: 'name',
+  value: 'amount',
   currency: 'amount',
+  owner_id: 'ownerId',
   close_time: 'closedAt',
   status: 'outcome',
   origin: 'source',
@@ -122,26 +124,42 @@ function contactSent(contactIds: readonly string[] | undefined): Part {
   return first === undefined ? { ok: true, value: { person_id: null } } : idPart('contactIds', 'person_id', first);
 }
 
+const onlyLost = invalid('lostReason', 'This CRM keeps a lost reason only on a lost deal. Send it with a lost stage.');
+
+/** Pipedrive keeps a reason only on a lost deal: it drops one given with another stage. */
+function reasonSent({ lostReason, stageId }: DealUpdate): Part {
+  if (lostReason === undefined) return { ok: true, value: {} };
+  if (stageId === undefined || closedStageOf(stageId)?.outcome === 'lost')
+    return { ok: true, value: { lost_reason: lostReason } };
+  return onlyLost;
+}
+
 /** The fields sent as they are, and the amount and probability as numbers. */
-function plainSent({ name, amount, probability, closeDate, lostReason }: DealUpdate): JsonObject {
+function plainSent({ name, amount, probability, closeDate }: DealUpdate): JsonObject {
   return {
     ...entry('title', name),
     ...(amount === undefined ? {} : moneySent(amount)),
     ...entry('probability', probability === undefined ? undefined : Number(probability)),
     ...entry('expected_close_date', closeDate),
-    ...entry('lost_reason', lostReason),
   };
 }
 
 /** The body of a create or an update of a deal. */
 export function dealSent(changes: DealUpdate, _view: View, clear: readonly string[]): Outcome<JsonObject> {
-  return joinParts(clearedSent(dealCleared, clear), [
+  return joinParts(clearedSent(dealCleared, clear, emptyDeal), [
     { ok: true, value: plainSent(changes) },
     idPart('companyId', 'org_id', changes.companyId),
     idPart('ownerId', 'owner_id', changes.ownerId),
     idPart('pipelineId', 'pipeline_id', changes.pipelineId),
     stageSent(changes.stageId, changes.pipelineId),
+    reasonSent(changes),
     contactSent(changes.contactIds),
     customSent(changes.customFields),
   ]);
+}
+
+/** The body of a create. A new deal without a stage is open, so it holds no lost reason. */
+export function newDealSent(changes: DealUpdate, view: View, clear: readonly string[]): Outcome<JsonObject> {
+  if (changes.lostReason !== undefined && changes.stageId === undefined) return onlyLost;
+  return dealSent(changes, view, clear);
 }

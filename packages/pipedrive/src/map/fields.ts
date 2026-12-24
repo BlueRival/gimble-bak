@@ -12,6 +12,8 @@ const types: Readonly<Record<string, FieldType>> = {
   varchar_auto: 'text',
   text: 'textarea',
   double: 'number',
+  int: 'number',
+  boolean: 'boolean',
   monetary: 'money',
   enum: 'enum',
   set: 'multi_enum',

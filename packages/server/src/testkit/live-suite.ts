@@ -168,7 +168,7 @@ async function exercised(run: Run, capabilities: Capabilities, refs: Refs): Prom
   for (const objectType of order) {
     const caps = capabilities.objects[objectType];
     if (caps !== undefined && lists(caps, 'create')) {
-      problems.push(...(await exercise(run, { objectType, capabilities: caps }, refs)));
+      problems.push(...(await exercise(run, { objectType, capabilities: caps, refs })));
     }
   }
   return problems;

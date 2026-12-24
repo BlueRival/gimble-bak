@@ -22,7 +22,7 @@ interface Listed<T> {
 }
 
 /** Every item of `path` in one call, or `unsupported` when there are more than one call returns. */
-async function readAll<T>(ctx: CallContext, path: 'pipelines' | 'stages', schema: z.ZodType<Listed<T>>) {
+export async function readAll<T>(ctx: CallContext, path: 'pipelines' | 'stages', schema: z.ZodType<Listed<T>>) {
   const got = await ctx.http.json({ ...request(ctx, 'pipeline.list', path), query }, schema, classify);
   if (!got.ok) return got;
   const { data, additional_data: more } = got.value.value;

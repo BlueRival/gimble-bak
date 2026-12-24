@@ -61,15 +61,23 @@ async function fetched(ctx: CallContext, objectType: ActivityKind, id: RemoteId)
   return ofKind(objectType)(activity) ? { ok: true, value: activity } : fail('not_found', messages[404]);
 }
 
+interface Current<Unified> {
+  readonly current?: Unified;
+  /** What the answer to an update leaves out unless the update wrote it. */
+  readonly kept?: Pick<VendorActivity, 'attendees'>;
+}
+
 /** The activity as it is before an update, read so the update can check its kind and keep what it leaves out. */
 async function currentOf<Unified, Changes>(
   kind: Kind<Unified, Changes>,
   ctx: CallContext,
   { id, view }: { readonly id: RemoteId | undefined; readonly view: View },
-): Promise<Outcome<Unified | undefined>> {
-  if (id === undefined) return { ok: true, value: undefined };
+): Promise<Outcome<Current<Unified>>> {
+  if (id === undefined) return { ok: true, value: {} };
   const got = await fetched(ctx, kind.objectType, id);
-  return got.ok ? { ok: true, value: kind.read(got.value, view) } : got;
+  if (!got.ok) return got;
+  const { attendees } = got.value;
+  return { ok: true, value: { current: kind.read(got.value, view), kept: { attendees } } };
 }
 
 /** The request of a create (no `id`) or an update, with its body. */
@@ -92,12 +100,13 @@ async function write<Unified, Changes>(
   if (!view.ok) return view;
   const current = await currentOf(kind, ctx, { id: edit.id, view: view.value });
   if (!current.ok) return current;
-  const changed = { clear: edit.clear, ...(current.value === undefined ? {} : { current: current.value }) };
+  const { kept, ...before } = current.value;
+  const changed = { clear: edit.clear, ...before };
   const body = kind.sent(edit.changes, view.value, changed);
   if (!body.ok) return body;
   const sent = writeOf(ctx, kind.objectType, { ...(edit.id === undefined ? {} : { id: edit.id }), body: body.value });
   const got = await ctx.http.json(sent, one, classify);
-  return got.ok ? { ok: true, value: kind.read(got.value.value.data, view.value) } : got;
+  return got.ok ? { ok: true, value: kind.read({ ...kept, ...got.value.value.data }, view.value) } : got;
 }
 
 async function remove(ctx: CallContext, objectType: ActivityKind, id: RemoteId): Promise<Outcome<void>> {
@@ -159,7 +168,8 @@ const shared = {
 } as const;
 
 const sharedFields = {
-  subject: readWrite,
+  // Pipedrive names an activity without a subject after its type.
+  subject: { ...readWrite, clearable: false },
   body: readWrite,
   bodyHtml: unreadable,
   ownerId: { ...readWrite, clearable: false },

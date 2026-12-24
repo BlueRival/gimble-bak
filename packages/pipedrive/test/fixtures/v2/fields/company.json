@@ -225,7 +225,7 @@
       "objectType": "company",
       "key": "employee_count",
       "label": "Number of employees",
-      "type": "unsupported",
+      "type": "number",
       "custom": false,
       "required": false,
       "readOnly": false,

@@ -102,6 +102,7 @@ that user needs access to the API. With a packaged app, an admin installs the pa
 | `GIMBLE_SALESFORCE_CLIENT_ID`     | Required: the consumer key of your external client app.                                                                                                                          |
 | `GIMBLE_SALESFORCE_CLIENT_SECRET` | Required: the consumer secret of the same app.                                                                                                                                   |
 | `GIMBLE_LIVE_SEED`                | Optional: the number that picks the test data. Each run logs the seed it used, so a failing run can be repeated.                                                                 |
+| `GIMBLE_LIVE_PROFILE`             | Optional: `hard` writes names with quotes and accents and empties every field that can be emptied.                                                                               |
 | `GIMBLE_LIVE_RECORD`              | Optional: `1` saves every call of the run under `test/fixtures/`, without tokens and with the account replaced, for `npm test` to replay. Read the files before you commit them. |
 
 The run prints an address. Open it in a browser and sign in to the test account. The browser then returns to

@@ -115,9 +115,10 @@ function pipeline(ctx: Context) {
   return maybe(ctx.shared('pipeline'), ctx.refs.pipelines);
 }
 
-function stage(ctx: Context): RemoteId | undefined {
+/** The stage of a deal: the same for stageId and lostReason. */
+function stage(ctx: Context) {
   const stages = pipeline(ctx)?.stages.filter((each) => each.status === 'active') ?? [];
-  return maybe(ctx.random, stages)?.id;
+  return maybe(ctx.shared('stage'), stages);
 }
 
 const everyDueKind: readonly [DueKind, ...DueKind[]] = [DueKind.enum.date, DueKind.enum.instant];
@@ -157,7 +158,8 @@ export const makers: MakerTable = {
   contact: { ...person, companyId: recordOf('company'), birthday: localDate, ...contactPoints },
   lead: {
     ...person,
-    companyName: (ctx) => fit(companyName(ctx), lengthOf(ctx)),
+    // A CRM may make a company of this name, which only its tag lets a later run find and remove.
+    companyName: (ctx) => tagged(ctx, companyName(ctx)),
     website: url,
     source: vocabulary,
     leadStatus: vocabulary,
@@ -168,12 +170,13 @@ export const makers: MakerTable = {
     amount: (ctx) => ({ amount: decimal(ctx, 'number') }),
     probability: (ctx) => decimal(ctx, 'percent'),
     closeDate: localDate,
-    lostReason: text,
+    // Only a lost deal has one.
+    lostReason: (ctx) => (stage(ctx)?.outcome === 'lost' ? text(ctx) : undefined),
     companyId: recordOf('company'),
     ownerId: user,
     source: vocabulary,
     pipelineId: (ctx) => pipeline(ctx)?.id,
-    stageId: stage,
+    stageId: (ctx) => stage(ctx)?.id,
     contactIds: (ctx) => {
       const id = recordOf('contact')(ctx);
       return id === undefined ? undefined : [id];
@@ -191,7 +194,8 @@ export const makers: MakerTable = {
     at: instant,
     direction,
     // Whole minutes, as instants are: a CRM may keep a call's length in hours and minutes.
-    durationSeconds: (ctx) => 60 * count(ctx, 60),
+    // At most a day, also in the hard profile: no call is longer, and CRMs refuse absurd lengths.
+    durationSeconds: (ctx) => 60 * Math.min(count(ctx, 60), 24 * 60),
     outcome: vocabulary,
     phone,
   },

@@ -3,7 +3,8 @@
 import { z } from 'zod';
 import { NextCursor } from './value.js';
 
-const Option = z.looseObject({ id: z.union([z.number().int(), z.string()]), label: z.string() });
+/** The id is a number, a word (the types of an activity), or true and false (whether an activity is done). */
+const Option = z.looseObject({ id: z.union([z.number().int(), z.string(), z.boolean()]), label: z.string() });
 
 export const VendorField = z.looseObject({
   field_name: z.string(),

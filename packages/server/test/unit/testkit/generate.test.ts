@@ -1,4 +1,4 @@
-import { CustomFieldWrite } from '@gimble/server';
+import { CustomFieldWrite, RemoteId } from '@gimble/server';
 import { type JsonObject, optionalFields } from '@gimble/server/connector';
 import { describe, expect, test } from 'vitest';
 import { z } from 'zod';
@@ -124,6 +124,20 @@ describe('generate', () => {
       const made = generate(input('deal', { seed })).create;
       const stages = refs.pipelines.find((each) => each.id === made['pipelineId'])?.stages ?? [];
       expect(stages.filter((each) => each.status === 'active').map((each) => each.id)).toContain(made['stageId']);
+    }
+  });
+
+  test('a deal has a lost reason only with a lost stage', () => {
+    const stage = { order: 0, status: 'active' } as const;
+    const stages = [
+      { ...stage, id: RemoteId.parse('o'), name: 'Open', outcome: 'open' as const },
+      { ...stage, id: RemoteId.parse('l'), name: 'Lost', outcome: 'lost' as const },
+    ];
+    const pipelines = [{ id: RemoteId.parse('p'), stages }];
+    for (let seed = 0; seed < 100; seed += 1) {
+      const { create, update } = generate(input('deal', { seed, refs: { ...refs, pipelines } }));
+      expect('lostReason' in create).toBe(create['stageId'] === 'l');
+      expect('lostReason' in update.changes).toBe(update.changes['stageId'] === 'l');
     }
   });
 

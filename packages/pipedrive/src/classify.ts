@@ -46,13 +46,22 @@ function quota(response: HttpResponse) {
   return { quota: { rule: 'rate' as const, remaining: left, ...(Number.isFinite(limit) ? { limit } : {}) } };
 }
 
+/** The wait a refusal asks for, in seconds in `retry-after`. */
+function delayOf({ headers }: HttpResponse) {
+  const seconds = Number(headers['retry-after'] ?? Number.NaN);
+  return Number.isFinite(seconds) && seconds >= 0 ? { afterMs: seconds * 1000 } : {};
+}
+
+/** A write to a deleted record, such as "Deal is already deleted" and "Cannot update a deleted deal.". */
+const deleted = /already deleted|update a deleted/i;
+
 /** A 429 with requests left in the burst window can only be the daily budget. */
 function tooMany(response: HttpResponse, vendor: ErrorBody): Classification {
   if (remaining(response) > 0) {
     const daily = error('quota_exhausted', messages.daily, vendor);
     return daily.kind === 'error' ? { ...daily, error: { ...daily.error, retryable: true } } : daily;
   }
-  return { kind: 'retry', reason: 'rate_limited', diagnostic: diagnostic(vendor) };
+  return { kind: 'retry', reason: 'rate_limited', ...delayOf(response), diagnostic: diagnostic(vendor) };
 }
 
 function forbidden(response: HttpResponse, vendor: ErrorBody): Classification {
@@ -71,6 +80,12 @@ const simple: Readonly<Record<number, readonly [Code, string]>> = {
   415: ['plan_restricted', messages.plan],
 };
 
+function refused(status: number, vendor: ErrorBody): Classification {
+  const gone = status === 400 && deleted.test(vendor.error ?? '');
+  const [code, message] = simple[gone ? 404 : status] ?? ['rejected', messages.rejected];
+  return error(code, message, vendor);
+}
+
 function failed(response: HttpResponse): Classification {
   const { status } = response;
   const vendor = body(response);
@@ -78,8 +93,7 @@ function failed(response: HttpResponse): Classification {
   if (status === 403) return forbidden(response, vendor);
   if (status === 503) return { kind: 'retry', reason: 'unavailable', diagnostic: diagnostic(vendor) };
   if (status >= 500) return error('unavailable', messages.down, vendor);
-  const [code, message] = simple[status] ?? ['rejected', messages.rejected];
-  return error(code, message, vendor);
+  return refused(status, vendor);
 }
 
 export const classify: Classifier = (response) => {

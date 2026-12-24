@@ -16,7 +16,7 @@
     "method": "PATCH",
     "url": "https://example-co.pipedrive.com/api/v2/organizations/512",
     "body": {
-      "website": null,
+      "website": "",
       "employee_count": 43
     }
   },

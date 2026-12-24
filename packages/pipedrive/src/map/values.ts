@@ -11,8 +11,7 @@ import {
 } from '@gimble/server';
 import type { FieldValue } from '../vendor/value.js';
 
-const idOf = (value: FieldValue) =>
-  typeof value === 'number' || typeof value === 'string' ? String(value) : undefined;
+const idOf = (value: FieldValue) => (value === null || typeof value === 'object' ? undefined : String(value));
 
 function moneyOf(value: FieldValue, currency: CurrencyCode | undefined) {
   if (value === null || typeof value !== 'object' || Array.isArray(value) || typeof value['value'] !== 'number') {

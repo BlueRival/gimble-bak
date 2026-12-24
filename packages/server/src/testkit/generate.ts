@@ -103,9 +103,10 @@ function withCustom(unified: Readonly<Record<string, JsonValue>>, custom: Readon
   return Object.keys(custom).length === 0 ? unified : { ...unified, customFields: custom };
 }
 
-/** Fields that an update changes together: a stage belongs to a pipeline, and a meeting ends after it starts. */
+/** Fields that an update changes together: a stage belongs to a pipeline and may need a reason,
+ * and a meeting ends after it starts. */
 const together: readonly (readonly string[])[] = [
-  ['pipelineId', 'stageId'],
+  ['pipelineId', 'stageId', 'lostReason'],
   ['startAt', 'endAt'],
 ];
 

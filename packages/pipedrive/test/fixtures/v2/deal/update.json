@@ -17,7 +17,7 @@
     "method": "PATCH",
     "url": "https://example-co.pipedrive.com/api/v2/deals/701",
     "body": {
-      "expected_close_date": null,
+      "expected_close_date": "",
       "lost_reason": "Price",
       "status": "lost"
     }

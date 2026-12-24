@@ -6,7 +6,7 @@ import { callContext, fakeHttp } from './http.js';
 
 const leadId = 'adf21080-0e10-11eb-879b-05d71fb426ec';
 const otherId = 'b1c2d3e4-0e10-11eb-879b-05d71fb426ec';
-const v1 = 'https://api.pipedrive.com/api/v1';
+const v1 = 'https://api.pipedrive.com/v1';
 const v2 = 'https://api.pipedrive.com/api/v2';
 
 const lead = (more: object = {}) => ({

@@ -139,8 +139,8 @@ describe('activities: writing', () => {
 
   it('empties the fields named in clear', async () => {
     const { ctx, sent } = context([one(activity(5, 'call')), one(activity(5, 'call'))]);
-    await calls.update?.(ctx, id, { changes: {}, options: { clear: ['subject'] } });
-    expect(sent[1]).toMatchObject({ body: { value: { subject: null } } });
+    await calls.update?.(ctx, id, { changes: {}, options: { clear: ['body'] } });
+    expect(sent[1]).toMatchObject({ body: { value: { note: null } } });
   });
 
   it('deletes an activity of its own kind, and not one of another kind', async () => {

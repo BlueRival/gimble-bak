@@ -1,5 +1,6 @@
 import type { JsonObject, JsonValue } from '../connector.js';
 import type { Generated } from './generate.js';
+import type { Refs } from './values.js';
 
 // How the live suite compares what it wrote with what the CRM gives back: text exactly, decimals by value, enums by
 // option key, dates by date. Only what was written is compared; the record may hold more.
@@ -81,10 +82,26 @@ function compare({ path, expected, actual }: Pair, stack: Pair[]): boolean {
   return sameScalar(path, expected, actual);
 }
 
+function sameLink(one: JsonValue, other: JsonValue): boolean {
+  if (!isObject(one) || !isObject(other)) return false;
+  return one['objectType'] === other['objectType'] && one['id'] === other['id'];
+}
+
+/**
+ * The record with its links in the order they were written, and without those nobody wrote: a CRM may add the contact
+ * and company of a linked deal.
+ */
+function withoutExtraLinks(expected: JsonObject, actual: JsonValue): JsonValue {
+  if (!isObject(actual) || !isList(expected['links']) || !isList(actual['links'])) return actual;
+  const held = actual['links'];
+  const links = expected['links'].flatMap((written) => held.find((each) => sameLink(written, each)) ?? []);
+  return { ...actual, links };
+}
+
 /** Where the record differs from what was written, one sentence per field, sorted. */
 export function differences(expected: JsonObject, actual: JsonValue): readonly string[] {
   const found: string[] = [];
-  const stack: Pair[] = [{ path: '', expected, actual }];
+  const stack: Pair[] = [{ path: '', expected, actual: withoutExtraLinks(expected, actual) }];
   for (let pair = stack.pop(); pair !== undefined; pair = stack.pop()) {
     if (pair.actual === undefined) found.push(`${pair.path} is missing.`);
     else if (!compare(pair, stack)) {
@@ -113,6 +130,22 @@ export function comparable(input: JsonObject): JsonObject {
   return withCustom(input, Object.fromEntries(entries));
 }
 
+/**
+ * What a won or lost deal gives back: the outcome, for a CRM that keeps the real stage beside it, and the day it was
+ * closed instead of the close date that was written.
+ */
+export function closedDeal(written: JsonObject, { pipelines }: Refs): JsonObject {
+  const stage = pipelines.flatMap(({ stages }) => stages).find(({ id }) => id === written['stageId']);
+  if (stage === undefined || stage.outcome === 'open') return written;
+  const { stageId: _stage, closeDate: _date, ...rest } = written;
+  return { ...rest, outcome: stage.outcome };
+}
+
+/** The cleared fields that stay empty: the CRM fills the close date of a deal it closes. */
+export function emptyOf(expected: JsonObject, cleared: readonly string[]): readonly string[] {
+  return cleared.filter((name) => name !== 'closeDate' || !('outcome' in expected));
+}
+
 const isClear = (value: JsonValue): boolean => isObject(value) && value['type'] === 'clear';
 
 /** What the record holds after the update, and the paths of the fields the update empties. */
@@ -123,7 +156,9 @@ export function afterUpdate(created: JsonObject, { changes, clear }: Generated['
   const merged = withCustom({ ...created, ...changes }, Object.fromEntries(kept));
   // The status of a task decides whether it is done, and only the CRM knows how.
   const unknown = 'taskStatus' in changes && !('done' in changes) ? ['done'] : [];
-  const gone = [...clear, ...unknown];
+  // A lost reason goes with the lost stage it was given for.
+  const dropped = 'stageId' in changes && !('lostReason' in changes) ? ['lostReason'] : [];
+  const gone = [...clear, ...unknown, ...dropped];
   const expected = Object.fromEntries(Object.entries(merged).filter(([name]) => !gone.includes(name)));
   const emptied = changed.filter(([, value]) => isClear(value)).map(([key]) => `customFields.${key}`);
   return { expected, cleared: [...clear, ...emptied] };

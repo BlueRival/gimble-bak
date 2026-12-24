@@ -10,6 +10,7 @@ import { type LiveInput, type LiveReport, runLiveSuite } from './live-suite.js';
 import { heldConnection, signIn } from './open-crm.js';
 import { type RecordingFetch, recordingFetch } from './recording.js';
 import { scrubEmails, scrubHosts, scrubOf } from './scrub.js';
+import type { Profile } from './values.js';
 import type { WebhookReceiver } from './webhook-receiver.js';
 
 export interface LiveRunInput {
@@ -22,6 +23,8 @@ export interface LiveRunInput {
   /** Where the CRM reports changes to. Absent means that changes are not checked. `runLive` closes it. */
   readonly receiver?: WebhookReceiver;
   readonly seed: number;
+  /** hard: names with quotes and accents, and every field that can be emptied is. Absent means plain. */
+  readonly profile?: Profile;
   /**
    * The connector's fixture directory. When given, each call is saved in the folder of the connection's version, where
    * the connector's contract test replays it. Absent means nothing is saved.

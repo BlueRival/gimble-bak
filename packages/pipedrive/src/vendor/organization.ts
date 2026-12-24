@@ -17,6 +17,7 @@ export const Organization = z.looseObject({
   industry: z.number().int().nullish(),
   employee_count: z.number().int().nullish(),
   custom_fields: FieldValues.nullish(),
+  is_deleted: z.boolean().nullish(),
 });
 export type Organization = z.infer<typeof Organization>;
 

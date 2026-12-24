@@ -114,7 +114,6 @@ describe('dealSent', () => {
       amount: { amount: '1500.5', currency: 'USD' },
       probability: '40',
       closeDate: '2027-01-31',
-      lostReason: 'Price',
       companyId: '5',
       ownerId: '7',
       pipelineId: '2',
@@ -129,7 +128,7 @@ describe('dealSent', () => {
         currency: 'USD',
         probability: 40,
         expected_close_date: '2027-01-31',
-        lost_reason: 'Price',
+
         org_id: 5,
         owner_id: 7,
         pipeline_id: 2,
@@ -165,14 +164,6 @@ describe('dealSent', () => {
 
   it('sends an amount with no currency as a value alone', () => {
     expect(sent({ amount: { amount: '10' } })).toEqual({ ok: true, value: { value: 10 } });
-  });
-
-  it('sends null for the fields to clear', () => {
-    const body = sent({}, ['amount', 'closeDate', 'companyId', 'contactIds']);
-    expect(body).toEqual({
-      ok: true,
-      value: { value: null, expected_close_date: null, org_id: null, person_id: null },
-    });
   });
 
   it('sends custom fields under custom_fields', () => {

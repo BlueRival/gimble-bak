@@ -29,12 +29,13 @@ export function kindOf(type: string | null | undefined): ActivityKind {
 }
 
 /** The activity fields a clear empties on every kind, by field code. */
-export const activityCleared: UnifiedFields = { subject: 'subject', note: 'body' };
+export const activityCleared: UnifiedFields = { note: 'body' };
 
 /** The activity fields that back unified fields on every kind, by field code. */
 export const activityUnified: UnifiedFields = {
   ...activityCleared,
   id: 'id',
+  subject: 'subject',
   owner_id: 'ownerId',
   add_time: 'createdAt',
   update_time: 'updatedAt',
@@ -111,10 +112,14 @@ export function momentSent(ms: number): Part {
   return { ok: true, value: { due_date: new Date(ms).toISOString().slice(0, 10), due_time: time } };
 }
 
+/** The longest duration a sandbox took, 9999:59, on 2026-12-24. It refused 10000:00. */
+const longestMs = (10_000 * 60 - 1) * minuteMs;
+
 /** The duration to send for a length of time, or why Pipedrive cannot keep it. */
 export function durationSent(path: string, ms: number): Part {
   if (ms < 0) return invalid(path, 'The end is before the start. Send an end at or after the start.');
   if (ms % minuteMs !== 0) return invalid(path, 'This CRM keeps durations in whole minutes. Send whole minutes.');
+  if (ms > longestMs) return invalid(path, 'This CRM keeps at most 9999 hours and 59 minutes. Send less.');
   return { ok: true, value: { duration: hoursAndMinutes(ms / minuteMs) } };
 }
 

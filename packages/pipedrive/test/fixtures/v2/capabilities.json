@@ -1,0 +1,929 @@
+{
+  "source": "https://developers.pipedrive.com/docs/api/v2/openapi.yaml",
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "success": true,
+        "data": [
+          {
+            "id": 1,
+            "name": "Pipeline Name",
+            "order_nr": 1,
+            "is_deleted": false,
+            "is_deal_probability_enabled": true,
+            "add_time": "2024-01-01T00:00:00Z",
+            "update_time": "2024-01-01T00:00:00Z"
+          }
+        ],
+        "additional_data": {
+          "next_cursor": null
+        }
+      }
+    }
+  ],
+  "request": {
+    "method": "GET",
+    "url": "https://example-co.pipedrive.com/api/v2/pipelines",
+    "query": {
+      "limit": "500"
+    }
+  },
+  "capabilities": {
+    "objects": {
+      "user": {
+        "modifiedSince": "none",
+        "searchFields": [
+          "email"
+        ],
+        "searchConsistency": "eventual",
+        "customFields": false,
+        "optimisticConcurrency": false,
+        "fields": {
+          "name": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "firstName": {
+            "readable": false,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "lastName": {
+            "readable": false,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "email": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "status": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "timeZone": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          }
+        },
+        "operations": [
+          "list",
+          "get",
+          "search"
+        ]
+      },
+      "company": {
+        "modifiedSince": "reliable",
+        "searchFields": [
+          "name"
+        ],
+        "searchConsistency": "eventual",
+        "customFields": true,
+        "optimisticConcurrency": false,
+        "deletion": "recoverable",
+        "fields": {
+          "name": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": true,
+            "clearable": false
+          },
+          "domain": {
+            "readable": false,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "website": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": true
+          },
+          "industry": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": true
+          },
+          "description": {
+            "readable": false,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "employeeCount": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "annualRevenue": {
+            "readable": false,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "parentCompanyId": {
+            "readable": false,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "ownerId": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "emails": {
+            "readable": false,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "phones": {
+            "readable": false,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "addresses": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": true
+          },
+          "status": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          }
+        },
+        "operations": [
+          "list",
+          "get",
+          "create",
+          "update",
+          "delete",
+          "search"
+        ]
+      },
+      "contact": {
+        "modifiedSince": "reliable",
+        "searchFields": [
+          "email",
+          "phone",
+          "name"
+        ],
+        "searchConsistency": "eventual",
+        "customFields": true,
+        "optimisticConcurrency": false,
+        "deletion": "recoverable",
+        "fields": {
+          "name": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "firstName": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "lastName": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "title": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "ownerId": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "companyId": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": true
+          },
+          "birthday": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "emails": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "phones": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "addresses": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "status": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          }
+        },
+        "operations": [
+          "list",
+          "get",
+          "create",
+          "update",
+          "delete",
+          "search"
+        ]
+      },
+      "lead": {
+        "modifiedSince": "best_effort",
+        "searchFields": [
+          "name"
+        ],
+        "searchConsistency": "eventual",
+        "customFields": true,
+        "optimisticConcurrency": false,
+        "deletion": "permanent",
+        "convertRequires": [
+          "deal"
+        ],
+        "fields": {
+          "name": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "firstName": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "lastName": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "title": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "ownerId": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "companyName": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": true
+          },
+          "website": {
+            "readable": false,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "source": {
+            "readable": false,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "leadStatus": {
+            "readable": false,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "emails": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "phones": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "addresses": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "converted": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "convertedAt": {
+            "readable": false,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "convertedContactId": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "convertedCompanyId": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "convertedDealId": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "status": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          }
+        },
+        "operations": [
+          "list",
+          "get",
+          "create",
+          "update",
+          "delete",
+          "search",
+          "convert"
+        ]
+      },
+      "deal": {
+        "modifiedSince": "reliable",
+        "searchFields": [
+          "name"
+        ],
+        "searchConsistency": "eventual",
+        "customFields": true,
+        "optimisticConcurrency": false,
+        "deletion": "recoverable",
+        "deletedWindowDays": 30,
+        "fields": {
+          "name": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": true,
+            "clearable": false
+          },
+          "amount": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "probability": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": true
+          },
+          "closeDate": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": true
+          },
+          "lostReason": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": true
+          },
+          "companyId": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": true
+          },
+          "ownerId": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "source": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "pipelineId": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "stageId": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "outcome": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "closedAt": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "contactIds": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": true
+          },
+          "status": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          }
+        },
+        "operations": [
+          "list",
+          "get",
+          "create",
+          "update",
+          "delete",
+          "search",
+          "list_deleted"
+        ]
+      },
+      "pipeline": {
+        "modifiedSince": "none",
+        "searchFields": [],
+        "customFields": false,
+        "optimisticConcurrency": false,
+        "fields": {
+          "name": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "stages": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "isDefault": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "status": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          }
+        },
+        "operations": [
+          "list",
+          "get"
+        ]
+      },
+      "task": {
+        "modifiedSince": "reliable",
+        "searchFields": [],
+        "customFields": true,
+        "optimisticConcurrency": false,
+        "deletion": "recoverable",
+        "timePrecision": "minute",
+        "maxLinks": {
+          "company": 1,
+          "deal": 1,
+          "lead": 1,
+          "user": 0,
+          "pipeline": 0,
+          "task": 0,
+          "call": 0,
+          "meeting": 0,
+          "note": 0,
+          "email": 0
+        },
+        "fields": {
+          "subject": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "body": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": true
+          },
+          "bodyHtml": {
+            "readable": false,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "ownerId": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "links": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": true,
+            "clearable": false
+          },
+          "due": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "done": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "priority": {
+            "readable": false,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "taskStatus": {
+            "readable": false,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "completedAt": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          }
+        },
+        "operations": [
+          "list",
+          "get",
+          "create",
+          "update",
+          "delete"
+        ]
+      },
+      "call": {
+        "modifiedSince": "reliable",
+        "searchFields": [],
+        "customFields": true,
+        "optimisticConcurrency": false,
+        "deletion": "recoverable",
+        "timePrecision": "minute",
+        "maxLinks": {
+          "company": 1,
+          "deal": 1,
+          "lead": 1,
+          "user": 0,
+          "pipeline": 0,
+          "task": 0,
+          "call": 0,
+          "meeting": 0,
+          "note": 0,
+          "email": 0
+        },
+        "fields": {
+          "subject": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "body": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": true
+          },
+          "bodyHtml": {
+            "readable": false,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "ownerId": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "links": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": true,
+            "clearable": false
+          },
+          "at": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": true,
+            "clearable": false
+          },
+          "durationSeconds": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": true
+          },
+          "direction": {
+            "readable": false,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "outcome": {
+            "readable": false,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "phone": {
+            "readable": false,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          }
+        },
+        "operations": [
+          "list",
+          "get",
+          "create",
+          "update",
+          "delete"
+        ]
+      },
+      "meeting": {
+        "modifiedSince": "reliable",
+        "searchFields": [],
+        "customFields": true,
+        "optimisticConcurrency": false,
+        "deletion": "recoverable",
+        "timePrecision": "minute",
+        "maxLinks": {
+          "company": 1,
+          "deal": 1,
+          "lead": 1,
+          "user": 0,
+          "pipeline": 0,
+          "task": 0,
+          "call": 0,
+          "meeting": 0,
+          "note": 0,
+          "email": 0
+        },
+        "fields": {
+          "subject": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "body": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": true
+          },
+          "bodyHtml": {
+            "readable": false,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "ownerId": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "links": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": true,
+            "clearable": false
+          },
+          "startAt": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": true,
+            "clearable": false
+          },
+          "endAt": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": true,
+            "clearable": false
+          },
+          "allDay": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": true,
+            "clearable": false
+          },
+          "location": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": true
+          },
+          "attendees": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": true,
+            "clearable": false
+          }
+        },
+        "operations": [
+          "list",
+          "get",
+          "create",
+          "update",
+          "delete"
+        ]
+      },
+      "note": {
+        "modifiedSince": "best_effort",
+        "searchFields": [],
+        "customFields": false,
+        "optimisticConcurrency": false,
+        "deletion": "permanent",
+        "maxLinks": {
+          "contact": 1,
+          "company": 1,
+          "deal": 1,
+          "lead": 1,
+          "user": 0,
+          "pipeline": 0,
+          "task": 0,
+          "call": 0,
+          "meeting": 0,
+          "note": 0,
+          "email": 0
+        },
+        "fields": {
+          "subject": {
+            "readable": false,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "body": {
+            "readable": false,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "bodyHtml": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": true,
+            "clearable": false
+          },
+          "ownerId": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "links": {
+            "readable": true,
+            "writable": "create_only",
+            "requiredOnCreate": true,
+            "clearable": false
+          }
+        },
+        "operations": [
+          "list",
+          "get",
+          "create",
+          "update",
+          "delete"
+        ]
+      }
+    },
+    "changes": {
+      "user": [
+        "created",
+        "updated",
+        "deleted"
+      ],
+      "company": [
+        "created",
+        "updated",
+        "deleted",
+        "merged"
+      ],
+      "contact": [
+        "created",
+        "updated",
+        "deleted",
+        "merged"
+      ],
+      "lead": [
+        "created",
+        "updated",
+        "deleted"
+      ],
+      "deal": [
+        "created",
+        "updated",
+        "deleted",
+        "merged"
+      ],
+      "pipeline": [
+        "created",
+        "updated",
+        "deleted"
+      ],
+      "task": [
+        "created",
+        "updated",
+        "deleted"
+      ],
+      "call": [
+        "created",
+        "updated",
+        "deleted"
+      ],
+      "meeting": [
+        "created",
+        "updated",
+        "deleted"
+      ],
+      "note": [
+        "created",
+        "updated",
+        "deleted"
+      ]
+    }
+  }
+}

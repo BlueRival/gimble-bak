@@ -6,7 +6,7 @@ import { callContext, fakeHttp } from './http.js';
 
 const first = 'adf21080-0e10-11eb-879b-05d71fb426ec';
 const second = 'b1c2d3e4-0e10-11eb-879b-05d71fb426ec';
-const v1 = 'https://api.pipedrive.com/api/v1';
+const v1 = 'https://api.pipedrive.com/v1';
 const v2 = 'https://api.pipedrive.com/api/v2';
 
 const lead = (id: string, title: string) => ({
@@ -46,7 +46,7 @@ describe('leads: search', () => {
 
   it('counts a lead search against the lower search limit', () => {
     const rule = manifest.limits.find(({ operations }) => operations?.includes('lead.search'));
-    expect(rule).toMatchObject({ limit: 10, windowMs: 2000 });
+    expect(rule).toMatchObject({ limit: 10, windowMs: 2500 });
   });
 
   it('searches titles exactly, then reads each lead whose title matches, and the persons in one call', async () => {

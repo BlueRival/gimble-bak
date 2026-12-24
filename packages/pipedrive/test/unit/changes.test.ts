@@ -25,7 +25,7 @@ describe('changes', () => {
     expect(sent).toHaveLength(1);
     expect(sent[0]).toMatchObject({
       method: 'POST',
-      url: 'https://api.pipedrive.com/api/v1/webhooks',
+      url: 'https://api.pipedrive.com/v1/webhooks',
       retrySafe: false,
       body: {
         value: {

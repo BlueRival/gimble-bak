@@ -30,6 +30,7 @@ export const VendorDeal = z.looseObject({
   lost_reason: text,
   origin: text,
   custom_fields: FieldValues.nullish(),
+  is_deleted: z.boolean().nullish(),
 });
 export type VendorDeal = z.infer<typeof VendorDeal>;
 

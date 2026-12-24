@@ -106,7 +106,7 @@ describe('companies: writing', () => {
     const changes = { employeeCount: 12 };
     const got = await companies.update?.(ctx, RemoteId.parse('4'), { changes, options: { clear: ['website'] } });
     expect(sent[0]).toMatchObject({ method: 'PATCH', url: `${base}/4`, operation: 'company.update' });
-    expect(sent[0]?.body).toEqual({ kind: 'json', value: { website: null, employee_count: 12 } });
+    expect(sent[0]?.body).toEqual({ kind: 'json', value: { website: '', employee_count: 12 } });
     expect(got?.ok).toBe(true);
   });
 

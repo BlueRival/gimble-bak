@@ -29,6 +29,7 @@ export const Person = z.looseObject({
   job_title: z.string().nullish(),
   postal_address: PostalAddress.nullish(),
   custom_fields: FieldValues.nullish(),
+  is_deleted: z.boolean().nullish(),
 });
 export type Person = z.infer<typeof Person>;
 

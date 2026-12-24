@@ -138,6 +138,7 @@ To receive changes, see [Changes](#changes).
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `GIMBLE_HUBSPOT_TOKEN` | Required: a service key of a HubSpot test account, or the access token of a private app, with the scopes listed under Scopes. Without it the run stops before sending any request. |
 | `GIMBLE_LIVE_SEED`     | Optional: the number that picks the test data. Each run logs the seed it used, so a failing run can be repeated.                                                                   |
+| `GIMBLE_LIVE_PROFILE`  | Optional: `hard` writes names with quotes and accents and empties every field that can be emptied.                                                                                 |
 | `GIMBLE_LIVE_RECORD`   | Optional: `1` saves every call of the run under `test/fixtures/`, with the token and the account id replaced, for `npm test` to replay.                                            |
 
 The run creates records in the account and deletes them at the end.

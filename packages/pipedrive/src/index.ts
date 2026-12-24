@@ -9,6 +9,7 @@ import { dealFeatures, deals } from './deal.js';
 import { fields } from './fields.js';
 import { leadFeatures, leads } from './lead.js';
 import { manifest } from './manifest.js';
+import { narrow } from './narrow.js';
 import { noteFeatures, notes } from './note.js';
 import { pipelineFeatures, pipelines } from './pipeline.js';
 import { Options } from './options.js';
@@ -43,6 +44,7 @@ const version = {
     note: notes,
   },
   fields,
+  narrow,
 };
 
 /** The Pipedrive connector. Its options are `Options`. */

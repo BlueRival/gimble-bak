@@ -33,7 +33,7 @@ describe('readValue', () => {
     expect(readValue(field('money'), [5], usd)).toBeUndefined();
     expect(readValue(field('money'), { value: '5' }, usd)).toBeUndefined();
     expect(readValue(field('number'), '5', usd)).toBeUndefined();
-    expect(readValue(field('enum'), true, usd)).toBeUndefined();
+    expect(readValue(field('enum'), [3], usd)).toBeUndefined();
     expect(readValue(field('multi_enum'), 1, usd)).toBeUndefined();
   });
 

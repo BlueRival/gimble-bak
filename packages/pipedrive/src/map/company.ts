@@ -45,7 +45,7 @@ export function companyOf(organization: Organization, view: View): Company {
     customFields: readCustom(organization, view),
     name: name ?? '',
     ...entry('website', filled(website)),
-    ...entry('industry', idText(industry)),
+    ...entry('industry', industry === 0 ? undefined : idText(industry)),
     ...entry('employeeCount', employees ?? undefined),
     ...entry('ownerId', remoteIdOf(owner)),
     emails: [],
@@ -80,11 +80,14 @@ function addressSent(addresses: readonly Address[] | undefined): Part {
   return { ok: true, value: { address: { value, ...Object.fromEntries(parts) } } };
 }
 
+/** Pipedrive refuses null for these. No industry has the id 0. */
+const emptyCompany = { address: {}, website: '', industry: 0 };
+
 /** The body of a create or an update of an organization. */
 export function organizationSent(changes: CompanyUpdate, _view: View, clear: readonly string[]): Outcome<JsonObject> {
   const { name, website, employeeCount } = changes;
   const plain = { ...entry('name', name), ...entry('website', website), ...entry('employee_count', employeeCount) };
-  return joinParts(clearedSent(companyUnified, clear, { address: {} }), [
+  return joinParts(clearedSent(companyUnified, clear, emptyCompany), [
     { ok: true, value: plain },
     idPart('industry', 'industry', changes.industry),
     idPart('ownerId', 'owner_id', changes.ownerId),

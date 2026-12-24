@@ -453,6 +453,10 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   - deal: `deals`. `amount` from `value` and `currency`. `contactIds` is `[person_id]`; deal participants are not
     read in version 1. `outcome` from the deal `status` (`open`, `won`, `lost`). `closeDate` is
     `expected_close_date` while open and the local close date once closed; it is written to `expected_close_date`.
+    `lostReason` exists only on a lost deal: the vendor refuses it on another one and drops it when the deal is
+    reopened. A write of it with another stage, or on a create without a lost stage, is `validation_failed`; clearing it
+    on a deal that is not lost changes nothing. `probability` can be written only when a pipeline has deal probability
+    turned on (`narrow` reads the pipelines).
     Archived deals come from `deals/archived`; with `includeArchived` they follow the others through a cursor that
     starts with `archived:`.
   - pipeline: `pipelines` with their `stages`, `probability` from `deal_probability` when the pipeline has deal
@@ -469,7 +473,8 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
     sends the type key `task`, `call` or `meeting`. `note` is `body`; `participants` (else `person_id`), `org_id`,
     `deal_id` and `lead_id` are `links`, at most one company, deal and lead. `due_date` and `due_time` are read as UTC
     and written in whole minutes: task, call and meeting declare `timePrecision: 'minute'`, so core refuses another
-    moment; the connector refuses a `duration` that is not whole minutes, as `validation_failed`. Task: `due`
+    moment; the connector refuses a `duration` that is not whole minutes or is
+    longer than 9999:59, as `validation_failed`. Task: `due`
     is an instant with a time, a date without; `completedAt` from `marked_as_done_time`. Call: `at` from the due date
     and time, `durationSeconds` from `duration`. Meeting: `endAt` is the start plus `duration`; with no due time the
     meeting is all day and lasts one day, so a longer all-day meeting is `validation_failed`. A change to only one of
@@ -498,7 +503,15 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   core's normalizer. A lead hit carries only the id and title, and leads have no list by ids, so each hit is read with
   its own call; a lead search page holds at most 20 hits, and a hit whose lead is gone is left out. Company domain
   search is not declared (the website field is not searchable). Search is index-served: `searchConsistency: eventual`.
-- Concurrency: `optimisticConcurrency: false`. Clearing a field sends `null`.
+- Concurrency: `optimisticConcurrency: false`.
+- Clearing (seen on 2026-12-24): `null` empties custom fields, links, `probability`, `note`, `duration` and `location`.
+  It is refused for `expected_close_date`, `lost_reason` and `website`, which `''` empties, for `industry`, which `0`
+  empties (no option has the id 0), and for `address`, which `{}` empties. The owner, `value` and `employee_count`
+  cannot be emptied, and an activity without a subject is named after its type, so these are not clearable.
+- Hosts: an API token uses `https://api.pipedrive.com`, where version 1 is under `/v1`: leads are not found under
+  `/api/v1` there. An OAuth grant uses the company's host, where both versions are under `/api`.
+- Deleted records: a get of a company, contact or deal still returns it for 30 days, with `is_deleted: true`; the
+  connector answers `not_found`. A write to one is a `400` whose text says it is deleted, also `not_found`.
 - Custom fields: the version 2 field endpoints, read in pages of 500 (`limit`, `cursor`). The key is the vendor's
   40-character field hash; leads use the deal fields. Values are in the record's `custom_fields` object. Type mapping:
   `varchar`, `varchar_auto` text; `text` textarea; `double` number; `monetary` money; `enum` enum and `set` multi_enum,
@@ -506,16 +519,18 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   contact; `time`, `timerange`, `daterange`, `address` unknown.
 - Limits: the daily budget is counted in cost units per call, which the limiter does not count, so there is no
   `daily_quota` rule; the budget shows up as `quota_exhausted` errors. Burst rules per grant, the lowest plan's values
-  by default (hosts on higher plans override): `rate` 80 per 2 seconds for OAuth, 20 per 2 seconds for an API key;
-  always `rate` 10 per 2 seconds for the `<object>.search` operations. Quota readings from the rate limit headers.
+  by default (hosts on higher plans override): 80 requests for OAuth, 20 for an API key, and always 10 for the
+  `<object>.search` operations. The docs count them over 2 seconds; a sandbox refused 20 every 2 seconds and took 20
+  every 2.5, so the rules use 2.5 seconds. The API key rule is 18, because a sign-in with the key makes requests that
+  core does not count. A burst `429` has `retry-after: 2`. Quota readings from the rate limit headers.
 - Errors: `{ success: false, error, error_info }`. `402` (account not paid) and `415` (feature not enabled) are
   `plan_restricted`. `410` is `not_found`. `429` is `rate_limited`, or `quota_exhausted` when the window header still
   shows requests left. A `403` with an HTML body after repeated `429`s is `rate_limited`. A `403` for an entity limit
   is `rejected`.
-- Unsettled: how a daily budget `429` differs from a burst `429`; Retry-After; PKCE; the fields of the current-user
+- Unsettled: how a daily budget `429` differs from a burst `429`; PKCE; the fields of the current-user
   endpoint (company id, currency, time zone); duplicate detection and its error; the error for a write to a
   contact-sync-only person field; whether `pipelines` and `stages` list deleted ones;
-  whether `null` clears every field type; listing deleted persons, organizations and activities; the mailbox API for
+  listing deleted persons, organizations and activities; the mailbox API for
   email; deal participants; the field codes in `activityFields`; whether an activity `note` is HTML; attendee status
   values besides `accepted` and `noreply`, and which ones a write takes; that `due_time` is UTC in version 2 (stated
   for version 1 only); that the type keys `task`, `call` and `meeting` exist in every account; the most notes per page;

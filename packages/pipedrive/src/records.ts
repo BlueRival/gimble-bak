@@ -31,6 +31,11 @@ export interface RecordKind<Raw, Unified, Changes> {
   readonly sentNew?: (changes: Changes, view: View, clear: readonly string[]) => Outcome<JsonObject>;
 }
 
+/** A record as Pipedrive holds it. */
+interface Deletable {
+  readonly is_deleted?: boolean | null | undefined;
+}
+
 export interface Readable {
   readonly customFields: CustomFields;
   readonly updatedAt?: Instant;
@@ -113,7 +118,7 @@ async function list<Raw, Unified extends Readable, Changes>(
   return { ok: true, value: { items, ...nextOf(more?.next_cursor) } };
 }
 
-async function get<Raw, Unified extends Readable, Changes>(
+async function get<Raw extends Deletable, Unified extends Readable, Changes>(
   { kind, one }: Bound<Raw, Unified, Changes>,
   ctx: CallContext,
   { id, fields }: { readonly id: RemoteId; readonly fields: readonly FieldKey[] | undefined },
@@ -122,7 +127,11 @@ async function get<Raw, Unified extends Readable, Changes>(
   const view = await viewOf(ctx, kind.objectType);
   if (!view.ok) return view;
   const got = await ctx.http.json(request(ctx, `${kind.objectType}.get`, `${kind.path}/${id}`), one, classify);
-  return got.ok ? { ok: true, value: reader(kind.read, view.value, fields)(got.value.value.data) } : got;
+  if (!got.ok) return got;
+  const { data } = got.value.value;
+  // Pipedrive still returns a record in the 30 days after it was deleted.
+  if (data.is_deleted === true) return fail('not_found', messages[404]);
+  return { ok: true, value: reader(kind.read, view.value, fields)(data) };
 }
 
 interface Edit<Changes> {
@@ -178,17 +187,16 @@ async function found<Raw, Unified extends Readable, Changes>(
 }
 
 /** The handlers of one kind of record, with the operations named `<objectType>.<operation>`. */
-export function recordHandlers<Raw, Unified extends Readable, Changes>(kind: RecordKind<Raw, Unified, Changes>) {
+export function recordHandlers<Raw extends Deletable, Unified extends Readable, Changes>(
+  kind: RecordKind<Raw, Unified, Changes>,
+) {
   const bound = { kind, one: oneOf(kind.schema), page: pageOf(kind.schema) };
   return {
     list: (ctx: CallContext, query: ListQuery) => list(bound, ctx, query),
     get: (ctx: CallContext, id: RemoteId, fields: readonly FieldKey[] | undefined) => get(bound, ctx, { id, fields }),
     create: (ctx: CallContext, changes: Changes) => {
-      const sent = {
-        ...request(ctx, `${kind.objectType}.create`, kind.path),
-        method: 'POST',
-        retrySafe: false,
-      } as const;
+      const create = request(ctx, `${kind.objectType}.create`, kind.path);
+      const sent = { ...create, method: 'POST', retrySafe: false } as const;
       return write(bound, ctx, { sent, creating: true, changes, clear: [] });
     },
     update: (

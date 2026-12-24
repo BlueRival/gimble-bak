@@ -188,10 +188,10 @@ describe('activities: writing', () => {
     expect(taskSent({ done: true }, view, { clear: [] })).toEqual({ ok: true, value: { done: true } });
   });
 
-  it('empties the subject and body when they are cleared', () => {
-    expect(taskSent({}, view, { clear: ['subject', 'body'] })).toEqual({
+  it('empties the body when it is cleared', () => {
+    expect(taskSent({}, view, { clear: ['body'] })).toEqual({
       ok: true,
-      value: { subject: null, note: null },
+      value: { note: null },
     });
   });
 

@@ -199,11 +199,7 @@ describe('organizationSent', () => {
     expect(create({ addresses: two })).toMatchObject({ ok: false, error: { issues: [{ path: 'addresses' }] } });
   });
 
-  it('clears with null, and clears the address with an empty object', () => {
-    expect(update({}, ['website', 'industry', 'addresses'])).toEqual({
-      ok: true,
-      value: { website: null, industry: null, address: {} },
-    });
+  it('clears the address when given none', () => {
     expect(update({ addresses: [] })).toEqual({ ok: true, value: { address: {} } });
   });
 

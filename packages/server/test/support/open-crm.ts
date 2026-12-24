@@ -1,3 +1,4 @@
+import type { ChangesHandler } from '../../src/contract/changes.js';
 import type {
   ConnectorAuth,
   ConnectorManifest,
@@ -20,6 +21,7 @@ interface Parts extends Partial<ConnectInput> {
   readonly version?: Partial<ConnectorVersion>;
   readonly versions?: Readonly<Record<string, ConnectorVersion>>;
   readonly auth?: Partial<ConnectorAuth>;
+  readonly changes?: ChangesHandler;
   readonly manifest?: Partial<ConnectorManifest>;
   readonly data?: ConnectionData;
   readonly answer?: Parameters<typeof mockFetch>[0];
@@ -27,7 +29,8 @@ interface Parts extends Partial<ConnectInput> {
 
 /** A connector whose deals have the custom field `tier`, and all that `connect` needs to open a connection to it. */
 export function connectInput(parts: Parts = {}) {
-  const { objects = {}, version, versions, auth, manifest = {}, data = oauthConnection(), answer, ...rest } = parts;
+  const { objects = {}, version, versions, auth, changes, ...others } = parts;
+  const { manifest = {}, data = oauthConnection(), answer, ...rest } = others;
   const clock = fakeClock();
   const web = mockFetch(answer ?? (() => json(200, {})));
   const store = mockStore(saveConnection(data));
@@ -46,6 +49,7 @@ export function connectInput(parts: Parts = {}) {
     manifest,
     versions: versions ?? { v2: own },
     auth: { ...plain.configure({}).auth, ...auth },
+    ...(changes && { changes }),
   });
   const input: ConnectInput = {
     connector,

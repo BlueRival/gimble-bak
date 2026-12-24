@@ -1,0 +1,117 @@
+{
+  "source": "https://developers.freshworks.com/crm/api/#admin_configuration",
+  "operation": "get",
+  "input": {
+    "id": "201"
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://example.myfreshworks.com/crm/sales/api/selector/deal_pipelines"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "deal_pipelines": [
+          {
+            "id": 201,
+            "name": "Default pipeline"
+          },
+          {
+            "id": 202,
+            "name": "Partners"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "deal_stages": [
+          {
+            "id": 301,
+            "name": "New",
+            "position": 1,
+            "deal_pipeline_id": 201
+          },
+          {
+            "id": 302,
+            "name": "Won",
+            "position": 2,
+            "deal_pipeline_id": 201
+          },
+          {
+            "id": 303,
+            "name": "Lost",
+            "position": 3,
+            "deal_pipeline_id": 201
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "deal_stages": [
+          {
+            "id": 311,
+            "name": "New",
+            "position": 1,
+            "deal_pipeline_id": 202
+          },
+          {
+            "id": 312,
+            "name": "Won",
+            "position": 2,
+            "deal_pipeline_id": 202
+          },
+          {
+            "id": 313,
+            "name": "Lost",
+            "position": 3,
+            "deal_pipeline_id": 202
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "fields": [
+          {
+            "id": 10333,
+            "name": "deal_stage_id",
+            "label": "Deal stage",
+            "type": "dropdown",
+            "default": true,
+            "required": false,
+            "visible": true,
+            "choices": [
+              {
+                "id": 301,
+                "value": "New",
+                "position": 1,
+                "choice_type": 1
+              },
+              {
+                "id": 302,
+                "value": "Won",
+                "position": 2,
+                "choice_type": 4
+              },
+              {
+                "id": 303,
+                "value": "Lost",
+                "position": 3,
+                "choice_type": 4
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

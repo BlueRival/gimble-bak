@@ -1,0 +1,620 @@
+{
+  "source": "https://developers.freshworks.com/crm/api/#list_all_account_fields",
+  "request": {
+    "method": "GET",
+    "url": "https://example.myfreshworks.com/crm/sales/api/settings/sales_accounts/fields"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "fields": [
+          {
+            "id": 9417,
+            "name": "name",
+            "label": "Name",
+            "type": "text",
+            "default": true,
+            "required": true,
+            "visible": true,
+            "choices": []
+          },
+          {
+            "id": 9755,
+            "name": "website",
+            "label": "Website",
+            "type": "text",
+            "default": true,
+            "required": false,
+            "visible": true,
+            "choices": []
+          },
+          {
+            "id": 9538,
+            "name": "phone",
+            "label": "Phone",
+            "type": "text",
+            "default": true,
+            "required": false,
+            "visible": true,
+            "choices": []
+          },
+          {
+            "id": 10743,
+            "name": "industry_type_id",
+            "label": "Industry type",
+            "type": "dropdown",
+            "default": true,
+            "required": false,
+            "visible": true,
+            "choices": [
+              {
+                "id": 401,
+                "value": "Banking",
+                "position": 1
+              },
+              {
+                "id": 402,
+                "value": "Media",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "id": 10496,
+            "name": "annual_revenue",
+            "label": "Annual revenue",
+            "type": "number",
+            "default": true,
+            "required": false,
+            "visible": true,
+            "choices": []
+          },
+          {
+            "id": 11031,
+            "name": "number_of_employees",
+            "label": "Number of employees",
+            "type": "number",
+            "default": true,
+            "required": false,
+            "visible": true,
+            "choices": []
+          },
+          {
+            "id": 11425,
+            "name": "parent_sales_account_id",
+            "label": "Parent account",
+            "type": "auto_complete",
+            "default": true,
+            "required": false,
+            "visible": true,
+            "choices": [],
+            "lookup_type": "sales_account"
+          },
+          {
+            "id": 9855,
+            "name": "owner_id",
+            "label": "Sales owner",
+            "type": "dropdown",
+            "default": true,
+            "required": false,
+            "visible": true,
+            "choices": [
+              {
+                "id": 1,
+                "value": "Ada Example",
+                "position": 1
+              },
+              {
+                "id": 2,
+                "value": "Bo Example",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "id": 9742,
+            "name": "address",
+            "label": "Address",
+            "type": "textarea",
+            "default": true,
+            "required": false,
+            "visible": true,
+            "choices": []
+          },
+          {
+            "id": 9441,
+            "name": "city",
+            "label": "City",
+            "type": "text",
+            "default": true,
+            "required": false,
+            "visible": true,
+            "choices": []
+          },
+          {
+            "id": 9545,
+            "name": "state",
+            "label": "State",
+            "type": "text",
+            "default": true,
+            "required": false,
+            "visible": true,
+            "choices": []
+          },
+          {
+            "id": 9750,
+            "name": "zipcode",
+            "label": "Zip code",
+            "type": "text",
+            "default": true,
+            "required": false,
+            "visible": true,
+            "choices": []
+          },
+          {
+            "id": 9788,
+            "name": "country",
+            "label": "Country",
+            "type": "text",
+            "default": true,
+            "required": false,
+            "visible": true,
+            "choices": []
+          },
+          {
+            "id": 9707,
+            "name": "cf_code",
+            "label": "Code",
+            "type": "text",
+            "default": false,
+            "required": false,
+            "visible": true,
+            "choices": []
+          },
+          {
+            "id": 9726,
+            "name": "cf_memo",
+            "label": "Memo",
+            "type": "textarea",
+            "default": false,
+            "required": false,
+            "visible": true,
+            "choices": []
+          },
+          {
+            "id": 9840,
+            "name": "cf_seats",
+            "label": "Seats",
+            "type": "number",
+            "default": false,
+            "required": false,
+            "visible": true,
+            "choices": []
+          },
+          {
+            "id": 9932,
+            "name": "cf_active",
+            "label": "Active",
+            "type": "checkbox",
+            "default": false,
+            "required": false,
+            "visible": true,
+            "choices": []
+          },
+          {
+            "id": 10046,
+            "name": "cf_renewal",
+            "label": "Renewal",
+            "type": "date",
+            "default": false,
+            "required": false,
+            "visible": true,
+            "choices": []
+          },
+          {
+            "id": 10007,
+            "name": "cf_checked",
+            "label": "Checked",
+            "type": "date_time",
+            "default": false,
+            "required": false,
+            "visible": true,
+            "choices": []
+          },
+          {
+            "id": 10051,
+            "name": "cf_segment",
+            "label": "Segment",
+            "type": "dropdown",
+            "default": false,
+            "required": false,
+            "visible": true,
+            "choices": [
+              {
+                "id": 501,
+                "value": "Retail",
+                "position": 1
+              },
+              {
+                "id": 502,
+                "value": "Wholesale",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "id": 9739,
+            "name": "cf_size",
+            "label": "Size",
+            "type": "radio",
+            "default": false,
+            "required": false,
+            "visible": true,
+            "choices": [
+              {
+                "id": 511,
+                "value": "Small",
+                "position": 1
+              },
+              {
+                "id": 512,
+                "value": "Large",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "id": 9727,
+            "name": "cf_tags",
+            "label": "Tags",
+            "type": "multi_select_dropdown",
+            "default": false,
+            "required": false,
+            "visible": true,
+            "choices": [
+              {
+                "id": 521,
+                "value": "Red",
+                "position": 1
+              },
+              {
+                "id": 522,
+                "value": "Blue",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "id": 10060,
+            "name": "cf_partner",
+            "label": "Partner",
+            "type": "auto_complete",
+            "default": false,
+            "required": false,
+            "visible": true,
+            "choices": [],
+            "lookup_type": "sales_account"
+          },
+          {
+            "id": 10027,
+            "name": "cf_manager",
+            "label": "Manager",
+            "type": "auto_complete",
+            "default": false,
+            "required": false,
+            "visible": true,
+            "choices": [],
+            "lookup_type": "user"
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "objectType": "company",
+      "key": "name",
+      "label": "Name",
+      "type": "text",
+      "custom": false,
+      "required": true,
+      "readOnly": false,
+      "unifiedField": "name"
+    },
+    {
+      "objectType": "company",
+      "key": "website",
+      "label": "Website",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "website"
+    },
+    {
+      "objectType": "company",
+      "key": "phone",
+      "label": "Phone",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "phones"
+    },
+    {
+      "objectType": "company",
+      "key": "industry_type_id",
+      "label": "Industry type",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "401",
+          "label": "Banking",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "402",
+          "label": "Media",
+          "active": true,
+          "order": 1
+        }
+      ],
+      "unifiedField": "industry"
+    },
+    {
+      "objectType": "company",
+      "key": "annual_revenue",
+      "label": "Annual revenue",
+      "type": "number",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "annualRevenue"
+    },
+    {
+      "objectType": "company",
+      "key": "number_of_employees",
+      "label": "Number of employees",
+      "type": "number",
+      "custom": false,
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "company",
+      "key": "parent_sales_account_id",
+      "label": "Parent account",
+      "type": "reference",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "referenceTo": [
+        "company"
+      ],
+      "unifiedField": "parentCompanyId"
+    },
+    {
+      "objectType": "company",
+      "key": "owner_id",
+      "label": "Sales owner",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "1",
+          "label": "Ada Example",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "2",
+          "label": "Bo Example",
+          "active": true,
+          "order": 1
+        }
+      ],
+      "unifiedField": "ownerId"
+    },
+    {
+      "objectType": "company",
+      "key": "address",
+      "label": "Address",
+      "type": "textarea",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "company",
+      "key": "city",
+      "label": "City",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "company",
+      "key": "state",
+      "label": "State",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "company",
+      "key": "zipcode",
+      "label": "Zip code",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "company",
+      "key": "country",
+      "label": "Country",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "company",
+      "key": "cf_code",
+      "label": "Code",
+      "type": "text",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "company",
+      "key": "cf_memo",
+      "label": "Memo",
+      "type": "textarea",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "company",
+      "key": "cf_seats",
+      "label": "Seats",
+      "type": "number",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "company",
+      "key": "cf_active",
+      "label": "Active",
+      "type": "boolean",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "company",
+      "key": "cf_renewal",
+      "label": "Renewal",
+      "type": "date",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "company",
+      "key": "cf_checked",
+      "label": "Checked",
+      "type": "datetime",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "company",
+      "key": "cf_segment",
+      "label": "Segment",
+      "type": "enum",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "Retail",
+          "label": "Retail",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "Wholesale",
+          "label": "Wholesale",
+          "active": true,
+          "order": 1
+        }
+      ]
+    },
+    {
+      "objectType": "company",
+      "key": "cf_size",
+      "label": "Size",
+      "type": "enum",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "Small",
+          "label": "Small",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "Large",
+          "label": "Large",
+          "active": true,
+          "order": 1
+        }
+      ]
+    },
+    {
+      "objectType": "company",
+      "key": "cf_tags",
+      "label": "Tags",
+      "type": "multi_enum",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "Red",
+          "label": "Red",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "Blue",
+          "label": "Blue",
+          "active": true,
+          "order": 1
+        }
+      ]
+    },
+    {
+      "objectType": "company",
+      "key": "cf_partner",
+      "label": "Partner",
+      "type": "reference",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "referenceTo": [
+        "company"
+      ]
+    },
+    {
+      "objectType": "company",
+      "key": "cf_manager",
+      "label": "Manager",
+      "type": "user",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    }
+  ]
+}

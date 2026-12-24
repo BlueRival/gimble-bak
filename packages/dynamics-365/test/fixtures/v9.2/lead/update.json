@@ -1,0 +1,84 @@
+{
+  "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/update-delete-table-rows",
+  "operation": "update",
+  "input": {
+    "id": "00000000-0000-4000-8000-000000000030",
+    "changes": {
+      "leadStatus": "2"
+    },
+    "options": {
+      "clear": [
+        "website"
+      ]
+    }
+  },
+  "request": {
+    "method": "PATCH",
+    "url": "https://example.api.crm4.dynamics.com/api/data/v9.2/leads(00000000-0000-4000-8000-000000000030)",
+    "body": {
+      "websiteurl": null,
+      "statuscode": 2
+    }
+  },
+  "responses": [
+    {
+      "status": 204,
+      "body": ""
+    },
+    {
+      "status": 200,
+      "body": {
+        "@odata.etag": "W/\"1001\"",
+        "createdon": "2026-01-05T10:00:00Z",
+        "modifiedon": "2026-02-10T12:30:00Z",
+        "_ownerid_value": "00000000-0000-4000-8000-000000000001",
+        "_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "systemuser",
+        "_transactioncurrencyid_value": "00000000-0000-4000-8000-000000000100",
+        "transactioncurrencyid": {
+          "transactioncurrencyid": "00000000-0000-4000-8000-000000000100",
+          "isocurrencycode": "EUR"
+        },
+        "leadid": "00000000-0000-4000-8000-000000000030",
+        "subject": "Sample Inc",
+        "fullname": "Cy Example",
+        "firstname": "Cy",
+        "lastname": "Example",
+        "jobtitle": "Buyer",
+        "companyname": "Sample Inc",
+        "websiteurl": null,
+        "leadsourcecode": 8,
+        "statuscode": 2,
+        "emailaddress1": "cy@example.test",
+        "emailaddress2": null,
+        "emailaddress3": null,
+        "telephone1": "+1 555 0103",
+        "mobilephone": null,
+        "telephone2": null,
+        "fax": null,
+        "address1_line1": null,
+        "address1_line2": null,
+        "address1_line3": null,
+        "address1_city": "Berlin",
+        "address1_stateorprovince": null,
+        "address1_postalcode": null,
+        "address1_country": null,
+        "address2_line1": null,
+        "address2_line2": null,
+        "address2_line3": null,
+        "address2_city": null,
+        "address2_stateorprovince": null,
+        "address2_postalcode": null,
+        "address2_country": null,
+        "new_region": 1,
+        "new_seats": 25,
+        "statecode": 0,
+        "_parentcontactid_value": null,
+        "_parentaccountid_value": null,
+        "_qualifyingopportunityid_value": null
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

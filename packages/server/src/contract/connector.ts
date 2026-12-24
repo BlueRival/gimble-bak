@@ -20,6 +20,7 @@ import type { Lead, LeadConvert, LeadConvertResult, LeadCreate, LeadUpdate } fro
 import { ConnectorId, CurrencyCode, type Instant, type RemoteId } from '../model/primitives.js';
 import type { InputField } from '../model/setup.js';
 import type { DeleteOptions, UpdateOptions } from '../model/shared.js';
+import type { ChangesHandler } from './changes.js';
 import type { HttpClient } from './http.js';
 import type { JsonObject } from './json.js';
 import type { CreateOf, RecordOf, UnifiedField, UpdateOf } from './objects.js';
@@ -223,6 +224,8 @@ export interface ConfiguredConnector {
   readonly versions: Readonly<Record<string, ConnectorVersion>>;
   /** The version of new connections. A key of `versions`. */
   readonly defaultVersion: string;
+  /** Absent when the vendor cannot tell the application about changes, or the options do not allow it. */
+  readonly changes?: ChangesHandler;
 }
 
 /** The one interface between Gimble and a vendor. */

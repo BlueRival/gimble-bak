@@ -1,0 +1,112 @@
+{
+  "source": "https://www.zoho.com/crm/developer/docs/api/v8/get-pipelines.html",
+  "operation": "get",
+  "input": {
+    "id": "Standard (Standard)"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "fields": [
+          {
+            "api_name": "Stage",
+            "pick_list_values": [
+              {
+                "display_value": "Qualification",
+                "sequence_number": 1,
+                "actual_value": "Qualification",
+                "type": "used",
+                "forecast_type": "Open",
+                "probability": 10
+              },
+              {
+                "display_value": "Identify Decision Makers",
+                "sequence_number": 2,
+                "actual_value": "Id. Decision Makers",
+                "type": "used",
+                "forecast_type": "Open",
+                "probability": 40
+              },
+              {
+                "display_value": "Closed Won",
+                "sequence_number": 3,
+                "actual_value": "Closed Won",
+                "type": "used",
+                "forecast_type": "Closed Won",
+                "probability": 100
+              },
+              {
+                "display_value": "Closed Lost",
+                "sequence_number": 4,
+                "actual_value": "Closed Lost",
+                "type": "used",
+                "forecast_type": "Closed Lost",
+                "probability": 0
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "layouts": [
+          {
+            "id": "3652397000000091023",
+            "name": "Standard",
+            "status": "active",
+            "visible": true
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "pipeline": [
+          {
+            "display_value": "Standard (Standard)",
+            "default": true,
+            "maps": [
+              {
+                "display_value": "Qualification",
+                "sequence_number": 1,
+                "actual_value": "Qualification",
+                "id": "3652397000000006801",
+                "forecast_type": "Open"
+              },
+              {
+                "display_value": "Identify Decision Makers",
+                "sequence_number": 2,
+                "actual_value": "Id. Decision Makers",
+                "id": "3652397000000006802",
+                "forecast_type": "Open"
+              },
+              {
+                "display_value": "Closed Won",
+                "sequence_number": 3,
+                "actual_value": "Closed Won",
+                "id": "3652397000000006803",
+                "forecast_type": "Closed Won"
+              },
+              {
+                "display_value": "Closed Lost",
+                "sequence_number": 4,
+                "actual_value": "Closed Lost",
+                "id": "3652397000000006804",
+                "forecast_type": "Closed Lost"
+              }
+            ],
+            "actual_value": "Standard (Standard)",
+            "id": "3652397000003097001"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

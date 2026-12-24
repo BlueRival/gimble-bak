@@ -1,0 +1,223 @@
+{
+  "source": "https://developers.freshworks.com/crm/api/#create_account",
+  "operation": "create",
+  "input": {
+    "name": "Example Co",
+    "website": "https://example.test",
+    "industry": "401",
+    "annualRevenue": {
+      "amount": "1000000",
+      "currency": "EUR"
+    },
+    "parentCompanyId": "11",
+    "ownerId": "1",
+    "phones": [
+      {
+        "number": "+1 555 0100",
+        "kind": "work",
+        "primary": true
+      }
+    ],
+    "addresses": [
+      {
+        "kind": "other",
+        "line1": "1 Example Street",
+        "line2": "Floor 2",
+        "city": "Springfield",
+        "region": "OR",
+        "postalCode": "97477",
+        "country": "United States"
+      }
+    ],
+    "customFields": {
+      "cf_code": {
+        "type": "text",
+        "value": "A-1"
+      },
+      "cf_memo": {
+        "type": "textarea",
+        "value": "First line"
+      },
+      "cf_seats": {
+        "type": "number",
+        "value": "25"
+      },
+      "cf_active": {
+        "type": "boolean",
+        "value": true
+      },
+      "cf_renewal": {
+        "type": "date",
+        "value": "2026-12-31"
+      },
+      "cf_checked": {
+        "type": "datetime",
+        "value": "2026-02-01T09:00:00.000Z"
+      },
+      "cf_segment": {
+        "type": "enum",
+        "value": "Retail"
+      },
+      "cf_size": {
+        "type": "enum",
+        "value": "Large"
+      },
+      "cf_tags": {
+        "type": "multi_enum",
+        "value": [
+          "Red",
+          "Blue"
+        ]
+      },
+      "cf_partner": {
+        "type": "reference",
+        "value": {
+          "objectType": "company",
+          "id": "11"
+        }
+      },
+      "cf_manager": {
+        "type": "user",
+        "value": "1"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "url": "https://example.myfreshworks.com/crm/sales/api/sales_accounts",
+    "body": {
+      "sales_account": {
+        "name": "Example Co",
+        "website": "https://example.test",
+        "industry_type_id": 401,
+        "annual_revenue": 1000000,
+        "parent_sales_account_id": 11,
+        "owner_id": 1,
+        "phone": "+1 555 0100",
+        "address": "1 Example Street\nFloor 2",
+        "city": "Springfield",
+        "state": "OR",
+        "zipcode": "97477",
+        "country": "United States",
+        "custom_field": {
+          "cf_code": "A-1",
+          "cf_memo": "First line",
+          "cf_seats": 25,
+          "cf_active": true,
+          "cf_renewal": "2026-12-31",
+          "cf_checked": "2026-02-01T09:00:00Z",
+          "cf_segment": "Retail",
+          "cf_size": "Large",
+          "cf_tags": "Red;Blue",
+          "cf_partner": 11,
+          "cf_manager": 1
+        }
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "sales_account": {
+          "id": 10
+        }
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "sales_account": {
+          "id": 10,
+          "name": "Example Co",
+          "website": "https://example.test",
+          "phone": "+1 555 0100",
+          "industry_type_id": 401,
+          "annual_revenue": "1000000.0",
+          "number_of_employees": 11,
+          "parent_sales_account_id": 11,
+          "owner_id": 1,
+          "address": "1 Example Street\nFloor 2",
+          "city": "Springfield",
+          "state": "OR",
+          "zipcode": "97477",
+          "country": "United States",
+          "custom_field": {
+            "cf_code": "A-1",
+            "cf_memo": "First line",
+            "cf_seats": 25,
+            "cf_active": true,
+            "cf_renewal": "2026-12-31",
+            "cf_checked": "2026-02-01T09:00:00Z",
+            "cf_segment": "Retail",
+            "cf_size": "Large",
+            "cf_tags": "Red;Blue",
+            "cf_partner": 11,
+            "cf_manager": 1
+          },
+          "created_at": "2026-01-05T11:00:00+01:00",
+          "updated_at": "2026-02-10T13:30:00+01:00"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "customFields": {
+      "cf_code": {
+        "type": "text",
+        "value": "A-1"
+      },
+      "cf_memo": {
+        "type": "textarea",
+        "value": "First line"
+      },
+      "cf_seats": {
+        "type": "number",
+        "value": "25"
+      },
+      "cf_active": {
+        "type": "boolean",
+        "value": true
+      },
+      "cf_renewal": {
+        "type": "date",
+        "value": "2026-12-31"
+      },
+      "cf_checked": {
+        "type": "datetime",
+        "value": "2026-02-01T09:00:00.000Z"
+      },
+      "cf_segment": {
+        "type": "enum",
+        "value": "Retail"
+      },
+      "cf_size": {
+        "type": "enum",
+        "value": "Large"
+      },
+      "cf_tags": {
+        "type": "multi_enum",
+        "value": [
+          "Red",
+          "Blue"
+        ]
+      },
+      "cf_partner": {
+        "type": "reference",
+        "value": {
+          "objectType": "company",
+          "id": "11"
+        }
+      },
+      "cf_manager": {
+        "type": "user",
+        "value": "1"
+      },
+      "number_of_employees": {
+        "type": "number",
+        "value": "11"
+      }
+    }
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/reference/entities/annotation",
+  "operation": "update",
+  "input": {
+    "id": "00000000-0000-4000-8000-000000000080",
+    "changes": {
+      "body": "Sent the quote"
+    }
+  },
+  "request": {
+    "method": "PATCH",
+    "url": "https://example.api.crm4.dynamics.com/api/data/v9.2/annotations(00000000-0000-4000-8000-000000000080)",
+    "body": {
+      "notetext": "Sent the quote"
+    }
+  },
+  "responses": [
+    {
+      "status": 204,
+      "body": ""
+    },
+    {
+      "status": 200,
+      "body": {
+        "@odata.etag": "W/\"3001\"",
+        "createdon": "2026-01-05T10:00:00Z",
+        "modifiedon": "2026-02-10T12:30:00Z",
+        "_ownerid_value": "00000000-0000-4000-8000-000000000001",
+        "_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "systemuser",
+        "annotationid": "00000000-0000-4000-8000-000000000080",
+        "subject": "First talk",
+        "notetext": "Sent the quote",
+        "_objectid_value": "00000000-0000-4000-8000-000000000020",
+        "_objectid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "contact"
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

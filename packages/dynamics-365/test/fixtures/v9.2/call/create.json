@@ -1,0 +1,86 @@
+{
+  "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/create-table-row",
+  "operation": "create",
+  "input": {
+    "subject": "First talk",
+    "at": "2026-02-02T09:00:00Z",
+    "direction": "outbound",
+    "body": "Talked about prices",
+    "ownerId": "00000000-0000-4000-8000-000000000001",
+    "durationSeconds": 300,
+    "phone": "+1 555 0102",
+    "links": [
+      {
+        "objectType": "contact",
+        "id": "00000000-0000-4000-8000-000000000020"
+      }
+    ],
+    "customFields": {
+      "new_region": {
+        "type": "enum",
+        "value": "1"
+      },
+      "new_seats": {
+        "type": "number",
+        "value": "25"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "url": "https://example.api.crm4.dynamics.com/api/data/v9.2/phonecalls",
+    "body": {
+      "subject": "First talk",
+      "description": "Talked about prices",
+      "scheduledstart": "2026-02-02T09:00:00Z",
+      "directioncode": true,
+      "phonenumber": "+1 555 0102",
+      "actualdurationminutes": 5,
+      "ownerid@odata.bind": "/systemusers(00000000-0000-4000-8000-000000000001)",
+      "regardingobjectid_contact_phonecall@odata.bind": "/contacts(00000000-0000-4000-8000-000000000020)",
+      "new_region": 1,
+      "new_seats": 25
+    },
+    "query": {
+      "$select": "activityid"
+    }
+  },
+  "responses": [
+    {
+      "status": 201,
+      "body": {
+        "activityid": "00000000-0000-4000-8000-000000000060"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "@odata.etag": "W/\"1001\"",
+        "createdon": "2026-01-05T10:00:00Z",
+        "modifiedon": "2026-02-10T12:30:00Z",
+        "_ownerid_value": "00000000-0000-4000-8000-000000000001",
+        "_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "systemuser",
+        "_transactioncurrencyid_value": "00000000-0000-4000-8000-000000000100",
+        "transactioncurrencyid": {
+          "transactioncurrencyid": "00000000-0000-4000-8000-000000000100",
+          "isocurrencycode": "EUR"
+        },
+        "activityid": "00000000-0000-4000-8000-000000000060",
+        "subject": "First talk",
+        "description": "Talked about prices",
+        "scheduledstart": "2026-02-02T09:00:00Z",
+        "directioncode": true,
+        "actualdurationminutes": 5,
+        "phonenumber": "+1 555 0102",
+        "new_region": 1,
+        "new_seats": 25,
+        "actualstart": null,
+        "_regardingobjectid_value": "00000000-0000-4000-8000-000000000020",
+        "_regardingobjectid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "contact"
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/query/overview",
+  "operation": "list",
+  "input": {
+    "modifiedSince": "2026-02-01T00:00:00.000Z"
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://example.api.crm4.dynamics.com/api/data/v9.2/leads",
+    "query": {
+      "$select": "createdon,modifiedon,statecode,subject,fullname,firstname,lastname,jobtitle,companyname,websiteurl,leadsourcecode,statuscode,_parentcontactid_value,_parentaccountid_value,_qualifyingopportunityid_value,emailaddress1,emailaddress2,emailaddress3,telephone1,mobilephone,telephone2,fax,address1_line1,address1_line2,address1_line3,address1_city,address1_stateorprovince,address1_postalcode,address1_country,address2_line1,address2_line2,address2_line3,address2_city,address2_stateorprovince,address2_postalcode,address2_country,_ownerid_value,_transactioncurrencyid_value,new_region,new_seats",
+      "$expand": "transactioncurrencyid($select=isocurrencycode)",
+      "$filter": "modifiedon ge 2026-02-01T00:00:00.000Z and statecode ne 2",
+      "$orderby": "modifiedon,leadid"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "@odata.etag": "W/\"1001\"",
+            "createdon": "2026-01-05T10:00:00Z",
+            "modifiedon": "2026-02-10T12:30:00Z",
+            "_ownerid_value": "00000000-0000-4000-8000-000000000001",
+            "_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "systemuser",
+            "_transactioncurrencyid_value": "00000000-0000-4000-8000-000000000100",
+            "transactioncurrencyid": {
+              "transactioncurrencyid": "00000000-0000-4000-8000-000000000100",
+              "isocurrencycode": "EUR"
+            },
+            "leadid": "00000000-0000-4000-8000-000000000030",
+            "subject": "Sample Inc",
+            "fullname": "Cy Example",
+            "firstname": "Cy",
+            "lastname": "Example",
+            "jobtitle": "Buyer",
+            "companyname": "Sample Inc",
+            "websiteurl": "https://sample.example.test",
+            "leadsourcecode": 8,
+            "statuscode": 1,
+            "emailaddress1": "cy@example.test",
+            "emailaddress2": null,
+            "emailaddress3": null,
+            "telephone1": "+1 555 0103",
+            "mobilephone": null,
+            "telephone2": null,
+            "fax": null,
+            "address1_line1": null,
+            "address1_line2": null,
+            "address1_line3": null,
+            "address1_city": "Berlin",
+            "address1_stateorprovince": null,
+            "address1_postalcode": null,
+            "address1_country": null,
+            "address2_line1": null,
+            "address2_line2": null,
+            "address2_line3": null,
+            "address2_city": null,
+            "address2_stateorprovince": null,
+            "address2_postalcode": null,
+            "address2_country": null,
+            "new_region": 1,
+            "new_seats": 25,
+            "statecode": 0,
+            "_parentcontactid_value": null,
+            "_parentaccountid_value": null,
+            "_qualifyingopportunityid_value": null
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

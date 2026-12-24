@@ -1,6 +1,15 @@
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
-import { Capabilities, CustomFields, ErrorCode, FieldDefinition, ObjectType, Operation } from '../index.js';
+import {
+  Capabilities,
+  ChangeKind,
+  CustomFields,
+  ErrorCode,
+  FieldDefinition,
+  Instant,
+  ObjectType,
+  Operation,
+} from '../index.js';
 import { type JsonValue, TenantSettings, UsageError } from '../connector.js';
 import { z } from 'zod';
 
@@ -75,6 +84,51 @@ export const SetupFixture = z
   .readonly();
 export type SetupFixture = z.infer<typeof SetupFixture>;
 
+/** One request the CRM sends to the application, and the changes it must give. */
+const Received = z
+  .strictObject({
+    /** The time it arrives at, for a signature that expires. */
+    at: z.string().check(z.refine((text) => Instant.safeParse(text).success, 'This is not a moment in UTC.')),
+    /** A body that is not text is sent as JSON without spaces. */
+    request: z.strictObject({ method: z.string().min(1), url: z.url(), headers: Headers, body: z.json() }).readonly(),
+    changes: z
+      .array(
+        z
+          .strictObject({
+            tenantId: z.string().exactOptional(),
+            objectType: ObjectType,
+            id: z.string(),
+            change: ChangeKind,
+            mergedInto: z.string().exactOptional(),
+            at: z.string().exactOptional(),
+          })
+          .readonly(),
+      )
+      .readonly(),
+  })
+  .readonly();
+
+/** How a connector watches for changes, and what it reads from the requests of the CRM. */
+export const ChangesFixture = z
+  .strictObject({
+    source: Exchange.source,
+    /** How a watch is started and stopped. Absent for a connector whose proof is a secret of the app. */
+    watch: z
+      .strictObject({
+        /** The secret that the received requests carry. */
+        secret: z.string().min(1),
+        objectTypes: z.array(ObjectType).min(1).readonly(),
+        responses: Exchange.responses,
+        /** The requests that must be sent, in order, such as "POST https://api.example.com/hooks". */
+        requests: z.array(z.string().min(1)).readonly(),
+      })
+      .readonly()
+      .exactOptional(),
+    received: z.array(Received).min(1).readonly(),
+  })
+  .readonly();
+export type ChangesFixture = z.infer<typeof ChangesFixture>;
+
 /** The fixtures of one version of a connector. */
 export interface VersionFixtures {
   readonly calls: Readonly<Partial<Record<ObjectType, Readonly<Record<string, CallFixture>>>>>;
@@ -82,6 +136,7 @@ export interface VersionFixtures {
   readonly settings?: SettingsFixture;
   readonly capabilities?: CapabilitiesFixture;
   readonly setup?: SetupFixture;
+  readonly changes?: ChangesFixture;
 }
 
 /** Every fixture of a connector, by version. */
@@ -94,16 +149,17 @@ type Place =
 
 const layout =
   'use <version>/<object>/<case>.json, <version>/fields/<object>.json, <version>/settings.json, ' +
-  '<version>/capabilities.json or <version>/setup.json';
+  '<version>/capabilities.json, <version>/setup.json or <version>/changes.json';
 
 // A fixture path, split at its slashes: <version>/<kind>.json, or <version>/<folder>/<name>.json.
-const VersionFile = z.enum(['settings.json', 'capabilities.json', 'setup.json']);
+const VersionFile = z.enum(['settings.json', 'capabilities.json', 'setup.json', 'changes.json']);
 const VersionPath = z.tuple([z.string(), VersionFile]);
-type VersionKind = 'settings' | 'capabilities' | 'setup';
+type VersionKind = 'settings' | 'capabilities' | 'setup' | 'changes';
 const kindOf: Readonly<Record<z.infer<typeof VersionFile>, VersionKind>> = {
   'settings.json': 'settings',
   'capabilities.json': 'capabilities',
   'setup.json': 'setup',
+  'changes.json': 'changes',
 };
 const ObjectPath = z.tuple([z.string(), z.string(), z.string().endsWith('.json')]);
 
@@ -131,7 +187,8 @@ type Entry =
   | (Extract<Place, { kind: 'fields' }> & { readonly value: FieldsFixture })
   | { readonly kind: 'settings'; readonly version: string; readonly value: SettingsFixture }
   | { readonly kind: 'capabilities'; readonly version: string; readonly value: CapabilitiesFixture }
-  | { readonly kind: 'setup'; readonly version: string; readonly value: SetupFixture };
+  | { readonly kind: 'setup'; readonly version: string; readonly value: SetupFixture }
+  | { readonly kind: 'changes'; readonly version: string; readonly value: ChangesFixture };
 
 interface Faults {
   readonly faults: readonly string[];
@@ -162,6 +219,7 @@ function entryOf(place: Place, file: string, json: JsonValue): Entry | Faults {
   if (place.kind === 'fields') return placed(place, check(FieldsFixture, file, json));
   const { version } = place;
   if (place.kind === 'setup') return placed({ kind: 'setup', version }, check(SetupFixture, file, json));
+  if (place.kind === 'changes') return placed({ kind: 'changes', version }, check(ChangesFixture, file, json));
   if (place.kind === 'capabilities') {
     return placed({ kind: 'capabilities', version }, check(CapabilitiesFixture, file, json));
   }
@@ -181,6 +239,7 @@ interface Draft {
   settings?: SettingsFixture;
   capabilities?: CapabilitiesFixture;
   setup?: SetupFixture;
+  changes?: ChangesFixture;
 }
 
 function add(fixtures: Record<string, Draft>, entry: Entry): void {
@@ -193,6 +252,8 @@ function add(fixtures: Record<string, Draft>, entry: Entry): void {
     draft.settings = entry.value;
   } else if (entry.kind === 'capabilities') {
     draft.capabilities = entry.value;
+  } else if (entry.kind === 'changes') {
+    draft.changes = entry.value;
   } else {
     draft.setup = entry.value;
   }

@@ -1,0 +1,29 @@
+{
+  "source": "https://www.zoho.com/crm/developer/docs/api/v8/get-org-data.html",
+  "request": {
+    "method": "GET",
+    "url": "https://www.zohoapis.eu/crm/v8/org"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "org": [
+          {
+            "id": "3652397000000020005",
+            "company_name": "Example Co",
+            "type": "production",
+            "iso_code": "EUR",
+            "currency": "Euro - EUR",
+            "mc_status": false,
+            "time_zone": "Europe/Berlin"
+          }
+        ]
+      }
+    }
+  ],
+  "settings": {
+    "defaultCurrency": "EUR",
+    "timeZone": "Europe/Berlin"
+  }
+}

@@ -11,7 +11,7 @@ import {
   type TenantSettings,
 } from '../connector.js';
 import { fixtureConnector, handlerOf, type Probe, withProbe } from './fixture-connector.js';
-import { fixtureNetwork, type Routes, type Sending } from './fixture-network.js';
+import { type Answer, fixtureNetwork, type Routes, type Sending } from './fixture-network.js';
 import {
   type CallRun,
   customFieldsProblem,
@@ -26,6 +26,7 @@ import { coverageProblems, fieldGaps } from './field-coverage.js';
 import { type ClientProblem, unlistedProblems, unusedOperations } from './generic-client.js';
 import type { CallFixture, VersionFixtures } from './fixtures.js';
 import { openCrm } from './open-crm.js';
+import { repeatedPage } from './repeated-page.js';
 import { replayClock } from './replay-clock.js';
 import { type Ended, runAll, runCall } from './run-call.js';
 
@@ -104,13 +105,13 @@ interface SessionInput<T> {
   readonly connector: Connector;
   /** The file that answers requests the connector did not mark. */
   readonly fallback: string;
-  readonly responses?: CallFixture['responses'];
+  readonly responses?: CallFixture['responses'] | Answer;
   /** Uses the Crm. `sent` gives the requests sent so far. */
   readonly use: (crm: Crm, sent: () => readonly Sending[]) => Promise<T>;
 }
 
 /** Opens a connection the way an application does, uses it once, and closes it. */
-async function session<T>(run: VersionRun, input: SessionInput<T>): Promise<Session<T>> {
+export async function session<T>(run: VersionRun, input: SessionInput<T>): Promise<Session<T>> {
   const { connector, fallback, responses, use } = input;
   const shared = sharedRoutes(run);
   const routes = responses === undefined ? shared : { ...shared, [fallback]: responses };
@@ -226,25 +227,25 @@ async function callFaults(run: VersionRun, one: Case): Promise<CallResult> {
   return { faults: callProblems(run, one, ran.value), records, returned };
 }
 
-/** How walking every page ended, and how many requests it sent for the case. */
+/** How walking every page ended, and the requests it sent for the case. */
 interface Walk {
   readonly ended: Ended;
-  readonly sent: number;
+  readonly sent: readonly Sending[];
 }
 
 /** Runs a list call fixture with `go`, answered by `responses`: every page with `runAll`, the first with `runCall`. */
 async function walk(
   run: VersionRun,
   one: Case,
-  { responses, go }: { readonly responses: CallFixture['responses']; readonly go: typeof runCall },
+  { responses, go }: { readonly responses: CallFixture['responses'] | Answer; readonly go: typeof runCall },
 ): Promise<Walk> {
   const fallback = callPath(run.version, one);
   const use = async (crm: Crm, sent: () => readonly Sending[]) => ({
     ended: await go(crm, callOf(one)),
-    sent: sent().filter(({ file }) => file === fallback).length,
+    sent: sent().filter(({ file }) => file === fallback),
   });
   const ran = await session(run, { connector: run.connector, fallback, responses, use });
-  return ran.ok ? ran.value : { ended: ran.message, sent: 0 };
+  return ran.ok ? ran.value : { ended: ran.message, sent: [] };
 }
 
 /** How a walk over pages whose cursor repeats must end. */
@@ -264,12 +265,13 @@ async function pagesFaults(run: VersionRun, one: Case): Promise<readonly Fixture
   const failed = wrongEnd({ ok: true }, all.ended);
   if (failed !== undefined) return [fault('pages', `walking all pages: ${failed}`)];
   const pages = String(responses.length);
-  if (all.sent !== responses.length) {
-    return [fault('pages', `walking all pages should send ${pages} requests and sent ${String(all.sent)}.`)];
+  if (all.sent.length !== responses.length) {
+    return [fault('pages', `walking all pages should send ${pages} requests and sent ${String(all.sent.length)}.`)];
   }
-  const first = responses.slice(0, (await walk(run, one, { responses, go: runCall })).sent);
-  if (first.length === responses.length) return [];
-  const repeated = wrongEnd(stopped, (await walk(run, one, { responses: [...first, ...first], go: runAll })).ended);
+  const { sent } = await walk(run, one, { responses, go: runCall });
+  if (sent.length === responses.length) return [];
+  const first = repeatedPage(sent, responses.slice(0, sent.length));
+  const repeated = wrongEnd(stopped, (await walk(run, one, { responses: first, go: runAll })).ended);
   return repeated === undefined ? [] : [fault('pages', `walking pages whose cursor repeats: ${repeated}`)];
 }
 

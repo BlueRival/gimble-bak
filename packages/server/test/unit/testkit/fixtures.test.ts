@@ -74,6 +74,16 @@ describe('fixturesOf', () => {
     expect(faultsOf({ 'v1/capabilities.json': capabilities })).toMatch(fault);
   });
 
+  test('reads a changes file, and checks the time of each request', () => {
+    const request = { method: 'POST', url: 'https://app.example.com/changes', headers: {}, body: '[]' };
+    const received = { at: '2026-01-01T00:00:00Z', request, changes: [] };
+    const changes = { source, received: [received] };
+    const read = fixturesOf({ 'v1/changes.json': JSON.stringify(changes) });
+    expect(read).toEqual({ ok: true, fixtures: { v1: { calls: {}, fields: {}, changes } } });
+    const wrong = { source, received: [{ ...received, at: 'today' }] };
+    expect(faultsOf({ 'v1/changes.json': wrong })).toMatch(/^v1\/changes\.json at "received\.0\.at"/u);
+  });
+
   test('names a file that is not JSON', () => {
     expect(faultsOf({ 'v1/contact/get.json': '{ "source": ' })).toMatch(/^v1\/contact\/get\.json is not JSON/u);
   });

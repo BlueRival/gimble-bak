@@ -85,6 +85,18 @@ plan's limits in `limitsOverride` to use them.
   so an object may have any number of them.
 - Settings: the default currency and time zone are those of the user who signed in.
 
+## Changes
+
+`crm.changes.watch` makes webhooks in the customer's Pipedrive account, named `gimble`, and `crm.changes.stop` deletes
+them. They report users, companies, contacts, deals, leads, pipelines, tasks, calls, meetings and notes that are
+created, updated or deleted, and companies, contacts and deals that are merged.
+
+- An app needs a scope that lets it manage webhooks.
+- Pipedrive reports only the records that the signed-in user may see. Sign in as an admin to get them all.
+- A user can have at most 40 webhooks. A watch on every object uses 9.
+- Pipedrive waits 10 seconds for an answer. It deletes a webhook after 3 days without a successful one: start a new
+  watch when changes stop arriving.
+
 ## Not yet checked against a Pipedrive account
 
 These are taken from the documentation and wait for the live tests:
@@ -103,6 +115,7 @@ These are taken from the documentation and wait for the live tests:
   and whether notes can have custom fields.
 - How lead custom field values are returned (taken to be the same as for deals), how many leads one page can hold,
   whether a deleted lead can be restored, and whether converting a lead changes its update time.
+- Which scope managing webhooks needs, and what Pipedrive sends when a record is restored or a lead is converted.
 - Whether the deal made from a lead takes the lead's title, owner, contact and company, and how long a conversion
   takes.
 

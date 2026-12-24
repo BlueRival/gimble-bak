@@ -1,9 +1,11 @@
 import type { z } from 'zod';
 import type { objectSchemas, RecordOf } from '../contract/objects.js';
+import type { WatchInput } from '../model/changes.js';
 import type { QuotaReading } from '../model/connection.js';
 import type { FieldDefinition } from '../model/fields.js';
 import type { Capabilities, DeletedRecord, ListQuery, ObjectType, Page, SearchQuery } from '../model/operations.js';
 import type { LeadConvert, LeadConvertResult } from '../model/people.js';
+import type { Instant, SavedWatch, WatchId } from '../model/primitives.js';
 import type { Result } from '../model/result.js';
 import type { DeleteOptions, UpdateOptions } from '../model/shared.js';
 
@@ -55,6 +57,27 @@ export interface FieldsApi {
   refresh: (objectType: ObjectType) => void;
 }
 
+/** A watch that runs. */
+export interface Watch {
+  /** The CRM sends it in the address of every request. Store `watch` under it. */
+  readonly watchId: WatchId;
+  /** Holds the secret of the watch. Store it as a secret. */
+  readonly watch: SavedWatch;
+  /** When the CRM ends the watch. Start one that `replaces` it before then. Absent when it does not end by itself. */
+  readonly endsAt?: Instant;
+}
+
+/** Tells the application about records that change. `capabilities()` says which changes a connection can report. */
+export interface ChangesApi {
+  /**
+   * Asks the CRM to call an address of the application when records change. Pass each request to `receiveChanges`.
+   * Keep a watch that was replaced until its `endsAt`, or for a day: requests for it can still arrive.
+   */
+  watch: (input: Input<typeof WatchInput>) => Promise<Result<Watch>>;
+  /** Ends a watch. It succeeds when the CRM has ended it already. */
+  stop: (input: { readonly watch: string }) => Promise<Result<void>>;
+}
+
 /** One open connection to the CRM account of a customer. It looks the same whichever CRM is behind it. */
 export interface Crm {
   readonly users: ApiOf<'user'>;
@@ -69,6 +92,7 @@ export interface Crm {
   readonly notes: ApiOf<'note'>;
   readonly emails: ApiOf<'email'>;
   readonly fields: FieldsApi;
+  readonly changes: ChangesApi;
   /** What works on this connection. Anything that is not in it returns `unsupported`. */
   capabilities: () => Promise<Result<Capabilities>>;
   /** The last quota readings that the CRM sent. Empty when it has not sent any. */

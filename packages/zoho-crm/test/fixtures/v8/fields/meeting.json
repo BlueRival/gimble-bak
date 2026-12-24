@@ -1,0 +1,412 @@
+{
+  "source": "https://www.zoho.com/crm/developer/docs/api/v8/field-meta.html",
+  "request": {
+    "method": "GET",
+    "url": "https://www.zohoapis.eu/crm/v8/settings/fields",
+    "query": {
+      "module": "Events"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "fields": [
+          {
+            "api_name": "Event_Title",
+            "field_label": "Event Title",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": true,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 255
+          },
+          {
+            "api_name": "All_day",
+            "field_label": "All day",
+            "data_type": "boolean",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            }
+          },
+          {
+            "api_name": "Start_DateTime",
+            "field_label": "Start DateTime",
+            "data_type": "datetime",
+            "custom_field": false,
+            "system_mandatory": true,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            }
+          },
+          {
+            "api_name": "End_DateTime",
+            "field_label": "End DateTime",
+            "data_type": "datetime",
+            "custom_field": false,
+            "system_mandatory": true,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            }
+          },
+          {
+            "api_name": "Venue",
+            "field_label": "Venue",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 255
+          },
+          {
+            "api_name": "Participants",
+            "field_label": "Participants",
+            "data_type": "event_participant",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            }
+          },
+          {
+            "api_name": "Description",
+            "field_label": "Description",
+            "data_type": "textarea",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 32000
+          },
+          {
+            "api_name": "Who_Id",
+            "field_label": "Who Id",
+            "data_type": "lookup",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "lookup": {
+              "module": {
+                "api_name": "Contacts",
+                "id": "3652397000000000001"
+              }
+            }
+          },
+          {
+            "api_name": "What_Id",
+            "field_label": "What Id",
+            "data_type": "multi_module_lookup",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            }
+          },
+          {
+            "api_name": "Owner",
+            "field_label": "Owner",
+            "data_type": "ownerlookup",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            }
+          },
+          {
+            "api_name": "Created_Time",
+            "field_label": "Created Time",
+            "data_type": "datetime",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": true,
+            "read_only": true,
+            "operation_type": {
+              "web_create": false,
+              "web_update": false,
+              "api_create": false,
+              "api_update": false
+            }
+          },
+          {
+            "api_name": "Modified_Time",
+            "field_label": "Modified Time",
+            "data_type": "datetime",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": true,
+            "read_only": true,
+            "operation_type": {
+              "web_create": false,
+              "web_update": false,
+              "api_create": false,
+              "api_update": false
+            }
+          },
+          {
+            "api_name": "Region",
+            "field_label": "Region",
+            "data_type": "picklist",
+            "custom_field": true,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "pick_list_values": [
+              {
+                "display_value": "North",
+                "sequence_number": 1,
+                "actual_value": "north",
+                "type": "used"
+              },
+              {
+                "display_value": "South",
+                "sequence_number": 2,
+                "actual_value": "south",
+                "type": "used"
+              }
+            ]
+          },
+          {
+            "api_name": "Seats",
+            "field_label": "Seats",
+            "data_type": "integer",
+            "custom_field": true,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "objectType": "meeting",
+      "key": "Event_Title",
+      "label": "Event Title",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "subject",
+      "required": true,
+      "readOnly": false,
+      "maxLength": 255
+    },
+    {
+      "objectType": "meeting",
+      "key": "All_day",
+      "label": "All day",
+      "type": "boolean",
+      "custom": false,
+      "unifiedField": "allDay",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "meeting",
+      "key": "Start_DateTime",
+      "label": "Start DateTime",
+      "type": "datetime",
+      "custom": false,
+      "unifiedField": "startAt",
+      "required": true,
+      "readOnly": false
+    },
+    {
+      "objectType": "meeting",
+      "key": "End_DateTime",
+      "label": "End DateTime",
+      "type": "datetime",
+      "custom": false,
+      "unifiedField": "endAt",
+      "required": true,
+      "readOnly": false
+    },
+    {
+      "objectType": "meeting",
+      "key": "Venue",
+      "label": "Venue",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "location",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 255
+    },
+    {
+      "objectType": "meeting",
+      "key": "Participants",
+      "label": "Participants",
+      "type": "unsupported",
+      "custom": false,
+      "unifiedField": "attendees",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "meeting",
+      "key": "Description",
+      "label": "Description",
+      "type": "textarea",
+      "custom": false,
+      "unifiedField": "body",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 32000
+    },
+    {
+      "objectType": "meeting",
+      "key": "Who_Id",
+      "label": "Who Id",
+      "type": "reference",
+      "custom": false,
+      "unifiedField": "links",
+      "required": false,
+      "readOnly": false,
+      "referenceTo": [
+        "contact"
+      ]
+    },
+    {
+      "objectType": "meeting",
+      "key": "What_Id",
+      "label": "What Id",
+      "type": "unsupported",
+      "custom": false,
+      "unifiedField": "links",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "meeting",
+      "key": "Owner",
+      "label": "Owner",
+      "type": "user",
+      "custom": false,
+      "unifiedField": "ownerId",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "meeting",
+      "key": "Created_Time",
+      "label": "Created Time",
+      "type": "datetime",
+      "custom": false,
+      "unifiedField": "createdAt",
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "meeting",
+      "key": "Modified_Time",
+      "label": "Modified Time",
+      "type": "datetime",
+      "custom": false,
+      "unifiedField": "updatedAt",
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "meeting",
+      "key": "Region",
+      "label": "Region",
+      "type": "enum",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "north",
+          "label": "North",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "south",
+          "label": "South",
+          "active": true,
+          "order": 1
+        }
+      ]
+    },
+    {
+      "objectType": "meeting",
+      "key": "Seats",
+      "label": "Seats",
+      "type": "number",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    }
+  ]
+}

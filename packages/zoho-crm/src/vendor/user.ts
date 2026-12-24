@@ -1,6 +1,7 @@
 // The shape of a Zoho CRM user, from:
 // https://www.zoho.com/crm/developer/docs/api/v8/get-users.html
 import { z } from 'zod';
+import { Info } from './record.js';
 
 export const ZohoUser = z.looseObject({
   id: z.string().min(1),
@@ -17,5 +18,5 @@ export const ZohoUser = z.looseObject({
 export type ZohoUser = z.infer<typeof ZohoUser>;
 export const Users = z.looseObject({
   users: z.array(ZohoUser),
-  info: z.looseObject({ more_records: z.boolean().nullish() }).nullish(),
+  info: Info,
 });

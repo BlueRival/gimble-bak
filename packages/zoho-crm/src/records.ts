@@ -18,7 +18,7 @@ import { classifyWrite, messages } from './classify.js';
 import { readMaybe, select } from './coql.js';
 import type { View } from './map/record.js';
 import { instantOf, zohoTime } from './map/time.js';
-import { type DeletedRow, DeletedRows, OneRow, type Row, Rows, Written, zohoId } from './vendor/record.js';
+import { type DeletedRow, DeletedRows, type Info, OneRow, type Row, Rows, Written, zohoId } from './vendor/record.js';
 
 /** One kind of record: the module that holds it and how it becomes a unified record and back. */
 export interface RecordKind<Unified, Changes> {
@@ -159,11 +159,12 @@ export const pageNumber = /^[1-9]\d{0,8}$/;
 
 export const badPage = () => fail('validation_failed', 'This cursor did not come from this list.');
 
-type Info = { readonly more_records?: boolean | null | undefined } | null | undefined;
-
-/** The cursor of the page after this one, when there is one. */
-export const nextPage = (page: string, info: Info) =>
-  info?.more_records === true ? { nextCursor: String(Number(page) + 1) } : {};
+/**
+ * The cursor of the page after this one, when there is one. It counts on from the page the answer says it holds, so an
+ * account that answers every page with the same one gives a cursor that repeats, which core stops at.
+ */
+export const nextPage = (asked: string, info: Info) =>
+  info?.more_records === true ? { nextCursor: String((info.page ?? Number(asked)) + 1) } : {};
 
 /** One page of the records deleted since a time. The vendor states no order, so the cursor is the page number. */
 async function listDeleted(

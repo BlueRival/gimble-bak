@@ -170,6 +170,12 @@ Read from the pages named; D8 as above. None of these has been tried against an 
   update-records.html).
 - Activity links: `Who_Id` (a contact) and `What_Id` (any other record), each `{ name, id }`, with `$se_module` naming
   the module of `What_Id`; `$se_module` is mandatory when `What_Id` is given (D8 insert-records.html).
+- `What_Id` of an event is an account, a deal or another module, not a lead; of a task or a call it can be a lead. An
+  update of `Participants` replaces every participant it does not name by id; `$send_notification` false sends no
+  invitations; an email participant has the address as its `participant` (help.zoho.com, Kaizen #8, #36 and #38, read
+  2026-12-23). `Call_Type` cannot be updated, and `Call_Duration` is hh:mm there too (Kaizen #38).
+- The values of the `Stage` picklist have `forecast_type` and `probability`, and participants have `Email`, `name` and
+  `status` (GH-TS fields/pick_list_value.ts, record/participants.ts).
 - COQL: at most 2 criteria per pair of brackets, so three are written `(A and (B and C))`; 25 criteria, 10 fields in ORDER
   BY, 500 in SELECT; times are ISO 8601 in quotes, with any offset. Not selectable: multi-select lookups, image and file
   upload fields, territory fields in criteria, `Participants` of Events, line items. Notes only for administrators. Every

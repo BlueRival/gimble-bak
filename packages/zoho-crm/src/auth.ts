@@ -3,7 +3,6 @@
 // https://www.zoho.com/crm/developer/docs/api/v8/access-refresh.html (the code exchange, api_domain)
 // https://www.zoho.com/crm/developer/docs/api/v8/refresh.html
 // https://www.zoho.com/crm/developer/docs/api/v8/revoke-tokens.html (POST with ?token=)
-// https://www.zoho.com/crm/developer/docs/api/v8/scopes.html
 import { Instant } from '@gimble/core';
 import {
   type AuthContext,
@@ -14,19 +13,20 @@ import {
   type Outcome,
   SignedIn,
 } from '@gimble/core/connector';
-import { apiHosts, authorizeUrl, type DataCenter, dataCenters, rest, revokeUrl, tokenUrl } from './api.js';
+import {
+  apiHosts,
+  authorization,
+  authorizeUrl,
+  type DataCenter,
+  dataCenters,
+  rest,
+  revokeUrl,
+  scopes,
+  tokenUrl,
+} from './api.js';
 import { classify, classifyToken } from './classify.js';
 import type { Options } from './options.js';
 import { Organizations, Token } from './vendor/auth.js';
-
-const scopes = [
-  'ZohoCRM.modules.ALL',
-  'ZohoCRM.users.READ',
-  'ZohoCRM.org.READ',
-  'ZohoCRM.settings.ALL',
-  'ZohoCRM.coql.READ',
-  'ZohoSearch.securesearch.READ',
-].join(',');
 
 const centers = Object.entries(dataCenters).map(([name, center]) => ({ name, center }));
 
@@ -39,7 +39,7 @@ const elsewhere = () => fail('response_invalid', 'The CRM named a server that is
 /** How the credentials go on a request: the access token, under the name Zoho gives it. */
 export function apply(credentials: Credentials) {
   const token = credentials.kind === 'oauth' ? credentials.accessToken : credentials.apiKey;
-  return { headers: { authorization: `Zoho-oauthtoken ${token}` } };
+  return { headers: { authorization: authorization(token) } };
 }
 
 /** The credentials of a token answer. Its API domain must belong to the data center that gave the token. */

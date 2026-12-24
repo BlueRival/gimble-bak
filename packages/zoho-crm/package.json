@@ -41,8 +41,7 @@
   },
   "scripts": {
     "build": "tsc -p tsconfig.esm.json && tsc -p tsconfig.cjs.json && node ../../scripts/mark-commonjs.mjs",
-    "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test:live": "vitest run --root ../.. --config vitest.live.config.mts packages/zoho-crm/test/live"
+    "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "dependencies": {
     "@gimble/core": "^0.0.120",

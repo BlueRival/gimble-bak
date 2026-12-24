@@ -13,7 +13,9 @@ const Id = z.string().regex(zohoId).pipe(RemoteId);
 export const Row = z.object({ id: Id }).catchall(z.json());
 export type Row = z.infer<typeof Row>;
 
-const Info = z.looseObject({ more_records: z.boolean().nullish() }).nullish();
+/** Which page an answer holds, and whether another follows. */
+export const Info = z.looseObject({ page: z.number().nullish(), more_records: z.boolean().nullish() }).nullish();
+export type Info = z.infer<typeof Info>;
 export const Rows = z.looseObject({ data: z.array(Row), info: Info });
 export type Rows = z.infer<typeof Rows>;
 export const OneRow = z.looseObject({ data: z.tuple([Row]) });

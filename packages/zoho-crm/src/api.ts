@@ -33,6 +33,19 @@ export const authorizeUrl = ({ accounts }: DataCenter) => `https://${accounts}/o
 export const tokenUrl = ({ accounts }: DataCenter) => `https://${accounts}/oauth/v2/token`;
 export const revokeUrl = ({ accounts }: DataCenter) => `https://${accounts}/oauth/v2/token/revoke`;
 
+/** What sign-in asks for, from https://www.zoho.com/crm/developer/docs/api/v8/scopes.html */
+export const scopes = [
+  'ZohoCRM.modules.ALL',
+  'ZohoCRM.users.READ',
+  'ZohoCRM.org.READ',
+  'ZohoCRM.settings.ALL',
+  'ZohoCRM.coql.READ',
+  'ZohoSearch.securesearch.READ',
+].join(',');
+
+/** The value of the authorization header that carries an access token. */
+export const authorization = (accessToken: string) => `Zoho-oauthtoken ${accessToken}`;
+
 /** The address of a REST path, such as `org`, at the API domain the sign-in gave. */
 export const rest = (credentials: Credentials, path: string) =>
   `${credentials.attributes['apiDomain'] ?? ''}/crm/${API_VERSION}/${path}`;

@@ -19,6 +19,7 @@ import { invalid } from './map/record.js';
 import { activeStages } from './pipeline.js';
 import { queryFirst } from './query.js';
 import { recordHandlers } from './records.js';
+import { nameMatch, searchBy } from './search.js';
 
 const handlers = recordHandlers<Deal, DealUpdate>({
   objectType: 'deal',
@@ -100,6 +101,7 @@ export const deals: ObjectHandler<Deal, DealCreate, DealUpdate> = {
   update,
   delete: (ctx, id) => handlers.remove(ctx, id),
   listDeleted: handlers.listDeleted,
+  search: searchBy(handlers.search, { name: nameMatch }),
 };
 
 const required = { ...readWrite, requiredOnCreate: true, clearable: false };
@@ -107,8 +109,8 @@ const kept = { ...readWrite, clearable: false };
 
 export const dealFeatures: FeatureOf<'deal'> = {
   modifiedSince: 'best_effort',
-  searchFields: [],
-  searchConsistency: 'eventual',
+  searchFields: ['name'],
+  searchConsistency: 'immediate',
   customFields: true,
   optimisticConcurrency: false,
   deletion: 'recoverable',

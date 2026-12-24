@@ -24,7 +24,7 @@ export const manifest: ConnectorManifest = {
       scope: 'tenant',
       operations: [
         ...['company', 'contact', 'lead', 'deal', 'task', 'call', 'meeting'].map((object) => `${object}.list`),
-        ...['company', 'contact', 'lead'].map((object) => `${object}.search`),
+        ...['company', 'contact', 'lead', 'deal'].map((object) => `${object}.search`),
         'lead.convert',
       ],
       limit: 10,

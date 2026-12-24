@@ -162,7 +162,8 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
 - Search: email by SOQL equality (`immediate`); phone by SOSL in phone fields, then filtered exactly by core's
   normalizer (`eventual`, so contact and lead declare `eventual`); company domain by SOQL `LIKE` on `Website`, with the
   normalized domain anywhere in it and `%` and `_` escaped, filtered by the domain normalizer; names by SOQL equality,
-  filtered by the name normalizer, because SOQL compares text without case. Company search is `immediate`.
+  filtered by the name normalizer, because SOQL compares text without case. Built so far: companies by name and domain, contacts, leads and users by
+  email, deals by name, all `immediate`; phone is not built, and contact and lead become `eventual` with it.
 - Concurrency: `optimisticConcurrency: false` until `If-Match` on record updates is settled.
 - Custom fields: describe per object. The key is the field's API name (custom names end in `__c`). Picklist values
   come from describe and become `FieldOption`s.
@@ -478,7 +479,7 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   (webhooks carry it). The docs do not say whether a delete changes `update_time`, so every deleted deal is listed,
   without `deletedAt`, from `deals` and then `deals/archived`.
 - Search: the vendor search endpoints with `exact_match`: persons by email, phone and name; organizations by name; leads
-  by title, the unified `name`. Name matches keep only exact ones, case included. Phone matches are then filtered by
+  and deals by title, the unified `name`; users by email with `GET /users/find` (version 1), active ones only. Name matches keep only exact ones, case included. Phone matches are then filtered by
   core's normalizer. A lead hit carries only the id and title, and leads have no list by ids, so each hit is read with
   its own call; a lead search page holds at most 20 hits, and a hit whose lead is gone is left out. Company domain
   search is not declared (the website field is not searchable). Search is index-served: `searchConsistency: eventual`.
@@ -567,7 +568,9 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   (`modifiedSince: reliable`). `get` uses the record endpoint.
 - Deletes: the deleted-records endpoint with `If-Modified-Since`; entries stay 60 days (recycle bin) or 120 days
   (permanent). `mergedInto` is unsettled.
-- Search: names, `Email` and `Website` with COQL, which sees a record as soon as it is written. Phone numbers with the
+- Search: names (companies and deals), `Email` and `Website` with COQL, which sees a record as soon as it is written.
+  The vendor has no search of users, so a search page of users is one page of the user list with only the exact email
+  addresses kept. Phone numbers with the
   search endpoint's `phone` parameter, which finds a number in any phone field however it is written, but misses
   records written a moment ago and needs the vendor's search scope as well. The exact value is always checked again.
   `searchConsistency: eventual`, for the phone search.
@@ -664,8 +667,8 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   contract change for later (roadmap). Merged accounts, contacts and leads are deactivated with `masterid` set, so
   they arrive through `list` as updates; `masterid` goes into `customFields`.
 - Search: `$filter` equality on `emailaddress1`, `emailaddress2` and `emailaddress3`; on `telephone1`, `telephone2` and
-  `mobilephone`; on `name`; and `contains` on `websiteurl`, from which only companies of exactly the domain are kept. `searchConsistency: immediate`
-  (inferred: the filter reads the record store).
+  `mobilephone`; on `name` of companies and deals; on `internalemailaddress` of users; and `contains` on `websiteurl`, from which
+  only companies of exactly the domain are kept. `searchConsistency: immediate` (inferred: the filter reads the record store).
 - Concurrency: `optimisticConcurrency: true`. `version` is the record's `@odata.etag`; `expectedVersion` is sent as
   `If-Match`, and `412` with `ConcurrencyVersionMismatch` is `conflict`. Clearing a field sends `null`.
 - Duplicates: the vendor suppresses duplicate detection on API writes by default. The connector keeps that default,

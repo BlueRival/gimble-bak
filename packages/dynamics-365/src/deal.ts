@@ -2,14 +2,22 @@
 // https://learn.microsoft.com/en-us/dynamics365/developer/reference/entities/opportunity (name is required)
 // https://learn.microsoft.com/en-us/power-automate/developer/business-process-flows-code
 // (the stage is in the table of the flow; processid on a new record names the flow it starts in)
-import type { Deal, DealCreate, DealUpdate, JsonObject, RemoteId } from '@gimble/server';
-import type { CallContext, FeatureOf, ObjectHandler, Outcome } from '@gimble/server/connector';
+import type { Deal, DealCreate, DealUpdate, JsonObject, Page, RemoteId, SearchQuery } from '@gimble/server';
+import {
+  type CallContext,
+  fail,
+  type FeatureOf,
+  normalizeName,
+  type ObjectHandler,
+  type Outcome,
+} from '@gimble/server/connector';
 import { afterMaking } from './making.js';
 import { common, kept, readOnly, readWrite, required, unreadable } from './features.js';
 import { type Asked, bring, type Goal, goalOf, placesOf } from './flow.js';
 import { dealOf, dealSent, placeColumn } from './map/deal.js';
 import { noFlow } from './map/pipeline.js';
 import type { View } from './map/record.js';
+import { quoted } from './query.js';
 import { editOf, recordHandlers } from './records.js';
 import type { Row } from './vendor/record.js';
 
@@ -71,6 +79,18 @@ async function make(ctx: CallContext, input: DealCreate): Promise<Outcome<Remote
   return moved.ok ? made : afterMaking(moved, 'deal', made.value);
 }
 
+async function search(ctx: CallContext, { field, value, cursor }: SearchQuery): Promise<Outcome<Page<Deal>>> {
+  if (field !== 'name') return fail('unsupported', 'This CRM searches deals by name only.');
+  const name = normalizeName(value);
+  const condition = `name eq ${quoted(name)}`;
+  const page = await handlers.search(ctx, { condition, ...(cursor === undefined ? {} : { cursor }) });
+  if (!page.ok) return page;
+  return {
+    ok: true,
+    value: { ...page.value, items: page.value.items.filter((deal) => normalizeName(deal.name) === name) },
+  };
+}
+
 export const deals = {
   list: handlers.list,
   get: handlers.get,
@@ -85,13 +105,14 @@ export const deals = {
     return moved.ok ? handlers.get(ctx, id, {}) : moved;
   },
   delete: (ctx, id, options) => handlers.remove(ctx, id, options.expectedVersion),
+  search,
 } satisfies ObjectHandler<Deal, DealCreate, DealUpdate>;
 /** Changes a deal without reading it back. */
 export const { change: changeDeal } = handlers;
 
 export const dealFeatures: FeatureOf<'deal'> = {
   ...common,
-  searchFields: [],
+  searchFields: ['name'],
   searchConsistency: 'immediate',
   customFields: true,
   fields: {

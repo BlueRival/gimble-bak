@@ -220,3 +220,34 @@ describe('the deal of a converted lead', () => {
     });
   });
 });
+
+describe('the search of deals by name', () => {
+  const found = (id: string, Deal_Name: string) => ({ id, Deal_Name, Stage: 'Closed Won' });
+  const search = async (query: { field: 'name' | 'email'; value: string; cursor?: string }, answers: object[]) => {
+    const { http, sent } = fakeHttp(answers);
+    return { got: await deals.search?.(callContext(http, cache), query), sent };
+  };
+
+  it('keeps only the exact name, and reads how the deal ended', async () => {
+    const page = { data: [found('1', 'First order'), found('2', 'FIRST ORDER')], info: { more_records: false } };
+    const { got, sent } = await search({ field: 'name', value: ' First order ' }, [dealFields, page]);
+    expect(sent.at(-1)?.operation).toBe('deal.search');
+    expect(JSON.stringify(sent.at(-1)?.body)).toContain("Deal_Name = 'First order'");
+    expect(got?.ok === true && got.value.items.map(({ id, outcome }) => [id, outcome])).toEqual([['1', 'won']]);
+  });
+
+  it('gives a failure of either request', async () => {
+    const query = { field: 'name', value: 'First order' } as const;
+    const codes = [await search(query, [{ fields: 1 }]), await search(query, [dealFields, { data: 1 }])].map(
+      ({ got }) => got?.ok === false && got.error.code,
+    );
+    expect(codes).toEqual(['response_invalid', 'response_invalid']);
+  });
+
+  it('asks nothing for a name with no part safe to send, or for another field', async () => {
+    const unsafe = await search({ field: 'name', value: "%'" }, []);
+    const other = await search({ field: 'email', value: 'a@example.test' }, []);
+    expect([unsafe.got, unsafe.sent, other.sent]).toEqual([{ ok: true, value: { items: [] } }, [], []]);
+    expect(other.got).toMatchObject({ ok: false, error: { code: 'unsupported' } });
+  });
+});

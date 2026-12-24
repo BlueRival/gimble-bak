@@ -43,13 +43,13 @@ Microsoft asks and tries again.
 
 ## Objects
 
-- Users: list and get, read only. A disabled user is an archived user. Users that stand for an application are left out.
+- Users: list, get and search by exact email address (active users only), read only. A disabled user is an archived user. Users that stand for an application are left out.
 - Companies (accounts): list, get, create, update, delete, and search by exact name or by domain.
 - Contacts: the same operations, with search by exact email or phone. A last name is required. A contact holds three
   email addresses and one phone number of each kind.
 - Leads: the same as contacts, and convert. A disqualified lead is an archived one. Microsoft requires a topic on a lead;
   a new lead gets its company name as topic, or else its own name, unless `customFields.subject` gives one.
-- Deals (opportunities): list, get, create, update and delete; no search. A deal links to one contact.
+- Deals (opportunities): list, get, create, update, delete, and search by exact name. A deal links to one contact.
 - Pipelines: list and get, read only. Each business process flow that a deal can be in is one pipeline, with two more
   stages to win and to lose a deal. Deals that are in no flow are in the pipeline `default`.
 - The stage of a deal: moving a deal goes through every stage on the way, one request each, as Microsoft requires. A deal

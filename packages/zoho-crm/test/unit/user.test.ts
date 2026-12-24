@@ -80,3 +80,24 @@ describe('fields', () => {
     expect(got).toEqual({ ok: true, value: { defaultCurrency: 'EUR', timeZone: 'Europe/Berlin' } });
   });
 });
+
+describe('the search of users by email', () => {
+  it('reads the active users page by page, and keeps those with exactly the address', async () => {
+    const bo = { ...ada, id: '3652397000000186018', email: 'bo@example.test' };
+    const { http, sent } = fakeHttp([{ users: [bo, ada], info: { more_records: true } }]);
+    const got = await users.search?.(callContext(http), { field: 'email', value: ' ADA@example.test ', cursor: '3' });
+    expect(sent[0]).toMatchObject({ operation: 'user.search', query: { type: 'ActiveUsers', page: '3' } });
+    expect(got).toMatchObject({ ok: true, value: { items: [{ id: ada.id }], nextCursor: '4' } });
+  });
+
+  it('gives a failure, and refuses another field without a request', async () => {
+    const failed = await users.search?.(callContext(fakeHttp([{ users: 1 }]).http), {
+      field: 'email',
+      value: 'a@b.test',
+    });
+    expect(failed?.ok === false && failed.error.code).toBe('response_invalid');
+    const { http, sent } = fakeHttp([]);
+    const refused = await users.search?.(callContext(http), { field: 'name', value: 'Ada' });
+    expect([refused?.ok === false && refused.error.code, sent]).toEqual(['unsupported', []]);
+  });
+});

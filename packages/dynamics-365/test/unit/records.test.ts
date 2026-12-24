@@ -15,6 +15,7 @@ import { describe, expect, it } from 'vitest';
 import { calls } from '../../src/call.js';
 import { companies } from '../../src/company.js';
 import { contacts } from '../../src/contact.js';
+import { deals } from '../../src/deal.js';
 import { fields } from '../../src/fields.js';
 import { dynamics365 } from '../../src/index.js';
 import { leads } from '../../src/lead.js';
@@ -390,5 +391,40 @@ describe('fields', () => {
   it('give no currency when the organization names none', async () => {
     const { http } = fakeHttp([{ value: [{ basecurrencyid: null }] }]);
     expect(await fields.settings(callContext(http))).toEqual({ ok: true, value: {} });
+  });
+});
+
+describe('searches of deals and users', () => {
+  const refused = { ok: false, error: { code: 'unsupported' } };
+
+  it('finds deals by exactly their name', async () => {
+    const id = (n: number) => `00000000-0000-4000-8000-00000000000${String(n)}`;
+    const rows = ['Renewal', 'RENEWAL'].map((name, n) => ({ opportunityid: id(n), name, statecode: 0 }));
+    const { http, sent } = fakeHttp([{ value: rows }, { value: [] }]);
+    const got = await deals.search(callContext(http), { field: 'name', value: ' Renewal ' });
+    expect(sent[0]).toMatchObject({ operation: 'deal.search', query: { $filter: "name eq 'Renewal'" } });
+    expect(got.ok && got.value.items.map(({ name }) => name)).toEqual(['Renewal']);
+    expect(await deals.search(callContext(http), { field: 'email', value: 'x' })).toMatchObject(refused);
+  });
+
+  it('reads on from a cursor, and gives a failure', async () => {
+    const cursor = 'https://example.api.crm4.dynamics.com/api/data/v9.2/opportunities?$skiptoken=2';
+    const { http, sent } = fakeHttp([{ value: 1 }, { value: 1 }]);
+    const failed = { error: { code: 'response_invalid' } };
+    expect(await deals.search(callContext(http), { field: 'name', value: 'A', cursor })).toMatchObject(failed);
+    const people = cursor.replace('opportunities', 'systemusers');
+    const query = { field: 'email', value: 'a@example.test', cursor: people } as const;
+    expect(await users.search?.(callContext(http), query)).toMatchObject(failed);
+    expect(sent.map(({ url }) => url)).toEqual([cursor, people]);
+  });
+
+  it('finds active people by email address, and gives a failure', async () => {
+    const { http, sent } = fakeHttp([{ value: [] }, { value: 1 }]);
+    const query = { field: 'email', value: " O'Neil@example.test " } as const;
+    expect(await users.search?.(callContext(http), query)).toEqual({ ok: true, value: { items: [] } });
+    const filter = "applicationid eq null and internalemailaddress eq 'O''Neil@example.test' and isdisabled eq false";
+    expect(sent[0]).toMatchObject({ operation: 'user.search', query: { $filter: filter } });
+    expect(await users.search?.(callContext(http), query)).toMatchObject({ error: { code: 'response_invalid' } });
+    expect(await users.search?.(callContext(http), { field: 'name', value: 'x' })).toMatchObject(refused);
   });
 });

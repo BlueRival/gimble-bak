@@ -39,7 +39,7 @@ plan's limits in `limitsOverride` to use them.
 
 ## Objects
 
-- Users: list and get, read only. A list holds every user in one page. A user who is not active is an archived user,
+- Users: list, get and search by exact email address (active users only), read only. A list holds every user in one page. A user who is not active is an archived user,
   and is listed only when `includeArchived` is set. Pipedrive keeps a user's full name only, so `firstName` and
   `lastName` are not read.
 - Companies (Pipedrive organizations): list, get, create, update, delete, and search by exact name. Name, website,
@@ -61,7 +61,7 @@ plan's limits in `limitsOverride` to use them.
   read only; website, source, lead status and conversion time are not read. Custom fields are the custom deal fields.
   With `includeArchived`, the archived leads follow the others in the same list. A list of changes may miss a lead that
   changes while the list is read; read the list again to catch it.
-- Deals: list, get, create, update, delete, and list deleted; no search. Name, amount, probability, expected close date,
+- Deals: list, get, create, update, delete, list deleted, and search by exact name. Name, amount, probability, expected close date,
   lost reason, company, owner, pipeline, stage and one contact can be read and written. Source, outcome, close time and
   archived status are read only. Each pipeline lists a won and a lost stage, `won:<pipeline id>` and
   `lost:<pipeline id>`: moving a deal to one of them closes it as won or lost and keeps its real stage, and moving it

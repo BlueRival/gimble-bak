@@ -44,14 +44,14 @@ for lists, searches and lead conversions. Other editions allow 10 to 25 at a tim
 
 ## Objects
 
-- Users: list and get, read only. A user who is not active is an archived user, and is listed only when
+- Users: list, get and search by exact email address (active users only), read only. A user who is not active is an archived user, and is listed only when
   `includeArchived` is set.
 - Companies (accounts): list, get, create, update, delete, list deleted, and search by exact name or by domain.
 - Contacts: the same operations, with search by exact email or phone. A last name is required. A contact holds two email
   addresses and one phone number of each kind.
 - Leads: the same as contacts, and convert. A conversion always has a company, new or existing, so one without a company
   gets `unsupported`. A deal made by a conversion needs a close date; without a stage it starts in the first open stage.
-- Deals: list, get, create, update, delete and list deleted; no search. A deal links to one contact. Its outcome follows
+- Deals: list, get, create, update, delete, list deleted, and search by exact name. A deal links to one contact. Its outcome follows
   from its stage.
 - Pipelines: list and get, read only, with their stages. An account without pipelines has one pipeline of all its stages.
   A pipeline of a layout that is not in use is archived.

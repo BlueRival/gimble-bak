@@ -6,7 +6,7 @@
     "testMs": 876,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 1143153
+    "unpackedBytes": 1147187
   },
   "@gimble/freshsales": {
     "linesPct": 99.56,
@@ -15,7 +15,7 @@
     "testMs": 441,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 843501
+    "unpackedBytes": 845613
   },
   "@gimble/hubspot": {
     "linesPct": 100,
@@ -24,7 +24,7 @@
     "testMs": 273,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 1007922
+    "unpackedBytes": 1013500
   },
   "@gimble/pipedrive": {
     "linesPct": 100,
@@ -33,7 +33,7 @@
     "testMs": 60,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 1038674
+    "unpackedBytes": 1043601
   },
   "@gimble/salesforce": {
     "linesPct": 100,
@@ -42,7 +42,7 @@
     "testMs": 36,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 948409
+    "unpackedBytes": 952196
   },
   "@gimble/server": {
     "linesPct": 99.81,
@@ -51,7 +51,7 @@
     "testMs": 592,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 3190282
+    "unpackedBytes": 3191822
   },
   "@gimble/zoho-crm": {
     "linesPct": 99.78,
@@ -60,7 +60,7 @@
     "testMs": 444,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 994122
+    "unpackedBytes": 997072
   },
   "repository": {
     "vulnerabilities": 0,

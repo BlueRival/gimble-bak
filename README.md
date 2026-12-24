@@ -51,6 +51,20 @@ async function firstContactNames(crm: Crm): Promise<string[]> {
 }
 ```
 
+## Connectors
+
+Each connector's README says how to set it up: what to register with the vendor, the scopes, the options and the code. None is
+on npm yet.
+
+| CRM                | Setup                                                                                                         | How accounts are linked             |
+| ------------------ | ------------------------------------------------------------------------------------------------------------- | ----------------------------------- |
+| Salesforce         | [`@gimble/salesforce`](https://github.com/BlueRival/gimble/blob/main/packages/salesforce/README.md#setup)     | An external client app, OAuth       |
+| HubSpot            | [`@gimble/hubspot`](https://github.com/BlueRival/gimble/blob/main/packages/hubspot/README.md#setup)           | An app with OAuth, or a service key |
+| Pipedrive          | [`@gimble/pipedrive`](https://github.com/BlueRival/gimble/blob/main/packages/pipedrive/README.md#setup)       | An app with OAuth, or an API token  |
+| Zoho CRM           | [`@gimble/zoho-crm`](https://github.com/BlueRival/gimble/blob/main/packages/zoho-crm/README.md#setup)         | A server-based client, OAuth        |
+| Dynamics 365 Sales | [`@gimble/dynamics-365`](https://github.com/BlueRival/gimble/blob/main/packages/dynamics-365/README.md#setup) | A Microsoft Entra ID app, OAuth     |
+| Freshsales         | [`@gimble/freshsales`](https://github.com/BlueRival/gimble/blob/main/packages/freshsales/README.md#setup)     | An API key                          |
+
 ## Functions
 
 | Function                            | What it does                                                         |

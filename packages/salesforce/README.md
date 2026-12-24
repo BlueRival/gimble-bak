@@ -8,6 +8,90 @@ code that knows Salesforce's API.
 In development and not published. It is built from the samples in Salesforce's API documentation, and will be
 published once it passes the connector checks against a Salesforce test org.
 
+## Setup
+
+You need a Salesforce org to register your app in, on Professional, Enterprise, Performance, Unlimited or Developer Edition,
+and a user with the permission "Create, edit, and delete External Client Apps". A Developer Edition org is free.
+
+### 1. Install
+
+```sh
+npm install @gimble/server @gimble/salesforce
+```
+
+The package is not on npm yet (see Status).
+
+### 2. Register an external client app
+
+From Salesforce Help:
+[Create an External Client App](https://help.salesforce.com/s/articleView?id=xcloud.create_a_local_external_client_app.htm&type=5) and
+[Configure the External Client App OAuth Settings](https://help.salesforce.com/s/articleView?id=xcloud.configure_external_client_app_oauth_settings.htm&type=5).
+
+1. In Setup, enter `App Manager` in the Quick Find box and select **App Manager**. Click **New External Client App**.
+2. Enter a name, an API name and a contact email address.
+3. Choose the **Distribution State**. **Local** works only in the org where you make the app: use it for your own org or for
+   tests. **Packaged** is for an app that your customers install in their orgs.
+4. Under OAuth Settings, select **Enable OAuth**.
+5. Enter your return address as the **callback URL**. It must use https. Several addresses go on separate lines.
+6. Select the two scopes that show `api` and `refresh_token` in parentheses.
+7. Select **Require Secret for the Web Server Flow** and **Require Proof Key for Code Exchange (PKCE) extension for Supported
+   Authorization Flows**. The connector sends both.
+8. Save. Then open the app's OAuth settings and copy the consumer key and the consumer secret. Salesforce can ask you to
+   prove who you are first.
+
+### 3. Options
+
+| Option           | Required | What it is                                                                                      |
+| ---------------- | -------- | ----------------------------------------------------------------------------------------------- |
+| `clientId`       | yes      | The consumer key of the app.                                                                    |
+| `clientSecret`   | yes      | The consumer secret of the app.                                                                 |
+| `loginHost`      | no       | Where users sign in. The default is `login.salesforce.com`.                                     |
+| `defaultVersion` | no       | The version of the vendor's API for new connections. There is one so far, which is the default. |
+| `timeoutMs`      | no       | How long a request may take, in milliseconds. The default is 30,000.                            |
+
+Pass an org's My Domain host (`<name>.my.salesforce.com`) as `loginHost` when its users sign in there. A sandbox needs its own:
+`<name>--<sandbox>.sandbox.my.salesforce.com`. `test.salesforce.com` is not accepted.
+
+### 4. Link an account
+
+The code of a link is the same for every CRM. The [functions of `@gimble/server`](https://github.com/BlueRival/gimble#functions)
+say what `setup`, `connection` and `update` are. [`createApp`](https://github.com/BlueRival/gimble#createapp) does these
+steps for you; its return address is `<publicUrl>/callback`.
+
+```js
+import { connect, continueSetup, startSetup } from '@gimble/server';
+import { salesforce } from '@gimble/salesforce';
+
+const options = { clientId: '...', clientSecret: '...' };
+const returnUrl = 'https://app.example.com/crm/callback';
+
+const step = await startSetup({ connector: salesforce, options, returnUrl });
+// { ok: true, value: { kind: 'redirect', setup: '...', url: 'https://...' } }: send the browser to `url`
+
+// At the return address, with the `setup` you kept and the query of the request:
+const ready = await continueSetup({
+  connector: salesforce,
+  options,
+  setup,
+  input: Object.fromEntries(url.searchParams),
+});
+// { ok: true, value: { kind: 'ready', connection: '...' } }: store `connection` as a secret
+
+const opened = await connect({ connector: salesforce, options, connection, update });
+```
+
+### 5. What your customer does
+
+They sign in to Salesforce and approve the app. Each sign-in links one org, with the rights of the user who signed in, and
+that user needs access to the API. With a packaged app, an admin installs the package in their org first.
+
+### How the sign-in behaves
+
+- Every request goes to the org's own host, which Salesforce names at sign-in.
+- Salesforce does not say when an access token expires: it lasts as long as the org's session timeout. When a request
+  is refused for the token, the connector gets a new one with the refresh token. Revoking a link revokes the refresh
+  token, which ends its access tokens too.
+
 ## Live test
 
 `npm run test:live -w @gimble/salesforce` runs the connector checks against a real Salesforce org. It is never part of
@@ -24,17 +108,6 @@ The run prints an address. Open it in a browser and sign in to the test account.
 `http://localhost:8765/callback` on your machine, so add that address to the app at the CRM first.
 
 The run creates records and deletes them at the end. Use an account that holds nothing else.
-
-## Sign-in
-
-- Pass your external client app's `clientId` and `clientSecret`. Setup sends the user to Salesforce to approve the
-  app, with PKCE, and asks for the `api` and `refresh_token` scopes. The app must allow both.
-- `loginHost` is `login.salesforce.com` unless you pass an org's My Domain host (`<name>.my.salesforce.com`). A sandbox
-  needs its own: `<name>--<sandbox>.sandbox.my.salesforce.com`. `test.salesforce.com` is not accepted.
-- Each sign-in links one Salesforce org. Every request goes to the org's own host, which Salesforce names at sign-in.
-- Salesforce does not say when an access token expires: it lasts as long as the org's session timeout. When a request
-  is refused for the token, the connector gets a new one with the refresh token. Revoking a link revokes the refresh
-  token, which ends its access tokens too.
 
 ## Request limits
 

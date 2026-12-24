@@ -8,6 +8,122 @@ code that knows Pipedrive's API.
 In development and not published. It is built from the samples in Pipedrive's API documentation, and will be published
 once it passes the connector checks against a Pipedrive test account.
 
+## Setup
+
+There are two ways to link Pipedrive accounts:
+
+- A user's API token links one account. There is no app to make.
+- An app with OAuth links your customers' accounts.
+
+### 1. Install
+
+```sh
+npm install @gimble/server @gimble/pipedrive
+```
+
+The package is not on npm yet (see Status).
+
+### 2a. Copy an API token, for your own account
+
+From Pipedrive: [How to find the API token](https://pipedrive.readme.io/docs/how-to-find-the-api-token).
+
+1. Click your account name at the top right, then **Company settings**, **Personal preferences**, **API**.
+2. Copy the token. A user has one token for each company. Making a new one ends the old one.
+
+When there is no **API** tab, an admin has to
+[turn it on](https://pipedrive.readme.io/docs/enabling-api-for-company-users) for the user.
+
+### 2b. Register an app, for your customers' accounts
+
+From Pipedrive: [Registering a private app](https://pipedrive.readme.io/docs/marketplace-registering-a-private-app).
+You need a developer sandbox account, which is free.
+
+1. In the sandbox, click your profile name at the top right and choose **Developer Hub**.
+2. Click **Create an app**, then **Create private app**. The type cannot be changed later. A private app is installed through
+   its link; a public one is listed on the Marketplace.
+3. On **Basic info**, enter a name and your return address as the **Callback URL**. An app has one address. Click **Save**.
+4. On **OAuth & access scopes**, select the scopes below, and copy the client id and the client secret.
+5. Click **Change to live** when customers may install it.
+
+### Scopes
+
+The scopes are set in the Developer Hub, not by the connector. For everything the connector does, from
+[Scopes and permissions](https://pipedrive.readme.io/docs/marketplace-scopes-and-permissions-explanations):
+
+| Scope             | What needs it                   |
+| ----------------- | ------------------------------- |
+| `users:read`      | Users.                          |
+| `contacts:full`   | Companies and contacts.         |
+| `deals:full`      | Deals and pipelines, and notes. |
+| `leads:full`      | Leads.                          |
+| `activities:full` | Tasks, calls and meetings.      |
+| `search:read`     | Search.                         |
+| `webhooks:full`   | Receiving changes.              |
+
+The `:read` scope in place of a `:full` one allows reading only.
+
+### 3. Options
+
+| Option           | Required    | What it is                                                                                      |
+| ---------------- | ----------- | ----------------------------------------------------------------------------------------------- |
+| `clientId`       | with an app | The client id of the app. Leave it out to link with an API token.                               |
+| `clientSecret`   | with an app | The client secret of the app.                                                                   |
+| `defaultVersion` | no          | The version of the vendor's API for new connections. There is one so far, which is the default. |
+| `timeoutMs`      | no          | How long a request may take, in milliseconds. The default is 30,000.                            |
+
+### 4. Link an account
+
+The code of a link is the same for every CRM. The [functions of `@gimble/server`](https://github.com/BlueRival/gimble#functions)
+say what `setup`, `connection` and `update` are. [`createApp`](https://github.com/BlueRival/gimble#createapp) does these
+steps for you; its return address is `<publicUrl>/callback`.
+
+With an app:
+
+```js
+import { connect, continueSetup, startSetup } from '@gimble/server';
+import { pipedrive } from '@gimble/pipedrive';
+
+const options = { clientId: '...', clientSecret: '...' };
+const returnUrl = 'https://app.example.com/crm/callback';
+
+const step = await startSetup({ connector: pipedrive, options, returnUrl });
+// { ok: true, value: { kind: 'redirect', setup: '...', url: 'https://...' } }: send the browser to `url`
+
+// At the return address, with the `setup` you kept and the query of the request:
+const ready = await continueSetup({
+  connector: pipedrive,
+  options,
+  setup,
+  input: Object.fromEntries(url.searchParams),
+});
+// { ok: true, value: { kind: 'ready', connection: '...' } }: store `connection` as a secret
+
+const opened = await connect({ connector: pipedrive, options, connection, update });
+```
+
+With an API token, setup shows a form with one field:
+
+```js
+import { connect, continueSetup, startSetup } from '@gimble/server';
+import { pipedrive } from '@gimble/pipedrive';
+
+const options = {};
+const step = await startSetup({ connector: pipedrive, options, returnUrl: 'https://app.example.com/crm/callback' });
+// { ok: true, value: { kind: 'form', setup: '...', fields: [...] } }: show the fields to the user
+
+const ready = await continueSetup({ connector: pipedrive, options, setup, input: { apiToken: '...' } });
+// { ok: true, value: { kind: 'ready', connection: '...' } }: store `connection` as a secret
+
+const opened = await connect({ connector: pipedrive, options, connection, update });
+```
+
+### 5. What your customer does
+
+With an app, they sign in to Pipedrive and approve the scopes. Each sign-in links one company, with the rights of the user
+who signed in. Requests go to the company's own host, which Pipedrive names at sign-in.
+
+To receive changes, see [Changes](#changes).
+
 ## Live test
 
 `npm run test:live -w @gimble/pipedrive` runs the connector checks against a real Pipedrive account. It is never part of
@@ -21,15 +137,6 @@ once it passes the connector checks against a Pipedrive test account.
 | `GIMBLE_LIVE_ADDRESS`    | Optional: a public https address that forwards to `http://localhost:8766` on your machine, such as that of a tunnel. With it, the run also checks that the CRM reports the records it creates, updates and deletes. |
 
 The run creates records in the account and deletes them at the end.
-
-## Sign-in
-
-- With your Pipedrive app's `clientId` and `clientSecret`, setup sends the user to Pipedrive to approve the app. The
-  app's scopes are set in Pipedrive's Developer Hub, not by the connector. Users need the `users:read` scope.
-- Without them, setup asks for a user's personal API token.
-
-Each sign-in links one Pipedrive company. OAuth requests go to the company's own host, which Pipedrive names at
-sign-in.
 
 ## Request limits
 

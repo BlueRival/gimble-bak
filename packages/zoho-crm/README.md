@@ -8,6 +8,77 @@ that knows Zoho CRM's API.
 In development and not published. It is built from Zoho's API documentation and its official SDK, and will be published
 once it passes the connector checks against a Zoho CRM test organization.
 
+## Setup
+
+You need a Zoho account to register your client with.
+
+### 1. Install
+
+```sh
+npm install @gimble/server @gimble/zoho-crm
+```
+
+The package is not on npm yet (see Status).
+
+### 2. Register a client
+
+From Zoho: [Register your Application](https://www.zoho.com/crm/developer/docs/api/v8/register-client.html) and
+[Multi DC Support](https://www.zoho.com/crm/developer/docs/api/v8/multi-dc.html).
+
+1. Open the [API console](https://api-console.zoho.com) and click **GET STARTED**.
+2. Choose **Server-based Applications** and click **CREATE NOW**.
+3. Enter a client name, the address of your home page, and your return address as the redirect URI. A name can hold `_` and `&`
+   but no other special character. Click **CREATE**.
+4. Copy the client id and the client secret from the **Client Secret** tab.
+5. When customers are in other data centers than yours, turn those on in the **Settings** tab. Zoho gives the client another
+   secret in each, unless you choose one secret for all.
+
+There are no scopes to set at Zoho. The connector asks for them at sign-in: `ZohoCRM.modules.ALL`, `ZohoCRM.users.READ`,
+`ZohoCRM.org.READ`, `ZohoCRM.settings.ALL`, `ZohoCRM.coql.READ`, `ZohoCRM.notifications.CREATE`,
+`ZohoCRM.notifications.DELETE` and `ZohoSearch.securesearch.READ`.
+
+### 3. Options
+
+| Option           | Required | What it is                                                                                      |
+| ---------------- | -------- | ----------------------------------------------------------------------------------------------- |
+| `clientId`       | yes      | The client id. It is the same in every data center.                                             |
+| `clientSecret`   | yes      | The client secret, or an object with one for each data center: `{ us: '...', eu: '...' }`.      |
+| `dataCenter`     | no       | Where sign-in starts: `us` (the default), `eu`, `in`, `au`, `jp`, `cn`, `sa` or `ca`.           |
+| `defaultVersion` | no       | The version of the vendor's API for new connections. There is one so far, which is the default. |
+| `timeoutMs`      | no       | How long a request may take, in milliseconds. The default is 30,000.                            |
+
+Zoho sends a user on to their own data center. Users in China need `dataCenter: 'cn'`.
+
+### 4. Link an account
+
+The code of a link is the same for every CRM. The [functions of `@gimble/server`](https://github.com/BlueRival/gimble#functions)
+say what `setup`, `connection` and `update` are. [`createApp`](https://github.com/BlueRival/gimble#createapp) does these
+steps for you; its return address is `<publicUrl>/callback`.
+
+```js
+import { connect, continueSetup, startSetup } from '@gimble/server';
+import { zohoCrm } from '@gimble/zoho-crm';
+
+const options = { clientId: '...', clientSecret: '...' };
+const returnUrl = 'https://app.example.com/crm/callback';
+
+const step = await startSetup({ connector: zohoCrm, options, returnUrl });
+// { ok: true, value: { kind: 'redirect', setup: '...', url: 'https://...' } }: send the browser to `url`
+
+// At the return address, with the `setup` you kept and the query of the request:
+const ready = await continueSetup({ connector: zohoCrm, options, setup, input: Object.fromEntries(url.searchParams) });
+// { ok: true, value: { kind: 'ready', connection: '...' } }: store `connection` as a secret
+
+const opened = await connect({ connector: zohoCrm, options, connection, update });
+```
+
+### 5. What your customer does
+
+They sign in to Zoho, pick the organization, and approve the scopes. Each sign-in links one organization. Revoking a link
+revokes its refresh token.
+
+To receive changes, see [Changes](#changes).
+
 ## Live test
 
 `npm run test:live -w @gimble/zoho-crm` runs the connector checks against a real Zoho CRM organization. It is never part of
@@ -25,16 +96,6 @@ The run prints an address. Open it in a browser and sign in to the test account.
 `http://localhost:8765/callback` on your machine, so add that address to the app at the CRM first.
 
 The run creates records and deletes them at the end. Use an account that holds nothing else.
-
-## Sign-in
-
-- Register a server-based client in Zoho's API console and pass its `clientId` and `clientSecret`. Setup sends the user
-  to Zoho to approve it and to pick the organization. Each sign-in links one organization.
-- Zoho runs eight separate data centers: `us`, `eu`, `in`, `au`, `jp`, `cn`, `sa` and `ca`. Sign-in starts at
-  `dataCenter`, which is `us` unless you pass another, and Zoho sends the user on to their own.
-- Zoho gives a client another secret in each data center unless you choose one secret for all. So `clientSecret` is one
-  secret, or an object with one for each data center whose users may sign in, such as `{ us: '...', eu: '...' }`.
-- Revoking a link revokes its refresh token.
 
 ## Request limits
 

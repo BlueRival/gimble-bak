@@ -8,6 +8,126 @@ code that knows HubSpot's API.
 In development and not published. It will be published once it passes the connector checks against a HubSpot test
 account.
 
+## Setup
+
+There are two ways to link HubSpot accounts:
+
+- A service key links your own account. There is no app to make. It cannot receive changes.
+- An app with OAuth links your customers' accounts, and receives changes.
+
+### 1. Install
+
+```sh
+npm install @gimble/server @gimble/hubspot
+```
+
+The package is not on npm yet (see Status).
+
+### 2a. Make a service key, for your own account
+
+From HubSpot: [Make API requests using a service key](https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/account-service-keys).
+You need to be a super admin, or have the permission "Developer tools access".
+
+1. Open **Development**, then **Keys**, then **Service keys**, and click **Create service key**.
+2. Enter a name, click **Add new scope**, select the scopes below except `oauth`, and click **Update**.
+3. Click **Create** and confirm. Copy the key.
+
+### 2b. Make an app, for your customers' accounts
+
+From HubSpot: [Create a new app using the CLI](https://developers.hubspot.com/docs/apps/developer-platform/build-apps/create-an-app) and
+[App configuration](https://developers.hubspot.com/docs/apps/developer-platform/build-apps/app-configuration).
+
+1. Install the HubSpot CLI, sign in with `hs account auth`, and run `hs project create`. Choose **App** and **OAuth**.
+2. Choose the distribution. `private` installs in the accounts that you put on a list. `marketplace` is for an app that you
+   will list on the HubSpot Marketplace.
+3. In `app-hsmeta.json`, set the return address and the scopes. The address must use https, except on `http://localhost`:
+
+```json
+"auth": {
+  "type": "oauth",
+  "redirectUrls": ["https://app.example.com/crm/callback"],
+  "requiredScopes": [
+    "oauth",
+    "crm.objects.companies.read",
+    "crm.objects.companies.write",
+    "crm.objects.owners.read",
+    "sales-email-read"
+  ]
+}
+```
+
+4. Run `hs project upload`, then `hs project open`. Click the name of the app, then the **Auth** tab, and copy the client id
+   and the client secret.
+
+### Scopes
+
+The connector asks for these by default:
+
+- `oauth`: the account's details.
+- `crm.objects.companies.read` and `crm.objects.companies.write`: companies, contacts, leads, deals,
+  pipelines, notes, tasks, calls and meetings, and the links between them.
+- `crm.objects.owners.read`: users. HubSpot has no way to write owners. To change who owns a record, write its `ownerId`.
+- `sales-email-read`: emails. HubSpot refuses the fields and the list of emails without it.
+
+If your app has other scopes, pass the same list in the connector's `scopes` option.
+
+### 3. Options
+
+| Option           | Required    | What it is                                                                                      |
+| ---------------- | ----------- | ----------------------------------------------------------------------------------------------- |
+| `clientId`       | with an app | The client id of the app. Leave it out to link with a service key.                              |
+| `clientSecret`   | with an app | The client secret of the app. It also checks the changes HubSpot sends.                         |
+| `scopes`         | no          | The scopes to ask for, when they differ from the list above.                                    |
+| `defaultVersion` | no          | The version of the vendor's API for new connections. There is one so far, which is the default. |
+| `timeoutMs`      | no          | How long a request may take, in milliseconds. The default is 30,000.                            |
+
+### 4. Link an account
+
+The code of a link is the same for every CRM. The [functions of `@gimble/server`](https://github.com/BlueRival/gimble#functions)
+say what `setup`, `connection` and `update` are. [`createApp`](https://github.com/BlueRival/gimble#createapp) does these
+steps for you; its return address is `<publicUrl>/callback`.
+
+With an app:
+
+```js
+import { connect, continueSetup, startSetup } from '@gimble/server';
+import { hubspot } from '@gimble/hubspot';
+
+const options = { clientId: '...', clientSecret: '...' };
+const returnUrl = 'https://app.example.com/crm/callback';
+
+const step = await startSetup({ connector: hubspot, options, returnUrl });
+// { ok: true, value: { kind: 'redirect', setup: '...', url: 'https://...' } }: send the browser to `url`
+
+// At the return address, with the `setup` you kept and the query of the request:
+const ready = await continueSetup({ connector: hubspot, options, setup, input: Object.fromEntries(url.searchParams) });
+// { ok: true, value: { kind: 'ready', connection: '...' } }: store `connection` as a secret
+
+const opened = await connect({ connector: hubspot, options, connection, update });
+```
+
+With a service key, setup shows a form with one field:
+
+```js
+import { connect, continueSetup, startSetup } from '@gimble/server';
+import { hubspot } from '@gimble/hubspot';
+
+const options = {};
+const step = await startSetup({ connector: hubspot, options, returnUrl: 'https://app.example.com/crm/callback' });
+// { ok: true, value: { kind: 'form', setup: '...', fields: [...] } }: show the fields to the user
+
+const ready = await continueSetup({ connector: hubspot, options, setup, input: { accessToken: '...' } });
+// { ok: true, value: { kind: 'ready', connection: '...' } }: store `connection` as a secret
+
+const opened = await connect({ connector: hubspot, options, connection, update });
+```
+
+### 5. What your customer does
+
+With an app, they sign in to HubSpot, choose the account, and approve the scopes. Each sign-in links one account.
+
+To receive changes, see [Changes](#changes).
+
 ## Live test
 
 `npm run test:live -w @gimble/hubspot` runs the connector checks against a real HubSpot account. It is never part of
@@ -20,17 +140,6 @@ account.
 | `GIMBLE_LIVE_RECORD`   | Optional: `1` saves every call of the run under `test/fixtures/`, with the token and the account id replaced, for `npm test` to replay.                                            |
 
 The run creates records in the account and deletes them at the end.
-
-## Scopes
-
-Your HubSpot app needs these scopes, which the connector asks for by default:
-
-- `oauth`: the account's details.
-- `crm.objects.companies.read` and `crm.objects.companies.write`: companies, contacts, leads, deals,
-  pipelines, notes, tasks, calls, meetings and emails, and the links between them.
-- `crm.objects.owners.read`: users.
-
-If your app has other scopes, pass the same list in the connector's `scopes` option.
 
 ## Request limits
 

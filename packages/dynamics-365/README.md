@@ -8,6 +8,96 @@ only code that knows Microsoft's Dataverse Web API, which Dynamics 365 Sales is 
 In development and not published. It is built from Microsoft's documentation, and will be published once it passes the
 connector checks against a Dynamics 365 Sales test environment.
 
+## Setup
+
+You need a Microsoft Entra ID tenant to register your app in, and the role Application Developer or a higher one there. The clouds
+for the US government and China are not supported.
+
+### 1. Install
+
+```sh
+npm install @gimble/server @gimble/dynamics-365
+```
+
+The package is not on npm yet (see Status).
+
+### 2. Register an application
+
+From Microsoft: [Register an application](https://learn.microsoft.com/en-us/entra/identity-platform/quickstart-register-app),
+[add a redirect URI](https://learn.microsoft.com/en-us/entra/identity-platform/how-to-add-redirect-uri),
+[add a client secret](https://learn.microsoft.com/en-us/entra/identity-platform/how-to-add-credentials) and
+[register an app for Dataverse](https://learn.microsoft.com/en-us/power-apps/developer/data-platform/walkthrough-register-app-azure-active-directory).
+
+1. In the [Microsoft Entra admin center](https://entra.microsoft.com), open **Entra ID**, **App registrations**, and select
+   **New registration**.
+2. Enter a name. Under **Supported account types**, choose **Multiple Entra ID tenants**, so that customers can sign in. Select
+   **Register**.
+3. Copy the **Application (client) ID** from the overview page.
+4. Open **Authentication**, select **Add Redirect URI**, choose **Web**, and enter your return address.
+5. Open **API permissions**, select **Add a permission**, then the tab **APIs my organization uses**. Search for `Dataverse`,
+   choose **Delegated permissions**, select `user_impersonation`, and add it.
+6. Open **Certificates & secrets**, **Client secrets**, and select **New client secret**. Copy its **Value** at once: it is
+   never shown again.
+
+A client secret lasts at most 24 months. Make a new one and change `clientSecret` before it ends, or every link stops working.
+
+### 3. Options
+
+| Option           | Required | What it is                                                                                      |
+| ---------------- | -------- | ----------------------------------------------------------------------------------------------- |
+| `clientId`       | yes      | The application (client) id.                                                                    |
+| `clientSecret`   | yes      | The value of a client secret, not its id.                                                       |
+| `defaultVersion` | no       | The version of the vendor's API for new connections. There is one so far, which is the default. |
+| `timeoutMs`      | no       | How long a request may take, in milliseconds. The default is 30,000.                            |
+
+### 4. Link an account
+
+The code of a link is the same for every CRM. The [functions of `@gimble/server`](https://github.com/BlueRival/gimble#functions)
+say what `setup`, `connection` and `update` are. [`createApp`](https://github.com/BlueRival/gimble#createapp) does these
+steps for you; its return address is `<publicUrl>/callback`.
+
+Setup first asks for the address of the environment, because one sign-in reaches one environment:
+
+```js
+import { connect, continueSetup, startSetup } from '@gimble/server';
+import { dynamics365 } from '@gimble/dynamics-365';
+
+const options = { clientId: '...', clientSecret: '...' };
+const returnUrl = 'https://app.example.com/crm/callback';
+
+let step = await startSetup({ connector: dynamics365, options, returnUrl });
+// { ok: true, value: { kind: 'form', setup: '...', fields: [...] } }
+if (step.ok)
+  step = await continueSetup({
+    connector: dynamics365,
+    options,
+    setup: step.value.setup,
+    input: { environmentUrl: 'https://example.crm.dynamics.com' },
+  });
+// { ok: true, value: { kind: 'redirect', setup: '...', url: 'https://...' } }: send the browser to `url`
+
+// At the return address, with the `setup` you kept and the query of the request:
+const ready = await continueSetup({
+  connector: dynamics365,
+  options,
+  setup,
+  input: Object.fromEntries(url.searchParams),
+});
+// { ok: true, value: { kind: 'ready', connection: '...' } }: store `connection` as a secret
+
+const opened = await connect({ connector: dynamics365, options, connection, update });
+```
+
+### 5. What your customer does
+
+They enter the address that their browser shows when Dynamics 365 Sales is open, sign in with their work account, and approve
+the app. In an organization that does not let users approve apps, an admin has to approve it. The link has the rights of the
+user who signed in.
+
+Microsoft replaces the refresh token on every refresh, and has no address that revokes one.
+
+To receive changes, see [Changes](#changes).
+
 ## Live test
 
 `npm run test:live -w @gimble/dynamics-365` runs the connector checks against a real Dynamics 365 Sales environment. It is never part of
@@ -26,14 +116,6 @@ The run prints an address. Open it in a browser and sign in to the test account.
 `http://localhost:8765/callback` on your machine, so add that address to the app at the CRM first.
 
 The run creates records and deletes them at the end. Use an account that holds nothing else.
-
-## Sign-in
-
-- Register an application in Microsoft Entra ID that accepts accounts in any organization, add the delegated permission
-  `user_impersonation` of Dynamics CRM, and pass its `clientId` and `clientSecret`.
-- Setup asks for the address of the environment, such as `https://example.crm.dynamics.com`. One sign-in reaches one
-  environment. The clouds for the US government and China are not supported.
-- Microsoft replaces the refresh token on every refresh, and has no address that revokes one.
 
 ## Request limits
 

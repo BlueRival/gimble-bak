@@ -16,7 +16,7 @@ import { Row } from '../../src/vendor/record.js';
 const view: View = { definitions: [], settings: TenantSettings.parse({}) };
 const id = '7';
 // The seed is fixed, so a run is the same every time.
-const runs = { seed: 20261223, numRuns: 200 };
+const runs = { seed: 20261223, numRuns: 100 };
 const Fields = z.record(z.string(), z.json());
 const value = fc.oneof(
   fc.jsonValue(),

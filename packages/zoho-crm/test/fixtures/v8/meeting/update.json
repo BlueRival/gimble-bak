@@ -1,0 +1,98 @@
+{
+  "source": "https://www.zoho.com/crm/developer/docs/api/v8/update-records.html",
+  "operation": "update",
+  "input": {
+    "id": "3652397000000649070",
+    "changes": {
+      "subject": "Second demo"
+    },
+    "options": {
+      "clear": [
+        "location"
+      ]
+    }
+  },
+  "request": {
+    "method": "PUT",
+    "url": "https://www.zohoapis.eu/crm/v8/Events/3652397000000649070",
+    "body": {
+      "data": [
+        {
+          "Venue": null,
+          "Event_Title": "Second demo"
+        }
+      ]
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "data": [
+          {
+            "code": "SUCCESS",
+            "details": {
+              "Modified_Time": "2026-02-10T13:30:00+01:00",
+              "Modified_By": {
+                "name": "Ada Example",
+                "id": "3652397000000186017"
+              },
+              "Created_Time": "2026-01-05T11:00:00+01:00",
+              "id": "3652397000000649070",
+              "Created_By": {
+                "name": "Ada Example",
+                "id": "3652397000000186017"
+              }
+            },
+            "message": "record added",
+            "status": "success"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "data": [
+          {
+            "id": "3652397000000649070",
+            "Event_Title": "Second demo",
+            "All_day": false,
+            "Start_DateTime": "2026-03-02T10:00:00+01:00",
+            "End_DateTime": "2026-03-02T11:00:00+01:00",
+            "Venue": null,
+            "Description": "Show the product",
+            "Who_Id": null,
+            "Owner": {
+              "name": "Ada Example",
+              "id": "3652397000000186017"
+            },
+            "Created_Time": "2026-01-05T11:00:00+01:00",
+            "Modified_Time": "2026-02-10T13:30:00+01:00",
+            "Region": "north",
+            "Seats": 25,
+            "What_Id": {
+              "name": "Example Co",
+              "id": "3652397000000649001"
+            },
+            "$se_module": "Accounts",
+            "Participants": [
+              {
+                "id": "3652397000000649099",
+                "type": "contact",
+                "participant": "3652397000000649020",
+                "name": "Bo Example",
+                "Email": "bo@example.test",
+                "invited": false,
+                "status": "not_known"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

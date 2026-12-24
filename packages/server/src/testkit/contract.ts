@@ -3,11 +3,12 @@ import type { Connector, ConnectorVersion, JsonObject } from '../connector.js';
 import { agreementFaults } from './agreement.js';
 import { checkConnector, connectorChecks, type Fault } from './connector-check.js';
 import { handlerOf } from './fixture-connector.js';
+import { changesFaults } from './change-checks.js';
 import { fixtureChecks, fixtureFaults } from './fixture-checks.js';
 import type { Fixtures, VersionFixtures } from './fixtures.js';
 
 /** The name of every check of the contract suite, in the order of the report. */
-export const contractChecks = [...connectorChecks, 'fixtures', ...fixtureChecks] as const;
+export const contractChecks = [...connectorChecks, 'fixtures', ...fixtureChecks, 'changes'] as const;
 
 /** The name of one check of the contract suite. */
 export type CheckName = (typeof contractChecks)[number];
@@ -80,7 +81,10 @@ async function runFaults(input: ContractInput, versions: Readonly<Record<string,
     })),
   );
   const agreement = agreementFaults(found).map((fault) => ({ check: 'agreement' as const, ...fault }));
-  return [...found.flatMap(({ faults }) => faults), ...agreement];
+  const changes = await Promise.all(
+    runs.map(async ([version, given]) => changesFaults({ connector, options, version, fixtures: given })),
+  );
+  return [...found.flatMap(({ faults }) => faults), ...agreement, ...changes.flat()];
 }
 
 /**
@@ -100,7 +104,7 @@ export async function runConnectorContract(input: ContractInput): Promise<Contra
       ),
     ),
     ...results('fixtures', fixtureFailures(versions, fixtures)),
-    ...fixtureChecks.flatMap((check) =>
+    ...([...fixtureChecks, 'changes'] as const).flatMap((check) =>
       results(
         check,
         ran.filter((fault) => fault.check === check),

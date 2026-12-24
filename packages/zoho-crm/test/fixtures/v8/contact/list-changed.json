@@ -1,0 +1,68 @@
+{
+  "source": "https://www.zoho.com/crm/developer/docs/api/v8/Get-Records-through-COQL-Query.html",
+  "operation": "list",
+  "input": {
+    "modifiedSince": "2026-02-01T00:00:00.000Z",
+    "pageSize": 1
+  },
+  "request": {
+    "method": "POST",
+    "url": "https://www.zohoapis.eu/crm/v8/coql",
+    "body": {
+      "select_query": "select id, Modified_Time, First_Name, Last_Name, Full_Name, Email, Secondary_Email, Phone, Mobile, Home_Phone, Other_Phone, Fax, Title, Account_Name, Date_of_Birth, Mailing_Street, Mailing_City, Mailing_State, Mailing_Zip, Mailing_Country, Other_Street, Other_City, Other_State, Other_Zip, Other_Country, Owner, Created_Time, Region, Seats from Contacts where Modified_Time >= '2026-02-01T00:00:00+00:00' order by Modified_Time, id limit 1"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "data": [
+          {
+            "id": "3652397000000649020",
+            "First_Name": "Bo",
+            "Last_Name": "Example",
+            "Full_Name": "Bo Example",
+            "Email": "bo@example.test",
+            "Secondary_Email": null,
+            "Phone": "+1 555 0102",
+            "Mobile": null,
+            "Home_Phone": null,
+            "Other_Phone": null,
+            "Fax": null,
+            "Title": "Buyer",
+            "Account_Name": {
+              "name": "Example Co",
+              "id": "3652397000000649001"
+            },
+            "Date_of_Birth": "1990-02-03",
+            "Mailing_Street": null,
+            "Mailing_City": "Berlin",
+            "Mailing_State": null,
+            "Mailing_Zip": null,
+            "Mailing_Country": null,
+            "Other_Street": null,
+            "Other_City": null,
+            "Other_State": null,
+            "Other_Zip": null,
+            "Other_Country": null,
+            "Owner": {
+              "name": "Ada Example",
+              "id": "3652397000000186017"
+            },
+            "Created_Time": "2026-01-05T11:00:00+01:00",
+            "Modified_Time": "2026-02-10T13:30:00+01:00",
+            "Region": "north",
+            "Seats": 25
+          }
+        ],
+        "info": {
+          "count": 1,
+          "more_records": false
+        }
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

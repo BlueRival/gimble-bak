@@ -1,0 +1,576 @@
+{
+  "source": "https://www.zoho.com/crm/developer/docs/api/v8/field-meta.html",
+  "request": {
+    "method": "GET",
+    "url": "https://www.zohoapis.eu/crm/v8/settings/fields",
+    "query": {
+      "module": "Deals"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "fields": [
+          {
+            "api_name": "Deal_Name",
+            "field_label": "Deal Name",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": true,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 120
+          },
+          {
+            "api_name": "Amount",
+            "field_label": "Amount",
+            "data_type": "currency",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "decimal_place": 2
+          },
+          {
+            "api_name": "Stage",
+            "field_label": "Stage",
+            "data_type": "picklist",
+            "custom_field": false,
+            "system_mandatory": true,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "pick_list_values": [
+              {
+                "display_value": "Qualification",
+                "sequence_number": 1,
+                "actual_value": "Qualification",
+                "type": "used",
+                "forecast_type": "Open",
+                "probability": 10
+              },
+              {
+                "display_value": "Identify Decision Makers",
+                "sequence_number": 2,
+                "actual_value": "Id. Decision Makers",
+                "type": "used",
+                "forecast_type": "Open",
+                "probability": 40
+              },
+              {
+                "display_value": "Closed Won",
+                "sequence_number": 3,
+                "actual_value": "Closed Won",
+                "type": "used",
+                "forecast_type": "Closed Won",
+                "probability": 100
+              },
+              {
+                "display_value": "Closed Lost",
+                "sequence_number": 4,
+                "actual_value": "Closed Lost",
+                "type": "used",
+                "forecast_type": "Closed Lost",
+                "probability": 0
+              }
+            ]
+          },
+          {
+            "api_name": "Pipeline",
+            "field_label": "Pipeline",
+            "data_type": "picklist",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "pick_list_values": [
+              {
+                "display_value": "Standard (Standard)",
+                "sequence_number": 1,
+                "actual_value": "Standard (Standard)",
+                "type": "used"
+              }
+            ]
+          },
+          {
+            "api_name": "Probability",
+            "field_label": "Probability",
+            "data_type": "integer",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            }
+          },
+          {
+            "api_name": "Closing_Date",
+            "field_label": "Closing Date",
+            "data_type": "date",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            }
+          },
+          {
+            "api_name": "Account_Name",
+            "field_label": "Account Name",
+            "data_type": "lookup",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "lookup": {
+              "module": {
+                "api_name": "Accounts",
+                "id": "3652397000000000001"
+              }
+            }
+          },
+          {
+            "api_name": "Contact_Name",
+            "field_label": "Contact Name",
+            "data_type": "lookup",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "lookup": {
+              "module": {
+                "api_name": "Contacts",
+                "id": "3652397000000000001"
+              }
+            }
+          },
+          {
+            "api_name": "Lead_Source",
+            "field_label": "Lead Source",
+            "data_type": "picklist",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "pick_list_values": [
+              {
+                "display_value": "Cold Call",
+                "sequence_number": 1,
+                "actual_value": "Cold Call",
+                "type": "used"
+              },
+              {
+                "display_value": "Web Site",
+                "sequence_number": 2,
+                "actual_value": "Web Site",
+                "type": "used"
+              }
+            ]
+          },
+          {
+            "api_name": "Reason_For_Loss__s",
+            "field_label": "Reason For Loss  s",
+            "data_type": "picklist",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "pick_list_values": [
+              {
+                "display_value": "Price",
+                "sequence_number": 1,
+                "actual_value": "Price",
+                "type": "used"
+              },
+              {
+                "display_value": "No budget",
+                "sequence_number": 2,
+                "actual_value": "No budget",
+                "type": "used"
+              }
+            ]
+          },
+          {
+            "api_name": "Owner",
+            "field_label": "Owner",
+            "data_type": "ownerlookup",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            }
+          },
+          {
+            "api_name": "Created_Time",
+            "field_label": "Created Time",
+            "data_type": "datetime",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": true,
+            "read_only": true,
+            "operation_type": {
+              "web_create": false,
+              "web_update": false,
+              "api_create": false,
+              "api_update": false
+            }
+          },
+          {
+            "api_name": "Modified_Time",
+            "field_label": "Modified Time",
+            "data_type": "datetime",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": true,
+            "read_only": true,
+            "operation_type": {
+              "web_create": false,
+              "web_update": false,
+              "api_create": false,
+              "api_update": false
+            }
+          },
+          {
+            "api_name": "Region",
+            "field_label": "Region",
+            "data_type": "picklist",
+            "custom_field": true,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "pick_list_values": [
+              {
+                "display_value": "North",
+                "sequence_number": 1,
+                "actual_value": "north",
+                "type": "used"
+              },
+              {
+                "display_value": "South",
+                "sequence_number": 2,
+                "actual_value": "south",
+                "type": "used"
+              }
+            ]
+          },
+          {
+            "api_name": "Seats",
+            "field_label": "Seats",
+            "data_type": "integer",
+            "custom_field": true,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "objectType": "deal",
+      "key": "Deal_Name",
+      "label": "Deal Name",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "name",
+      "required": true,
+      "readOnly": false,
+      "maxLength": 120
+    },
+    {
+      "objectType": "deal",
+      "key": "Amount",
+      "label": "Amount",
+      "type": "money",
+      "custom": false,
+      "unifiedField": "amount",
+      "required": false,
+      "readOnly": false,
+      "decimals": 2
+    },
+    {
+      "objectType": "deal",
+      "key": "Stage",
+      "label": "Stage",
+      "type": "enum",
+      "custom": false,
+      "unifiedField": "stageId",
+      "required": true,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "Qualification",
+          "label": "Qualification",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "Id. Decision Makers",
+          "label": "Identify Decision Makers",
+          "active": true,
+          "order": 1
+        },
+        {
+          "key": "Closed Won",
+          "label": "Closed Won",
+          "active": true,
+          "order": 2
+        },
+        {
+          "key": "Closed Lost",
+          "label": "Closed Lost",
+          "active": true,
+          "order": 3
+        }
+      ]
+    },
+    {
+      "objectType": "deal",
+      "key": "Pipeline",
+      "label": "Pipeline",
+      "type": "enum",
+      "custom": false,
+      "unifiedField": "pipelineId",
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "Standard (Standard)",
+          "label": "Standard (Standard)",
+          "active": true,
+          "order": 0
+        }
+      ]
+    },
+    {
+      "objectType": "deal",
+      "key": "Probability",
+      "label": "Probability",
+      "type": "number",
+      "custom": false,
+      "unifiedField": "probability",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "deal",
+      "key": "Closing_Date",
+      "label": "Closing Date",
+      "type": "date",
+      "custom": false,
+      "unifiedField": "closeDate",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "deal",
+      "key": "Account_Name",
+      "label": "Account Name",
+      "type": "reference",
+      "custom": false,
+      "unifiedField": "companyId",
+      "required": false,
+      "readOnly": false,
+      "referenceTo": [
+        "company"
+      ]
+    },
+    {
+      "objectType": "deal",
+      "key": "Contact_Name",
+      "label": "Contact Name",
+      "type": "reference",
+      "custom": false,
+      "unifiedField": "contactIds",
+      "required": false,
+      "readOnly": false,
+      "referenceTo": [
+        "contact"
+      ]
+    },
+    {
+      "objectType": "deal",
+      "key": "Lead_Source",
+      "label": "Lead Source",
+      "type": "enum",
+      "custom": false,
+      "unifiedField": "source",
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "Cold Call",
+          "label": "Cold Call",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "Web Site",
+          "label": "Web Site",
+          "active": true,
+          "order": 1
+        }
+      ]
+    },
+    {
+      "objectType": "deal",
+      "key": "Reason_For_Loss__s",
+      "label": "Reason For Loss  s",
+      "type": "enum",
+      "custom": false,
+      "unifiedField": "lostReason",
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "Price",
+          "label": "Price",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "No budget",
+          "label": "No budget",
+          "active": true,
+          "order": 1
+        }
+      ]
+    },
+    {
+      "objectType": "deal",
+      "key": "Owner",
+      "label": "Owner",
+      "type": "user",
+      "custom": false,
+      "unifiedField": "ownerId",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "deal",
+      "key": "Created_Time",
+      "label": "Created Time",
+      "type": "datetime",
+      "custom": false,
+      "unifiedField": "createdAt",
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "deal",
+      "key": "Modified_Time",
+      "label": "Modified Time",
+      "type": "datetime",
+      "custom": false,
+      "unifiedField": "updatedAt",
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "deal",
+      "key": "Region",
+      "label": "Region",
+      "type": "enum",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "north",
+          "label": "North",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "south",
+          "label": "South",
+          "active": true,
+          "order": 1
+        }
+      ]
+    },
+    {
+      "objectType": "deal",
+      "key": "Seats",
+      "label": "Seats",
+      "type": "number",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    }
+  ]
+}

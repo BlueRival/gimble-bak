@@ -1,0 +1,50 @@
+{
+  "source": "https://www.zoho.com/crm/developer/docs/api/v8/insert-records.html",
+  "operation": "create",
+  "input": {
+    "subject": "Demo",
+    "startAt": "2026-03-02T09:00:00Z",
+    "endAt": "2026-03-02T10:00:00Z",
+    "allDay": false,
+    "body": "Show the product",
+    "ownerId": "3652397000000186017",
+    "location": "Room 1",
+    "attendees": [
+      {
+        "ref": {
+          "objectType": "contact",
+          "id": "3652397000000649020"
+        }
+      }
+    ],
+    "links": [
+      {
+        "objectType": "company",
+        "id": "3652397000000649001"
+      }
+    ]
+  },
+  "responses": [
+    {
+      "status": 202,
+      "body": {
+        "data": [
+          {
+            "code": "INVALID_DATA",
+            "details": {
+              "expected_data_type": "integer",
+              "api_name": "Seats"
+            },
+            "message": "invalid data",
+            "status": "error"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "validation_failed",
+    "retryable": false
+  }
+}

@@ -45,7 +45,7 @@ console.log(JSON.stringify(result));
 
 // `gimble` and a connector must share one copy of core with the application: the same functions, not equal ones.
 const SAME = `
-for (const entry of ['', '/connector', '/testkit']) {
+for (const entry of ['', '/app', '/connector', '/testkit']) {
   const [short, core] = [await import('gimble' + entry), await import('@gimble/server' + entry)];
   const wrong = Object.keys(core).filter((name) => short[name] !== core[name]);
   if (wrong.length > 0) throw new Error('gimble' + entry + ' gives another ' + wrong.join(', ') + ' than @gimble/server');

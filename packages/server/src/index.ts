@@ -12,12 +12,15 @@ export type {
 } from './contract/services.js';
 export { UsageError } from './contract/usage-error.js';
 export * from './model/activities.js';
+export { RecordChange, WatchInput, WatchStep } from './model/changes.js';
 export { ConnectionSummary, LimitRule, QuotaReading } from './model/connection.js';
 export * from './model/deals.js';
 export { CrmError, ErrorCode, Issue } from './model/errors.js';
 export * from './model/fields.js';
 export {
   Capabilities,
+  ChangeKind,
+  ChangeKinds,
   DeletedRecord,
   FieldCapability,
   ListQuery,
@@ -42,13 +45,16 @@ export {
   RecordRef,
   UpdateOptions,
 } from './model/shared.js';
-export type { ApiOf, Crm, DeletedInput, FieldsApi, Input, LeadApi, ObjectApi } from './runtime/api.js';
-export { connect } from './runtime/connect.js';
+export type { ApiOf, ChangesApi, Crm, DeletedInput, FieldsApi, Input, LeadApi, ObjectApi } from './runtime/api.js';
+export type { Watch } from './runtime/api.js';
+export { connect, renew } from './runtime/connect.js';
 export type { ConnectInput, Target } from './runtime/connect.js';
 export type { Runtime } from './runtime/environment.js';
 export type { UpdateConnection } from './runtime/grant.js';
 export { createLimiter } from './runtime/limiter.js';
 export { change, inspect, revoke } from './runtime/manage.js';
 export type { ChangeInput, InspectInput, RevokeInput } from './runtime/manage.js';
+export { receiveChanges } from './runtime/receive.js';
+export type { ReceivedRequest, ReceiveInput } from './runtime/receive.js';
 export { continueSetup, startSetup } from './runtime/setup.js';
 export type { ContinueSetupInput, StartSetupInput } from './runtime/setup.js';

@@ -1,0 +1,64 @@
+{
+  "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/reference/entities/email",
+  "operation": "list",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "url": "https://example.api.crm4.dynamics.com/api/data/v9.2/emails",
+    "query": {
+      "$select": "createdon,modifiedon,subject,description,directioncode,senton,sender,_regardingobjectid_value,_ownerid_value",
+      "$expand": "email_activity_parties($select=participationtypemask,addressused,_partyid_value)",
+      "$orderby": "modifiedon,activityid"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "@odata.etag": "W/\"4001\"",
+            "createdon": "2026-01-05T10:00:00Z",
+            "modifiedon": "2026-02-10T12:30:00Z",
+            "_ownerid_value": "00000000-0000-4000-8000-000000000001",
+            "_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "systemuser",
+            "activityid": "00000000-0000-4000-8000-000000000090",
+            "subject": "Your quote",
+            "description": "<p>Here it is</p>",
+            "directioncode": true,
+            "senton": "2026-02-03T08:00:00Z",
+            "sender": "ada@example.test",
+            "_regardingobjectid_value": "00000000-0000-4000-8000-000000000020",
+            "_regardingobjectid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "contact",
+            "email_activity_parties": [
+              {
+                "activitypartyid": "00000000-0000-4000-8000-000000000901",
+                "participationtypemask": 1,
+                "addressused": "ada@example.test",
+                "_partyid_value": "00000000-0000-4000-8000-000000000001",
+                "_partyid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "systemuser"
+              },
+              {
+                "activitypartyid": "00000000-0000-4000-8000-000000000902",
+                "participationtypemask": 2,
+                "addressused": "bo@example.test",
+                "_partyid_value": "00000000-0000-4000-8000-000000000020",
+                "_partyid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "contact"
+              },
+              {
+                "activitypartyid": "00000000-0000-4000-8000-000000000903",
+                "participationtypemask": 3,
+                "addressused": "cy@example.test",
+                "_partyid_value": "00000000-0000-4000-8000-000000000020",
+                "_partyid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "contact"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fail } from '../../../src/contract/outcome.js';
 import type { LimitRule } from '../../../src/model/connection.js';
-import type { Target } from '../../../src/runtime/connect.js';
+import { renew, type Target } from '../../../src/runtime/connect.js';
 import { change, inspect, revoke } from '../../../src/runtime/manage.js';
 import { saveConnection } from '../../../src/runtime/saved.js';
 import { oauthConnection } from '../../samples/connections.js';
@@ -49,6 +49,15 @@ describe('change', () => {
     const wrong = summaryAfter({ limits: [slow, { ...slow, limit: 0 }] });
     expect(wrong).toMatchObject({ error: { code: 'validation_failed', issues: [{ path: 'limits.1.limit' }] } });
     expect(summaryAfter({ connection: 'abc' })).toMatchObject({ error: { code: 'validation_failed' } });
+  });
+});
+
+describe('renew', () => {
+  it('refuses a value that is not a saved connection, and saves nothing', async () => {
+    const update = vi.fn();
+    const got = await renew({ ...target, connection: 'abc', update });
+    expect(got).toMatchObject({ ok: false, error: { code: 'validation_failed', operation: 'renew' } });
+    expect(update).not.toHaveBeenCalled();
   });
 });
 

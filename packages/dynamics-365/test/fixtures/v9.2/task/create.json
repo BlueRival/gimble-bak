@@ -1,0 +1,86 @@
+{
+  "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/create-table-row",
+  "operation": "create",
+  "input": {
+    "subject": "Follow up",
+    "body": "Ask about the renewal",
+    "due": {
+      "kind": "instant",
+      "at": "2026-03-02T09:00:00Z"
+    },
+    "done": false,
+    "ownerId": "00000000-0000-4000-8000-000000000001",
+    "priority": "high",
+    "links": [
+      {
+        "objectType": "deal",
+        "id": "00000000-0000-4000-8000-000000000040"
+      }
+    ],
+    "customFields": {
+      "new_region": {
+        "type": "enum",
+        "value": "1"
+      },
+      "new_seats": {
+        "type": "number",
+        "value": "25"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "url": "https://example.api.crm4.dynamics.com/api/data/v9.2/tasks",
+    "body": {
+      "subject": "Follow up",
+      "description": "Ask about the renewal",
+      "prioritycode": 2,
+      "scheduledend": "2026-03-02T09:00:00Z",
+      "ownerid@odata.bind": "/systemusers(00000000-0000-4000-8000-000000000001)",
+      "regardingobjectid_opportunity_task@odata.bind": "/opportunities(00000000-0000-4000-8000-000000000040)",
+      "new_region": 1,
+      "new_seats": 25
+    },
+    "query": {
+      "$select": "activityid"
+    }
+  },
+  "responses": [
+    {
+      "status": 201,
+      "body": {
+        "activityid": "00000000-0000-4000-8000-000000000050"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "@odata.etag": "W/\"1001\"",
+        "createdon": "2026-01-05T10:00:00Z",
+        "modifiedon": "2026-02-10T12:30:00Z",
+        "_ownerid_value": "00000000-0000-4000-8000-000000000001",
+        "_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "systemuser",
+        "_transactioncurrencyid_value": "00000000-0000-4000-8000-000000000100",
+        "transactioncurrencyid": {
+          "transactioncurrencyid": "00000000-0000-4000-8000-000000000100",
+          "isocurrencycode": "EUR"
+        },
+        "activityid": "00000000-0000-4000-8000-000000000050",
+        "subject": "Follow up",
+        "description": "Ask about the renewal",
+        "scheduledend": "2026-03-02T09:00:00Z",
+        "prioritycode": 2,
+        "statuscode": 2,
+        "actualend": null,
+        "new_region": 1,
+        "new_seats": 25,
+        "statecode": 0,
+        "_regardingobjectid_value": "00000000-0000-4000-8000-000000000040",
+        "_regardingobjectid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "opportunity"
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

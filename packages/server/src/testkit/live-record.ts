@@ -85,12 +85,15 @@ function recordedLeads(api: LeadApi, call: Call): LeadApi {
   };
 }
 
-/** The Crm, with each call of an object saved as a call fixture. The fields, capabilities and limits are not. */
+/**
+ * The Crm, with each call of an object saved as a call fixture. The fields, capabilities and limits are not, and
+ * neither are the users, who are the people of the account.
+ */
 export function recordedCrm(crm: Crm, recording: Recording): Crm {
   const count = { n: 0 };
   const call = (objectType: ObjectType) => callsOf(objectType, recording, count);
   return {
-    users: recordedApi(crm.users, call('user')),
+    users: crm.users,
     companies: recordedApi(crm.companies, call('company')),
     contacts: recordedApi(crm.contacts, call('contact')),
     leads: recordedLeads(crm.leads, call('lead')),
@@ -102,6 +105,7 @@ export function recordedCrm(crm: Crm, recording: Recording): Crm {
     notes: recordedApi(crm.notes, call('note')),
     emails: recordedApi(crm.emails, call('email')),
     fields: crm.fields,
+    changes: crm.changes,
     capabilities: () => crm.capabilities(),
     limits: () => crm.limits(),
     close: () => crm.close(),

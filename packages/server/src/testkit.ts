@@ -31,3 +31,5 @@ export type { WebhookReceiver, WebhookReceiverInput } from './testkit/webhook-re
 export { runLive } from './testkit/live-connection.js';
 export type { LiveRunInput, LiveRunReport } from './testkit/live-connection.js';
 export { scrubOf } from './testkit/scrub.js';
+export { storageChecks } from './testkit/storage-checks.js';
+export type { StorageCheck } from './testkit/storage-checks.js';

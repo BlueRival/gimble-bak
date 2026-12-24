@@ -60,9 +60,11 @@ async function firstContactNames(crm: Crm): Promise<string[]> {
 | [`connect`](#connect)               | Opens a saved connection and gives a `Crm` handle.                   |
 | [`inspect`](#inspect)               | Tells what is in a saved connection, without its credentials.        |
 | [`change`](#change)                 | Gives a saved connection with another connector version or limits.   |
+| [`renew`](#renew)                   | Keeps the sign-in of an unused connection alive.                     |
 | [`revoke`](#revoke)                 | Ends the sign-in at the CRM.                                         |
 | [`receiveChanges`](#receivechanges) | Reads a request in which a CRM says that records have changed.       |
 | [`createLimiter`](#createlimiter)   | Makes a rate limiter that handles of the same account can share.     |
+| [`createApp`](#createapp)           | Sign-in routes and stored connections for your server. Optional.     |
 | [`UsageError`](#usageerror)         | The error thrown when gimble is used in a way that can never work.   |
 
 ## Usage
@@ -140,6 +142,17 @@ const changed = change({ connector, options, connection: saved, version: '2' });
 Gives a new saved connection with another connector version or other limits, and sends nothing. Save it inside
 `update`, so it cannot overwrite a token refresh. Open handles keep what they have.
 
+## renew
+
+```ts
+const renewed = await renew({ connector, options, connection: saved, update });
+// { ok: true, value: undefined }
+```
+
+Refreshes the access token when it has ended, and reads no record. Some CRMs end a sign-in that is not used for weeks,
+so call it about once a week for connections nobody uses. The error code `auth_required` means that a person must sign
+in again.
+
 ## revoke
 
 ```ts
@@ -185,6 +198,50 @@ const crm = await connect({ connector, options, connection: saved, update, limit
 
 Makes a limiter that counts requests in memory. Pass the same limiter to every handle of one CRM account in a
 process, so they share its rate limits. It does not count across processes.
+
+## createApp
+
+The other functions leave the web pages and the database to you. `createApp` does that part: it answers the requests of
+a sign-in, and it encrypts and stores the connections. It is optional, and has its own entry point.
+
+```ts
+import { createApp } from '@gimble/server/app';
+
+const app = createApp({
+  publicUrl: 'https://app.example.com/crm',
+  returnTo: 'https://app.example.com/settings',
+  storage,
+  keys: [key],
+  target: async (name, owner) => targets[name],
+});
+
+const response = await app.handle(request, { user: 'user-1', owner: 'customer-1' });
+const opened = await app.open({ owner: 'customer-1', connectionId });
+```
+
+- `publicUrl` is the address your server passes to `handle`. Register `<publicUrl>/callback` with the CRM as the redirect
+  address. After a sign-in the browser goes to `returnTo` with `connection`, `setup` or `error` in its query.
+- `storage` keeps text in your database. Write one with the `Storage` type, and test it with `storageChecks` from
+  `@gimble/server/testkit`.
+- `keys` are `Uint8Array`s of 32 random bytes. The first encrypts and all of them decrypt. To change the key, put the new
+  one first and keep the old one. Without its key a stored connection is lost, so keep the keys outside the database.
+- `target` gives the connector and options for a name, or `undefined` when that customer may not use it.
+- `handle` takes a web `Request` and the person who is signed in to your application, or `undefined` for nobody. The
+  person's `owner` is the customer that the connections belong to.
+
+| Request                   | What it does                                                            |
+| ------------------------- | ----------------------------------------------------------------------- |
+| `POST /setups`            | Starts to link an account: `{ "target": "crm" }`. Gives the first step. |
+| `GET /setups/:id`         | Gives the step a setup is at.                                           |
+| `POST /setups/:id`        | Takes the answers to a form and gives the next step.                    |
+| `GET /callback`           | Takes the browser back from the CRM.                                    |
+| `GET /connections`        | Lists the connections of the customer.                                  |
+| `DELETE /connections/:id` | Ends the sign-in at the CRM and deletes the connection.                 |
+
+A connection stays when the CRM cannot be reached to end its sign-in. Add `?force=true` to delete it anyway.
+
+Call `app.maintain()` about once an hour. It renews connections that were not used for a week, deletes setups that
+ended, and names the connections that need a person to sign in again.
 
 ## UsageError
 

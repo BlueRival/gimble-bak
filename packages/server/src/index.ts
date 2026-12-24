@@ -47,7 +47,7 @@ export {
 } from './model/shared.js';
 export type { ApiOf, ChangesApi, Crm, DeletedInput, FieldsApi, Input, LeadApi, ObjectApi } from './runtime/api.js';
 export type { Watch } from './runtime/api.js';
-export { connect } from './runtime/connect.js';
+export { connect, renew } from './runtime/connect.js';
 export type { ConnectInput, Target } from './runtime/connect.js';
 export type { Runtime } from './runtime/environment.js';
 export type { UpdateConnection } from './runtime/grant.js';

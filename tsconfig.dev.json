@@ -10,6 +10,7 @@
       "@gimble/pipedrive": ["./packages/pipedrive/src/index.ts"],
       "@gimble/salesforce": ["./packages/salesforce/src/index.ts"],
       "@gimble/zoho-crm": ["./packages/zoho-crm/src/index.ts"],
+      "@gimble/server/app": ["./packages/server/src/app.ts"],
       "@gimble/server/testkit": ["./packages/server/src/testkit.ts"]
     }
   }

@@ -194,8 +194,8 @@
             "patterns": [
               { "group": ["gimble", "gimble/**", "@gimble/**"], "message": "Import ../index.js or ../connector.js." },
               {
-                "group": ["../**", "!../index.js", "!../connector.js"],
-                "message": "The testkit uses only the public entry points of core: ../index.js and ../connector.js."
+                "group": ["../**", "!../index.js", "!../app.js", "!../connector.js"],
+                "message": "The testkit uses only the public entry points of core: ../index.js, ../app.js and ../connector.js."
               }
             ]
           }

@@ -52,7 +52,8 @@ The library is code only. It has no data of its own:
 
 - Nothing is kept at module level, and importing a package does nothing. There is no library object to create first.
   State lives in memory in a `Crm`, or in an object the application created and passed in, such as a limiter.
-- The library never reads or writes a database, file or environment variable, and has no interface for one. The
+- The library never reads or writes a database, file or environment variable. Only the optional layer of section 10 has
+  an interface for a database, which the application implements or takes from a package. The
   application passes in everything a handle needs, and receives everything worth keeping as a return value or through
   the `update` function it passed in.
 - The library has no ids for the application's customers or connections and no list of either. Which customer may use
@@ -116,6 +117,7 @@ interface Functions {
       },
   ): Promise<Result<SetupStep>>;
   connect(i: ConnectInput): Promise<Result<Crm>>;
+  renew(i: ConnectInput): Promise<Result<void>>;
   revoke(i: Target & Runtime & { connection: string }): Promise<Result<void>>;
   inspect(i: Target & { connection: string }): Result<ConnectionSummary>;
   change(
@@ -223,6 +225,9 @@ When something fails:
 
 A refresh answer without a new refresh token keeps the old one (RFC 6749 section 6). An access token without an expiry
 time is refreshed only after the vendor refuses it.
+
+Some CRMs end a sign-in that is not used for weeks. `renew` refreshes the access token when it has ended, the same way,
+and reads no record. An application calls it now and then for connections nobody uses.
 
 The refresh HTTP timeout is 20 s by default, so a lock held by `update` lasts no longer than that plus one save.
 
@@ -563,3 +568,57 @@ receiveChanges({ ...target, request, findWatch }): Promise<Result<readonly Recor
 - `replaces` starts the new watch before it stops the old one, so no change is missed. The application keeps the old one
   until its `endsAt`, or for a day, because requests for it can still arrive. When the old one cannot be stopped, the
   new one still counts, and the operator is told.
+
+## 10. The optional layer for an application's server
+
+`@gimble/server/app` holds what most applications write themselves around section 3: sign-in routes and stored
+connections. Nothing else in the library uses it, and an application can do without it. It adds no dependency.
+
+```ts
+createApp({ publicUrl, returnTo, storage, keys, target, ...runtime }): App;
+
+interface App {
+  handle(request: Request, caller: { user: string; owner: string } | undefined): Promise<Response>;
+  open(i: { owner: string; connectionId: string }): Promise<Result<Crm>>;
+  connections(i: { owner: string; after?: string }): Promise<readonly ConnectionInfo[]>;
+  disconnect(i: { owner: string; connectionId: string; force?: boolean }): Promise<Ended<void>>;
+  maintain(): Promise<{ renewed: number; signInNeeded: readonly Owned[]; failed: readonly Owned[] }>;
+}
+```
+
+There are three parts, and the outer two do not know each other:
+
+- A package for a web framework turns the framework's request into a `Request`, says who the caller is, and sends the
+  `Response`. It decides nothing.
+- `createApp` holds every rule: who may do what, what is encrypted, when something ends.
+- A package for a database implements `Storage`: `insert`, `read`, `change`, `list` and `due`. It sees a collection, an
+  id, an owner, encrypted text and a time, and never what they mean. `change` runs its work alone on one key in every
+  process and at most once. `storageChecks` of the testkit has one check for each rule.
+
+Routes, under `publicUrl`:
+
+| Route                     | What it does                                                                                           |
+| ------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `POST /setups`            | Starts a setup from `{ target }`, or `{ connectionId }` to sign in again.                              |
+| `GET /setups/:id`         | The step a setup is at.                                                                                |
+| `POST /setups/:id`        | Takes the answers to a form.                                                                           |
+| `GET /callback`           | Takes the browser back from the CRM, and sends it to `returnTo` with `connection`, `setup` or `error`. |
+| `GET /connections`        | The connections of the caller's customer, 100 at a time; `?after=` an id gives the next ones.          |
+| `DELETE /connections/:id` | Disconnects. `?force=true` deletes even when the CRM cannot be told.                                   |
+
+Rules:
+
+- Everything stored is encrypted with AES-256-GCM and bound to its collection, id and owner, so a value copied to
+  another row does not open. The first key encrypts and all of them decrypt, so keys can be changed.
+- An answer never holds a token, a saved connection or a saved setup. Every answer says `no-store`.
+- A setup belongs to the person who started it, and ends after 30 minutes. For anyone else it does not exist, and
+  neither does a connection of another customer.
+- The answers to a step are taken under the lock of the setup, so a sign-in code is sent to the CRM once.
+- A request that changes something must have the `Origin` of `publicUrl`. No address is taken from a header.
+- The refresh of a connection is saved inside `change` (section 3.4).
+- `disconnect` ends the sign-in at the CRM first. When the CRM cannot be reached, the connection stays and the error is
+  returned, unless `force` is set. A CRM that cannot end a sign-in, or has ended it already, is no obstacle.
+- A stored connection that no key opens is left out of the list and named in the operator's log. `force` deletes it.
+- `maintain` renews connections that were not refreshed for 7 days, and deletes setups that ended. A connection that
+  fails is tried again after a day. It looks at 100 of each at a time and starts no timer: the application calls it.
+- An error of the storage is thrown to the caller, because only the application can say what it means.

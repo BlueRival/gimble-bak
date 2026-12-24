@@ -1,5 +1,5 @@
-import { type FieldDefinition, Instant, ListQuery, CompanyCreate, RemoteId } from '@gimble/core';
-import { type FieldCache, type Outcome, TenantSettings } from '@gimble/core/connector';
+import { type FieldDefinition, Instant, ListQuery, CompanyCreate, RemoteId } from '@gimble/server';
+import { type FieldCache, type Outcome, TenantSettings } from '@gimble/server/connector';
 import { describe, expect, it } from 'vitest';
 import { companies } from '../../src/company.js';
 import { definitionOf } from '../../src/map/fields.js';

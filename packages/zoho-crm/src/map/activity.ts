@@ -3,7 +3,7 @@
 // with its module in $se_module, which is mandatory with it)
 // https://www.zoho.com/crm/developer/docs/api/v8/Get-Records-through-COQL-Query.html ('What_Id->Leads.Last_Name': a
 // field of the record in What_Id when it is of that module)
-import type { JsonObject, ObjectType, RecordRef } from '@gimble/core';
+import type { JsonObject, ObjectType, RecordRef } from '@gimble/server';
 import type { Row } from '../vendor/record.js';
 import type { UnifiedFields } from './fields.js';
 import { entry, invalid, type Part, text } from './record.js';

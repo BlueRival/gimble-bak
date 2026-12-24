@@ -1,7 +1,7 @@
 name: Main
 
 # When main moves, its version is tagged, which starts the release (release.yml). Every
-# published package holds the same version, so the version of packages/core is the version.
+# published package holds the same version, so the version of packages/server is the version.
 on:
   push:
     branches: [main]
@@ -31,7 +31,7 @@ jobs:
           REPO: ${{ github.repository }}
           SHA: ${{ github.sha }}
         run: |
-          tag="v$(node -p "require('./packages/core/package.json').version")"
+          tag="v$(node -p "require('./packages/server/package.json').version")"
           if existing="$(gh api "repos/$REPO/git/ref/tags/$tag" --jq .object.sha 2>/dev/null)"; then
             if [ "$existing" = "$SHA" ]; then
               echo "$tag already points at this commit."

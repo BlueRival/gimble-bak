@@ -3,7 +3,7 @@
 // https://pipedrive.readme.io/docs/core-api-concepts-authentication (the x-api-token header)
 // https://developers.pipedrive.com/docs/api/v1/openapi.yaml (GET /users/me: company id and name)
 // The docs name no revoke endpoint, so revoke is not declared.
-import { Instant } from '@gimble/core';
+import { Instant } from '@gimble/server';
 import {
   type AuthContext,
   type ConnectorAuth,
@@ -12,7 +12,7 @@ import {
   type HttpRequest,
   type Outcome,
   SignedIn,
-} from '@gimble/core/connector';
+} from '@gimble/server/connector';
 import { AUTHORIZE_URL, TOKEN_URL, v1 } from './api.js';
 import { classify } from './classify.js';
 import type { Options } from './options.js';

@@ -1,5 +1,5 @@
-import { FieldDefinition, Instant, LoggedEmailCreate, LoggedEmailUpdate, RemoteId } from '@gimble/core';
-import { type FieldCache, TenantSettings } from '@gimble/core/connector';
+import { FieldDefinition, Instant, LoggedEmailCreate, LoggedEmailUpdate, RemoteId } from '@gimble/server';
+import { type FieldCache, TenantSettings } from '@gimble/server/connector';
 import { describe, expect, it } from 'vitest';
 import { emails } from '../../src/email.js';
 import { callContext, fakeHttp } from './http.js';

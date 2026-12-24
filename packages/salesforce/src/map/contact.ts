@@ -5,8 +5,8 @@
 // MailingAddress, OtherAddress)
 // https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/system_fields.htm
 // (Id, CreatedDate, SystemModstamp)
-import { Contact, type ContactUpdate, EmailAddress, type JsonObject, LocalDate } from '@gimble/core';
-import { type Outcome } from '@gimble/core/connector';
+import { Contact, type ContactUpdate, EmailAddress, type JsonObject, LocalDate } from '@gimble/server';
+import { type Outcome } from '@gimble/server/connector';
 import type { SObject } from '../vendor/sobject.js';
 import type { UnifiedFields } from './fields.js';
 import { addressesOf, addressesSent, phonesOf, phonesSent, type Points, pointsUnified } from './points.js';

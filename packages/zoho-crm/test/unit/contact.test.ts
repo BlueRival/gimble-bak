@@ -1,5 +1,5 @@
-import { ContactCreate, RemoteId } from '@gimble/core';
-import { type FieldCache, type Outcome, TenantSettings } from '@gimble/core/connector';
+import { ContactCreate, RemoteId } from '@gimble/server';
+import { type FieldCache, type Outcome, TenantSettings } from '@gimble/server/connector';
 import { describe, expect, it } from 'vitest';
 import { contacts } from '../../src/contact.js';
 import { definitionOf } from '../../src/map/fields.js';

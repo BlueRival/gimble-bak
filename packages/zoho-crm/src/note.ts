@@ -4,7 +4,7 @@
 // https://www.zoho.com/crm/developer/docs/api/v8/create-notes.html (Parent_Id with the module and the id of the record;
 // Note_Content is mandatory), update-notes.html (PUT /Notes/{id}) and delete-notes.html (DELETE /Notes/{id})
 // Deleted notes are not listed, and the pages do not say that a deleted note can be brought back.
-import type { ListQuery, Note, NoteCreate, NoteUpdate, Page, RemoteId } from '@gimble/core';
+import type { ListQuery, Note, NoteCreate, NoteUpdate, Page, RemoteId } from '@gimble/server';
 import {
   type CallContext,
   fail,
@@ -12,7 +12,7 @@ import {
   type HttpRequest,
   type ObjectHandler,
   type Outcome,
-} from '@gimble/core/connector';
+} from '@gimble/server/connector';
 import { classifyWrite, messages } from './classify.js';
 import { readMaybe } from './coql.js';
 import { maxLinks, readOnly, readWrite, unreadable } from './features.js';

@@ -2,8 +2,8 @@
 // https://developers.hubspot.com/docs/api-reference/latest/crm/objects/contacts/guide
 // https://developers.hubspot.com/docs/api-reference/latest/crm/objects/contacts/get-contacts
 // https://developers.hubspot.com/docs/api-reference/latest/crm/search-the-crm
-import type { Contact, ContactCreate, ContactUpdate, SearchQuery } from '@gimble/core';
-import { type FeatureOf, normalizeEmail } from '@gimble/core/connector';
+import type { Contact, ContactCreate, ContactUpdate, SearchQuery } from '@gimble/server';
+import { type FeatureOf, normalizeEmail } from '@gimble/server/connector';
 import { contactOf, contactProperties } from './map/contact.js';
 import { primaryCompanies } from './links.js';
 import { objectHandler, type Matcher } from './object.js';

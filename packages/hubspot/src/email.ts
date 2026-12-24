@@ -1,8 +1,8 @@
 // The email handlers, written from:
 // https://developers.hubspot.com/docs/api-reference/latest/crm/activities/emails/guide
 // https://developers.hubspot.com/docs/api-reference/latest/crm/associations/associate-records/guide
-import type { LoggedEmail, LoggedEmailCreate, LoggedEmailUpdate } from '@gimble/core';
-import type { FeatureOf, ObjectHandler } from '@gimble/core/connector';
+import type { LoggedEmail, LoggedEmailCreate, LoggedEmailUpdate } from '@gimble/server';
+import type { FeatureOf, ObjectHandler } from '@gimble/server/connector';
 import { readWrite } from './features.js';
 import { type Link, linkedRecords } from './links.js';
 import { emailCreated, emailLinks, emailOf, emailProperties } from './map/email.js';

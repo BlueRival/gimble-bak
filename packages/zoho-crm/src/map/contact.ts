@@ -1,8 +1,8 @@
 // How Zoho CRM contacts become unified contacts and back, written from:
 // https://github.com/zoho/zohocrm-typescript-sdk-8.0, core/com/zoho/crm/api/record/field.ts (the fields of Contacts)
 // https://www.zoho.com/crm/developer/docs/api/v8/get-records.html (Full_Name is read only)
-import { Contact, type ContactUpdate, EmailAddress, type JsonObject, LocalDate } from '@gimble/core';
-import type { Outcome } from '@gimble/core/connector';
+import { Contact, type ContactUpdate, EmailAddress, type JsonObject, LocalDate } from '@gimble/server';
+import type { Outcome } from '@gimble/server/connector';
 import type { Row } from '../vendor/record.js';
 import type { UnifiedFields } from './fields.js';
 import { addressesOf, addressesSent, partsOf, phonesOf, phonesSent, type Points, pointsUnified } from './points.js';

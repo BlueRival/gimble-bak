@@ -4,7 +4,7 @@
 // https://learn.microsoft.com/en-us/power-platform/admin/new-datacenter-regions (the regions: crm, crm2, crm3, ...)
 // https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow (the sign-in addresses;
 // `organizations` admits every work account and no personal one)
-import type { Credentials } from '@gimble/core/connector';
+import type { Credentials } from '@gimble/server/connector';
 
 /** The Web API version every call uses, and the name of the connector's one adapter. */
 export const API_VERSION = 'v9.2';

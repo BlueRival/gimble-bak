@@ -1,8 +1,8 @@
 // What the version 1 handlers share: the request and the offset pages. Written from:
 // https://developers.pipedrive.com/docs/api/v1/openapi.yaml (GET /notes and /leads: start, limit,
 // additional_data.pagination with more_items_in_collection and next_start)
-import type { ListQuery } from '@gimble/core';
-import { type CallContext, fail, type HttpRequest } from '@gimble/core/connector';
+import type { ListQuery } from '@gimble/server';
+import { type CallContext, fail, type HttpRequest } from '@gimble/server/connector';
 import { v1 } from './api.js';
 import type { OffsetPages } from './vendor/value.js';
 

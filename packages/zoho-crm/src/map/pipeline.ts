@@ -2,7 +2,7 @@
 // https://www.zoho.com/crm/developer/docs/api/v8/get-pipelines.html (maps: the stages, with sequence_number and
 // forecast_type)
 // A deal holds its pipeline and its stage by name, so those names are the ids.
-import { Decimal, Pipeline, RemoteId, type StageOutcome } from '@gimble/core';
+import { Decimal, Pipeline, RemoteId, type StageOutcome } from '@gimble/server';
 import type { StageChoice, ZohoPipeline } from '../vendor/pipeline.js';
 import { entry } from './record.js';
 

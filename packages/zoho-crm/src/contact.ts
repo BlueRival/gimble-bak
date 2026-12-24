@@ -1,7 +1,7 @@
 // Zoho CRM contacts as unified contacts. Written from:
 // https://www.zoho.com/crm/developer/docs/api/v8/insert-records.html (Last_Name is mandatory)
-import type { Contact, ContactCreate, ContactUpdate } from '@gimble/core';
-import type { FeatureOf, ObjectHandler } from '@gimble/core/connector';
+import type { Contact, ContactCreate, ContactUpdate } from '@gimble/server';
+import type { FeatureOf, ObjectHandler } from '@gimble/server/connector';
 import { deletedWindowDays, readOnly, readWrite, unreadable } from './features.js';
 import { contactOf, contactSent } from './map/contact.js';
 import { personSearch } from './person-search.js';

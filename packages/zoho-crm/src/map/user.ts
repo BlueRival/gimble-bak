@@ -1,6 +1,6 @@
 // Zoho CRM users to unified users, written from:
 // https://www.zoho.com/crm/developer/docs/api/v8/get-users.html
-import { User } from '@gimble/core';
+import { User } from '@gimble/server';
 import type { ZohoUser } from '../vendor/user.js';
 import { entry } from './record.js';
 import { instantOf } from './time.js';

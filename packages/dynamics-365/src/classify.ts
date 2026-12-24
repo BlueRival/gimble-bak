@@ -5,7 +5,7 @@
 // (0x80040333, a duplicate, with status 500)
 // https://learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits (429 with Retry-After in seconds)
 // https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow (the errors of the token address)
-import { type Classification, type Classifier, type HttpResponse, parseJson } from '@gimble/core/connector';
+import { type Classification, type Classifier, type HttpResponse, parseJson } from '@gimble/server/connector';
 import { z } from 'zod';
 
 const ErrorBody = z.looseObject({

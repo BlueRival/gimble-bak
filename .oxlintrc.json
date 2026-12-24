@@ -147,12 +147,12 @@
           {
             "patterns": [
               {
-                "group": ["@gimble/*/**", "!@gimble/core/connector", "!@gimble/core/testkit"],
+                "group": ["@gimble/*/**", "!@gimble/server/connector", "!@gimble/server/testkit"],
                 "message": "Import only the public entry points of a package."
               },
               {
                 "group": ["gimble", "gimble/**"],
-                "message": "Import @gimble/core. The package gimble only points to it."
+                "message": "Import @gimble/server. The package gimble only points to it."
               }
             ]
           }
@@ -160,19 +160,19 @@
       }
     },
     {
-      "files": ["packages/core/src/**/*.ts"],
+      "files": ["packages/server/src/**/*.ts"],
       "rules": {
         "no-restricted-imports": [
           "error",
           {
             "patterns": [
               {
-                "group": ["@gimble/*/**", "!@gimble/core/connector", "!@gimble/core/testkit"],
+                "group": ["@gimble/*/**", "!@gimble/server/connector", "!@gimble/server/testkit"],
                 "message": "Import only the public entry points of a package."
               },
               {
                 "group": ["gimble", "gimble/**"],
-                "message": "Import @gimble/core. The package gimble only points to it."
+                "message": "Import @gimble/server. The package gimble only points to it."
               },
               { "group": ["@gimble/**"], "message": "Core never imports a connector." },
               {
@@ -186,7 +186,7 @@
     },
     {
       // The testkit uses core the way a connector's test does: only through what the package publishes.
-      "files": ["packages/core/src/testkit/**/*.ts", "packages/core/src/testkit.ts"],
+      "files": ["packages/server/src/testkit/**/*.ts", "packages/server/src/testkit.ts"],
       "rules": {
         "no-restricted-imports": [
           "error",
@@ -218,13 +218,13 @@
     {
       // The only source files that may name the unknown type: where vendor bytes become a typed value, and the function
       // that describes a caught error.
-      "files": ["packages/core/src/runtime/parse.ts", "packages/core/src/runtime/describe.ts"],
+      "files": ["packages/server/src/runtime/parse.ts", "packages/server/src/runtime/describe.ts"],
       "rules": { "gimble/no-unknown": "off" }
     },
     {
       // The only source file that may reach the clock, timers, randomness and the global fetch. Everything else
       // receives them from it.
-      "files": ["packages/core/src/runtime/environment.ts"],
+      "files": ["packages/server/src/runtime/environment.ts"],
       "rules": { "gimble/injected-only": "off", "no-restricted-globals": "off" }
     },
     {

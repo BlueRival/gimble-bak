@@ -1,8 +1,8 @@
 // How Zoho CRM notes become unified notes and back, written from:
 // https://www.zoho.com/crm/developer/docs/api/v8/get-notes.html (Parent_Id with the id of the record and its module)
 // https://www.zoho.com/crm/developer/docs/api/v8/create-notes.html (Note_Title, Note_Content, Parent_Id)
-import { type JsonObject, Note, type NoteUpdate } from '@gimble/core';
-import type { Outcome } from '@gimble/core/connector';
+import { type JsonObject, Note, type NoteUpdate } from '@gimble/server';
+import type { Outcome } from '@gimble/server/connector';
 import { z } from 'zod';
 import type { Row } from '../vendor/record.js';
 import { linkTo, modules } from './activity.js';

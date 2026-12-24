@@ -2,8 +2,8 @@
 // https://developers.hubspot.com/docs/api-reference/latest/crm/objects/companies/guide
 // https://developers.hubspot.com/docs/api-reference/latest/crm/properties/guide
 // https://knowledge.hubspot.com/properties/hubspot-crm-default-company-properties
-import { Company, type CompanyUpdate, Decimal, PhoneNumber } from '@gimble/core';
-import { normalizeDomain, type Outcome, type TenantSettings } from '@gimble/core/connector';
+import { Company, type CompanyUpdate, Decimal, PhoneNumber } from '@gimble/server';
+import { normalizeDomain, type Outcome, type TenantSettings } from '@gimble/server/connector';
 import type { VendorRecord } from '../vendor/record.js';
 import type { UnifiedProperties } from './fields.js';
 import {

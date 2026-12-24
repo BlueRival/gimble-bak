@@ -1,6 +1,6 @@
 // Pipedrive users to unified users, written from:
 // https://developers.pipedrive.com/docs/api/v1/openapi.yaml (GET /users)
-import { User } from '@gimble/core';
+import { User } from '@gimble/server';
 import type { PipedriveUser } from '../vendor/user.js';
 import { entry, filled } from './record.js';
 import { v1Instant } from './time.js';

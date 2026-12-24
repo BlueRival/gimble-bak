@@ -1,6 +1,6 @@
 // How Zoho CRM fields become field definitions, written from:
 // https://www.zoho.com/crm/developer/docs/api/v8/field-meta.html (data_type, pick_list_values, operation_type)
-import { FieldDefinition, type FieldType, type ObjectType } from '@gimble/core';
+import { FieldDefinition, type FieldType, type ObjectType } from '@gimble/server';
 import type { Field } from '../vendor/field.js';
 
 /** The fields of one module that back unified fields, by API name. */

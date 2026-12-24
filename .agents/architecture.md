@@ -6,8 +6,8 @@ npm workspaces in one repo. Each package is versioned and published on its own.
 
 | Package                | Folder                  | Contents                                                                                                                                                                                           |
 | ---------------------- | ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@gimble/core`         | `packages/core`         | Unified model (schemas and types), runtime (setup, connections, auth coordination, HTTP, limits, retries, pagination), field metadata and custom field conversion. Runtime dependency: `zod` only. |
-| `gimble`               | `packages/gimble`       | No code. Passes on everything `@gimble/core` exports, at the same version.                                                                                                                         |
+| `@gimble/server`       | `packages/server`       | Unified model (schemas and types), runtime (setup, connections, auth coordination, HTTP, limits, retries, pagination), field metadata and custom field conversion. Runtime dependency: `zod` only. |
+| `gimble`               | `packages/gimble`       | No code. Passes on everything `@gimble/server` exports, at the same version.                                                                                                                       |
 | `@gimble/salesforce`   | `packages/salesforce`   | Connector for Salesforce Sales Cloud (REST API).                                                                                                                                                   |
 | `@gimble/hubspot`      | `packages/hubspot`      | Connector for HubSpot CRM.                                                                                                                                                                         |
 | `@gimble/dynamics-365` | `packages/dynamics-365` | Connector for Microsoft Dynamics 365 Sales (Dataverse Web API).                                                                                                                                    |
@@ -15,10 +15,10 @@ npm workspaces in one repo. Each package is versioned and published on its own.
 | `@gimble/zoho-crm`     | `packages/zoho-crm`     | Connector for Zoho CRM.                                                                                                                                                                            |
 | `@gimble/freshsales`   | `packages/freshsales`   | Connector for Freshsales (Freshworks CRM).                                                                                                                                                         |
 
-Connectors depend on `@gimble/core` as a peer dependency, so a host has one copy of core and of zod.
+Connectors depend on `@gimble/server` as a peer dependency, so a host has one copy of core and of zod.
 
 Every package with code is published in the `@gimble` npm scope, which the npm organization `gimble` owns. The unscoped
-name `gimble` points to `@gimble/core`: both are released together, and `gimble` depends on that same version. So an
+name `gimble` points to `@gimble/server`: both are released together, and `gimble` depends on that same version. So an
 application that installs both, or a connector beside `gimble`, has one copy of core. `npm run check:packed` checks it.
 
 `examples/` holds three tiny consumer projects (TypeScript, JavaScript ESM, JavaScript CommonJS) that import the
@@ -39,7 +39,7 @@ Lower layers never import higher ones.
 5. `index.ts`: the public API. The functions of section 3.1 and the exported types and schemas. `connector.ts` is the
    public API for the author of a connector.
 6. `testkit/` and `testkit.ts`: mock fetch, fake clock, fixture loader, contract suite and live suite, published as
-   `@gimble/core/testkit` so that anyone can build and check a connector. It imports only `index.ts` and `connector.ts`, as a
+   `@gimble/server/testkit` so that anyone can build and check a connector. It imports only `index.ts` and `connector.ts`, as a
    connector's own test would, and nothing else in core imports it. Lint checks both.
 
 ## 3. Runtime objects
@@ -67,11 +67,11 @@ There are two audiences, with separate interfaces:
 
 ### 3.1 Functions
 
-`@gimble/core` exports plain functions by name. A function is named for what it does, never for the library. A consumer
+`@gimble/server` exports plain functions by name. A function is named for what it does, never for the library. A consumer
 imports the package as a namespace, or renames the import.
 
 ```ts
-import * as gimble from '@gimble/core';
+import * as gimble from '@gimble/server';
 import { hubspot } from '@gimble/hubspot';
 import { salesforce } from '@gimble/salesforce';
 
@@ -106,7 +106,7 @@ interface ConnectInput extends Target, Runtime {
 }
 
 interface Functions {
-  // each member is a named export of `@gimble/core`
+  // each member is a named export of `@gimble/server`
   startSetup(i: Target & Runtime & { returnUrl: string; connection?: string }): Promise<Result<SetupStep>>;
   continueSetup(
     i: Target &

@@ -13,8 +13,8 @@ import {
   type RecordRef,
   RemoteId,
   type UpdateOptions,
-} from '@gimble/core';
-import { type CallContext, type Failure, type HttpRequest, type Outcome } from '@gimble/core/connector';
+} from '@gimble/server';
+import { type CallContext, type Failure, type HttpRequest, type Outcome } from '@gimble/server/connector';
 import { classify } from './classify.js';
 import { linkedLead, vendorLead } from './lead-read.js';
 import { personFields } from './map/contact.js';

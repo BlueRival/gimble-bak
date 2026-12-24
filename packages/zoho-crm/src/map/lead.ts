@@ -3,8 +3,8 @@
 // job title is Designation, and the address fields have no prefix)
 // https://www.zoho.com/crm/developer/docs/api/v8/get-records.html (Converted__s, Converted_Date_Time,
 // Converted_Account, Converted_Contact)
-import { type JsonObject, Lead, type LeadUpdate } from '@gimble/core';
-import type { Outcome } from '@gimble/core/connector';
+import { type JsonObject, Lead, type LeadUpdate } from '@gimble/server';
+import type { Outcome } from '@gimble/server/connector';
 import type { Row } from '../vendor/record.js';
 import { emailFields, emailsOf, emailsSent } from './contact.js';
 import type { UnifiedFields } from './fields.js';

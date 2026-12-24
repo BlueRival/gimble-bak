@@ -2,14 +2,14 @@
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "paths": {
-      "@gimble/core": ["./packages/core/src/index.ts"],
-      "@gimble/core/connector": ["./packages/core/src/connector.ts"],
+      "@gimble/server": ["./packages/server/src/index.ts"],
+      "@gimble/server/connector": ["./packages/server/src/connector.ts"],
       "@gimble/dynamics-365": ["./packages/dynamics-365/src/index.ts"],
       "@gimble/hubspot": ["./packages/hubspot/src/index.ts"],
       "@gimble/pipedrive": ["./packages/pipedrive/src/index.ts"],
       "@gimble/salesforce": ["./packages/salesforce/src/index.ts"],
       "@gimble/zoho-crm": ["./packages/zoho-crm/src/index.ts"],
-      "@gimble/core/testkit": ["./packages/core/src/testkit.ts"]
+      "@gimble/server/testkit": ["./packages/server/src/testkit.ts"]
     }
   }
 }

@@ -14,7 +14,7 @@ const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
 
 /** `owner/name` of the repository, from the repository URL that the core package publishes. */
 function slug() {
-  const { url } = readJson(path.join(root, 'packages', 'core', 'package.json')).repository;
+  const { url } = readJson(path.join(root, 'packages', 'server', 'package.json')).repository;
   const match = /github\.com\/([^/]+\/[^/.]+)/.exec(url);
   if (match?.[1] === undefined) throw new Error(`The repository URL ${url} names no GitHub repository.`);
   return match[1];

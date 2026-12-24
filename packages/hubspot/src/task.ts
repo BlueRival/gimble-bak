@@ -1,8 +1,8 @@
 // The task handlers, written from:
 // https://developers.hubspot.com/docs/api-reference/latest/crm/activities/tasks/guide
 // https://developers.hubspot.com/docs/api-reference/latest/crm/associations/associate-records/guide
-import type { Task, TaskCreate, TaskUpdate } from '@gimble/core';
-import type { FeatureOf, ObjectHandler } from '@gimble/core/connector';
+import type { Task, TaskCreate, TaskUpdate } from '@gimble/server';
+import type { FeatureOf, ObjectHandler } from '@gimble/server/connector';
 import { readWrite, unreadable } from './features.js';
 import { type Link, linkedRecords } from './links.js';
 import { taskCreated, taskLinks, taskOf, taskProperties } from './map/task.js';

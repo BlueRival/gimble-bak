@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { Instant, RemoteId } from '@gimble/core';
-import type { CallContext, FieldCache, HttpClient } from '@gimble/core/connector';
+import { Instant, RemoteId } from '@gimble/server';
+import type { CallContext, FieldCache, HttpClient } from '@gimble/server/connector';
 import { calls, meetings, tasks } from '../../src/activity.js';
 import { callContext, fakeHttp } from './http.js';
 

@@ -2,8 +2,8 @@
 // https://www.zoho.com/crm/developer/docs/api/v8/insert-records.html (Subject, Call_Type and Call_Start_Time are
 // mandatory, and so is Call_Duration for a call in the past)
 // https://help.zoho.com/portal/en/community/topic/kaizen-38-calls-api (Call_Type cannot be updated)
-import type { Call, CallCreate, CallUpdate } from '@gimble/core';
-import type { FeatureOf, ObjectHandler } from '@gimble/core/connector';
+import type { Call, CallCreate, CallUpdate } from '@gimble/server';
+import type { FeatureOf, ObjectHandler } from '@gimble/server/connector';
 import { deletedWindowDays, maxLinks, readWrite, unreadable } from './features.js';
 import { linkColumns } from './map/activity.js';
 import { callColumns, callOf, callSent } from './map/call.js';

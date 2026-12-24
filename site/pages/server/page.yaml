@@ -1,0 +1,8 @@
+schema: 2
+type: content
+label: Server
+title: '@gimble/server, one interface for many CRM systems - BlueRival'
+description: The part of gimble that is the same for every CRM, on npm as @gimble/server.
+hero:
+  title: '@gimble/server'
+  lead: The part of gimble that is the same for every CRM.

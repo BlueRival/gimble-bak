@@ -5,8 +5,8 @@
 // EndDateTime; DurationInMinutes is the length, and with IsAllDayEvent either it or EndDateTime may be given)
 // https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/system_fields.htm
 // (Id, CreatedDate, SystemModstamp)
-import { type JsonObject, Meeting, type MeetingUpdate } from '@gimble/core';
-import type { Outcome } from '@gimble/core/connector';
+import { type JsonObject, Meeting, type MeetingUpdate } from '@gimble/server';
+import type { Outcome } from '@gimble/server/connector';
 import type { SObject } from '../vendor/sobject.js';
 import { linksOf, linksSent, ownerOf } from './activity.js';
 import type { UnifiedFields } from './fields.js';

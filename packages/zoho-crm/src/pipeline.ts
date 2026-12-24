@@ -3,8 +3,8 @@
 // of one layout, or an empty answer when it has none)
 // https://www.zoho.com/crm/developer/docs/api/v8/layouts-meta.html (GET /settings/layouts?module=Deals: every layout)
 // https://www.zoho.com/crm/developer/docs/api/v8/field-meta.html (GET /settings/fields?module=Deals: the Stage field)
-import type { ListQuery, Page, Pipeline, RemoteId } from '@gimble/core';
-import { type CallContext, fail, type FeatureOf, type ObjectHandler, type Outcome } from '@gimble/core/connector';
+import type { ListQuery, Page, Pipeline, RemoteId } from '@gimble/server';
+import { type CallContext, fail, type FeatureOf, type ObjectHandler, type Outcome } from '@gimble/server/connector';
 import { messages } from './classify.js';
 import { readMaybe } from './coql.js';
 import { readOnly } from './features.js';

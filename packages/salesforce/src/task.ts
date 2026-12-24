@@ -3,8 +3,8 @@
 // page sforce_api_objects_task.htm (Status is required and sets IsClosed; ActivityDate is a date; a task with
 // TaskSubtype Call is a call; WhoId and WhatId can be created and updated), and page sforce_api_objects_taskstatus.htm
 // (TaskStatus supports query, and lists the statuses with IsClosed, IsDefault and SortOrder)
-import type { Task, TaskCreate, TaskUpdate } from '@gimble/core';
-import type { CallContext, FeatureOf, ObjectHandler, Outcome } from '@gimble/core/connector';
+import type { Task, TaskCreate, TaskUpdate } from '@gimble/server';
+import type { CallContext, FeatureOf, ObjectHandler, Outcome } from '@gimble/server/connector';
 import { deletedWindowDays, readOnly, readWrite, unreadable } from './features.js';
 import { statusFor, taskColumns, taskFilter, taskOf, taskSent } from './map/task.js';
 import { queryEvery } from './query.js';

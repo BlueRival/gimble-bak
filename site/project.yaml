@@ -8,7 +8,7 @@ tag_line: gimble is a TypeScript library that unifies access to CRM providers, s
 summary: One TypeScript interface for many CRM systems, such as Salesforce and HubSpot.
 repository: https://github.com/BlueRival/gimble
 license: MIT
-pages: [core, salesforce, hubspot, pipedrive, zoho-crm, testkit]
+pages: [server, salesforce, hubspot, pipedrive, zoho-crm, testkit]
 badges:
   - text: CI
     picture: https://github.com/BlueRival/gimble/actions/workflows/ci.yml/badge.svg?branch=main
@@ -20,8 +20,8 @@ badges:
     picture: https://api.securityscorecards.dev/projects/github.com/BlueRival/gimble/badge
     href: https://scorecard.dev/viewer/?uri=github.com/BlueRival/gimble
   - text: Socket Badge
-    picture: https://badge.socket.dev/npm/package/@gimble/core
-    href: https://badge.socket.dev/npm/package/@gimble/core
+    picture: https://badge.socket.dev/npm/package/@gimble/server
+    href: https://badge.socket.dev/npm/package/@gimble/server
 first_released: 2026
 requirements:
   Node.js: 22.12 or newer, 24, or 26 or newer

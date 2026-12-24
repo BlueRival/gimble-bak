@@ -1,6 +1,6 @@
 // What setup asks. A token is for one environment, which the sign-in has to name, from:
 // https://learn.microsoft.com/en-us/power-apps/developer/data-platform/authenticate-oauth
-import { type ConnectorSetup, fail } from '@gimble/core/connector';
+import { type ConnectorSetup, fail } from '@gimble/server/connector';
 import { environmentOf } from './api.js';
 
 const environmentUrl = {

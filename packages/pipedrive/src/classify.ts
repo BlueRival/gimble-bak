@@ -2,7 +2,7 @@
 // https://pipedrive.readme.io/docs/core-api-concepts-http-status-codes (status codes and what each means)
 // https://pipedrive.readme.io/docs/core-api-concepts-rate-limiting (429, the HTML 403, the rate limit headers)
 // https://developers.pipedrive.com/docs/api/v2/openapi.yaml (the error body: success, error, error_info)
-import { type Classification, type Classifier, type HttpResponse, parseJson } from '@gimble/core/connector';
+import { type Classification, type Classifier, type HttpResponse, parseJson } from '@gimble/server/connector';
 import { z } from 'zod';
 
 const ErrorBody = z.looseObject({ error: z.string().optional(), error_info: z.string().optional() });

@@ -3,8 +3,8 @@
 // "field_name_1 ASC", updated_since, converted "When set to true, also returns converted leads"; GET /leads/archived:
 // the same parameters; DELETE /leads/{id})
 // The docs do not say whether a deleted lead can be brought back, so deletion is declared permanent.
-import type { Lead, ListQuery, Page } from '@gimble/core';
-import { type CallContext, fail, type FeatureOf, type LeadHandler, type Outcome } from '@gimble/core/connector';
+import type { Lead, ListQuery, Page } from '@gimble/server';
+import { type CallContext, fail, type FeatureOf, type LeadHandler, type Outcome } from '@gimble/server/connector';
 import { bothLists, type PageOf } from './archive.js';
 import { classify, messages } from './classify.js';
 import { readOnly, readWrite, unreadable } from './features.js';

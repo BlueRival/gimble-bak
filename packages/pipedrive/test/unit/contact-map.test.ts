@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { Contact, ContactUpdate } from '@gimble/core';
-import { TenantSettings } from '@gimble/core/connector';
+import { Contact, ContactUpdate } from '@gimble/server';
+import { TenantSettings } from '@gimble/server/connector';
 import { contactOf, newPersonSent, personSent } from '../../src/map/contact.js';
 import { Person } from '../../src/vendor/person.js';
 

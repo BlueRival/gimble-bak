@@ -12,7 +12,7 @@ import {
   type HttpRequest,
   type Outcome,
   SignedIn,
-} from '@gimble/core/connector';
+} from '@gimble/server/connector';
 import { authorizeUrl, environmentOf, rest, tokenUrl, versionHeaders } from './api.js';
 import { classify, classifyToken } from './classify.js';
 import type { Options } from './options.js';

@@ -1,8 +1,8 @@
 // How Zoho CRM accounts become unified companies and back, written from:
 // https://github.com/zoho/zohocrm-typescript-sdk-8.0, core/com/zoho/crm/api/record/field.ts (the fields of Accounts)
 // https://www.zoho.com/crm/developer/docs/api/v8/insert-records.html (lookups are objects with an id)
-import { Company, type CompanyUpdate, Decimal, type JsonObject } from '@gimble/core';
-import { normalizeDomain, type Outcome } from '@gimble/core/connector';
+import { Company, type CompanyUpdate, Decimal, type JsonObject } from '@gimble/server';
+import { normalizeDomain, type Outcome } from '@gimble/server/connector';
 import type { Row } from '../vendor/record.js';
 import type { UnifiedFields } from './fields.js';
 import { addressesOf, addressesSent, partsOf, phonesOf, phonesSent, type Points, pointsUnified } from './points.js';

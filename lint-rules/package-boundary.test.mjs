@@ -7,7 +7,7 @@ RuleTester.it = it;
 
 const tester = new RuleTester({ languageOptions: { ecmaVersion: 2025, sourceType: 'module' } });
 
-const inCore = '/repo/packages/core/test/unit/runtime/http.test.ts';
+const inCore = '/repo/packages/server/test/unit/runtime/http.test.ts';
 const outside = (specifier) => ({ messageId: 'outside', data: { specifier } });
 
 tester.run('package-boundary', packageBoundary, {
@@ -29,14 +29,14 @@ tester.run('package-boundary', packageBoundary, {
       errors: [outside('../../../../../scripts/a.mjs')],
     },
     {
-      code: "export * from '../../core/dist/esm/index.js';",
+      code: "export * from '../../server/dist/esm/index.js';",
       filename: '/repo/packages/hubspot/src/index.ts',
-      errors: [outside('../../core/dist/esm/index.js')],
+      errors: [outside('../../server/dist/esm/index.js')],
     },
     {
-      code: "const m = await import('../../core/src/index.js');",
+      code: "const m = await import('../../server/src/index.js');",
       filename: '/repo/packages/hubspot/src/index.ts',
-      errors: [outside('../../core/src/index.js')],
+      errors: [outside('../../server/src/index.js')],
     },
   ],
 });

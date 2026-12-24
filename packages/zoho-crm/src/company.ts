@@ -1,7 +1,7 @@
 // Zoho CRM accounts as unified companies. Written from:
 // https://www.zoho.com/crm/developer/docs/api/v8/insert-records.html (Account_Name is mandatory)
 // https://www.zoho.com/crm/developer/docs/api/v8/search-records.html (a query sees a record at once; search may not)
-import type { Company, CompanyCreate, CompanyUpdate, Page, SearchQuery } from '@gimble/core';
+import type { Company, CompanyCreate, CompanyUpdate, Page, SearchQuery } from '@gimble/server';
 import {
   type CallContext,
   fail,
@@ -10,7 +10,7 @@ import {
   normalizeName,
   type ObjectHandler,
   type Outcome,
-} from '@gimble/core/connector';
+} from '@gimble/server/connector';
 import { containing, textCondition } from './coql.js';
 import { deletedWindowDays, readOnly, readWrite, unreadable } from './features.js';
 import { accountSent, companyOf } from './map/company.js';

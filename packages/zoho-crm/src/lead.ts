@@ -1,7 +1,7 @@
 // Zoho CRM leads as unified leads. Written from:
 // https://www.zoho.com/crm/developer/docs/api/v8/insert-records.html (Last_Name is mandatory)
-import type { Lead, LeadUpdate } from '@gimble/core';
-import type { FeatureOf, LeadHandler } from '@gimble/core/connector';
+import type { Lead, LeadUpdate } from '@gimble/server';
+import type { FeatureOf, LeadHandler } from '@gimble/server/connector';
 import { deletedWindowDays, readOnly, readWrite, unreadable } from './features.js';
 import { convertLead } from './lead-convert.js';
 import { leadColumns, leadOf, leadSent } from './map/lead.js';

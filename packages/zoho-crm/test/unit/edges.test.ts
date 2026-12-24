@@ -1,5 +1,5 @@
-import { type FieldDefinition, Instant, type JsonObject, LeadConvert, RemoteId } from '@gimble/core';
-import { Credentials, type FieldCache, type Outcome, TenantSettings, UsageError } from '@gimble/core/connector';
+import { type FieldDefinition, Instant, type JsonObject, LeadConvert, RemoteId } from '@gimble/server';
+import { Credentials, type FieldCache, type Outcome, TenantSettings, UsageError } from '@gimble/server/connector';
 import { describe, expect, it } from 'vitest';
 import { authFor } from '../../src/auth.js';
 import { companies } from '../../src/company.js';

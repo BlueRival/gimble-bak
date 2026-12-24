@@ -1,5 +1,5 @@
-import type { Meeting, MeetingCreate, MeetingUpdate, RemoteId } from '@gimble/core';
-import type { CallContext, FeatureOf, ObjectHandler, Outcome } from '@gimble/core/connector';
+import type { Meeting, MeetingCreate, MeetingUpdate, RemoteId } from '@gimble/server';
+import type { CallContext, FeatureOf, ObjectHandler, Outcome } from '@gimble/server/connector';
 import { deletedWindowDays, readWrite, unreadable } from './features.js';
 import { activityColumns } from './map/activity.js';
 import { changesTiming, meetingOf, meetingSent, type MeetingWrite } from './map/meeting.js';

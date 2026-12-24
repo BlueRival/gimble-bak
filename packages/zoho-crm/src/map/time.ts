@@ -2,7 +2,7 @@
 // https://www.zoho.com/crm/developer/docs/api/v8/insert-records.html (ISO 8601 with an offset, no fractions)
 // https://www.zoho.com/crm/developer/docs/api/v8/Get-Records-through-COQL-Query.html ("you can filter records based on
 // any timezones")
-import { Instant, LocalDate } from '@gimble/core';
+import { Instant, LocalDate } from '@gimble/server';
 
 const dateTime = /^(\d{4}-\d{2}-\d{2})T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/;
 

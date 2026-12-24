@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { type CallContext, type HttpClient, TenantSettings } from '@gimble/core/connector';
+import { type CallContext, type HttpClient, TenantSettings } from '@gimble/server/connector';
 import { leads, leadFeatures } from '../../src/lead.js';
 import { manifest } from '../../src/manifest.js';
 import { callContext, fakeHttp } from './http.js';

@@ -1,7 +1,7 @@
 // The note handlers. Notes are only in version 1, written from:
 // https://developers.pipedrive.com/docs/api/v1/openapi.yaml (GET /notes: start, limit, sort "field_name_1 ASC",
 // updated_since "RFC3339 format without fractional seconds"; POST /notes; GET, PUT, DELETE /notes/{id})
-import type { ListQuery, Note, NoteCreate, NoteUpdate, Page, RemoteId } from '@gimble/core';
+import type { ListQuery, Note, NoteCreate, NoteUpdate, Page, RemoteId } from '@gimble/server';
 import {
   type CallContext,
   fail,
@@ -9,7 +9,7 @@ import {
   type HttpRequest,
   type ObjectHandler,
   type Outcome,
-} from '@gimble/core/connector';
+} from '@gimble/server/connector';
 import { classify, messages } from './classify.js';
 import { readWrite, unreadable } from './features.js';
 import { noteOf, noteSent } from './map/note.js';

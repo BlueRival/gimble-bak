@@ -3,8 +3,8 @@
 // Accounts name existing records, and are left out for new ones; a deal needs Deal_Name, Closing_Date, Pipeline and
 // Stage; assign_to is a user)
 // Whether a lead converts without an account is not stated, so that is refused.
-import type { JsonObject, LeadConvert, LeadConvertResult, RemoteId } from '@gimble/core';
-import { type CallContext, fail, type HttpRequest, type Outcome } from '@gimble/core/connector';
+import type { JsonObject, LeadConvert, LeadConvertResult, RemoteId } from '@gimble/server';
+import { type CallContext, fail, type HttpRequest, type Outcome } from '@gimble/server/connector';
 import { classifyWrite, messages } from './classify.js';
 import { entry, invalid } from './map/record.js';
 import { pipelineSent, placeOf } from './pipeline.js';

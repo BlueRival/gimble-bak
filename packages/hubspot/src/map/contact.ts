@@ -1,8 +1,8 @@
 // How HubSpot contact records become unified contacts and back, written from:
 // https://developers.hubspot.com/docs/api-reference/latest/crm/objects/contacts/guide
 // https://developers.hubspot.com/docs/api-reference/latest/crm/properties/guide
-import { Contact, type ContactUpdate, EmailAddress, PhoneNumber } from '@gimble/core';
-import type { Outcome } from '@gimble/core/connector';
+import { Contact, type ContactUpdate, EmailAddress, PhoneNumber } from '@gimble/server';
+import type { Outcome } from '@gimble/server/connector';
 import type { Linked } from '../links.js';
 import type { VendorRecord } from '../vendor/record.js';
 import type { UnifiedProperties } from './fields.js';

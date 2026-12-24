@@ -1,7 +1,7 @@
 // Owners to users, written from:
 // https://developers.hubspot.com/docs/api-reference/latest/crm/owners/guide
 // https://developers.hubspot.com/docs/api-reference/latest/crm/owners/get-owners
-import { User } from '@gimble/core';
+import { User } from '@gimble/server';
 import type { Owner } from '../vendor/owner.js';
 import { entry, instant } from './record.js';
 

@@ -5,7 +5,7 @@
 // sforce_api_objects_contact.htm (Phone, MobilePhone, HomePhone, OtherPhone, Fax, MailingAddress, OtherAddress).
 // The street of an address is a text area; the city, state, postal code, country and country code are fields of their
 // own.
-import { Address, type JsonObject, PhoneNumber } from '@gimble/core';
+import { Address, type JsonObject, PhoneNumber } from '@gimble/server';
 import type { SObject } from '../vendor/sobject.js';
 import { entry, invalid, keptPart, type Part, text, type View } from './record.js';
 

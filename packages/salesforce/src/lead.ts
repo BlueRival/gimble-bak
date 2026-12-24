@@ -3,8 +3,8 @@
 // page sforce_api_objects_lead.htm (Name is read only; LastName and Company are required; Status cannot be empty;
 // the conversion fields are read only; a lead has no status; a deleted lead goes to the Recycle Bin and can be
 // undeleted)
-import type { Lead, LeadCreate, LeadUpdate } from '@gimble/core';
-import type { FeatureOf, ObjectHandler } from '@gimble/core/connector';
+import type { Lead, LeadCreate, LeadUpdate } from '@gimble/server';
+import type { FeatureOf, ObjectHandler } from '@gimble/server/connector';
 import { deletedWindowDays, readOnly, readWrite, unreadable } from './features.js';
 import { leadColumns, leadOf, leadSent } from './map/lead.js';
 import { recordHandlers } from './records.js';

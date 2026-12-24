@@ -1,0 +1,48 @@
+{
+  "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/compose-http-requests-handle-errors",
+  "operation": "create",
+  "input": {
+    "firstName": "Bo",
+    "lastName": "Example",
+    "title": "Buyer",
+    "emails": [
+      {
+        "address": "bo@example.test",
+        "kind": "other",
+        "primary": true
+      }
+    ],
+    "companyId": "00000000-0000-4000-8000-000000000010",
+    "ownerId": "00000000-0000-4000-8000-000000000001",
+    "birthday": "1990-02-03",
+    "phones": [
+      {
+        "number": "+1 555 0102",
+        "kind": "work",
+        "primary": true
+      }
+    ],
+    "addresses": [
+      {
+        "kind": "mailing",
+        "city": "Berlin"
+      }
+    ]
+  },
+  "responses": [
+    {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "0x80048d19",
+          "message": "Error identified in Payload provided by the user"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "validation_failed",
+    "retryable": false
+  }
+}

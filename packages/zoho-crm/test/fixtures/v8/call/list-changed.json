@@ -1,0 +1,56 @@
+{
+  "source": "https://www.zoho.com/crm/developer/docs/api/v8/Get-Records-through-COQL-Query.html",
+  "operation": "list",
+  "input": {
+    "modifiedSince": "2026-02-01T00:00:00.000Z",
+    "pageSize": 1
+  },
+  "request": {
+    "method": "POST",
+    "url": "https://www.zohoapis.eu/crm/v8/coql",
+    "body": {
+      "select_query": "select id, Modified_Time, Who_Id, 'What_Id->Accounts.id', 'What_Id->Deals.id', 'What_Id->Leads.id', Call_Duration_in_seconds, Subject, Call_Type, Call_Start_Time, Call_Duration, Call_Result, Description, Owner, Created_Time, Region, Seats from Calls where Modified_Time >= '2026-02-01T00:00:00+00:00' order by Modified_Time, id limit 1"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "data": [
+          {
+            "id": "3652397000000649060",
+            "Subject": "First talk",
+            "Call_Type": "Outbound",
+            "Call_Start_Time": "2026-02-02T10:00:00+01:00",
+            "Call_Duration": "00:05",
+            "Call_Duration_in_seconds": 300,
+            "Call_Result": "Interested",
+            "Description": "Talked about prices",
+            "Who_Id": {
+              "name": "Bo Example",
+              "id": "3652397000000649020"
+            },
+            "Owner": {
+              "name": "Ada Example",
+              "id": "3652397000000186017"
+            },
+            "Created_Time": "2026-01-05T11:00:00+01:00",
+            "Modified_Time": "2026-02-10T13:30:00+01:00",
+            "Region": "north",
+            "Seats": 25,
+            "What_Id->Accounts.id": null,
+            "What_Id->Deals.id": null,
+            "What_Id->Leads.id": null
+          }
+        ],
+        "info": {
+          "count": 1,
+          "more_records": false
+        }
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

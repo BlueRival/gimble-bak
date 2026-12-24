@@ -1,0 +1,22 @@
+{
+  "source": "https://developers.freshworks.com/crm/api/#delete_an_appointment",
+  "operation": "delete",
+  "input": {
+    "id": "50"
+  },
+  "request": {
+    "method": "DELETE",
+    "url": "https://example.myfreshworks.com/crm/sales/api/appointments/50"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "success": "200"
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

@@ -1,0 +1,1079 @@
+{
+  "source": "https://www.zoho.com/crm/developer/docs/api/v8/field-meta.html",
+  "request": {
+    "method": "GET",
+    "url": "https://www.zohoapis.eu/crm/v8/settings/fields",
+    "query": {
+      "module": "Accounts"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "fields": [
+          {
+            "api_name": "Account_Name",
+            "field_label": "Account Name",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": true,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 200
+          },
+          {
+            "api_name": "Phone",
+            "field_label": "Phone",
+            "data_type": "phone",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 30
+          },
+          {
+            "api_name": "Fax",
+            "field_label": "Fax",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 30
+          },
+          {
+            "api_name": "Website",
+            "field_label": "Website",
+            "data_type": "website",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 450
+          },
+          {
+            "api_name": "Industry",
+            "field_label": "Industry",
+            "data_type": "picklist",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "pick_list_values": [
+              {
+                "display_value": "Technology",
+                "sequence_number": 1,
+                "actual_value": "Technology",
+                "type": "used"
+              },
+              {
+                "display_value": "Education",
+                "sequence_number": 2,
+                "actual_value": "Education",
+                "type": "used"
+              }
+            ]
+          },
+          {
+            "api_name": "Employees",
+            "field_label": "Employees",
+            "data_type": "integer",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            }
+          },
+          {
+            "api_name": "Annual_Revenue",
+            "field_label": "Annual Revenue",
+            "data_type": "currency",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "decimal_place": 2
+          },
+          {
+            "api_name": "Parent_Account",
+            "field_label": "Parent Account",
+            "data_type": "lookup",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "lookup": {
+              "module": {
+                "api_name": "Accounts",
+                "id": "3652397000000000001"
+              }
+            }
+          },
+          {
+            "api_name": "Description",
+            "field_label": "Description",
+            "data_type": "textarea",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 32000
+          },
+          {
+            "api_name": "Billing_Street",
+            "field_label": "Billing Street",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 250
+          },
+          {
+            "api_name": "Billing_City",
+            "field_label": "Billing City",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 250
+          },
+          {
+            "api_name": "Billing_State",
+            "field_label": "Billing State",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 250
+          },
+          {
+            "api_name": "Billing_Code",
+            "field_label": "Billing Code",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 250
+          },
+          {
+            "api_name": "Billing_Country",
+            "field_label": "Billing Country",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 250
+          },
+          {
+            "api_name": "Shipping_Street",
+            "field_label": "Shipping Street",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 250
+          },
+          {
+            "api_name": "Shipping_City",
+            "field_label": "Shipping City",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 250
+          },
+          {
+            "api_name": "Shipping_State",
+            "field_label": "Shipping State",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 250
+          },
+          {
+            "api_name": "Shipping_Code",
+            "field_label": "Shipping Code",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 250
+          },
+          {
+            "api_name": "Shipping_Country",
+            "field_label": "Shipping Country",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 250
+          },
+          {
+            "api_name": "Owner",
+            "field_label": "Owner",
+            "data_type": "ownerlookup",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            }
+          },
+          {
+            "api_name": "Created_Time",
+            "field_label": "Created Time",
+            "data_type": "datetime",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": true,
+            "read_only": true,
+            "operation_type": {
+              "web_create": false,
+              "web_update": false,
+              "api_create": false,
+              "api_update": false
+            }
+          },
+          {
+            "api_name": "Modified_Time",
+            "field_label": "Modified Time",
+            "data_type": "datetime",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": true,
+            "read_only": true,
+            "operation_type": {
+              "web_create": false,
+              "web_update": false,
+              "api_create": false,
+              "api_update": false
+            }
+          },
+          {
+            "api_name": "Code",
+            "field_label": "Code",
+            "data_type": "text",
+            "custom_field": true,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 50
+          },
+          {
+            "api_name": "Memo",
+            "field_label": "Memo",
+            "data_type": "textarea",
+            "custom_field": true,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 2000
+          },
+          {
+            "api_name": "Seats",
+            "field_label": "Seats",
+            "data_type": "integer",
+            "custom_field": true,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            }
+          },
+          {
+            "api_name": "Share",
+            "field_label": "Share",
+            "data_type": "percent",
+            "custom_field": true,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "decimal_place": 2
+          },
+          {
+            "api_name": "Budget",
+            "field_label": "Budget",
+            "data_type": "currency",
+            "custom_field": true,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "decimal_place": 2
+          },
+          {
+            "api_name": "Active",
+            "field_label": "Active",
+            "data_type": "boolean",
+            "custom_field": true,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            }
+          },
+          {
+            "api_name": "Renewal",
+            "field_label": "Renewal",
+            "data_type": "date",
+            "custom_field": true,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            }
+          },
+          {
+            "api_name": "Checked",
+            "field_label": "Checked",
+            "data_type": "datetime",
+            "custom_field": true,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            }
+          },
+          {
+            "api_name": "Billing_Email",
+            "field_label": "Billing Email",
+            "data_type": "email",
+            "custom_field": true,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 100
+          },
+          {
+            "api_name": "Desk",
+            "field_label": "Desk",
+            "data_type": "phone",
+            "custom_field": true,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 30
+          },
+          {
+            "api_name": "Portal",
+            "field_label": "Portal",
+            "data_type": "website",
+            "custom_field": true,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 450
+          },
+          {
+            "api_name": "Region",
+            "field_label": "Region",
+            "data_type": "picklist",
+            "custom_field": true,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "pick_list_values": [
+              {
+                "display_value": "North",
+                "sequence_number": 1,
+                "actual_value": "north",
+                "type": "used"
+              },
+              {
+                "display_value": "South",
+                "sequence_number": 2,
+                "actual_value": "south",
+                "type": "used"
+              }
+            ]
+          },
+          {
+            "api_name": "Tags",
+            "field_label": "Tags",
+            "data_type": "multiselectpicklist",
+            "custom_field": true,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "pick_list_values": [
+              {
+                "display_value": "Red",
+                "sequence_number": 1,
+                "actual_value": "Red",
+                "type": "used"
+              },
+              {
+                "display_value": "Blue",
+                "sequence_number": 2,
+                "actual_value": "Blue",
+                "type": "used"
+              }
+            ]
+          },
+          {
+            "api_name": "Partner",
+            "field_label": "Partner",
+            "data_type": "lookup",
+            "custom_field": true,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "lookup": {
+              "module": {
+                "api_name": "Accounts",
+                "id": "3652397000000000001"
+              }
+            }
+          },
+          {
+            "api_name": "Manager",
+            "field_label": "Manager",
+            "data_type": "userlookup",
+            "custom_field": true,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "objectType": "company",
+      "key": "Account_Name",
+      "label": "Account Name",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "name",
+      "required": true,
+      "readOnly": false,
+      "maxLength": 200
+    },
+    {
+      "objectType": "company",
+      "key": "Phone",
+      "label": "Phone",
+      "type": "phone",
+      "custom": false,
+      "unifiedField": "phones",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 30
+    },
+    {
+      "objectType": "company",
+      "key": "Fax",
+      "label": "Fax",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "phones",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 30
+    },
+    {
+      "objectType": "company",
+      "key": "Website",
+      "label": "Website",
+      "type": "url",
+      "custom": false,
+      "unifiedField": "website",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 450
+    },
+    {
+      "objectType": "company",
+      "key": "Industry",
+      "label": "Industry",
+      "type": "enum",
+      "custom": false,
+      "unifiedField": "industry",
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "Technology",
+          "label": "Technology",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "Education",
+          "label": "Education",
+          "active": true,
+          "order": 1
+        }
+      ]
+    },
+    {
+      "objectType": "company",
+      "key": "Employees",
+      "label": "Employees",
+      "type": "number",
+      "custom": false,
+      "unifiedField": "employeeCount",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "company",
+      "key": "Annual_Revenue",
+      "label": "Annual Revenue",
+      "type": "money",
+      "custom": false,
+      "unifiedField": "annualRevenue",
+      "required": false,
+      "readOnly": false,
+      "decimals": 2
+    },
+    {
+      "objectType": "company",
+      "key": "Parent_Account",
+      "label": "Parent Account",
+      "type": "reference",
+      "custom": false,
+      "unifiedField": "parentCompanyId",
+      "required": false,
+      "readOnly": false,
+      "referenceTo": [
+        "company"
+      ]
+    },
+    {
+      "objectType": "company",
+      "key": "Description",
+      "label": "Description",
+      "type": "textarea",
+      "custom": false,
+      "unifiedField": "description",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 32000
+    },
+    {
+      "objectType": "company",
+      "key": "Billing_Street",
+      "label": "Billing Street",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "addresses",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 250
+    },
+    {
+      "objectType": "company",
+      "key": "Billing_City",
+      "label": "Billing City",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "addresses",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 250
+    },
+    {
+      "objectType": "company",
+      "key": "Billing_State",
+      "label": "Billing State",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "addresses",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 250
+    },
+    {
+      "objectType": "company",
+      "key": "Billing_Code",
+      "label": "Billing Code",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "addresses",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 250
+    },
+    {
+      "objectType": "company",
+      "key": "Billing_Country",
+      "label": "Billing Country",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "addresses",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 250
+    },
+    {
+      "objectType": "company",
+      "key": "Shipping_Street",
+      "label": "Shipping Street",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "addresses",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 250
+    },
+    {
+      "objectType": "company",
+      "key": "Shipping_City",
+      "label": "Shipping City",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "addresses",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 250
+    },
+    {
+      "objectType": "company",
+      "key": "Shipping_State",
+      "label": "Shipping State",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "addresses",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 250
+    },
+    {
+      "objectType": "company",
+      "key": "Shipping_Code",
+      "label": "Shipping Code",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "addresses",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 250
+    },
+    {
+      "objectType": "company",
+      "key": "Shipping_Country",
+      "label": "Shipping Country",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "addresses",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 250
+    },
+    {
+      "objectType": "company",
+      "key": "Owner",
+      "label": "Owner",
+      "type": "user",
+      "custom": false,
+      "unifiedField": "ownerId",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "company",
+      "key": "Created_Time",
+      "label": "Created Time",
+      "type": "datetime",
+      "custom": false,
+      "unifiedField": "createdAt",
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "company",
+      "key": "Modified_Time",
+      "label": "Modified Time",
+      "type": "datetime",
+      "custom": false,
+      "unifiedField": "updatedAt",
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "company",
+      "key": "Code",
+      "label": "Code",
+      "type": "text",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 50
+    },
+    {
+      "objectType": "company",
+      "key": "Memo",
+      "label": "Memo",
+      "type": "textarea",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 2000
+    },
+    {
+      "objectType": "company",
+      "key": "Seats",
+      "label": "Seats",
+      "type": "number",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "company",
+      "key": "Share",
+      "label": "Share",
+      "type": "percent",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "decimals": 2
+    },
+    {
+      "objectType": "company",
+      "key": "Budget",
+      "label": "Budget",
+      "type": "money",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "decimals": 2
+    },
+    {
+      "objectType": "company",
+      "key": "Active",
+      "label": "Active",
+      "type": "boolean",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "company",
+      "key": "Renewal",
+      "label": "Renewal",
+      "type": "date",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "company",
+      "key": "Checked",
+      "label": "Checked",
+      "type": "datetime",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "company",
+      "key": "Billing_Email",
+      "label": "Billing Email",
+      "type": "email",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 100
+    },
+    {
+      "objectType": "company",
+      "key": "Desk",
+      "label": "Desk",
+      "type": "phone",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 30
+    },
+    {
+      "objectType": "company",
+      "key": "Portal",
+      "label": "Portal",
+      "type": "url",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "maxLength": 450
+    },
+    {
+      "objectType": "company",
+      "key": "Region",
+      "label": "Region",
+      "type": "enum",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "north",
+          "label": "North",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "south",
+          "label": "South",
+          "active": true,
+          "order": 1
+        }
+      ]
+    },
+    {
+      "objectType": "company",
+      "key": "Tags",
+      "label": "Tags",
+      "type": "multi_enum",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "Red",
+          "label": "Red",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "Blue",
+          "label": "Blue",
+          "active": true,
+          "order": 1
+        }
+      ]
+    },
+    {
+      "objectType": "company",
+      "key": "Partner",
+      "label": "Partner",
+      "type": "reference",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "referenceTo": [
+        "company"
+      ]
+    },
+    {
+      "objectType": "company",
+      "key": "Manager",
+      "label": "Manager",
+      "type": "user",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    }
+  ]
+}

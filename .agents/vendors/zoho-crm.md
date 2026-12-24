@@ -177,8 +177,9 @@ Read from the pages named; D8 as above. None of these has been tried against an 
   Get-Records-through-COQL-Query.html).
 - Search answers carry `info.per_page` 200, `page` and `more_records` in the samples (D8 search-records.html).
 - API domains shown: `www.zohoapis.com`, `www.zohoapis.eu`, `www.zohoapis.com.cn`, `sandbox.zohoapis.eu`,
-  `developer.zohoapis.au`. That last one ends in `.au`, while the accounts server ends in `.com.au`. IN, JP, CA and SA are
-  still not shown (D8 access-refresh.html, multi-dc.html).
+  `developer.zohoapis.au` (D8 access-refresh.html, multi-dc.html). The official SDK names all eight: `www.`, `sandbox.` and
+  `developer.` in front of `zohoapis.com`, `.eu`, `.in`, `.com.au`, `.jp`, `.com.cn`, `.sa` and `.ca` (GH-TS
+  routes/dc/*_data_center.ts). It disagrees with the page on Australia; the SDK is the one that runs, so it is used.
 - The client id is the same in every data center; the client secret differs unless the operator chose one secret for all
   (D8 multi-dc.html). So the connector's options need a secret per data center.
 - A 429 has one description for the daily budget and for the concurrency limit, and no Retry-After is named (D8

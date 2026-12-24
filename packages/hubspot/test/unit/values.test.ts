@@ -1,4 +1,4 @@
-import { CurrencyCode, CustomFieldChange, FieldDefinition } from '@gimble/core';
+import { CurrencyCode, CustomFieldChange, FieldDefinition } from '@gimble/server';
 import { describe, expect, it } from 'vitest';
 import { readValue, writeValue } from '../../src/map/values.js';
 

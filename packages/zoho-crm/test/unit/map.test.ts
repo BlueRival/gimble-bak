@@ -7,8 +7,8 @@ import {
   MeetingUpdate,
   type ObjectType,
   RemoteId,
-} from '@gimble/core';
-import { type FieldCache, type Outcome, TenantSettings } from '@gimble/core/connector';
+} from '@gimble/server';
+import { type FieldCache, type Outcome, TenantSettings } from '@gimble/server/connector';
 import { describe, expect, it } from 'vitest';
 import { companies } from '../../src/company.js';
 import { accountUnified } from '../../src/map/company.js';

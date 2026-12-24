@@ -5,8 +5,8 @@ application passes in the connectors it uses, links any number of its customers'
 customer uses), and then reads and writes users, companies, contacts, leads, deals, pipelines, tasks, notes, calls
 and meetings, including each customer's custom fields, through one set of types, whichever CRM is behind each link.
 
-- `@gimble/core` holds everything that is the same for every CRM. The package `gimble` holds no code: it passes on what
-  `@gimble/core` exports, at the same version.
+- `@gimble/server` holds everything that is the same for every CRM. The package `gimble` holds no code: it passes on what
+  `@gimble/server` exports, at the same version.
 - Each connector package (`@gimble/salesforce`, `@gimble/hubspot`, ...) is the only code that knows one
   vendor's API. It translates between that vendor's language and the unified model.
 - The packages ship ESM, CommonJS and type declarations, so TypeScript and plain JavaScript (`import` or
@@ -26,7 +26,7 @@ milestone may start while the one before it waits for a sandbox.
 
 | Read                            | When                                                                                                          |
 | ------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `.agents/architecture.md`       | Before any work on `@gimble/core`, and before deciding where any piece of logic lives.                        |
+| `.agents/architecture.md`       | Before any work on `@gimble/server`, and before deciding where any piece of logic lives.                      |
 | `.agents/unified-model.md`      | Before writing or changing a unified schema, a type, a mapping to or from a vendor, or custom field handling. |
 | `.agents/connector-contract.md` | Before writing or changing a connector, the connector interface, or the testkit.                              |
 | `.agents/connectors.md`         | Before working on one specific connector: the decisions already made for that vendor.                         |
@@ -168,8 +168,8 @@ time, and the client works 100% with whatever part of the interface the new one 
 - Small commits, one per working step, each with passing tests.
 - Work on a branch; changes reach `main` through a pull request with green checks.
 - Publishing to npm and pushing tags are the owner's decisions.
-- npm names: `@gimble/core` for core and `@gimble/<name>` for every other package. All code and documentation uses
-  these names. `gimble` is only a short name that points to `@gimble/core`.
+- npm names: `@gimble/server` for core and `@gimble/<name>` for every other package. All code and documentation uses
+  these names. `gimble` is only a short name that points to `@gimble/server`.
 - The npm organization `gimble` owns the `@gimble` scope.
 
 ## Commands

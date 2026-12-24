@@ -1,5 +1,5 @@
-import { CurrencyCode, DealUpdate, FieldDefinition } from '@gimble/core';
-import { TenantSettings } from '@gimble/core/connector';
+import { CurrencyCode, DealUpdate, FieldDefinition } from '@gimble/server';
+import { TenantSettings } from '@gimble/server/connector';
 import { describe, expect, it } from 'vitest';
 import { dealColumns, dealOf, dealSent } from '../../src/map/deal.js';
 import { SObject } from '../../src/vendor/sobject.js';

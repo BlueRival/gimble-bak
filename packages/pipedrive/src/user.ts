@@ -1,6 +1,6 @@
 // Users can only be read. Written from:
 // https://developers.pipedrive.com/docs/api/v1/openapi.yaml (GET /users: every user in one answer; GET /users/{id})
-import type { ListQuery, Page, RemoteId, User } from '@gimble/core';
+import type { ListQuery, Page, RemoteId, User } from '@gimble/server';
 import {
   type CallContext,
   fail,
@@ -8,7 +8,7 @@ import {
   type HttpRequest,
   type ObjectHandler,
   type Outcome,
-} from '@gimble/core/connector';
+} from '@gimble/server/connector';
 import { v1 } from './api.js';
 import { classify, messages } from './classify.js';
 import { readOnly } from './features.js';

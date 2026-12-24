@@ -1,5 +1,5 @@
-import { CustomFieldWrite, FieldDefinition } from '@gimble/core';
-import { TenantSettings } from '@gimble/core/connector';
+import { CustomFieldWrite, FieldDefinition } from '@gimble/server';
+import { TenantSettings } from '@gimble/server/connector';
 import { describe, expect, it } from 'vitest';
 import { currencySent } from '../../src/map/record.js';
 

@@ -1,8 +1,8 @@
 // Users can only be read. Written from:
 // https://www.zoho.com/crm/developer/docs/api/v8/get-users.html (GET /users with type, page and per_page up to 200;
 // GET /users/{id})
-import type { ListQuery, Page, RemoteId, User } from '@gimble/core';
-import { type CallContext, fail, type FeatureOf, type ObjectHandler, type Outcome } from '@gimble/core/connector';
+import type { ListQuery, Page, RemoteId, User } from '@gimble/server';
+import { type CallContext, fail, type FeatureOf, type ObjectHandler, type Outcome } from '@gimble/server/connector';
 import { messages } from './classify.js';
 import { readMaybe } from './coql.js';
 import { readOnly } from './features.js';

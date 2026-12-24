@@ -1,8 +1,8 @@
 // Field definitions and tenant settings, written from:
 // https://www.zoho.com/crm/developer/docs/api/v8/field-meta.html (GET /settings/fields?module=, in one answer)
 // https://www.zoho.com/crm/developer/docs/api/v8/get-org-data.html (GET /org: iso_code, the home currency; time_zone)
-import type { FieldDefinition, ObjectType, Page } from '@gimble/core';
-import { type FieldsContext, fail, type FieldsHandler, type Outcome, TenantSettings } from '@gimble/core/connector';
+import type { FieldDefinition, ObjectType, Page } from '@gimble/server';
+import { type FieldsContext, fail, type FieldsHandler, type Outcome, TenantSettings } from '@gimble/server/connector';
 import { classify } from './classify.js';
 import { callUnified } from './map/call.js';
 import { accountUnified } from './map/company.js';

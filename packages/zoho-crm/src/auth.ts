@@ -3,7 +3,7 @@
 // https://www.zoho.com/crm/developer/docs/api/v8/access-refresh.html (the code exchange, api_domain)
 // https://www.zoho.com/crm/developer/docs/api/v8/refresh.html
 // https://www.zoho.com/crm/developer/docs/api/v8/revoke-tokens.html (POST with ?token=)
-import { Instant } from '@gimble/core';
+import { Instant } from '@gimble/server';
 import {
   type AuthContext,
   type ConnectorAuth,
@@ -12,7 +12,7 @@ import {
   type HttpRequest,
   type Outcome,
   SignedIn,
-} from '@gimble/core/connector';
+} from '@gimble/server/connector';
 import {
   apiHosts,
   authorization,

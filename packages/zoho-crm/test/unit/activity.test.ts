@@ -7,8 +7,8 @@ import {
   RemoteId,
   TaskCreate,
   TaskUpdate,
-} from '@gimble/core';
-import { type FieldCache, type Outcome, TenantSettings } from '@gimble/core/connector';
+} from '@gimble/server';
+import { type FieldCache, type Outcome, TenantSettings } from '@gimble/server/connector';
 import { describe, expect, it } from 'vitest';
 import { calls } from '../../src/call.js';
 import { callUnified } from '../../src/map/call.js';

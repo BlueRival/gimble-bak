@@ -17,7 +17,7 @@ import {
   type HttpRequest,
   type Outcome,
   SignedIn,
-} from '@gimble/core/connector';
+} from '@gimble/server/connector';
 import { authorizeUrl, LOGIN_HOST, revokeUrl, tokenUrl } from './api.js';
 import { classify } from './classify.js';
 import type { Options } from './options.js';

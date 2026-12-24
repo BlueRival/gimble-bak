@@ -1,5 +1,5 @@
-import { FieldDefinition, Instant, NoteCreate, RemoteId } from '@gimble/core';
-import { type FieldCache, TenantSettings } from '@gimble/core/connector';
+import { FieldDefinition, Instant, NoteCreate, RemoteId } from '@gimble/server';
+import { type FieldCache, TenantSettings } from '@gimble/server/connector';
 import { describe, expect, it } from 'vitest';
 import { notes } from '../../src/note.js';
 import { callContext, fakeHttp } from './http.js';

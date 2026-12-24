@@ -3,12 +3,12 @@
 **gimble reads and writes your customers' CRM data through one set of types, so the same code works whichever CRM each
 customer uses.**
 
-This package is the short name of [`@gimble/core`](https://www.npmjs.com/package/@gimble/core). It holds no code of its
-own: it passes on everything that `@gimble/core` exports, at the same version. The connectors and the documentation use
-`@gimble/core`, so install that one:
+This package is the short name of [`@gimble/server`](https://www.npmjs.com/package/@gimble/server). It holds no code of its
+own: it passes on everything that `@gimble/server` exports, at the same version. The connectors and the documentation use
+`@gimble/server`, so install that one:
 
 ```sh
-npm install @gimble/core
+npm install @gimble/server
 ```
 
 An application that already imports `gimble`, `gimble/connector` or `gimble/testkit` keeps working. Both names give the

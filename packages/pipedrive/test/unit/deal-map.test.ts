@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { Deal, DealUpdate } from '@gimble/core';
-import { TenantSettings } from '@gimble/core/connector';
+import { Deal, DealUpdate } from '@gimble/server';
+import { TenantSettings } from '@gimble/server/connector';
 import { dealOf, dealSent } from '../../src/map/deal.js';
 import { VendorDeal } from '../../src/vendor/deal.js';
 

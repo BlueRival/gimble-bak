@@ -2,7 +2,7 @@
 // https://www.zoho.com/crm/developer/docs/api/v8/get-records.html (a record is its fields by API name)
 // https://www.zoho.com/crm/developer/docs/api/v8/insert-records.html (one result per record sent)
 // https://www.zoho.com/crm/developer/docs/api/v8/get-deleted-records.html
-import { RemoteId } from '@gimble/core';
+import { RemoteId } from '@gimble/server';
 import { z } from 'zod';
 
 /** A record id: digits only. */

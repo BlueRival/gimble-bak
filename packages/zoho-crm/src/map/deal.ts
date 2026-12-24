@@ -2,8 +2,8 @@
 // https://github.com/zoho/zohocrm-typescript-sdk-8.0, core/com/zoho/crm/api/record/field.ts (the fields of Deals)
 // https://www.zoho.com/crm/developer/docs/api/v8/insert-records.html (Stage and Pipeline are sent by name)
 // Whether a deal is read with the stored or the shown name of its stage is not stated, so both are understood.
-import { Deal, type DealUpdate, Decimal, type JsonObject, LocalDate } from '@gimble/core';
-import type { Outcome } from '@gimble/core/connector';
+import { Deal, type DealUpdate, Decimal, type JsonObject, LocalDate } from '@gimble/server';
+import type { Outcome } from '@gimble/server/connector';
 import { pipelineSent } from '../pipeline.js';
 import type { StageChoice } from '../vendor/pipeline.js';
 import type { Row } from '../vendor/record.js';

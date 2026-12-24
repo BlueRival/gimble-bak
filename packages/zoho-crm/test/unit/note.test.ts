@@ -1,4 +1,4 @@
-import { NoteCreate, NoteUpdate, RemoteId } from '@gimble/core';
+import { NoteCreate, NoteUpdate, RemoteId } from '@gimble/server';
 import { describe, expect, it } from 'vitest';
 import { notes } from '../../src/note.js';
 import { callContext, fakeHttp } from './http.js';

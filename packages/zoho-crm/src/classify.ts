@@ -4,7 +4,7 @@
 // https://www.zoho.com/crm/developer/docs/api/v8/update-records.html (412 ALREADY_MODIFIED)
 // https://www.zoho.com/crm/developer/docs/api/v8/api-limits.html (X-API-CREDITS-REMAINING)
 // https://www.zoho.com/crm/developer/docs/api/v8/token-validity.html (the "Access Denied" answer to too many tokens)
-import { type Classification, type Classifier, type HttpResponse, parseJson } from '@gimble/core/connector';
+import { type Classification, type Classifier, type HttpResponse, parseJson } from '@gimble/server/connector';
 import { z } from 'zod';
 
 const Failure = z.looseObject({ code: z.string().optional(), message: z.string().optional() });

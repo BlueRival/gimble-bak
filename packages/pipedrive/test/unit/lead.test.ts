@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FieldDefinition, Instant, LeadCreate, LeadUpdate, RemoteId } from '@gimble/core';
-import { type FieldCache, type HttpClient, TenantSettings } from '@gimble/core/connector';
+import { FieldDefinition, Instant, LeadCreate, LeadUpdate, RemoteId } from '@gimble/server';
+import { type FieldCache, type HttpClient, TenantSettings } from '@gimble/server/connector';
 import { leads } from '../../src/lead.js';
 import { callContext, fakeHttp } from './http.js';
 

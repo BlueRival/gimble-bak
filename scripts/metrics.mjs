@@ -77,7 +77,7 @@ run('npx', [
   '--outputFile',
   testsFile,
 ]);
-// packages/gimble has no code of its own to measure: it passes on what @gimble/core exports.
+// packages/gimble has no code of its own to measure: it passes on what @gimble/server exports.
 const packages = workspaces().filter(({ dir }) => existsSync(path.join(dir, 'src')));
 run('npm', ['run', 'build']);
 const measured = measure({

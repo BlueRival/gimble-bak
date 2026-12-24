@@ -1,1 +1,1 @@
-module.exports = require('@gimble/core/testkit');
+module.exports = require('@gimble/server/testkit');

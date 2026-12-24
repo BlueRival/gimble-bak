@@ -2,8 +2,8 @@
 // https://developers.pipedrive.com/docs/api/v1/openapi.yaml (GET /notes/{id}: content "The content of the note in HTML
 // format", user_id "The ID of the note creator"; POST /notes: content required, and one of lead_id, deal_id, person_id
 // and org_id; user_id "Only an admin can change the author"; PUT /notes/{id})
-import { type JsonObject, type Note, type NoteCreate, type NoteUpdate, type RecordRef, RemoteId } from '@gimble/core';
-import type { Outcome } from '@gimble/core/connector';
+import { type JsonObject, type Note, type NoteCreate, type NoteUpdate, type RecordRef, RemoteId } from '@gimble/server';
+import type { Outcome } from '@gimble/server/connector';
 import type { VendorNote } from '../vendor/note.js';
 import { entry, filled, idPart, invalid, joinParts, type Part, remoteIdOf } from './record.js';
 import { v1Instant } from './time.js';

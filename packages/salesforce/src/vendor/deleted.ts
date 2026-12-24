@@ -2,7 +2,7 @@
 // https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/resources_getdeleted.htm (deletedRecords,
 // each with the id and the time of the deletion, and earliestDateAvailable)
 // https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_get_deleted.htm (an example answer)
-import { RemoteId } from '@gimble/core';
+import { RemoteId } from '@gimble/server';
 import { z } from 'zod';
 import { salesforceId } from '../api.js';
 import { instantOf } from '../map/time.js';

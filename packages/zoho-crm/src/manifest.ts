@@ -2,8 +2,8 @@
 // https://www.zoho.com/crm/developer/docs/api/v8/multi-dc.html (the hosts of each data center)
 // https://www.zoho.com/crm/developer/docs/api/v8/api-limits.html (concurrent calls per organization by edition, 5 on
 // the lowest; at most 10 at once of queries and lead conversions)
-import { ConnectorId } from '@gimble/core';
-import type { ConnectorManifest } from '@gimble/core/connector';
+import { ConnectorId } from '@gimble/server';
+import type { ConnectorManifest } from '@gimble/server/connector';
 import { allowedHosts } from './api.js';
 
 export const manifest: ConnectorManifest = {

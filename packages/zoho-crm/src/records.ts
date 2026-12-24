@@ -11,8 +11,8 @@ import {
   type ObjectType,
   type Page,
   type RemoteId,
-} from '@gimble/core';
-import { type CallContext, type DeletedQuery, fail, type HttpRequest, type Outcome } from '@gimble/core/connector';
+} from '@gimble/server';
+import { type CallContext, type DeletedQuery, fail, type HttpRequest, type Outcome } from '@gimble/server/connector';
 import { rest } from './api.js';
 import { classifyWrite, messages } from './classify.js';
 import { readMaybe, select } from './coql.js';

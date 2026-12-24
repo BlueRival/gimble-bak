@@ -2,8 +2,8 @@
 // https://help.zoho.com/portal/en/community/topic/kaizen-36-tasks-api (Subject; Due_Date, a date; the values of Status
 // and Priority)
 // https://github.com/zoho/zohocrm-typescript-sdk-8.0, core/com/zoho/crm/api/record/field.ts (Closed_Time)
-import { type FieldDefinition, type JsonObject, LocalDate, Task, type TaskUpdate } from '@gimble/core';
-import type { Outcome } from '@gimble/core/connector';
+import { type FieldDefinition, type JsonObject, LocalDate, Task, type TaskUpdate } from '@gimble/server';
+import type { Outcome } from '@gimble/server/connector';
 import type { Row } from '../vendor/record.js';
 import { activityUnified, baseOf, baseSent, linksSent } from './activity.js';
 import type { UnifiedFields } from './fields.js';

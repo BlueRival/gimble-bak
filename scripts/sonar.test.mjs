@@ -16,7 +16,7 @@ const property = (text, key) =>
 
 describe('.sonarcloud.properties', () => {
   const text = readFileSync(path.join(root, '.sonarcloud.properties'), 'utf8');
-  // packages/gimble only passes on what @gimble/core exports, so it has no src folder to analyze.
+  // packages/gimble only passes on what @gimble/server exports, so it has no src folder to analyze.
   const packages = readdirSync(path.join(root, 'packages'))
     .filter((name) => existsSync(path.join(root, 'packages', name, 'src')))
     .sort();

@@ -9,8 +9,8 @@
 // status)
 // The times of an all-day event are not stated. They are sent as the first and the last minute of its days in the time
 // zone of the account, and read by their dates.
-import { type JsonObject, type JsonValue, Meeting, type MeetingAttendee, type MeetingUpdate } from '@gimble/core';
-import type { Outcome } from '@gimble/core/connector';
+import { type JsonObject, type JsonValue, Meeting, type MeetingAttendee, type MeetingUpdate } from '@gimble/server';
+import type { Outcome } from '@gimble/server/connector';
 import { type Participant, Participants } from '../vendor/participant.js';
 import type { Row } from '../vendor/record.js';
 import { activityUnified, baseOf, baseSent, linksSent } from './activity.js';

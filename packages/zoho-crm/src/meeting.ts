@@ -3,8 +3,8 @@
 // mandatory; What_Id is an account or a deal, not a lead)
 // https://www.zoho.com/crm/developer/docs/api/v8/COQL-Limitations.html (a query does not give Participants)
 // https://www.zoho.com/crm/developer/docs/api/v8/get-records.html (GET /Events?ids=&fields=)
-import type { ListQuery, Meeting, MeetingCreate, MeetingUpdate, Page } from '@gimble/core';
-import type { CallContext, FeatureOf, ObjectHandler, Outcome } from '@gimble/core/connector';
+import type { ListQuery, Meeting, MeetingCreate, MeetingUpdate, Page } from '@gimble/server';
+import type { CallContext, FeatureOf, ObjectHandler, Outcome } from '@gimble/server/connector';
 import { readMaybe } from './coql.js';
 import { deletedWindowDays, maxLinks, readWrite, unreadable } from './features.js';
 import { linkColumns } from './map/activity.js';

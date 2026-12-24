@@ -8,7 +8,7 @@ import {
   CustomFieldValue as Value,
   type FieldDefinition,
   type JsonValue,
-} from '@gimble/core';
+} from '@gimble/server';
 import { z } from 'zod';
 import { instantOf, zohoTime } from './time.js';
 

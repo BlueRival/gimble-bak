@@ -9,8 +9,8 @@ import {
   Decimal,
   type FieldDefinition,
   type JsonObject,
-} from '@gimble/core';
-import { fail, type Outcome, type TenantSettings } from '@gimble/core/connector';
+} from '@gimble/server';
+import { fail, type Outcome, type TenantSettings } from '@gimble/server/connector';
 import { FieldValue, FieldValues, type PostalAddress } from '../vendor/value.js';
 import type { UnifiedFields } from './fields.js';
 import { idSent, readValue, writeValue } from './values.js';

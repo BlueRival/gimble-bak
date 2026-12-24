@@ -1,8 +1,8 @@
 // Zoho CRM tasks as unified tasks. Written from:
 // https://www.zoho.com/crm/developer/docs/api/v8/insert-records.html (Subject is mandatory)
-import type { TaskCreate, TaskUpdate } from '@gimble/core';
-import { Task } from '@gimble/core';
-import type { FeatureOf, ObjectHandler } from '@gimble/core/connector';
+import type { TaskCreate, TaskUpdate } from '@gimble/server';
+import { Task } from '@gimble/server';
+import type { FeatureOf, ObjectHandler } from '@gimble/server/connector';
 import { deletedWindowDays, maxLinks, readOnly, readWrite, unreadable } from './features.js';
 import { linkColumns } from './map/activity.js';
 import { taskOf, taskSent, type TaskWrite } from './map/task.js';

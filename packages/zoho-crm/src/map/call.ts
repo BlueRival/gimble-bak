@@ -5,8 +5,8 @@
 // https://github.com/zoho/zohocrm-typescript-sdk-8.0, core/com/zoho/crm/api/record/field.ts (Call_Duration_in_seconds,
 // Call_Result)
 // The help pages for users write a duration in minutes and seconds, so the length is read from the field in seconds.
-import { Call, type CallUpdate, type JsonObject } from '@gimble/core';
-import type { Outcome } from '@gimble/core/connector';
+import { Call, type CallUpdate, type JsonObject } from '@gimble/server';
+import type { Outcome } from '@gimble/server/connector';
 import type { Row } from '../vendor/record.js';
 import { activityUnified, baseOf, baseSent, linksSent } from './activity.js';
 import type { UnifiedFields } from './fields.js';

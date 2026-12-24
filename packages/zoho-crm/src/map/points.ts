@@ -3,7 +3,7 @@
 // https://github.com/zoho/zohocrm-typescript-sdk-8.0, core/com/zoho/crm/api/record/field.ts (Accounts: Phone, Fax,
 // Billing_Street, Billing_City, Billing_State, Billing_Code, Billing_Country and the same for Shipping; Contacts: the
 // same parts for Mailing and Other, with Zip in place of Code)
-import { Address, type JsonObject, PhoneNumber } from '@gimble/core';
+import { Address, type JsonObject, PhoneNumber } from '@gimble/server';
 import type { Row } from '../vendor/record.js';
 import { entry, invalid, keptPart, type Part, text, type View } from './record.js';
 

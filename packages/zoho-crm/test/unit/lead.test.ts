@@ -1,5 +1,5 @@
-import { LeadConvert, LeadUpdate, RemoteId } from '@gimble/core';
-import { type FieldCache, type Outcome, TenantSettings } from '@gimble/core/connector';
+import { LeadConvert, LeadUpdate, RemoteId } from '@gimble/server';
+import { type FieldCache, type Outcome, TenantSettings } from '@gimble/server/connector';
 import { describe, expect, it } from 'vitest';
 import { leads } from '../../src/lead.js';
 import { definitionOf } from '../../src/map/fields.js';

@@ -1,4 +1,4 @@
-import { UsageError } from '@gimble/core/connector';
+import { UsageError } from '@gimble/server/connector';
 import { describe, expect, it } from 'vitest';
 import { hubspot } from '../../src/index.js';
 

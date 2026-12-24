@@ -2,8 +2,17 @@
 // Written from https://developers.pipedrive.com/docs/api/v2/openapi.yaml (GET, POST /organizations and /persons:
 // limit up to 500, cursor, updated_since in whole seconds, sort_by, ids up to 100; GET, PATCH, DELETE
 // /organizations/{id} and /persons/{id}).
-import type { CustomFields, FieldKey, Instant, JsonObject, ListQuery, ObjectType, Page, RemoteId } from '@gimble/core';
-import { type CallContext, fail, type HttpRequest, type Outcome } from '@gimble/core/connector';
+import type {
+  CustomFields,
+  FieldKey,
+  Instant,
+  JsonObject,
+  ListQuery,
+  ObjectType,
+  Page,
+  RemoteId,
+} from '@gimble/server';
+import { type CallContext, fail, type HttpRequest, type Outcome } from '@gimble/server/connector';
 import { z } from 'zod';
 import { v2 } from './api.js';
 import { classify, messages } from './classify.js';

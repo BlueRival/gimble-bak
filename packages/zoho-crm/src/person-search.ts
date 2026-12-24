@@ -1,8 +1,8 @@
 // Finding contacts and leads by email address or phone number, written from:
 // https://www.zoho.com/crm/developer/docs/api/v8/search-records.html (GET /{module}/search?phone=, which looks in every
 // phone field; a record written a moment ago can be missing)
-import type { EmailAddress, Page, PhoneNumber, SearchQuery } from '@gimble/core';
-import { type CallContext, fail, normalizeEmail, phoneDigits, type Outcome } from '@gimble/core/connector';
+import type { EmailAddress, Page, PhoneNumber, SearchQuery } from '@gimble/server';
+import { type CallContext, fail, normalizeEmail, phoneDigits, type Outcome } from '@gimble/server/connector';
 import { textCondition } from './coql.js';
 import { emailFields } from './map/contact.js';
 import type { recordHandlers } from './records.js';

@@ -15,9 +15,9 @@ import type {
   FieldDefinition,
   JsonObject,
   JsonValue,
-} from '@gimble/core';
-import { CurrencyCode as Currency } from '@gimble/core';
-import { fail, type Outcome, type TenantSettings } from '@gimble/core/connector';
+} from '@gimble/server';
+import { CurrencyCode as Currency } from '@gimble/server';
+import { fail, type Outcome, type TenantSettings } from '@gimble/server/connector';
 import type { SObject } from '../vendor/sobject.js';
 import type { UnifiedFields } from './fields.js';
 import { readValue, writeValue } from './values.js';

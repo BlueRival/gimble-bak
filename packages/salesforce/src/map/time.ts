@@ -5,7 +5,7 @@
 // offset without a colon: "2013-05-08T21:20:00.000+0000")
 // https://developer.salesforce.com/docs/atlas.en-us.soql_sosl.meta/soql_sosl/ (the SOQL and SOSL Reference), page
 // sforce_api_calls_soql_select_dateformats.htm (a dateTime in a WHERE clause has whole seconds: 1999-01-01T23:01:01Z)
-import { Instant, LocalDate } from '@gimble/core';
+import { Instant, LocalDate } from '@gimble/server';
 
 const dateTime = /^(\d{4}-\d{2}-\d{2})T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?(?:Z|[+-]\d{2}:\d{2})$/;
 

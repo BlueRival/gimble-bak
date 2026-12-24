@@ -111,7 +111,7 @@ jobs:
           echo "$TAG is the merge of pull request #$merged into main."
       - name: The tag is the package version
         run: |
-          version="v$(node -p "require('./packages/core/package.json').version")"
+          version="v$(node -p "require('./packages/server/package.json').version")"
           if [ "$TAG" != "$version" ]; then
             echo "::error::Tag $TAG does not match the package version $version."
             exit 1
@@ -121,7 +121,7 @@ jobs:
       - run: npm test
       - run: npm run check:package
       - name: Pack the packages
-        run: npm pack --workspace @gimble/core --workspace gimble
+        run: npm pack --workspace @gimble/server --workspace gimble
       # Signs, with Sigstore, a statement of which workflow built the package from which
       # commit (SLSA build provenance), and stores it with GitHub. Anyone can check it with
       #   gh attestation verify gimble-<version>.tgz --repo BlueRival/gimble
@@ -143,7 +143,7 @@ jobs:
             "$BUNDLE" > "$package.intoto.jsonl"
       # npm adds its own provenance statement, because this is trusted publishing from a public
       # repository.
-      # gimble depends on this version of @gimble/core, so core goes first. A run that is started
+      # gimble depends on this version of @gimble/server, so core goes first. A run that is started
       # again leaves out what the first one published.
       - name: Publish those packages
         env:
@@ -157,14 +157,14 @@ jobs:
               npm publish --tag "$NPM_TAG" "$2"
             fi
           }
-          publish @gimble/core "./gimble-core-$version.tgz"
+          publish @gimble/server "./gimble-server-$version.tgz"
           publish gimble "./gimble-$version.tgz"
       # npm takes minutes before it shows a new version. The next release checks that this one
       # is on npm, so this release ends only once npm shows it: up to 15 minutes, then it fails.
       - name: npm shows the version
         timeout-minutes: 15
         run: |
-          for package in @gimble/core gimble; do
+          for package in @gimble/server gimble; do
             until npm view "$package@${TAG#v}" version --prefer-online >/dev/null 2>&1; do
               sleep 15
             done

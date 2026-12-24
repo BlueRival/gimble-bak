@@ -2,7 +2,7 @@
 // https://www.zoho.com/crm/developer/docs/api/v8/multi-dc.html (one accounts server and API domain per data center)
 // https://www.zoho.com/crm/developer/docs/api/v8/access-refresh.html (www., sandbox. and developer. hosts)
 // https://github.com/zoho/zohocrm-typescript-sdk-8.0, routes/dc/*_data_center.ts (the hosts of every data center)
-import type { Credentials } from '@gimble/core/connector';
+import type { Credentials } from '@gimble/server/connector';
 
 /** The REST API version every call uses, and the name of the connector's one adapter. */
 export const API_VERSION = 'v8';

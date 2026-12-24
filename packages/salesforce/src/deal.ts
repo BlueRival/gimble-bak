@@ -5,8 +5,8 @@
 // a deleted opportunity goes to the Recycle Bin and can be undeleted), and page
 // sforce_api_objects_opportunitycontactrole.htm (the contacts of a deal are its contact roles, read through the
 // OpportunityContactRoles relationship)
-import { type Deal, type DealCreate, type DealUpdate, RemoteId } from '@gimble/core';
-import { type CallContext, fail, type FeatureOf, type ObjectHandler, type Outcome } from '@gimble/core/connector';
+import { type Deal, type DealCreate, type DealUpdate, RemoteId } from '@gimble/server';
+import { type CallContext, fail, type FeatureOf, type ObjectHandler, type Outcome } from '@gimble/server/connector';
 import { z } from 'zod';
 import { salesforceId } from './api.js';
 import { messages } from './classify.js';

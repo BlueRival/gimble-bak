@@ -1,5 +1,5 @@
-import { FieldDefinition, LeadUpdate } from '@gimble/core';
-import { TenantSettings } from '@gimble/core/connector';
+import { FieldDefinition, LeadUpdate } from '@gimble/server';
+import { TenantSettings } from '@gimble/server/connector';
 import { describe, expect, it } from 'vitest';
 import { leadColumns, leadOf, leadSent, queueDefinition } from '../../src/map/lead.js';
 import { SObject } from '../../src/vendor/sobject.js';

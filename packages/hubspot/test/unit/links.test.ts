@@ -166,4 +166,28 @@ describe('linkedRecords', () => {
     const http: HttpClient = { json: async () => refused, text: async () => refused };
     expect(await linkedRecords(callContext(http), source, ['41'])).toEqual(refused);
   });
+
+  it('leaves out the links to an object the account may not have, when the CRM does not let it read them', async () => {
+    const { http } = fakeHttp([page(linked('41', [to('31')]))]);
+    const denied: HttpClient = {
+      ...http,
+      json: async (request, schema, classifier) =>
+        request.url === url('0-136') ? fail('permission_denied', 'No.') : http.json(request, schema, classifier),
+    };
+    const targets = [
+      { objectType: 'contact', object: '0-1' },
+      { objectType: 'lead', object: '0-136', optional: true },
+    ] as const;
+    expect(await linkedRecords(callContext(denied), { ...source, targets }, ['41'])).toEqual({
+      ok: true,
+      value: new Map([['41', [{ objectType: 'contact', id: '31' }]]]),
+    });
+  });
+
+  it('returns a failure to read the links to such an object that is not about permission', async () => {
+    const down = fail('unavailable', 'Down.', { retryable: true });
+    const http: HttpClient = { json: async () => down, text: async () => down };
+    const targets = [{ objectType: 'lead', object: '0-136', optional: true }] as const;
+    expect(await linkedRecords(callContext(http), { ...source, targets }, ['41'])).toEqual(down);
+  });
 });

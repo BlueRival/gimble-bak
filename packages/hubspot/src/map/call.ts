@@ -53,6 +53,7 @@ const targets = [
   { objectType: 'contact', object: '0-1', typeId: 194 },
   { objectType: 'company', object: '0-2', typeId: 182 },
   { objectType: 'deal', object: '0-3', typeId: 206 },
+  { objectType: 'lead', object: '0-136', typeId: 597, optional: true },
 ] as const;
 
 /** Where the links of calls are read from. */
@@ -115,5 +116,5 @@ export function callProperties(changes: CallUpdate, view: View, clear: readonly 
 
 /** What the create of a call sends besides its fields: its links. */
 export function callCreated({ links = [] }: CallUpdate): Outcome<Created<readonly Link[]>> {
-  return linksCreated(links, targets, 'A call in this CRM links only to contacts, companies and deals.');
+  return linksCreated(links, targets, 'A call in this CRM links only to contacts, companies, deals and leads.');
 }

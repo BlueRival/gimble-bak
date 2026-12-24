@@ -1,0 +1,125 @@
+{
+  "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/query/page-results",
+  "operation": "list",
+  "input": {
+    "pageSize": 1
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://example.api.crm4.dynamics.com/api/data/v9.2/contacts",
+    "query": {
+      "$select": "createdon,modifiedon,statecode,fullname,firstname,lastname,jobtitle,_parentcustomerid_value,birthdate,emailaddress1,emailaddress2,emailaddress3,telephone1,mobilephone,telephone2,fax,address1_line1,address1_line2,address1_line3,address1_city,address1_stateorprovince,address1_postalcode,address1_country,address2_line1,address2_line2,address2_line3,address2_city,address2_stateorprovince,address2_postalcode,address2_country,_ownerid_value,_transactioncurrencyid_value,new_region,new_seats",
+      "$expand": "transactioncurrencyid($select=isocurrencycode)",
+      "$filter": "statecode eq 0",
+      "$orderby": "modifiedon,contactid"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "@odata.etag": "W/\"1001\"",
+            "createdon": "2026-01-05T10:00:00Z",
+            "modifiedon": "2026-02-10T12:30:00Z",
+            "_ownerid_value": "00000000-0000-4000-8000-000000000001",
+            "_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "systemuser",
+            "_transactioncurrencyid_value": "00000000-0000-4000-8000-000000000100",
+            "transactioncurrencyid": {
+              "transactioncurrencyid": "00000000-0000-4000-8000-000000000100",
+              "isocurrencycode": "EUR"
+            },
+            "contactid": "00000000-0000-4000-8000-000000000020",
+            "fullname": "Bo Example",
+            "firstname": "Bo",
+            "lastname": "Example",
+            "jobtitle": "Buyer",
+            "birthdate": "1990-02-03",
+            "emailaddress1": "bo@example.test",
+            "emailaddress2": null,
+            "emailaddress3": null,
+            "telephone1": "+1 555 0102",
+            "mobilephone": null,
+            "telephone2": null,
+            "fax": null,
+            "address1_line1": null,
+            "address1_line2": null,
+            "address1_line3": null,
+            "address1_city": "Berlin",
+            "address1_stateorprovince": null,
+            "address1_postalcode": null,
+            "address1_country": null,
+            "address2_line1": null,
+            "address2_line2": null,
+            "address2_line3": null,
+            "address2_city": null,
+            "address2_stateorprovince": null,
+            "address2_postalcode": null,
+            "address2_country": null,
+            "new_region": 1,
+            "new_seats": 25,
+            "_parentcustomerid_value": "00000000-0000-4000-8000-000000000010",
+            "_parentcustomerid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "account",
+            "statecode": 0
+          }
+        ],
+        "@odata.nextLink": "https://example.api.crm4.dynamics.com/api/data/v9.2/contacts?$select=contactid&$skiptoken=page-2"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "@odata.etag": "W/\"1001\"",
+            "createdon": "2026-01-05T10:00:00Z",
+            "modifiedon": "2026-02-10T12:30:00Z",
+            "_ownerid_value": "00000000-0000-4000-8000-000000000001",
+            "_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "systemuser",
+            "_transactioncurrencyid_value": "00000000-0000-4000-8000-000000000100",
+            "transactioncurrencyid": {
+              "transactioncurrencyid": "00000000-0000-4000-8000-000000000100",
+              "isocurrencycode": "EUR"
+            },
+            "contactid": "00000000-0000-4000-8000-000000000029",
+            "fullname": "Bo Example",
+            "firstname": "Bo",
+            "lastname": "Example",
+            "jobtitle": "Buyer",
+            "birthdate": "1990-02-03",
+            "emailaddress1": "bo@example.test",
+            "emailaddress2": null,
+            "emailaddress3": null,
+            "telephone1": "+1 555 0102",
+            "mobilephone": null,
+            "telephone2": null,
+            "fax": null,
+            "address1_line1": null,
+            "address1_line2": null,
+            "address1_line3": null,
+            "address1_city": "Berlin",
+            "address1_stateorprovince": null,
+            "address1_postalcode": null,
+            "address1_country": null,
+            "address2_line1": null,
+            "address2_line2": null,
+            "address2_line3": null,
+            "address2_city": null,
+            "address2_stateorprovince": null,
+            "address2_postalcode": null,
+            "address2_country": null,
+            "new_region": null,
+            "new_seats": null,
+            "_parentcustomerid_value": "00000000-0000-4000-8000-000000000010",
+            "_parentcustomerid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "account",
+            "statecode": 0
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

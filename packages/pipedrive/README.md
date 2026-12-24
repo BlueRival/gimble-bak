@@ -13,11 +13,12 @@ once it passes the connector checks against a Pipedrive test account.
 `npm run test:live -w @gimble/pipedrive` runs the connector checks against a real Pipedrive account. It is never part of
 `npm test` or CI. It reads these environment variables:
 
-| Variable                 | What it holds                                                                                                                           |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `GIMBLE_PIPEDRIVE_TOKEN` | Required: the personal API token of a user in a Pipedrive sandbox. Without it the run stops before sending any request.                 |
-| `GIMBLE_LIVE_SEED`       | Optional: the number that picks the test data. Each run logs the seed it used, so a failing run can be repeated.                        |
-| `GIMBLE_LIVE_RECORD`     | Optional: `1` saves every call of the run under `test/fixtures/`, with the token and the account id replaced, for `npm test` to replay. |
+| Variable                 | What it holds                                                                                                                                                                                                       |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GIMBLE_PIPEDRIVE_TOKEN` | Required: the personal API token of a user in a Pipedrive sandbox. Without it the run stops before sending any request.                                                                                             |
+| `GIMBLE_LIVE_SEED`       | Optional: the number that picks the test data. Each run logs the seed it used, so a failing run can be repeated.                                                                                                    |
+| `GIMBLE_LIVE_RECORD`     | Optional: `1` saves every call of the run under `test/fixtures/`, with the token and the account id replaced, for `npm test` to replay.                                                                             |
+| `GIMBLE_LIVE_ADDRESS`    | Optional: a public https address that forwards to `http://localhost:8766` on your machine, such as that of a tunnel. With it, the run also checks that the CRM reports the records it creates, updates and deletes. |
 
 The run creates records in the account and deletes them at the end.
 
@@ -38,7 +39,7 @@ plan's limits in `limitsOverride` to use them.
 
 ## Objects
 
-- Users: list and get, read only. A list holds every user in one page. A user who is not active is an archived user,
+- Users: list, get and search by exact email address (active users only), read only. A list holds every user in one page. A user who is not active is an archived user,
   and is listed only when `includeArchived` is set. Pipedrive keeps a user's full name only, so `firstName` and
   `lastName` are not read.
 - Companies (Pipedrive organizations): list, get, create, update, delete, and search by exact name. Name, website,
@@ -60,7 +61,7 @@ plan's limits in `limitsOverride` to use them.
   read only; website, source, lead status and conversion time are not read. Custom fields are the custom deal fields.
   With `includeArchived`, the archived leads follow the others in the same list. A list of changes may miss a lead that
   changes while the list is read; read the list again to catch it.
-- Deals: list, get, create, update, delete, and list deleted; no search. Name, amount, probability, expected close date,
+- Deals: list, get, create, update, delete, list deleted, and search by exact name. Name, amount, probability, expected close date,
   lost reason, company, owner, pipeline, stage and one contact can be read and written. Source, outcome, close time and
   archived status are read only. Each pipeline lists a won and a lost stage, `won:<pipeline id>` and
   `lost:<pipeline id>`: moving a deal to one of them closes it as won or lost and keeps its real stage, and moving it
@@ -85,6 +86,18 @@ plan's limits in `limitsOverride` to use them.
   so an object may have any number of them.
 - Settings: the default currency and time zone are those of the user who signed in.
 
+## Changes
+
+`crm.changes.watch` makes webhooks in the customer's Pipedrive account, named `gimble`, and `crm.changes.stop` deletes
+them. They report users, companies, contacts, deals, leads, pipelines, tasks, calls, meetings and notes that are
+created, updated or deleted, and companies, contacts and deals that are merged.
+
+- An app needs a scope that lets it manage webhooks.
+- Pipedrive reports only the records that the signed-in user may see. Sign in as an admin to get them all.
+- A user can have at most 40 webhooks. A watch on every object uses 9.
+- Pipedrive waits 10 seconds for an answer. It deletes a webhook after 3 days without a successful one: start a new
+  watch when changes stop arriving.
+
 ## Not yet checked against a Pipedrive account
 
 These are taken from the documentation and wait for the live tests:
@@ -103,6 +116,7 @@ These are taken from the documentation and wait for the live tests:
   and whether notes can have custom fields.
 - How lead custom field values are returned (taken to be the same as for deals), how many leads one page can hold,
   whether a deleted lead can be restored, and whether converting a lead changes its update time.
+- Which scope managing webhooks needs, and what Pipedrive sends when a record is restored or a lead is converted.
 - Whether the deal made from a lead takes the lead's title, owner, contact and company, and how long a conversion
   takes.
 

@@ -1,0 +1,149 @@
+{
+  "source": "https://www.zoho.com/crm/developer/docs/api/v8/get-records.html",
+  "operation": "get",
+  "input": {
+    "id": "3652397000000649001"
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://www.zohoapis.eu/crm/v8/Accounts/3652397000000649001"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "data": [
+          {
+            "id": "3652397000000649001",
+            "Account_Name": "Example Co",
+            "Phone": "+1 555 0100",
+            "Fax": null,
+            "Website": "https://www.example.test",
+            "Industry": "Technology",
+            "Employees": 50,
+            "Annual_Revenue": 1000000,
+            "Parent_Account": {
+              "name": "Sample Inc",
+              "id": "3652397000000649002"
+            },
+            "Description": "An example company",
+            "Billing_Street": "1 Example Street",
+            "Billing_City": "Berlin",
+            "Billing_State": null,
+            "Billing_Code": "10115",
+            "Billing_Country": "Germany",
+            "Shipping_Street": null,
+            "Shipping_City": null,
+            "Shipping_State": null,
+            "Shipping_Code": null,
+            "Shipping_Country": null,
+            "Owner": {
+              "name": "Ada Example",
+              "id": "3652397000000186017"
+            },
+            "Created_Time": "2026-01-05T11:00:00+01:00",
+            "Modified_Time": "2026-02-10T13:30:00+01:00",
+            "Code": "A-1",
+            "Memo": "First line",
+            "Seats": 25,
+            "Share": 12.5,
+            "Budget": 1500.75,
+            "Active": true,
+            "Renewal": "2026-12-31",
+            "Checked": "2026-02-01T10:00:00+01:00",
+            "Billing_Email": "billing@example.test",
+            "Desk": "+1 555 0101",
+            "Portal": "https://portal.example.test",
+            "Region": "north",
+            "Tags": [
+              "Red",
+              "Blue"
+            ],
+            "Partner": {
+              "name": "Sample Inc",
+              "id": "3652397000000649002"
+            },
+            "Manager": {
+              "name": "Ada Example",
+              "id": "3652397000000186017"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "customFields": {
+      "Code": {
+        "type": "text",
+        "value": "A-1"
+      },
+      "Memo": {
+        "type": "textarea",
+        "value": "First line"
+      },
+      "Seats": {
+        "type": "number",
+        "value": "25"
+      },
+      "Share": {
+        "type": "percent",
+        "value": "12.5"
+      },
+      "Budget": {
+        "type": "money",
+        "value": {
+          "amount": "1500.75",
+          "currency": "EUR"
+        }
+      },
+      "Active": {
+        "type": "boolean",
+        "value": true
+      },
+      "Renewal": {
+        "type": "date",
+        "value": "2026-12-31"
+      },
+      "Checked": {
+        "type": "datetime",
+        "value": "2026-02-01T09:00:00.000Z"
+      },
+      "Billing_Email": {
+        "type": "email",
+        "value": "billing@example.test"
+      },
+      "Desk": {
+        "type": "phone",
+        "value": "+1 555 0101"
+      },
+      "Portal": {
+        "type": "url",
+        "value": "https://portal.example.test"
+      },
+      "Region": {
+        "type": "enum",
+        "value": "north"
+      },
+      "Tags": {
+        "type": "multi_enum",
+        "value": [
+          "Red",
+          "Blue"
+        ]
+      },
+      "Partner": {
+        "type": "reference",
+        "value": {
+          "objectType": "company",
+          "id": "3652397000000649002"
+        }
+      },
+      "Manager": {
+        "type": "user",
+        "value": "3652397000000186017"
+      }
+    }
+  }
+}

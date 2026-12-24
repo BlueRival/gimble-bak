@@ -41,6 +41,7 @@ const targets = [
   { objectType: 'contact', object: '0-1', typeId: 204 },
   { objectType: 'company', object: '0-2', typeId: 192 },
   { objectType: 'deal', object: '0-3', typeId: 216 },
+  { objectType: 'lead', object: '0-136', typeId: 647, optional: true },
 ] as const;
 
 /** Where the links of tasks are read from. */
@@ -98,5 +99,5 @@ export function taskProperties(changes: TaskUpdate, view: View, clear: readonly 
 
 /** What the create of a task sends besides its fields: its links. */
 export function taskCreated({ links = [] }: TaskUpdate): Outcome<Created<readonly Link[]>> {
-  return linksCreated(links, targets, 'A task in this CRM links only to contacts, companies and deals.');
+  return linksCreated(links, targets, 'A task in this CRM links only to contacts, companies, deals and leads.');
 }

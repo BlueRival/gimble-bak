@@ -6,14 +6,31 @@ code that knows Salesforce's API.
 ## Status
 
 In development and not published. It is built from the samples in Salesforce's API documentation, and will be
-published once it passes the connector checks against a Salesforce test org. The live test is not written yet.
+published once it passes the connector checks against a Salesforce test org.
+
+## Live test
+
+`npm run test:live -w @gimble/salesforce` runs the connector checks against a real Salesforce org. It is never part of
+`npm test` or CI. It reads these environment variables, and stops before any request when a required one is missing:
+
+| Variable                          | What it holds                                                                                                                                                                    |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GIMBLE_SALESFORCE_CLIENT_ID`     | Required: the consumer key of your external client app.                                                                                                                          |
+| `GIMBLE_SALESFORCE_CLIENT_SECRET` | Required: the consumer secret of the same app.                                                                                                                                   |
+| `GIMBLE_LIVE_SEED`                | Optional: the number that picks the test data. Each run logs the seed it used, so a failing run can be repeated.                                                                 |
+| `GIMBLE_LIVE_RECORD`              | Optional: `1` saves every call of the run under `test/fixtures/`, without tokens and with the account replaced, for `npm test` to replay. Read the files before you commit them. |
+
+The run prints an address. Open it in a browser and sign in to the test account. The browser then returns to
+`http://localhost:8765/callback` on your machine, so add that address to the app at the CRM first.
+
+The run creates records and deletes them at the end. Use an account that holds nothing else.
 
 ## Sign-in
 
 - Pass your external client app's `clientId` and `clientSecret`. Setup sends the user to Salesforce to approve the
   app, with PKCE, and asks for the `api` and `refresh_token` scopes. The app must allow both.
-- `loginHost` is `login.salesforce.com` unless you pass another: `test.salesforce.com` or an org's My Domain host
-  (`<name>.my.salesforce.com`).
+- `loginHost` is `login.salesforce.com` unless you pass an org's My Domain host (`<name>.my.salesforce.com`). A sandbox
+  needs its own: `<name>--<sandbox>.sandbox.my.salesforce.com`. `test.salesforce.com` is not accepted.
 - Each sign-in links one Salesforce org. Every request goes to the org's own host, which Salesforce names at sign-in.
 - Salesforce does not say when an access token expires: it lasts as long as the org's session timeout. When a request
   is refused for the token, the connector gets a new one with the refresh token. Revoking a link revokes the refresh
@@ -27,7 +44,7 @@ a limit is used up reads as `quota_exhausted`.
 
 ## Objects
 
-- Users: list and get, read only. Name, first and last name, email, status and time zone are read. A user who cannot
+- Users: list, get and search by exact email address (active users only), read only. Name, first and last name, email, status and time zone are read. A user who cannot
   log in (`IsActive` false) is archived, and is listed only when `includeArchived` is set. Lists come in Salesforce's
   page size, up to 2,000 users; `pageSize` is not used. A list of changes uses `SystemModstamp` at whole seconds, and
   Salesforce documents that this time does not change for every field change, so such a list may miss a change.
@@ -43,16 +60,16 @@ a limit is used up reads as `quota_exhausted`.
   a last name is required to create one. Every other field of the contact, standard or custom, is in
   `customFields`. Salesforce keeps one email address, one number of each kind (work, mobile, home, other and fax),
   one mailing address and one other address on a contact, so a write with more, or with another kind, is refused.
-  The email address is read with the kind `other`. A deleted contact goes to the Recycle Bin. Search is not
-  available yet.
+  The email address is read with the kind `other`. A deleted contact goes to the Recycle Bin. Search finds
+  contacts by exact email address, in any case, but not by phone yet.
 - Leads: list, get, create, update and delete. First and last name, title, company name, website, lead source, lead
   status, owner, email, phones and the address are read and written; the full name and whether the lead was converted
   (with the company, contact and deal it became) are read only. A last name and a company name are required to create
   one. A lead owned by a queue has no owner; the queue's id is in the custom field `owner_queue`. Salesforce keeps one
   email address, one work, one mobile and one fax number, and one address on a lead, so a write with more, or with
   another kind, is refused. The email address and the address are read with the kind `other`. The date of a
-  conversion is in `customFields`. A deleted lead goes to the Recycle Bin. Search and conversion are not available
-  yet.
+  conversion is in `customFields`. A deleted lead goes to the Recycle Bin. Search finds leads
+  by exact email address. Conversion is not available yet.
 - Deals: list, get, create, update and delete, from opportunities. Name, amount, probability, close date, company (the
   opportunity's account), owner, lead source and stage are read and written; whether the deal is open, won or lost
   follows its stage and is read only. Its contacts are its contact roles, the primary contact first; writing the list
@@ -60,7 +77,8 @@ a limit is used up reads as `quota_exhausted`.
   nothing. At most 200 contacts can be added, and 200 removed, in one write. A name and a close date are required to
   create one; a deal created with no stage starts in the first open stage. The amount of an opportunity with products is
   the total of its products, so a write to it is refused. Every other field of the opportunity, standard or custom, is
-  in `customFields`. A deleted deal goes to the Recycle Bin. Search is not available yet.
+  in `customFields`. A deleted deal goes to the Recycle Bin. Search finds deals by
+  exact name.
 - Tasks: list, get, create, update and delete, from tasks that are not calls. Subject, description, due date,
   status, priority, owner and links are read and written; when the task was completed is read only. A task links to
   at most one contact or lead and at most one company or deal; links to other records are left out. The due date has

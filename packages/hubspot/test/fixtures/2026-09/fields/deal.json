@@ -1,0 +1,264 @@
+{
+  "source": "https://developers.hubspot.com/docs/api-reference/latest/crm/properties/get-properties",
+  "request": {
+    "method": "GET",
+    "url": "https://api.hubapi.com/crm/properties/2026-09/deals"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "name": "dealname",
+            "label": "Deal name",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "amount",
+            "label": "Amount",
+            "type": "number",
+            "fieldType": "number",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "showCurrencySymbol": true
+          },
+          {
+            "name": "closedate",
+            "label": "Close date",
+            "type": "datetime",
+            "fieldType": "date",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true
+          },
+          {
+            "name": "pipeline",
+            "label": "Pipeline",
+            "type": "enumeration",
+            "fieldType": "select",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "externalOptions": true
+          },
+          {
+            "name": "dealstage",
+            "label": "Deal stage",
+            "type": "enumeration",
+            "fieldType": "radio",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "externalOptions": true
+          },
+          {
+            "name": "hubspot_owner_id",
+            "label": "Deal owner",
+            "type": "enumeration",
+            "fieldType": "select",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "externalOptions": true,
+            "referencedObjectType": "OWNER"
+          },
+          {
+            "name": "createdate",
+            "label": "Create date",
+            "type": "datetime",
+            "fieldType": "date",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "modificationMetadata": {
+              "readOnlyValue": true
+            }
+          },
+          {
+            "name": "hs_lastmodifieddate",
+            "label": "Last modified date",
+            "type": "datetime",
+            "fieldType": "date",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "modificationMetadata": {
+              "readOnlyValue": true
+            }
+          },
+          {
+            "name": "hs_object_id",
+            "label": "Record ID",
+            "type": "number",
+            "fieldType": "number",
+            "description": "",
+            "options": [],
+            "hubspotDefined": true,
+            "modificationMetadata": {
+              "readOnlyValue": true
+            }
+          },
+          {
+            "name": "region",
+            "label": "Region",
+            "type": "string",
+            "fieldType": "text",
+            "description": "",
+            "options": [],
+            "hubspotDefined": false
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "id": "501",
+            "type": "PERSON",
+            "email": "ada@example.com",
+            "firstName": "Ada",
+            "lastName": "Example",
+            "userId": 601,
+            "archived": false,
+            "createdAt": "2026-01-02T00:00:00Z",
+            "updatedAt": "2026-01-02T00:00:00Z"
+          },
+          {
+            "id": "502",
+            "type": "QUEUE",
+            "firstName": "Inbound",
+            "lastName": "queue",
+            "archived": false,
+            "createdAt": "2026-01-02T00:00:00Z",
+            "updatedAt": "2026-01-02T00:00:00Z"
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "objectType": "deal",
+      "key": "dealname",
+      "label": "Deal name",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "name"
+    },
+    {
+      "objectType": "deal",
+      "key": "amount",
+      "label": "Amount",
+      "type": "money",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "amount"
+    },
+    {
+      "objectType": "deal",
+      "key": "closedate",
+      "label": "Close date",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "closeDate"
+    },
+    {
+      "objectType": "deal",
+      "key": "pipeline",
+      "label": "Pipeline",
+      "type": "unsupported",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "pipelineId"
+    },
+    {
+      "objectType": "deal",
+      "key": "dealstage",
+      "label": "Deal stage",
+      "type": "unsupported",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "stageId"
+    },
+    {
+      "objectType": "deal",
+      "key": "hubspot_owner_id",
+      "label": "Deal owner",
+      "type": "user",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "ownerId"
+    },
+    {
+      "objectType": "deal",
+      "key": "createdate",
+      "label": "Create date",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "createdAt"
+    },
+    {
+      "objectType": "deal",
+      "key": "hs_lastmodifieddate",
+      "label": "Last modified date",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "updatedAt"
+    },
+    {
+      "objectType": "deal",
+      "key": "hs_object_id",
+      "label": "Record ID",
+      "type": "number",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "id"
+    },
+    {
+      "objectType": "deal",
+      "key": "region",
+      "label": "Region",
+      "type": "text",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "deal",
+      "key": "owner_queue",
+      "label": "Owner queue",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "options": [
+        {
+          "key": "502",
+          "label": "Inbound queue",
+          "active": true
+        }
+      ]
+    }
+  ]
+}

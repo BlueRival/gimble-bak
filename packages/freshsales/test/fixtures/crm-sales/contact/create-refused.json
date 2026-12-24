@@ -1,0 +1,69 @@
+{
+  "source": "https://developers.freshworks.com/crm/api/#error",
+  "operation": "create",
+  "input": {
+    "firstName": "Cy",
+    "lastName": "Example",
+    "title": "Buyer",
+    "emails": [
+      {
+        "address": "cy@example.test",
+        "kind": "work",
+        "primary": true
+      }
+    ],
+    "phones": [
+      {
+        "number": "+1 555 0101",
+        "kind": "work",
+        "primary": true
+      },
+      {
+        "number": "+1 555 0102",
+        "kind": "mobile",
+        "primary": false
+      }
+    ],
+    "addresses": [
+      {
+        "kind": "mailing",
+        "line1": "1 Example Street",
+        "line2": "Floor 2",
+        "city": "Springfield",
+        "region": "OR",
+        "postalCode": "97477",
+        "country": "United States"
+      }
+    ],
+    "companyId": "10",
+    "ownerId": "1",
+    "customFields": {
+      "cf_segment": {
+        "type": "enum",
+        "value": "Retail"
+      },
+      "cf_seats": {
+        "type": "number",
+        "value": "25"
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 400,
+      "body": {
+        "errors": {
+          "code": 400,
+          "message": [
+            "Name can't be blank"
+          ]
+        }
+      }
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "validation_failed",
+    "retryable": false
+  }
+}

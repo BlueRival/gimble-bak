@@ -5,9 +5,11 @@ import type {
   ConnectorVersion,
   FieldsContext,
 } from '../contract/connector.js';
+import type { ChangesHandler } from '../contract/changes.js';
 import type { Outcome } from '../contract/outcome.js';
 import type { Limiter } from '../contract/services.js';
 import type { ConnectionData, QuotaReading } from '../model/connection.js';
+import type { TenantId } from '../model/primitives.js';
 import type { Environment } from './environment.js';
 import { createFacts, type Facts } from './facts.js';
 import { createGrant, type Grant, type UpdateConnection } from './grant.js';
@@ -33,6 +35,9 @@ export interface SessionSettings {
 export interface Session {
   readonly env: Environment;
   readonly connectorId: string;
+  readonly tenantId: TenantId;
+  /** Absent when the connector cannot report changes. */
+  readonly changes: ChangesHandler | undefined;
   readonly versionName: string;
   /** The version that the connection uses. */
   readonly current: ConnectorVersion;
@@ -153,6 +158,8 @@ export function openSession(settings: SessionSettings, version: ConnectorVersion
   return {
     env,
     connectorId: manifest.id,
+    tenantId: data.tenant.tenantId,
+    changes: configured.changes,
     versionName: data.connectorVersion,
     current: version,
     facts,

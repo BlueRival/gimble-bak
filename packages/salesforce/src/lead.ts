@@ -8,6 +8,7 @@ import type { FeatureOf, ObjectHandler } from '@gimble/server/connector';
 import { deletedWindowDays, readOnly, readWrite, unreadable } from './features.js';
 import { leadColumns, leadOf, leadSent } from './map/lead.js';
 import { recordHandlers } from './records.js';
+import { personMatch, searchBy } from './search.js';
 
 const handlers = recordHandlers<Lead, LeadUpdate>({
   objectType: 'lead',
@@ -25,14 +26,15 @@ export const leads: ObjectHandler<Lead, LeadCreate, LeadUpdate> = {
   update: (ctx, id, { changes, options }) => handlers.update(ctx, id, { changes, clear: options.clear ?? [] }),
   delete: (ctx, id) => handlers.remove(ctx, id),
   listDeleted: handlers.listDeleted,
+  search: searchBy(handlers.search, { email: personMatch }),
 };
 
 const required = { ...readWrite, requiredOnCreate: true, clearable: false };
 
 export const leadFeatures: FeatureOf<'lead'> = {
   modifiedSince: 'best_effort',
-  searchFields: [],
-  searchConsistency: 'eventual',
+  searchFields: ['email'],
+  searchConsistency: 'immediate',
   customFields: true,
   optimisticConcurrency: false,
   deletion: 'recoverable',

@@ -24,9 +24,9 @@ export const calls: ObjectHandler<Call, CallCreate, CallUpdate> = objectHandler<
 });
 
 /**
- * What calls support. A call links only to contacts, companies and deals, and only when it is created. Its time is
- * required, because `hs_timestamp` is. The phone is the other party's number, so a write sends it with the direction,
- * and it is never emptied, because HubSpot keeps both numbers.
+ * What calls support. A call links only to contacts, companies, deals and leads, and only when it is created. Its
+ * time is required, because `hs_timestamp` is. The phone is the other party's number, so a write sends it with the
+ * direction, and it is never emptied, because HubSpot keeps both numbers.
  */
 export const callFeatures: FeatureOf<'call'> = {
   modifiedSince: 'best_effort',
@@ -34,7 +34,7 @@ export const callFeatures: FeatureOf<'call'> = {
   customFields: true,
   optimisticConcurrency: false,
   deletion: 'recoverable',
-  maxLinks: { user: 0, lead: 0, pipeline: 0, task: 0, call: 0, meeting: 0, note: 0, email: 0 },
+  maxLinks: { user: 0, pipeline: 0, task: 0, call: 0, meeting: 0, note: 0, email: 0 },
   fields: {
     subject: readWrite,
     body: readWrite,

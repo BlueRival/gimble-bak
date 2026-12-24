@@ -1,3 +1,7 @@
+## 0.0.128 - 2026-12-24
+
+- Added: `browserSignIn` in the testkit, and `signIn` on `runLive`, for connectors that sign in at the CRM's own page.
+
 ## 0.0.127 - 2026-12-24
 
 - Internal: the HubSpot connector's setup and README name service keys.

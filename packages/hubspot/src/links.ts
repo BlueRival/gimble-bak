@@ -107,6 +107,24 @@ export const leadToContact: Primary = { from: 'leads', to: 'contacts', operation
 /** The id of the primary contact of each lead. */
 export const primaryContacts = (ctx: CallContext, ids: readonly string[]) => primaries(ctx, leadToContact, ids);
 
+/** The guide's default type id for "Deal to primary company". */
+export const dealToCompany: Primary = { from: 'deals', to: 'companies', operation: 'deal.associations', typeId: 5 };
+/** The guide's default type id for "Deal to contact". */
+export const dealToContact: Primary = { from: 'deals', to: 'contacts', operation: 'deal.associations', typeId: 3 };
+
+/** The id of the primary company of each deal. */
+export const primaryDealCompanies = (ctx: CallContext, ids: readonly string[]) => primaries(ctx, dealToCompany, ids);
+
+/** The ids of every contact of each deal. */
+export async function dealContacts(
+  ctx: CallContext,
+  ids: readonly string[],
+): Promise<Outcome<Links<readonly string[]>>> {
+  const got = await associations(ctx, dealToContact, { ids, enough: () => false });
+  if (!got.ok) return got;
+  return { ok: true, value: new Map([...got.value].map(([id, to]) => [id, to.map(({ toObjectId }) => toObjectId)])) };
+}
+
 /** One record a record links to. The mapping turns it into a unified `RecordRef`. */
 export interface Link {
   readonly objectType: ObjectType;

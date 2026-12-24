@@ -255,9 +255,21 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
     conversion fields are not readable; `converted` reads as false. `convert` is not declared (no documented
     conversion). The companies scopes cover leads: the lead reference pages list them as alternatives to the leads
     scopes.
-  - deal: `deals`. `contactIds` and `companyId` from associations (primary company association for `companyId`).
-  - pipeline: the Pipelines API for deals. Stage probability from `metadata.probability`; how won and lost are read is
-    unsettled (below), and `outcome` depends on it.
+  - deal: `deals`. `dealname` is `name`, `amount` is `amount`, `pipeline` and `dealstage` are `pipelineId` and `stageId`,
+    `hubspot_owner_id` is `ownerId`. `companyId` is the primary company (type id 5) and `contactIds` every contact (type
+    id 3), read from associations and `create_only`: changing them takes calls of their own. `closedate` is a moment:
+    `closeDate` is its day in the time zone of the account, and a write sends noon of that day there. `closedAt` is the
+    same moment on a won or lost deal. `outcome` is that of the deal's stage, so each page of deals also reads the
+    pipelines; a stage the account no longer has reads as `open`, and a deal without a stage has the stage id `none`. A
+    create without a stage goes to the first open stage of its pipeline, and a write that moves a deal sends both the
+    pipeline and the stage. `deal_currency_code` is not in the vendor's reference, so it is used only when it is among
+    the account's field definitions; without it, an account with several currencies reads amounts without a currency,
+    and a write in another currency than the account's is `validation_failed`. `probability`, `lostReason` and `source`
+    are not declared: the reference does not name their properties. Search is by name, `dealname` `EQ`. The deal pages
+    list the companies scopes as alternatives to the deals scopes.
+  - pipeline: the Pipelines API for deals (`0-3`), one answer without pages. A stage's `probability` is
+    `metadata.probability` times 100. `1.0` is won and `0.0` is lost, as the pipelines guide says; a stage whose
+    `metadata.isClosed` is `false` is open. The default pipeline is the one with the id `default`, else the first.
   - task, call, meeting, note, email: the five engagement objects, one to one. Links to records are associations created
     with the record (the documented default association type ids per pair). A create sets the time of the activity
     (`hs_timestamp`) to the handle's clock, except for a task, where it is the due time, a call, where it is the call's
@@ -345,7 +357,9 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
 - Errors: `{ status, message, category, errors[] }`. `429` with `policyName` `DAILY` is `quota_exhausted`, otherwise
   `rate_limited`. `423 Locked` retries after 2 seconds. `477` (account moving data centers) is `unavailable` with its
   `Retry-After`. `403` with missing scopes is `permission_denied`.
-- Unsettled: refresh token lifetime and rotation; PKCE; the won and lost markers of deal stages; deal currency property;
+- Unsettled: refresh token lifetime and rotation; PKCE; the properties that hold a deal's currency, lost reason and
+  probability; which pipeline is the default one when none has the id `default`; whether a deal can be without a stage;
+
   how long archived records are listed; how merged ids are reported for `mergedInto`; the error for a duplicate email on
   create; the search delay in practice; the scopes of calls, meetings and emails; the URL length limit when every
   property is requested (fall back to batch read if it is too short); the private app tier limits by plan; whether `IN`

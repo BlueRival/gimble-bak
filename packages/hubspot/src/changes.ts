@@ -42,6 +42,7 @@ export function changesFor({ clientSecret }: Options): { readonly changes?: AppC
         company: kinds,
         contact: kinds,
         lead: kinds,
+        deal: kinds,
         task: kinds,
         call: kinds,
         meeting: kinds,

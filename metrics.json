@@ -19,12 +19,12 @@
   },
   "@gimble/hubspot": {
     "linesPct": 100,
-    "branchesPct": 95.99,
-    "tests": 219,
+    "branchesPct": 96.43,
+    "tests": 265,
     "testMs": 273,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 831078
+    "unpackedBytes": 941221
   },
   "@gimble/pipedrive": {
     "linesPct": 100,

@@ -7,12 +7,14 @@ import { emailFeatures, emails } from './email.js';
 import { meetingFeatures, meetings } from './meeting.js';
 import { companies, companyFeatures } from './company.js';
 import { contactFeatures, contacts } from './contact.js';
+import { dealFeatures, deals } from './deal.js';
 import { fields } from './fields.js';
 import { leadFeatures, leads } from './lead.js';
 import { manifest } from './manifest.js';
 import { withLeadLinks } from './narrow.js';
 import { noteFeatures, notes } from './note.js';
 import { Options } from './options.js';
+import { pipelineFeatures, pipelines } from './pipeline.js';
 import { setupFor } from './setup.js';
 import { taskFeatures, tasks } from './task.js';
 import { userFeatures, users } from './user.js';
@@ -25,6 +27,8 @@ const version = {
     company: companyFeatures,
     contact: contactFeatures,
     lead: leadFeatures,
+    deal: dealFeatures,
+    pipeline: pipelineFeatures,
     note: noteFeatures,
     task: taskFeatures,
     call: callFeatures,
@@ -36,6 +40,8 @@ const version = {
     company: companies,
     contact: contacts,
     lead: leads,
+    deal: deals,
+    pipeline: pipelines,
     note: notes,
     task: tasks,
     call: calls,

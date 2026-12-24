@@ -26,8 +26,8 @@ The run creates records in the account and deletes them at the end.
 Your HubSpot app needs these scopes, which the connector asks for by default:
 
 - `oauth`: the account's details.
-- `crm.objects.companies.read` and `crm.objects.companies.write`: companies, contacts, leads, notes, tasks, calls,
-  meetings and emails, and the links between them.
+- `crm.objects.companies.read` and `crm.objects.companies.write`: companies, contacts, leads, deals,
+  pipelines, notes, tasks, calls, meetings and emails, and the links between them.
 - `crm.objects.owners.read`: users.
 
 If your app has other scopes, pass the same list in the connector's `scopes` option.
@@ -71,7 +71,16 @@ one of them, pass the limits of that plan in `limitsOverride`.
   Create makes the contact, then the lead named after it; if the lead is refused, the error's `partial` names the
   contact that was made. `leadStatus` is HubSpot's lead label. A lead's owner and conversion are not read yet, and
   `converted` reads as false.
-- Company search: by name or domain. Contact search: by email address. Lead search: by name.
+- Deals: list, list by time of change, list deleted, get, create, update, delete and search by name. `companyId` is the
+  deal's primary company and `contactIds` are all its contacts; both are set when the deal is created. HubSpot keeps the
+  close date as a moment: `closeDate` is its day in the time zone of the account, and a write sends noon of the day.
+  `outcome` comes from the probability of the deal's stage: 100% is won and 0% is lost. `closedAt` is the close date of
+  a deal that is won or lost. A new deal without a stage goes to the first open stage of its pipeline. In an account
+  with several currencies, an amount whose currency is not known is read without one.
+- A deal's probability, lost reason and source are not read into the unified fields yet. HubSpot's own fields for them
+  are among the custom fields.
+- Pipelines: list and get, read only, for deals.
+- Company search: by name or domain. Contact search: by email address. Lead and deal search: by name.
 - A contact has one email address, up to three phone numbers (work, mobile and fax, one each) and one address.
   A contact's company is its primary company, read only. A contact's birthday is not read yet.
 

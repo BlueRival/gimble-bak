@@ -97,6 +97,13 @@
           "id": "7",
           "change": "updated",
           "at": "2026-01-01T00:00:00.000Z"
+        },
+        {
+          "tenantId": "33",
+          "objectType": "deal",
+          "id": "9",
+          "change": "created",
+          "at": "2026-01-01T00:00:00.000Z"
         }
       ]
     },
@@ -250,6 +257,13 @@
           "objectType": "contact",
           "id": "17",
           "change": "updated",
+          "at": "2026-01-01T00:00:00.000Z"
+        },
+        {
+          "tenantId": "33",
+          "objectType": "deal",
+          "id": "19",
+          "change": "created",
           "at": "2026-01-01T00:00:00.000Z"
         }
       ]

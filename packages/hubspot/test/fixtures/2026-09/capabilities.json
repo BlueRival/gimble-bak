@@ -385,6 +385,147 @@
           "list_deleted"
         ]
       },
+      "deal": {
+        "modifiedSince": "best_effort",
+        "searchFields": [
+          "name"
+        ],
+        "searchConsistency": "eventual",
+        "customFields": true,
+        "optimisticConcurrency": false,
+        "deletion": "recoverable",
+        "fields": {
+          "name": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": true,
+            "clearable": false
+          },
+          "amount": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": true
+          },
+          "probability": {
+            "readable": false,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "closeDate": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": true
+          },
+          "lostReason": {
+            "readable": false,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "companyId": {
+            "readable": true,
+            "writable": "create_only",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "ownerId": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": true
+          },
+          "source": {
+            "readable": false,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "pipelineId": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "stageId": {
+            "readable": true,
+            "writable": "always",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "outcome": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "closedAt": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "contactIds": {
+            "readable": true,
+            "writable": "create_only",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "status": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          }
+        },
+        "operations": [
+          "list",
+          "get",
+          "create",
+          "update",
+          "delete",
+          "search",
+          "list_deleted"
+        ]
+      },
+      "pipeline": {
+        "modifiedSince": "none",
+        "searchFields": [],
+        "customFields": false,
+        "optimisticConcurrency": false,
+        "fields": {
+          "name": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "stages": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "isDefault": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          },
+          "status": {
+            "readable": true,
+            "writable": "never",
+            "requiredOnCreate": false,
+            "clearable": false
+          }
+        },
+        "operations": [
+          "list",
+          "get"
+        ]
+      },
       "task": {
         "modifiedSince": "best_effort",
         "searchFields": [],
@@ -806,6 +947,13 @@
         "merged"
       ],
       "lead": [
+        "created",
+        "updated",
+        "deleted",
+        "restored",
+        "merged"
+      ],
+      "deal": [
         "created",
         "updated",
         "deleted",

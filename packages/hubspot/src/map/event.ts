@@ -15,6 +15,8 @@ const objects: Readonly<Record<string, ObjectType>> = {
   contact: 'contact',
   '0-2': 'company',
   company: 'company',
+  '0-3': 'deal',
+  deal: 'deal',
   '0-136': 'lead',
   '0-27': 'task',
   '0-48': 'call',

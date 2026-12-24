@@ -1,0 +1,346 @@
+{
+  "source": "https://www.zoho.com/crm/developer/docs/api/v8/notifications/enable.html",
+  "watch": {
+    "secret": "watch-secret",
+    "objectTypes": [
+      "user",
+      "company",
+      "contact",
+      "lead",
+      "deal",
+      "task",
+      "call",
+      "meeting"
+    ],
+    "responses": [
+      {
+        "status": 200,
+        "body": {
+          "watch": [
+            {
+              "code": "SUCCESS",
+              "details": {
+                "events": [
+                  {
+                    "channel_expiry": "2026-01-07T23:55:00+00:00",
+                    "resource_uri": "https://www.zohoapis.eu/crm/v8/Leads",
+                    "resource_id": "554023000000000125",
+                    "resource_name": "Leads",
+                    "channel_id": "123456789012345"
+                  }
+                ]
+              },
+              "message": "Successfully subscribed for actions-watch of the given module",
+              "status": "success"
+            }
+          ]
+        }
+      },
+      {
+        "status": 200,
+        "body": {
+          "watch": [
+            {
+              "code": "SUCCESS",
+              "details": {
+                "resource_uri": "https://www.zohoapis.eu/crm/v8/Leads",
+                "resource_id": "554023000000000125",
+                "channel_id": "123456789012345"
+              },
+              "message": "Successfully un-subscribed from actions-watch",
+              "status": "success"
+            }
+          ]
+        }
+      }
+    ],
+    "requests": [
+      "POST https://www.zohoapis.eu/crm/v8/actions/watch",
+      "DELETE https://www.zohoapis.eu/crm/v8/actions/watch"
+    ]
+  },
+  "received": [
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "server_time": 1767225600000,
+          "query_params": {
+            "watch": "w-1"
+          },
+          "module": "Leads",
+          "resource_uri": "https://www.zohoapis.eu/crm/v8/Leads",
+          "ids": [
+            "5725767000003000064"
+          ],
+          "affected_fields": [],
+          "operation": "insert",
+          "channel_id": "123456789012345",
+          "token": "watch-secret"
+        }
+      },
+      "changes": [
+        {
+          "objectType": "lead",
+          "id": "5725767000003000064",
+          "change": "created"
+        }
+      ]
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "server_time": 1767225600000,
+          "query_params": {
+            "watch": "w-1"
+          },
+          "module": "Accounts",
+          "resource_uri": "https://www.zohoapis.eu/crm/v8/Accounts",
+          "ids": [
+            "5725767000003000065"
+          ],
+          "affected_fields": [],
+          "operation": "update",
+          "channel_id": "123456789012345",
+          "token": "watch-secret"
+        }
+      },
+      "changes": [
+        {
+          "objectType": "company",
+          "id": "5725767000003000065",
+          "change": "updated"
+        }
+      ]
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "server_time": 1767225600000,
+          "query_params": {
+            "watch": "w-1"
+          },
+          "module": "Contacts",
+          "resource_uri": "https://www.zohoapis.eu/crm/v8/Contacts",
+          "ids": [
+            "5725767000003000066"
+          ],
+          "affected_fields": [],
+          "operation": "delete",
+          "channel_id": "123456789012345",
+          "token": "watch-secret"
+        }
+      },
+      "changes": [
+        {
+          "objectType": "contact",
+          "id": "5725767000003000066",
+          "change": "deleted"
+        }
+      ]
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "server_time": 1767225600000,
+          "query_params": {
+            "watch": "w-1"
+          },
+          "module": "Deals",
+          "resource_uri": "https://www.zohoapis.eu/crm/v8/Deals",
+          "ids": [
+            "5725767000003000067"
+          ],
+          "affected_fields": [],
+          "operation": "insert",
+          "channel_id": "123456789012345",
+          "token": "watch-secret"
+        }
+      },
+      "changes": [
+        {
+          "objectType": "deal",
+          "id": "5725767000003000067",
+          "change": "created"
+        }
+      ]
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "server_time": 1767225600000,
+          "query_params": {
+            "watch": "w-1"
+          },
+          "module": "Tasks",
+          "resource_uri": "https://www.zohoapis.eu/crm/v8/Tasks",
+          "ids": [
+            "5725767000003000068"
+          ],
+          "affected_fields": [],
+          "operation": "update",
+          "channel_id": "123456789012345",
+          "token": "watch-secret"
+        }
+      },
+      "changes": [
+        {
+          "objectType": "task",
+          "id": "5725767000003000068",
+          "change": "updated"
+        }
+      ]
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "server_time": 1767225600000,
+          "query_params": {
+            "watch": "w-1"
+          },
+          "module": "Calls",
+          "resource_uri": "https://www.zohoapis.eu/crm/v8/Calls",
+          "ids": [
+            "5725767000003000069"
+          ],
+          "affected_fields": [],
+          "operation": "insert",
+          "channel_id": "123456789012345",
+          "token": "watch-secret"
+        }
+      },
+      "changes": [
+        {
+          "objectType": "call",
+          "id": "5725767000003000069",
+          "change": "created"
+        }
+      ]
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "server_time": 1767225600000,
+          "query_params": {
+            "watch": "w-1"
+          },
+          "module": "Events",
+          "resource_uri": "https://www.zohoapis.eu/crm/v8/Events",
+          "ids": [
+            "5725767000003000070"
+          ],
+          "affected_fields": [],
+          "operation": "delete",
+          "channel_id": "123456789012345",
+          "token": "watch-secret"
+        }
+      },
+      "changes": [
+        {
+          "objectType": "meeting",
+          "id": "5725767000003000070",
+          "change": "deleted"
+        }
+      ]
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "server_time": 1767225600000,
+          "query_params": {
+            "watch": "w-1"
+          },
+          "module": "users",
+          "resource_uri": "https://www.zohoapis.eu/crm/v8/users",
+          "ids": [
+            "5725767000003000071"
+          ],
+          "affected_fields": [],
+          "operation": "update",
+          "channel_id": "123456789012345",
+          "token": "watch-secret"
+        }
+      },
+      "changes": [
+        {
+          "objectType": "user",
+          "id": "5725767000003000071",
+          "change": "updated"
+        }
+      ]
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1",
+        "headers": {
+          "content-type": "application/json"
+        },
+        "body": {
+          "server_time": 1767225600000,
+          "query_params": {
+            "watch": "w-1"
+          },
+          "module": "Quotes",
+          "resource_uri": "https://www.zohoapis.eu/crm/v8/Quotes",
+          "ids": [
+            "5725767000003000072"
+          ],
+          "affected_fields": [],
+          "operation": "insert",
+          "channel_id": "123456789012345",
+          "token": "watch-secret"
+        }
+      },
+      "changes": []
+    }
+  ]
+}

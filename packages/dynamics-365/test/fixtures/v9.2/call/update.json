@@ -1,0 +1,59 @@
+{
+  "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/update-delete-table-rows",
+  "operation": "update",
+  "input": {
+    "id": "00000000-0000-4000-8000-000000000060",
+    "changes": {
+      "subject": "Second talk"
+    },
+    "options": {
+      "clear": [
+        "body"
+      ]
+    }
+  },
+  "request": {
+    "method": "PATCH",
+    "url": "https://example.api.crm4.dynamics.com/api/data/v9.2/phonecalls(00000000-0000-4000-8000-000000000060)",
+    "body": {
+      "description": null,
+      "subject": "Second talk"
+    }
+  },
+  "responses": [
+    {
+      "status": 204,
+      "body": ""
+    },
+    {
+      "status": 200,
+      "body": {
+        "@odata.etag": "W/\"1001\"",
+        "createdon": "2026-01-05T10:00:00Z",
+        "modifiedon": "2026-02-10T12:30:00Z",
+        "_ownerid_value": "00000000-0000-4000-8000-000000000001",
+        "_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "systemuser",
+        "_transactioncurrencyid_value": "00000000-0000-4000-8000-000000000100",
+        "transactioncurrencyid": {
+          "transactioncurrencyid": "00000000-0000-4000-8000-000000000100",
+          "isocurrencycode": "EUR"
+        },
+        "activityid": "00000000-0000-4000-8000-000000000060",
+        "subject": "Second talk",
+        "description": null,
+        "scheduledstart": "2026-02-02T09:00:00Z",
+        "directioncode": true,
+        "actualdurationminutes": 5,
+        "phonenumber": "+1 555 0102",
+        "new_region": 1,
+        "new_seats": 25,
+        "actualstart": null,
+        "_regardingobjectid_value": "00000000-0000-4000-8000-000000000020",
+        "_regardingobjectid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "contact"
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

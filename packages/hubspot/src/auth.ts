@@ -22,7 +22,10 @@ type Client = Readonly<{ clientId: string; clientSecret: string; scopes: readonl
 
 const bearer = (token: string) => ({ authorization: `Bearer ${token}` });
 
-/** How the credentials go on a request: an access token and a private app's token both travel as a bearer token. */
+/**
+ * How the credentials go on a request: an access token, a service key and a private app's token all travel as a bearer
+ * token.
+ */
 export function apply(credentials: Credentials) {
   return { headers: bearer(credentials.kind === 'oauth' ? credentials.accessToken : credentials.apiKey) };
 }
@@ -104,7 +107,10 @@ function oauth(client: Client): Omit<ConnectorAuth, 'apply'> {
   };
 }
 
-/** The auth functions for the options: OAuth when the app's client id is given, otherwise private app tokens. */
+/**
+ * The auth functions for the options: OAuth when the app's client id is given, otherwise a service key or a private
+ * app's token.
+ */
 export function authFor(options: Options): ConnectorAuth {
   const verifyApiKey: ConnectorAuth['verifyApiKey'] = (ctx, { apiKey }) =>
     account(ctx, apiKey, Credentials.parse({ kind: 'api_key', apiKey, attributes: {} }));

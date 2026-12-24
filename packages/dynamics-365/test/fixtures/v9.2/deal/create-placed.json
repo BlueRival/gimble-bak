@@ -1,0 +1,234 @@
+{
+  "source": "https://learn.microsoft.com/en-us/power-automate/developer/business-process-flows-code",
+  "operation": "create",
+  "input": {
+    "name": "First order",
+    "amount": {
+      "amount": "1200.5",
+      "currency": "EUR"
+    },
+    "pipelineId": "00000000-0000-4000-8000-000000000200",
+    "stageId": "00000000-0000-4000-8000-000000000202"
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://example.api.crm4.dynamics.com/api/data/v9.2/workflows",
+    "query": {
+      "$select": "name,uniquename,statecode,processorder,primaryentity",
+      "$filter": "category eq 4 and type eq 1 and (primaryentity eq 'opportunity' or primaryentity eq 'lead')"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "workflowid": "00000000-0000-4000-8000-000000000200",
+            "name": "Opportunity Sales Process",
+            "uniquename": "opportunitysalesprocess",
+            "statecode": 1,
+            "processorder": 1,
+            "primaryentity": "opportunity"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "processstageid": "00000000-0000-4000-8000-000000000202",
+            "stagename": "Propose",
+            "stagecategory": 2,
+            "_processid_value": "00000000-0000-4000-8000-000000000200"
+          },
+          {
+            "processstageid": "00000000-0000-4000-8000-000000000201",
+            "stagename": "Develop",
+            "stagecategory": 1,
+            "_processid_value": "00000000-0000-4000-8000-000000000200"
+          },
+          {
+            "processstageid": "00000000-0000-4000-8000-000000000203",
+            "stagename": "Close",
+            "stagecategory": 3,
+            "_processid_value": "00000000-0000-4000-8000-000000000200"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "transactioncurrencyid": "00000000-0000-4000-8000-000000000100",
+            "isocurrencycode": "EUR"
+          },
+          {
+            "transactioncurrencyid": "00000000-0000-4000-8000-000000000101",
+            "isocurrencycode": "USD"
+          }
+        ]
+      }
+    },
+    {
+      "status": 201,
+      "body": {
+        "opportunityid": "00000000-0000-4000-8000-000000000040"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "opportunityid": "00000000-0000-4000-8000-000000000040",
+        "statecode": 0
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "LogicalName": "opportunitysalesprocess",
+            "EntitySetName": "opportunitysalesprocesses",
+            "PrimaryIdAttribute": "businessprocessflowinstanceid"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "businessprocessflowinstanceid": "00000000-0000-4000-8000-000000000210",
+            "_opportunityid_value": "00000000-0000-4000-8000-000000000040",
+            "_activestageid_value": "00000000-0000-4000-8000-000000000201",
+            "traversedpath": "00000000-0000-4000-8000-000000000201",
+            "statecode": 0,
+            "modifiedon": "2026-02-10T12:30:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "processstageid": "00000000-0000-4000-8000-000000000201"
+          },
+          {
+            "processstageid": "00000000-0000-4000-8000-000000000202"
+          },
+          {
+            "processstageid": "00000000-0000-4000-8000-000000000203"
+          }
+        ]
+      }
+    },
+    {
+      "status": 204,
+      "body": ""
+    },
+    {
+      "status": 200,
+      "body": {
+        "@odata.etag": "W/\"1001\"",
+        "createdon": "2026-01-05T10:00:00Z",
+        "modifiedon": "2026-02-10T12:30:00Z",
+        "_ownerid_value": "00000000-0000-4000-8000-000000000001",
+        "_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "systemuser",
+        "_transactioncurrencyid_value": "00000000-0000-4000-8000-000000000100",
+        "transactioncurrencyid": {
+          "transactioncurrencyid": "00000000-0000-4000-8000-000000000100",
+          "isocurrencycode": "EUR"
+        },
+        "opportunityid": "00000000-0000-4000-8000-000000000040",
+        "name": "First order",
+        "estimatedvalue": 1200.5,
+        "closeprobability": 10,
+        "estimatedclosedate": "2026-06-30",
+        "new_region": 1,
+        "new_seats": 25,
+        "actualclosedate": null,
+        "_parentaccountid_value": "00000000-0000-4000-8000-000000000010",
+        "_parentcontactid_value": "00000000-0000-4000-8000-000000000020",
+        "statecode": 0
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "workflowid": "00000000-0000-4000-8000-000000000200",
+            "name": "Opportunity Sales Process",
+            "uniquename": "opportunitysalesprocess",
+            "statecode": 1,
+            "processorder": 1,
+            "primaryentity": "opportunity"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "processstageid": "00000000-0000-4000-8000-000000000202",
+            "stagename": "Propose",
+            "stagecategory": 2,
+            "_processid_value": "00000000-0000-4000-8000-000000000200"
+          },
+          {
+            "processstageid": "00000000-0000-4000-8000-000000000201",
+            "stagename": "Develop",
+            "stagecategory": 1,
+            "_processid_value": "00000000-0000-4000-8000-000000000200"
+          },
+          {
+            "processstageid": "00000000-0000-4000-8000-000000000203",
+            "stagename": "Close",
+            "stagecategory": 3,
+            "_processid_value": "00000000-0000-4000-8000-000000000200"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "LogicalName": "opportunitysalesprocess",
+            "EntitySetName": "opportunitysalesprocesses",
+            "PrimaryIdAttribute": "businessprocessflowinstanceid"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "businessprocessflowinstanceid": "00000000-0000-4000-8000-000000000210",
+            "_opportunityid_value": "00000000-0000-4000-8000-000000000040",
+            "_activestageid_value": "00000000-0000-4000-8000-000000000202",
+            "traversedpath": "00000000-0000-4000-8000-000000000201",
+            "statecode": 0,
+            "modifiedon": "2026-02-10T12:30:00Z"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

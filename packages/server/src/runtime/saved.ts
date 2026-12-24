@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 import { fail, type Outcome } from '../contract/outcome.js';
+import { WatchData } from '../model/changes.js';
 import { ConnectionData } from '../model/connection.js';
 import { type ConnectorId, SavedConnection, SavedSetup } from '../model/primitives.js';
 import { SetupData } from '../model/setup.js';
@@ -21,6 +22,7 @@ interface Kind<T> {
 
 const connection: Kind<ConnectionData> = { name: 'connection', schema: ConnectionData };
 const setup: Kind<SetupData> = { name: 'setup', schema: SetupData };
+const watch: Kind<WatchData> = { name: 'watch', schema: WatchData };
 
 function open<T extends { readonly connectorId: ConnectorId }>(
   saved: string,
@@ -43,4 +45,8 @@ export function openConnection(saved: string, connectorId: ConnectorId): Outcome
 
 export function openSetup(saved: string, connectorId: ConnectorId): Outcome<SetupData> {
   return open(saved, connectorId, setup);
+}
+
+export function openWatch(saved: string, connectorId: ConnectorId): Outcome<WatchData> {
+  return open(saved, connectorId, watch);
 }

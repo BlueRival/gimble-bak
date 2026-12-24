@@ -34,6 +34,12 @@ describe('recordedCrm', () => {
     expect([...saved.values()].map(({ input }) => input)).toEqual([{ pageSize: 5 }, {}]);
   });
 
+  test('saves no users, who are the people of the account', async () => {
+    const { crm, saved } = await recording();
+    await crm.users.list();
+    expect(saved.size).toBe(0);
+  });
+
   test('saves listDeleted as list_deleted with its query', async () => {
     const { crm, saved } = await recording();
     await crm.companies.listDeleted({ since: '2026-01-01T00:00:00Z' });

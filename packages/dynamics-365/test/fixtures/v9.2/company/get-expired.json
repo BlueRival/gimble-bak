@@ -1,0 +1,23 @@
+{
+  "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/compose-http-requests-handle-errors",
+  "operation": "get",
+  "input": {
+    "id": "00000000-0000-4000-8000-000000000010"
+  },
+  "responses": [
+    {
+      "status": 401,
+      "body": {
+        "error": {
+          "code": "0x80048306",
+          "message": "Token expired"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "auth_required",
+    "retryable": false
+  }
+}

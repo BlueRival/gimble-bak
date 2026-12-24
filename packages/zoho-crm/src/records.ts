@@ -18,7 +18,7 @@ import { classifyWrite, messages } from './classify.js';
 import { readMaybe, select } from './coql.js';
 import type { View } from './map/record.js';
 import { instantOf, zohoTime } from './map/time.js';
-import { type DeletedRow, DeletedRows, OneRow, type Row, Written, zohoId } from './vendor/record.js';
+import { type DeletedRow, DeletedRows, OneRow, type Row, Rows, Written, zohoId } from './vendor/record.js';
 
 /** One kind of record: the module that holds it and how it becomes a unified record and back. */
 export interface RecordKind<Unified, Changes> {
@@ -39,7 +39,7 @@ export async function viewOf(ctx: CallContext, objectType: ObjectType): Promise<
 
 const notFound = () => fail('not_found', messages.missing);
 
-const request = (ctx: CallContext, operation: string, path: string): HttpRequest => ({
+export const request = (ctx: Pick<CallContext, 'credentials'>, operation: string, path: string): HttpRequest => ({
   method: 'GET',
   url: rest(ctx.credentials, path),
   operation,
@@ -132,7 +132,16 @@ function deletionOf({ id, deleted_time: time }: DeletedRow, since: string): read
   return deletedAt === undefined || Date.parse(deletedAt) < Date.parse(since) ? [] : [{ id, deletedAt }];
 }
 
-const pageNumber = /^[1-9]\d{0,8}$/;
+/** The number of a page, which is the cursor of the endpoints that count pages. */
+export const pageNumber = /^[1-9]\d{0,8}$/;
+
+export const badPage = () => fail('validation_failed', 'This cursor did not come from this list.');
+
+type Info = { readonly more_records?: boolean | null | undefined } | null | undefined;
+
+/** The cursor of the page after this one, when there is one. */
+export const nextPage = (page: string, info: Info) =>
+  info?.more_records === true ? { nextCursor: String(Number(page) + 1) } : {};
 
 /** One page of the records deleted since a time. The vendor states no order, so the cursor is the page number. */
 async function listDeleted(
@@ -140,7 +149,7 @@ async function listDeleted(
   ctx: CallContext,
   { since, cursor = '1' }: DeletedQuery,
 ): Promise<Outcome<Page<DeletedRecord>>> {
-  if (!pageNumber.test(cursor)) return fail('validation_failed', 'This cursor did not come from this list.');
+  if (!pageNumber.test(cursor)) return badPage();
   const sent: HttpRequest = {
     ...request(ctx, `${objectType}.list_deleted`, `${module}/deleted`),
     headers: { 'if-modified-since': zohoTime(since) },
@@ -150,8 +159,25 @@ async function listDeleted(
   if (!got.ok) return got;
   if (got.value === undefined) return { ok: true, value: { items: [] } };
   const { data, info } = got.value;
-  const next = info?.more_records === true ? { nextCursor: String(Number(cursor) + 1) } : {};
-  return { ok: true, value: { items: data.flatMap((row) => deletionOf(row, since)), ...next } };
+  return { ok: true, value: { items: data.flatMap((row) => deletionOf(row, since)), ...nextPage(cursor, info) } };
+}
+
+/** One page of the records with a phone number, from the search endpoint, which looks in every phone field. */
+async function byPhone<Unified, Changes>(
+  kind: RecordKind<Unified, Changes>,
+  ctx: CallContext,
+  { phone, cursor = '1' }: { readonly phone: string; readonly cursor?: string },
+): Promise<Outcome<Page<Unified>>> {
+  if (!pageNumber.test(cursor)) return badPage();
+  const view = await viewOf(ctx, kind.objectType);
+  if (!view.ok) return view;
+  const query = { phone, page: cursor, per_page: '200' };
+  const sent = { ...request(ctx, `${kind.objectType}.search`, `${kind.module}/search`), query };
+  const got = await readMaybe(ctx, sent, Rows);
+  if (!got.ok) return got;
+  if (got.value === undefined) return { ok: true, value: { items: [] } };
+  const { data, info } = got.value;
+  return { ok: true, value: { items: data.map((row) => kind.read(row, view.value)), ...nextPage(cursor, info) } };
 }
 
 /** The handlers of one kind of record, with the operations named `<objectType>.<operation>`. */
@@ -160,6 +186,7 @@ export function recordHandlers<Unified, Changes>(kind: RecordKind<Unified, Chang
     list: (ctx: CallContext, query: ListQuery) => selected(kind, ctx, { ...query, operation: 'list' }),
     /** The records that meet a COQL condition. */
     search: (ctx: CallContext, query: Wanted) => selected(kind, ctx, { ...query, operation: 'search' }),
+    byPhone: (ctx: CallContext, query: Parameters<typeof byPhone>[2]) => byPhone(kind, ctx, query),
     get: (ctx: CallContext, id: RemoteId, fields: readonly FieldKey[] | undefined) => get(kind, ctx, { id, fields }),
     create: (ctx: CallContext, changes: Changes) => write(kind, ctx, { changes, clear: [] }),
     update: (ctx: CallContext, id: RemoteId, edit: Omit<Edit<Changes>, 'id'>) => write(kind, ctx, { ...edit, id }),

@@ -1,7 +1,7 @@
 // How Pipedrive fields become field definitions, written from:
 // https://developers.pipedrive.com/docs/api/v2/openapi.yaml (GET /organizationFields: field_code, field_type, options;
 // POST /activities: the length of varchar and text values)
-import { FieldDefinition, type FieldType, type ObjectType } from '@gimble/core';
+import { FieldDefinition, type FieldType, type ObjectType } from '@gimble/server';
 import type { VendorField } from '../vendor/field.js';
 
 /** The Pipedrive fields of one object that back unified fields, by field code. */

@@ -1,7 +1,7 @@
 // Lists that keep archived records apart, as Pipedrive deals and leads do: the archived ones follow the others when
 // they are asked for, through a cursor that starts with `archived:`.
-import type { Page } from '@gimble/core';
-import type { Outcome } from '@gimble/core/connector';
+import type { Page } from '@gimble/server';
+import type { Outcome } from '@gimble/server/connector';
 import { nextOf } from './records.js';
 
 /** The start of a cursor into the archived records, which follow the others when they are asked for. */

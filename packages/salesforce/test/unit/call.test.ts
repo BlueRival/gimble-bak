@@ -1,5 +1,5 @@
-import { CallCreate, FieldDefinition, Instant, RemoteId } from '@gimble/core';
-import { type FieldCache, TenantSettings } from '@gimble/core/connector';
+import { CallCreate, FieldDefinition, Instant, RemoteId } from '@gimble/server';
+import { type FieldCache, TenantSettings } from '@gimble/server/connector';
 import { describe, expect, it } from 'vitest';
 import { calls } from '../../src/call.js';
 import { callContext, fakeHttp } from './http.js';

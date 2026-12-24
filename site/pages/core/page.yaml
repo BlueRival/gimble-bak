@@ -1,8 +1,0 @@
-schema: 2
-type: content
-label: Core
-title: '@gimble/core, one interface for many CRM systems - BlueRival'
-description: The part of gimble that is the same for every CRM, on npm as @gimble/core.
-hero:
-  title: '@gimble/core'
-  lead: The part of gimble that is the same for every CRM.

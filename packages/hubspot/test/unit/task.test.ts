@@ -1,5 +1,5 @@
-import { FieldDefinition, TaskUpdate } from '@gimble/core';
-import { TenantSettings } from '@gimble/core/connector';
+import { FieldDefinition, TaskUpdate } from '@gimble/server';
+import { TenantSettings } from '@gimble/server/connector';
 import { describe, expect, it } from 'vitest';
 import { taskCreated, taskOf, taskProperties } from '../../src/map/task.js';
 

@@ -5,7 +5,7 @@
 // say how a deal in it ends; DefaultProbability is its probability)
 // Salesforce sets the stages of a sales process per record type; reading sales processes is not settled, so every
 // active stage is in one pipeline.
-import { Decimal, Pipeline, RemoteId } from '@gimble/core';
+import { Decimal, Pipeline, RemoteId } from '@gimble/server';
 import type { OpportunityStage } from '../vendor/stage.js';
 import { entry } from './record.js';
 

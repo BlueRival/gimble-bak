@@ -1,1 +1,1 @@
-module.exports = require('@gimble/core/connector');
+module.exports = require('@gimble/server/connector');

@@ -1,5 +1,5 @@
 {
-  "@gimble/core": {
+  "@gimble/server": {
     "linesPct": 99.75,
     "branchesPct": 97.92,
     "tests": 568,

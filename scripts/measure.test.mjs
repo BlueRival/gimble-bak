@@ -1,25 +1,25 @@
 import { describe, expect, it } from 'vitest';
 import { compare, improve, measure } from './measure.mjs';
 
-const packages = [{ name: 'gimble', dir: '/repo/packages/core' }];
+const packages = [{ name: 'gimble', dir: '/repo/packages/server' }];
 
 const coverage = {
   total: {},
-  '/repo/packages/core/src/a.ts': { lines: { total: 100, covered: 90 }, branches: { total: 10, covered: 9 } },
-  '/repo/packages/core/src/b.ts': { lines: { total: 100, covered: 100 }, branches: { total: 0, covered: 0 } },
-  '/repo/packages/core-extra/src/c.ts': { lines: { total: 100, covered: 0 }, branches: { total: 10, covered: 0 } },
+  '/repo/packages/server/src/a.ts': { lines: { total: 100, covered: 90 }, branches: { total: 10, covered: 9 } },
+  '/repo/packages/server/src/b.ts': { lines: { total: 100, covered: 100 }, branches: { total: 0, covered: 0 } },
+  '/repo/packages/server-extra/src/c.ts': { lines: { total: 100, covered: 0 }, branches: { total: 10, covered: 0 } },
 };
 const assertion = (duration) => ({ duration });
 const tests = {
   testResults: [
-    { name: '/repo/packages/core/test/unit/a.test.ts', assertionResults: [assertion(2), assertion(3)] },
-    { name: '/repo/packages/core/test/unit/b.test.ts', assertionResults: [assertion(null)] },
-    { name: '/repo/packages/core/test/contract/c.test.ts', assertionResults: [assertion(4)] },
+    { name: '/repo/packages/server/test/unit/a.test.ts', assertionResults: [assertion(2), assertion(3)] },
+    { name: '/repo/packages/server/test/unit/b.test.ts', assertionResults: [assertion(null)] },
+    { name: '/repo/packages/server/test/contract/c.test.ts', assertionResults: [assertion(4)] },
     { name: '/repo/lint-rules/x.test.mjs', assertionResults: [assertion(50)] },
   ],
 };
-const inCore = '/repo/packages/core/src/a.ts';
-const lint = [inCore, inCore, inCore, '/repo/scripts/x.mjs', '/repo/packages/core-extra/src/c.ts'];
+const inCore = '/repo/packages/server/src/a.ts';
+const lint = [inCore, inCore, inCore, '/repo/scripts/x.mjs', '/repo/packages/server-extra/src/c.ts'];
 const files = (...paths) => paths.map((p) => ({ path: p }));
 const packs = {
   gimble: {
@@ -53,7 +53,7 @@ describe('measure', () => {
   });
 
   it('counts a package with no branches as fully covered', () => {
-    const only = { total: {}, '/repo/packages/core/src/b.ts': coverage['/repo/packages/core/src/b.ts'] };
+    const only = { total: {}, '/repo/packages/server/src/b.ts': coverage['/repo/packages/server/src/b.ts'] };
     expect(measure({ packages, coverage: only, tests, lint, packs, sources }).gimble?.branchesPct).toBe(100);
   });
 

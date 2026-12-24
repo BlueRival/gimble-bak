@@ -1,5 +1,5 @@
-import { FieldDefinition, RemoteId } from '@gimble/core';
-import { type FieldCache, TenantSettings } from '@gimble/core/connector';
+import { FieldDefinition, RemoteId } from '@gimble/server';
+import { type FieldCache, TenantSettings } from '@gimble/server/connector';
 import { describe, expect, it } from 'vitest';
 import { leads } from '../../src/lead.js';
 import { queueDefinition } from '../../src/map/lead.js';

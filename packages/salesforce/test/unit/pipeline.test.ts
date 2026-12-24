@@ -1,4 +1,4 @@
-import { RemoteId } from '@gimble/core';
+import { RemoteId } from '@gimble/server';
 import { describe, expect, it } from 'vitest';
 import { pipelines } from '../../src/pipeline.js';
 import { callContext, fakeHttp } from './http.js';

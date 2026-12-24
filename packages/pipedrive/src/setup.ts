@@ -1,7 +1,7 @@
 // What setup asks, from:
 // https://pipedrive.readme.io/docs/core-api-concepts-authentication
-import type { ConnectorSetup } from '@gimble/core/connector';
-import { fail } from '@gimble/core/connector';
+import type { ConnectorSetup } from '@gimble/server/connector';
+import { fail } from '@gimble/server/connector';
 import type { Options } from './options.js';
 
 const apiToken = {

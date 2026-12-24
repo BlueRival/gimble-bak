@@ -15,7 +15,7 @@
 // resources_composite_sobjects_collections_create.htm
 // (a collection answers 200 with one result per record: success, and errors with statusCode and message; the records
 // rolled back for another's failure say ALL_OR_NONE_OPERATION_ROLLED_BACK)
-import { type Classification, type Classifier, type HttpResponse, parseJson } from '@gimble/core/connector';
+import { type Classification, type Classifier, type HttpResponse, parseJson } from '@gimble/server/connector';
 import { z } from 'zod';
 
 const ApiError = z.looseObject({ errorCode: z.string(), message: z.string().optional() });

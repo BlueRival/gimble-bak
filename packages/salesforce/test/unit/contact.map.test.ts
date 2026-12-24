@@ -1,5 +1,5 @@
-import { ContactUpdate, FieldDefinition } from '@gimble/core';
-import { TenantSettings } from '@gimble/core/connector';
+import { ContactUpdate, FieldDefinition } from '@gimble/server';
+import { TenantSettings } from '@gimble/server/connector';
 import { describe, expect, it } from 'vitest';
 import { contactOf, contactSent } from '../../src/map/contact.js';
 import { SObject } from '../../src/vendor/sobject.js';

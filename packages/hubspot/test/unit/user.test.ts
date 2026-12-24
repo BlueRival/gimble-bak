@@ -1,4 +1,4 @@
-import { ListQuery, RemoteId, SearchQuery } from '@gimble/core';
+import { ListQuery, RemoteId, SearchQuery } from '@gimble/server';
 import {
   type CallContext,
   Credentials,
@@ -7,7 +7,7 @@ import {
   type HttpRequest,
   TenantSettings,
   TenantSummary,
-} from '@gimble/core/connector';
+} from '@gimble/server/connector';
 import { describe, expect, it } from 'vitest';
 import { userOf } from '../../src/map/user.js';
 import { users } from '../../src/user.js';

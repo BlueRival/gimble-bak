@@ -1,5 +1,5 @@
 # The README of the gimble package is the root README, copied when the package is packed
-packages/core/README.md
+packages/server/README.md
 
 # Logs
 logs

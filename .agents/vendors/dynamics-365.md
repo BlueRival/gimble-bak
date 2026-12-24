@@ -226,6 +226,40 @@ Entity set names and operations from [ENT]/<table> "Messages" tables and [PAD] r
 - https://api.github.com/repos/microsoft/PowerPlatform-DataverseServiceClient and /releases/latest; https://api.github.com/repos/microsoft/PowerPlatform-DataverseClient-Python and /releases/latest
 - Not found (404): learn.microsoft.com .../webapi/reference/{qualifylead,winopportunity,loseopportunity}, .../dynamics365/customer-engagement/web-api/{qualifylead,winopportunity,loseopportunity}.
 
+## 15. Facts added 2026-12-23
+
+The markdown sources under [PAD] now answer 404. The published pages under
+https://learn.microsoft.com/en-us/power-apps/developer/data-platform/ hold the same text. [OLD] =
+https://learn.microsoft.com/en-us/previous-versions/dynamicscrm-2016/developers-guide/ (the only action reference left;
+it says it applies to Dynamics 365 online).
+
+- `GET WhoAmI` returns `BusinessUnitId`, `OrganizationId` and `UserId`. webapi/reference/whoamiresponse
+- `POST WinOpportunity` and `POST LoseOpportunity`: unbound, no return value, body `OpportunityClose` (an
+  `opportunityclose`) and `Status` (a number), both required. [OLD] mt607971(v=crm.8), mt607618(v=crm.8). The example of
+  Microsoft sends `"opportunityid@odata.bind": "/opportunities(<id>)"`, `subject` and `description` in
+  `OpportunityClose`, and 3 as the status of a win.
+  https://learn.microsoft.com/en-us/power-apps/developer/model-driven-apps/clientapi/reference/xrm-webapi/online/execute
+- `POST leads(<id>)/Microsoft.Dynamics.CRM.QualifyLead`: bound to a lead. `CreateAccount`, `CreateContact` and
+  `CreateOpportunity` are booleans that cannot be null. [OLD] mt491164(v=crm.8). Bound actions are called with their full
+  name. webapi/use-web-api-actions
+- Business process flows (https://learn.microsoft.com/en-us/power-automate/developer/business-process-flows-code):
+  - A flow is a row of `workflows` (`category` 4, `type` 1, `statecode` 1 when activated, `primaryentity`,
+    `processorder`), and its stages are `processstages?$filter=processid/workflowid eq <id>` with `stagename`.
+  - Each flow has its own table for the records in it, named by the flow's `uniquename`. A row holds `activestageid`,
+    `traversedpath` (the visited stage ids, joined by commas), `statecode` and `statuscode`.
+  - A stage move is a `PATCH` of that row with `activestageid@odata.bind` and `traversedpath`, one stage forward or back
+    at a time.
+  - `processid`, `stageid` and `traversedpath` on the record itself are deprecated. Only `processid` may be set, and only
+    when the record is created.
+  - At most 10 active flows per table unless the organization raises it, and at most 30 stages per flow.
+- Options: task `statecode` 0 open, 1 completed (status 5), 2 canceled; `prioritycode` 0 low, 1 normal, 2 high. Phone
+  call `directioncode` true is outgoing. Lead `statuscode` 7 is canceled. `reference/entities/<table>`
+- `customerid` of an opportunity is ApplicationRequired, which the forms ask for; an API write is not said to need it.
+- An array filter: `Microsoft.Dynamics.CRM.In(PropertyName=@p1,PropertyValues=@p2)`. A single quote inside a quoted value
+  is written twice. webapi/query/filter-rows
+- Not stated: the name of the property that links an activity or a note to a lead or an opportunity (the reference pages
+  show `regardingobjectid_account`, `regardingobjectid_contact`, `objectid_account` and `objectid_contact`).
+
 ## Index of NOT STATED IN DOCS and NOT READ items
 
 1. NOT STATED: dedicated sandbox base URL (section 1).

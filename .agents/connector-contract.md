@@ -636,11 +636,15 @@ construction; ids that identify the tenant are still scrubbed. The library write
   from another file, so that fixture does not replay. The caller runs `runConnectorContract` on the saved fixtures
   before keeping them, which names each one that does not.
 
-Running against a sandbox: `runLive({ connector, options, inputs, seed, fixtures?, fetch?, clock?, log? })` is what a
+Running against a sandbox: `runLive({ connector, options, inputs, signIn?, seed, fixtures?, fetch?, clock?, log? })` is what a
 connector's `test/live/` file calls.
 
-- It runs the connector's setup with `inputs` as the answers to its form, so it needs a grant that a form completes
-  (`api_key`); a sign-in in a browser cannot be answered. It resolves to `{ ok: false, message }` when the setup fails.
+- It runs the connector's setup with `inputs` as the answers to its form. It resolves to `{ ok: false, message }` when
+  the setup fails.
+- A connector that signs in at the CRM's own page passes `signIn: await browserSignIn({ port, log? })`. It listens on
+  `http://localhost:<port>/callback`, logs the address a person opens, and gives core what the browser
+  brings back. It never logs that, because it holds the sign-in code. Such a run is refused with `fixtures`: a call can
+  hold a new token or the address of the account, which the scrub does not know.
 - It connects with a `fieldCacheTtlMs` of one day and calls `runLiveSuite` once.
 - With `fixtures`, the connector's fixture directory, it records the run: `save` writes each fixture to
   `<fixtures>/<version of the connection>/<file>`, and `scrub` is `scrubOf` of every input value and the connection's

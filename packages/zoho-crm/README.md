@@ -6,7 +6,23 @@ that knows Zoho CRM's API.
 ## Status
 
 In development and not published. It is built from Zoho's API documentation and its official SDK, and will be published
-once it passes the connector checks against a Zoho CRM test organization. The live test is not written yet.
+once it passes the connector checks against a Zoho CRM test organization.
+
+## Live test
+
+`npm run test:live -w @gimble/zoho-crm` runs the connector checks against a real Zoho CRM organization. It is never part of
+`npm test` or CI. It reads these environment variables, and stops before any request when a required one is missing:
+
+| Variable                    | What it holds                                                                                                    |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `GIMBLE_ZOHO_CLIENT_ID`     | Required: the client id of your server-based client, in the US data center.                                      |
+| `GIMBLE_ZOHO_CLIENT_SECRET` | Required: its client secret.                                                                                     |
+| `GIMBLE_LIVE_SEED`          | Optional: the number that picks the test data. Each run logs the seed it used, so a failing run can be repeated. |
+
+The run prints an address. Open it in a browser and sign in to the test account. The browser then returns to
+`http://localhost:8765/callback` on your machine, so add that address to the app at the CRM first.
+
+The run creates records and deletes them at the end. Use an account that holds nothing else.
 
 ## Sign-in
 

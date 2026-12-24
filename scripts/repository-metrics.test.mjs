@@ -6,7 +6,7 @@ const scorecard = { date: '2026-12-20T06:28:03Z', score: 7.1, checks: [] };
 const release = { mergedAt: '2026-12-20T06:27:00Z', publishedAt: '2026-12-20T06:32:03Z' };
 const reports = { audit, scorecard, release };
 
-const notMeasured = { bestPracticesLevel: 'the project is not registered yet' };
+const notMeasured = { exampleMetric: 'its service does not know the project yet' };
 const recorded = { vulnerabilities: 0, scorecardScore: 7, releaseMinutes: 5, notMeasured };
 
 describe('measureRepository', () => {

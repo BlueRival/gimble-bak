@@ -1,0 +1,101 @@
+{
+  "source": "https://www.zoho.com/crm/developer/docs/api/v8/Get-Records-through-COQL-Query.html",
+  "operation": "list",
+  "input": {
+    "pageSize": 1
+  },
+  "request": {
+    "method": "POST",
+    "url": "https://www.zohoapis.eu/crm/v8/coql",
+    "body": {
+      "select_query": "select id, Modified_Time, Converted__s, Converted_Date_Time, Converted_Contact, Converted_Account, Converted_Deal, First_Name, Last_Name, Full_Name, Company, Designation, Email, Secondary_Email, Phone, Mobile, Fax, Website, Lead_Source, Lead_Status, Street, City, State, Zip_Code, Country, Owner, Created_Time, Region, Seats from Leads where id is not null order by id limit 1"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "data": [
+          {
+            "id": "3652397000000649040",
+            "First_Name": "Cy",
+            "Last_Name": "Example",
+            "Full_Name": "Cy Example",
+            "Company": "Sample Inc",
+            "Designation": "Buyer",
+            "Email": "cy@example.test",
+            "Secondary_Email": null,
+            "Phone": "+1 555 0103",
+            "Mobile": null,
+            "Fax": null,
+            "Website": "https://sample.example.test",
+            "Lead_Source": "Web Site",
+            "Lead_Status": "Contacted",
+            "Street": null,
+            "City": "Berlin",
+            "State": null,
+            "Zip_Code": null,
+            "Country": null,
+            "Owner": {
+              "name": "Ada Example",
+              "id": "3652397000000186017"
+            },
+            "Created_Time": "2026-01-05T11:00:00+01:00",
+            "Modified_Time": "2026-02-10T13:30:00+01:00",
+            "Region": "north",
+            "Seats": 25,
+            "Converted__s": false
+          }
+        ],
+        "info": {
+          "count": 1,
+          "more_records": true
+        }
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "data": [
+          {
+            "id": "3652397000000649041",
+            "First_Name": "Cy",
+            "Last_Name": "Example",
+            "Full_Name": "Cy Example",
+            "Company": "Sample Inc",
+            "Designation": "Buyer",
+            "Email": "cy@example.test",
+            "Secondary_Email": null,
+            "Phone": "+1 555 0103",
+            "Mobile": null,
+            "Fax": null,
+            "Website": "https://sample.example.test",
+            "Lead_Source": "Web Site",
+            "Lead_Status": "Contacted",
+            "Street": null,
+            "City": "Berlin",
+            "State": null,
+            "Zip_Code": null,
+            "Country": null,
+            "Owner": {
+              "name": "Ada Example",
+              "id": "3652397000000186017"
+            },
+            "Created_Time": "2026-01-05T11:00:00+01:00",
+            "Modified_Time": "2026-02-10T13:30:00+01:00",
+            "Region": null,
+            "Seats": null,
+            "Converted__s": false
+          }
+        ],
+        "info": {
+          "count": 1,
+          "more_records": false
+        }
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

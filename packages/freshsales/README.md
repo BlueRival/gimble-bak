@@ -6,7 +6,21 @@ code that knows the API of Freshsales, the CRM of Freshworks.
 ## Status
 
 In development and not published. It is built from the vendor's documentation, and will be published once it passes the
-connector checks against a Freshsales test account. The live test is not written yet.
+connector checks against a Freshsales test account.
+
+## Live test
+
+`npm run test:live -w @gimble/freshsales` runs the connector checks against a real Freshsales account. It is never part of
+`npm test` or CI. It reads these environment variables, and stops before any request when a required one is missing:
+
+| Variable                         | What it holds                                                                                                                                     |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GIMBLE_FRESHSALES_BUNDLE_ALIAS` | Required: the bundle alias, such as `example.myfreshworks.com`.                                                                                   |
+| `GIMBLE_FRESHSALES_API_KEY`      | Required: the API key of a user of the test account.                                                                                              |
+| `GIMBLE_LIVE_SEED`               | Optional: the number that picks the test data. Each run logs the seed it used, so a failing run can be repeated.                                  |
+| `GIMBLE_LIVE_RECORD`             | Optional: `1` saves every call of the run under `test/fixtures/`, with the key and the address of the account replaced, for `npm test` to replay. |
+
+The run creates records and deletes them at the end. Use an account that holds nothing else.
 
 ## Sign-in
 

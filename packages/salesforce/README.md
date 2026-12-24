@@ -6,7 +6,23 @@ code that knows Salesforce's API.
 ## Status
 
 In development and not published. It is built from the samples in Salesforce's API documentation, and will be
-published once it passes the connector checks against a Salesforce test org. The live test is not written yet.
+published once it passes the connector checks against a Salesforce test org.
+
+## Live test
+
+`npm run test:live -w @gimble/salesforce` runs the connector checks against a real Salesforce org. It is never part of
+`npm test` or CI. It reads these environment variables, and stops before any request when a required one is missing:
+
+| Variable                          | What it holds                                                                                                    |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `GIMBLE_SALESFORCE_CLIENT_ID`     | Required: the consumer key of your external client app.                                                          |
+| `GIMBLE_SALESFORCE_CLIENT_SECRET` | Required: the consumer secret of the same app.                                                                   |
+| `GIMBLE_LIVE_SEED`                | Optional: the number that picks the test data. Each run logs the seed it used, so a failing run can be repeated. |
+
+The run prints an address. Open it in a browser and sign in to the test account. The browser then returns to
+`http://localhost:8765/callback` on your machine, so add that address to the app at the CRM first.
+
+The run creates records and deletes them at the end. Use an account that holds nothing else.
 
 ## Sign-in
 

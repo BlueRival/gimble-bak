@@ -3,6 +3,7 @@ import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { connect, inspect, type Result } from '../index.js';
 import type { Clock, Connector, JsonObject } from '../connector.js';
+import type { BrowserSignIn } from './browser-sign-in.js';
 import type { Recorder } from './live-record.js';
 import { type LiveReport, runLiveSuite } from './live-suite.js';
 import { heldConnection, signIn } from './open-crm.js';
@@ -14,6 +15,8 @@ export interface LiveRunInput {
   readonly options: JsonObject;
   /** The answers to the connector's setup form, such as the API token of the sandbox. */
   readonly inputs: Readonly<Record<string, string>>;
+  /** Has a person sign in, for a connector that signs in at the CRM's own page. Such a run cannot be recorded. */
+  readonly signIn?: BrowserSignIn;
   readonly seed: number;
   /**
    * The connector's fixture directory. When given, each call is saved in the folder of the connection's version, where
@@ -33,6 +36,9 @@ export type LiveRunReport =
 
 // Longer than any run, so no call reads the field definitions again and each call records only its own requests.
 const fieldCacheTtlMs = 24 * 60 * 60 * 1000;
+
+// Its calls can hold new tokens and the address of the account, which the scrub does not know.
+const unrecorded = 'A run that signs in through the browser cannot be recorded. Run it without `fixtures`.';
 
 /** The value of a step that cannot fail on what the step before it made. */
 export function must<T>(result: Result<T>, step: string): T {
@@ -55,10 +61,10 @@ function recorder(directory: string, { take }: RecordingFetch, secrets: readonly
 
 /** Signs in with `inputs` and opens the connection, with every request it sends recorded. */
 async function open(input: LiveRunInput) {
-  const { connector, options, inputs, fixtures, fetch = globalThis.fetch, ...suite } = input;
+  const { connector, options, inputs, fixtures, signIn: browser, fetch = globalThis.fetch, ...suite } = input;
   const recording = recordingFetch(fetch);
   const runtime = { ...suite, fetch: recording.fetch };
-  const signed = await signIn({ ...runtime, connector, options, setup: { inputs } });
+  const signed = await signIn({ ...runtime, connector, options, setup: { inputs }, ...(browser && { browser }) });
   if (!signed.ok) return signed;
   const { connection } = signed;
   const summary = must(inspect({ connector, options, connection }), 'Reading the new connection');
@@ -76,6 +82,7 @@ async function open(input: LiveRunInput) {
  * suite makes as a call fixture, with the inputs and the tenant id replaced.
  */
 export async function runLive(input: LiveRunInput): Promise<LiveRunReport> {
+  if (input.signIn !== undefined && input.fixtures !== undefined) return { ok: false, message: unrecorded };
   const opened = await open(input);
   if (!opened.ok) return opened;
   const { crm, suite } = opened;

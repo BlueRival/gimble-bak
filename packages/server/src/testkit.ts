@@ -7,6 +7,7 @@ export type { CheckName, CheckResult, ContractInput, ContractReport } from './te
 export { loadFixtures } from './testkit/fixtures.js';
 export type {
   CallFixture,
+  ChangesFixture,
   Fixtures,
   FieldsFixture,
   SettingsFixture,

@@ -105,6 +105,7 @@ export function recordedCrm(crm: Crm, recording: Recording): Crm {
     notes: recordedApi(crm.notes, call('note')),
     emails: recordedApi(crm.emails, call('email')),
     fields: crm.fields,
+    changes: crm.changes,
     capabilities: () => crm.capabilities(),
     limits: () => crm.limits(),
     close: () => crm.close(),

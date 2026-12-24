@@ -44,6 +44,7 @@ export interface ConfiguredConnector {
   readonly auth: ConnectorAuth;
   readonly versions: Readonly<Record<string, ConnectorVersion>>; // one adapter per supported version, by name
   readonly defaultVersion: string; // a key of `versions`
+  readonly changes?: ChangesHandler; // section 11; absent when the vendor cannot report changes
 }
 
 // One adapter. Everything that can differ between the vendor's API versions is in here (architecture 3.7).
@@ -445,6 +446,10 @@ against the mock fetch:
 10. Nothing of the vendor reaches the client: for every fixture, no returned error contains the vendor's name, code or
     message from that fixture.
 11. Versions agree: the same record, given as a fixture in each version's format, has the same id and field keys.
+12. Changes (section 11): every received request of the changes fixture gives exactly its changes. Without its headers,
+    with another secret (proof `watch`) or with a changed body (proof `app`) it returns `permission_denied`. For proof
+    `watch`, a body that cannot be read returns `response_invalid`, and starting and stopping a watch sends exactly the
+    requests of the fixture. The fixture shows a change of every object that `supports` lists, and no other kind.
 
 `runConnectorContract` returns a promise of a report. It does not call a test framework itself, so the testkit depends
 on none. A connector's test asserts that the report has no failures, in whatever framework it uses. The testkit also
@@ -461,7 +466,7 @@ charged to a single test. Each entry:
 - The check names are those of section 8 (`manifest`, `versions`, `features`, `fields`, `deletion`, `search`, `grants`,
   `limits`, `concurrency`), then `fixtures`, then one name for each numbered check above: 1 `read`, 2 `errors`, 3 `pages`,
   4 `request`, 5 `refresh`, 6 `rate_limit`, 7 `custom_fields`, 8 `hosts`, 9 `client`, 10 `vendor_leak`,
-  11 `agreement`.
+  11 `agreement`, 12 `changes`.
 - `fixtures` fails for a fixture version the connector does not have, for fixtures of an object that has no handlers in
   that version, and for a call fixture whose operation has no handler.
 
@@ -510,7 +515,8 @@ How the suite runs a call fixture, the way an application would:
 Fixture layout per connector: `test/fixtures/<version>/<object>/<case>.json` for one call,
 `test/fixtures/<version>/fields/<object>.json` for the object's field definitions,
 `test/fixtures/<version>/settings.json` for the tenant settings, `test/fixtures/<version>/capabilities.json` for what
-`narrow` reads, and `test/fixtures/<version>/setup.json` for the sign-in. Every fixture names its source.
+`narrow` reads, `test/fixtures/<version>/setup.json` for the sign-in, and `test/fixtures/<version>/changes.json` for
+the changes. Every fixture names its source.
 Sandbox fixtures are scrubbed (see AGENTS.md). One call's fixture:
 
 ```ts
@@ -538,10 +544,12 @@ Sandbox fixtures are scrubbed (see AGENTS.md). One call's fixture:
   `crm.capabilities()` must give after `narrow` reads those responses; a version that narrows with requests needs one. A
   setup file has `source` and `responses` as above, the answers to the setup form as `inputs?`, the parameters the
   browser brings back from the vendor's sign-in page (without `state`) as `callbackParams?`, and the tenant id to choose
-  when the grant reaches several as `account?` (the first one otherwise).
+  when the grant reaches several as `account?` (the first one otherwise). A changes file has `source`, `received`, and for
+  proof `watch` also `watch`: the `secret`, the `objectTypes`, and the `responses` and `requests` of starting and
+  stopping it. `received` holds each request of the CRM with the time it arrives `at` and the `changes` it gives.
 - The same `<case>` name under two versions is the same record in each version's format (check 11).
 - `loadFixtures(directory)` reads the tree into one value, `{ [version]: { calls, fields, settings?, capabilities?,
-setup? } }`, and checks each file with a zod schema. A file outside the layout, a file that is not JSON, and a file
+setup?, changes? } }`, and checks each file with a zod schema. A file outside the layout, a file that is not JSON, and a file
   that fails its schema are faults; if there is any, it throws a `UsageError` that lists every fault with its file and
   the place in the file. `runConnectorContract` takes that value and never reads files itself.
 
@@ -658,3 +666,32 @@ connector's `test/live/` file calls.
 - The `test/live/` file reads the token from an environment variable named in the connector's README, and fails at once
   without sending a request when it is not set. `npm run test:live -w @gimble/<connector>` runs it; `npm test` and CI
   never do.
+
+## 11. Changes
+
+```ts
+type ChangesHandler = AppChanges | WatchChanges;
+
+interface AppChanges {
+  readonly proof: 'app'; // the CRM signs with a secret of the operator's app, which `configure` closes over
+  readonly supports: ChangeKinds; // the kinds of change, by object
+  read(request: IncomingRequest, input: { now: number }): Outcome<readonly VendorChange[]>;
+}
+interface WatchChanges {
+  readonly proof: 'watch'; // the CRM proves each request with the secret of one watch
+  readonly supports: ChangeKinds;
+  start(ctx: CallContext, input: { address; secret; objectTypes }): Promise<Outcome<{ endsAt?; attributes }>>;
+  stop(ctx: CallContext, input: { attributes }): Promise<Outcome<void>>;
+  read(request: IncomingRequest, input: { now: number; secret: string }): Outcome<readonly VendorChange[]>;
+}
+```
+
+- The handler belongs to the connector and not to a version, because a request arrives before a connection is known. Core
+  leaves out the objects the connection's version does not have.
+- `read` is pure: it sends nothing and never throws. It checks the proof first, with `sameSecret`, which compares in
+  constant time. `IncomingRequest` has header names in lower case and the body as text.
+- A connector whose proof is `app` always gives the `tenantId` of a change, equal to the one of its sign-in. One whose
+  proof is `watch` gives it when the request names an account, and core compares it.
+- `start` leaves nothing behind when it fails. `stop` returns `not_found` for a watch that is gone, which core counts as
+  stopped.
+- An event about something that has no unified object gives no change. It is not an error.

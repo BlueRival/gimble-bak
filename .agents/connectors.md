@@ -357,6 +357,15 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   name; which lead property holds the lead owner (the docs name only "Lead Owner"); how a converted lead can be told
   apart; whether the companies scopes are enough for every lead endpoint in practice.
 
+- Changes: proof `app`, with version 3 of the request signature and `clientSecret`; without it the connector reports no
+  changes. The operator subscribes once in the app's webhook settings, so `watch` sends nothing. Both the classic events
+  (`contact.creation`) and the `object.*` events are read. An `associationChange` is an update of the record it is from.
+  A merge gives one `merged` for each record that is gone and an update of the one that is left. Users are left out: the
+  event names a user record, not the owner that a unified user is.
+- Unsettled for changes: whether the type of an event is in `subscriptionType` or `eventType` (the guide's table and its
+  sample differ; both are read); whether `objectTypeId` can hold a name; whether an app whose sign-in is a service key can
+  receive events; how long events take.
+
 ## 3. Pipedrive (`pipedrive`)
 
 - Notes: `vendors/pipedrive.md`.
@@ -484,6 +493,14 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   recovered; whether a lead's `update_time` changes when it is converted; whether a lead's title should follow a name
   change; whether a converted deal takes the lead's title, owner, person and organization (the docs state it only for
   `expected_close_date`); how long a conversion takes.
+
+- Changes: proof `watch`, with version 2 webhooks and basic auth, whose password is the secret of the watch. One webhook
+  for each entity: tasks, calls and meetings share `activity`, and pipelines need `pipeline` and `stage`. A stage that
+  changes is an update of its pipeline. An activity whose type becomes another kind is `deleted` as the old kind and
+  `created` as the new one. A delete with `merged_to_id` is `merged`.
+- Unsettled for changes: the scope that `POST /webhooks` needs (the API definition names `admin`); whether a delete of a
+  merged record always carries `merged_to_id`; what a restore sends; whether converting a lead sends a delete; the format
+  of `meta.timestamp` (the guide says 10 characters, its samples hold RFC 3339; anything else gives no `at`).
 
 ## 4. Zoho CRM (`zoho-crm`)
 

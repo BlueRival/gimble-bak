@@ -83,8 +83,8 @@ live suite included.
 
 ## M11. Webhooks
 
-- Do: design the unified change event and the subscribe interface in `unified-model.md` first (owner review), then
-  `verify`, `subscribe` and `unsubscribe` per connector.
+- Do: `crm.changes` and `receiveChanges` (`architecture.md` section 9; owner review), then a `ChangesHandler` for each
+  connector (`connector-contract.md` section 11). Pipedrive and HubSpot have theirs.
 
 ## M12. Release 0.1.0
 

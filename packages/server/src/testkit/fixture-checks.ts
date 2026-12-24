@@ -111,7 +111,7 @@ interface SessionInput<T> {
 }
 
 /** Opens a connection the way an application does, uses it once, and closes it. */
-async function session<T>(run: VersionRun, input: SessionInput<T>): Promise<Session<T>> {
+export async function session<T>(run: VersionRun, input: SessionInput<T>): Promise<Session<T>> {
   const { connector, fallback, responses, use } = input;
   const shared = sharedRoutes(run);
   const routes = responses === undefined ? shared : { ...shared, [fallback]: responses };

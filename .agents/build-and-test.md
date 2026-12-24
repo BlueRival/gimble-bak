@@ -244,7 +244,8 @@ The repository has metrics of its own, in the `repository` block of `metrics.jso
 target zero), the score OpenSSF Scorecard publishes for the repository, and the minutes from the last release's merge
 (the commit time of its tag) to its published GitHub release. The release time fails only past twice the recorded value,
 because most of it is the wait for runners. `notMeasured` names each metric that has no number yet and why, such as
-the Best Practices level until the project is registered. This command needs the network, so it is apart from the
+the Best Practices level until the project is registered. When Scorecard's service does not answer (a 404, a 5xx or no
+connection), the score is reported as not measured, with a warning on the run, and the run does not fail. This command needs the network, so it is apart from the
 offline `npm run metrics`. It runs in `scorecard.yml` after each analysis, on push to main and weekly, not on pull
 requests: an advisory published against an existing dependency, or a lower score, is a change outside the pull
 request. The `audit` job in `security.yml` gates pull requests on vulnerabilities: it runs

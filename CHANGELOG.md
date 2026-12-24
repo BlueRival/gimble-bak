@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.120 - 2026-12-24
+
+- Internal: an outage of the Scorecard service no longer fails the Scorecard workflow.
+
 ## 0.0.119 - 2026-12-24
 
 - The README and the project page no longer show the npm version and license badges.

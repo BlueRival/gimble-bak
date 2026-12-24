@@ -89,11 +89,17 @@ describe('classify', () => {
     [412, '0x80060882', 'conflict'],
     [500, '0x80040333', 'duplicate'],
     [412, '0x80040333', 'duplicate'],
-    [503, '', 'unavailable'],
+    [502, '', 'unavailable'],
   ])('reads %i %s as %s, and keeps the words of the vendor out of it', (status, code, unified) => {
     const got = classify(answer(status, { error: { code, message: 'About Ada Example' } }));
     expect(got.kind === 'error' && got.error.code).toBe(unified);
     expect(got.kind === 'error' && got.error.message).not.toContain('Ada');
+  });
+
+  it('waits as long as an answer asks, and as long as core chooses when it asks for nothing', () => {
+    const asked = { ...answer(429, {}), headers: { 'retry-after': '3' } };
+    expect(classify(asked)).toMatchObject({ kind: 'retry', reason: 'rate_limited', afterMs: 3000 });
+    expect(classify(answer(503, {}))).toEqual({ kind: 'retry', reason: 'unavailable', diagnostic: {} });
   });
 
   it('retries a 429, whichever address gave it', () => {

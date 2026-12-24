@@ -1,0 +1,23 @@
+{
+  "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/compose-http-requests-handle-errors",
+  "operation": "get",
+  "input": {
+    "id": "00000000-0000-4000-8000-000000000999"
+  },
+  "responses": [
+    {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": "0x80040217",
+          "message": "Entity lead With Id = 00000000-0000-4000-8000-000000000999 Does Not Exist"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "not_found",
+    "retryable": false
+  }
+}

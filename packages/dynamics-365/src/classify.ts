@@ -1,10 +1,11 @@
 // What a Dataverse response means, in Gimble's terms. Written from:
-// https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/compose-http-requests-handle-errors
+// webapi/compose-http-requests-handle-errors
 // (status codes, and the error body)
-// https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/manage-duplicate-detection-create-update
+// webapi/manage-duplicate-detection-create-update
 // (0x80040333, a duplicate, with status 500)
-// https://learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits (429 with Retry-After in seconds)
+// api-limits (429 with Retry-After in seconds)
 // https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow (the errors of the token address)
+// Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
 import { type Classification, type Classifier, type HttpResponse, parseJson } from '@gimble/server/connector';
 import { z } from 'zod';
 
@@ -21,7 +22,7 @@ export const messages = {
   permission: 'The user who signed in may not do this in the CRM. Ask an administrator for the missing permission.',
   missing: 'The CRM has no such record.',
   input: 'The CRM refused the input.',
-  duplicate: 'The CRM already has a record like this one.',
+  duplicate: 'The CRM has one like this. Read that one instead of making another.',
   conflict: 'The record changed in the CRM in the meantime. Read it again.',
   redirect: 'The CRM answered with a redirect, which Gimble does not follow.',
   rejected: 'The CRM refused the request.',
@@ -45,11 +46,24 @@ const refused = ([code, message]: Meaning, diagnostic: { code?: string; message?
   diagnostic,
 });
 
-function failed({ status, bodyText }: HttpResponse): Classification {
+/** The answers that ask for another try, which a request gets when it is safe to send again. */
+const retried = new Map<number, 'rate_limited' | 'unavailable'>([
+  [429, 'rate_limited'],
+  [503, 'unavailable'],
+]);
+
+/** The delay an answer asks for, which comes in seconds. */
+function delayOf(headers: HttpResponse['headers']) {
+  const seconds = Number(headers['retry-after']);
+  return Number.isFinite(seconds) && seconds >= 0 ? { afterMs: seconds * 1000 } : {};
+}
+
+function failed({ status, headers, bodyText }: HttpResponse): Classification {
   const parsed = parseJson(bodyText, ErrorBody);
   const { code, message } = parsed.ok ? parsed.value.error : {};
   const vendor = { ...(code === undefined ? {} : { code }), ...(message === undefined ? {} : { message }) };
-  if (status === 429) return { kind: 'retry', reason: 'rate_limited', diagnostic: vendor };
+  const reason = retried.get(status);
+  if (reason !== undefined) return { kind: 'retry', reason, ...delayOf(headers), diagnostic: vendor };
   if (code === duplicateCode) return refused(['duplicate', messages.duplicate], vendor);
   if (status >= 500) return refused(['unavailable', messages.down], vendor);
   return refused(byStatus.get(status) ?? ['rejected', messages.rejected], vendor);

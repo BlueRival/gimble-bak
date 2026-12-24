@@ -1,0 +1,59 @@
+{
+  "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/reference/entities/annotation",
+  "operation": "list",
+  "input": {
+    "pageSize": 1
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://example.api.crm4.dynamics.com/api/data/v9.2/annotations",
+    "query": {
+      "$select": "createdon,modifiedon,subject,notetext,_objectid_value,_ownerid_value",
+      "$orderby": "modifiedon,annotationid"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "@odata.etag": "W/\"3001\"",
+            "createdon": "2026-01-05T10:00:00Z",
+            "modifiedon": "2026-02-10T12:30:00Z",
+            "_ownerid_value": "00000000-0000-4000-8000-000000000001",
+            "_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "systemuser",
+            "annotationid": "00000000-0000-4000-8000-000000000080",
+            "subject": "First talk",
+            "notetext": "Asked for a quote",
+            "_objectid_value": "00000000-0000-4000-8000-000000000020",
+            "_objectid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "contact"
+          }
+        ],
+        "@odata.nextLink": "https://example.api.crm4.dynamics.com/api/data/v9.2/annotations?$skiptoken=page-2"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "@odata.etag": "W/\"3001\"",
+            "createdon": "2026-01-05T10:00:00Z",
+            "modifiedon": "2026-02-10T12:30:00Z",
+            "_ownerid_value": "00000000-0000-4000-8000-000000000001",
+            "_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "systemuser",
+            "annotationid": "00000000-0000-4000-8000-000000000081",
+            "subject": "First talk",
+            "notetext": "Asked for a quote",
+            "_objectid_value": "00000000-0000-4000-8000-000000000020",
+            "_objectid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "contact"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

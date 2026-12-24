@@ -32,6 +32,13 @@ export const apiOf = (environmentUrl: string) =>
 export const rest = ({ attributes }: Pick<Credentials, 'attributes'>, path: string) =>
   `${apiOf(attributes['environmentUrl'] ?? '')}/${path}`;
 
+/** The namespace of the names the API gives to types and functions. */
+export const namespace = 'Microsoft.Dynamics.CRM';
+const lookupNote = `${namespace}.lookuplogicalname`;
+/** The preference that asks for the table each lookup points to, and the name it comes under. */
+export const lookupPreference = `odata.include-annotations="${lookupNote}"`;
+export const lookupTableAt = (column: string) => `${column}@${lookupNote}`;
+
 /** The headers that go with the access token on every request. */
 export const versionHeaders = {
   accept: 'application/json',

@@ -1,8 +1,9 @@
 // The facts about Dynamics 365 Sales that do not depend on the options, from:
 // https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow (PKCE, for every app)
 // https://learn.microsoft.com/en-us/entra/identity-platform/refresh-tokens (a refresh token is replaced on every use)
-// https://learn.microsoft.com/en-us/power-apps/developer/data-platform/api-limits (for each user: 6,000 requests in
+// api-limits (for each user: 6,000 requests in
 // five minutes, and 52 at once)
+// Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
 import { ConnectorId } from '@gimble/server';
 import type { ConnectorManifest } from '@gimble/server/connector';
 import { allowedHosts } from './api.js';

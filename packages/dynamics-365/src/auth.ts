@@ -1,9 +1,10 @@
 // Sign-in and token refresh, written from:
 // https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow (authorize, token, refresh, PKCE)
-// https://learn.microsoft.com/en-us/power-apps/developer/data-platform/authenticate-oauth (the user_impersonation scope
+// authenticate-oauth (the user_impersonation scope
 // of an environment)
-// https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/reference/whoami (the organization id)
+// webapi/reference/whoami (the organization id)
 // There is no endpoint that revokes a refresh token.
+// Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
 import {
   type AuthContext,
   type ConnectorAuth,

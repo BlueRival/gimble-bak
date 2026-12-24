@@ -1,6 +1,7 @@
 // The shapes of the token answer and of WhoAmI, from:
 // https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow
-// https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/reference/whoamiresponse
+// webapi/reference/whoamiresponse
+// Paths without a host are under https://learn.microsoft.com/en-us/power-apps/developer/data-platform/
 import { z } from 'zod';
 
 export const Token = z.looseObject({

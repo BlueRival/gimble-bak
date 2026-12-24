@@ -261,6 +261,9 @@ it says it applies to Dynamics 365 online).
   `regardingobjectid_contact_phonecall`, and for a note `objectid_account`. The pages show accounts and contacts, and
   `regardingobjectid_opportunity_opportunityclose`; the names for leads and opportunities on a task, call, meeting or
   note follow the same pattern, which no page states. webapi/reference/task, phonecall, appointment and annotation
+- The path of a record through its flow is the function `RetrieveActivePath(ProcessInstanceId)`, which returns
+  `processstage` rows. NOT STATED: an example address, and the order of the rows. webapi/reference/retrieveactivepath
+- Status 503 means that the service is not available. webapi/compose-http-requests-handle-errors
 
 ## Index of NOT STATED IN DOCS and NOT READ items
 

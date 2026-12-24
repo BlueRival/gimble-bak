@@ -1,5 +1,5 @@
-import { FieldDefinition, Instant, RemoteId, TaskCreate, TaskUpdate } from 'gimble';
-import { type FieldCache, TenantSettings } from 'gimble/connector';
+import { FieldDefinition, Instant, RemoteId, TaskCreate, TaskUpdate } from '@gimble/server';
+import { type FieldCache, TenantSettings } from '@gimble/server/connector';
 import { describe, expect, it } from 'vitest';
 import { tasks } from '../../src/task.js';
 import { callContext, fakeHttp } from './http.js';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { Instant, RemoteId } from 'gimble';
+import { Instant, RemoteId } from '@gimble/server';
 import { users } from '../../src/user.js';
 import { callContext, fakeHttp, instanceUrl } from './http.js';
 

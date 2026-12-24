@@ -1,5 +1,5 @@
-import { FieldDefinition } from 'gimble';
-import { TenantSettings } from 'gimble/connector';
+import { FieldDefinition } from '@gimble/server';
+import { TenantSettings } from '@gimble/server/connector';
 import { describe, expect, it } from 'vitest';
 import { queueDefinition, queueKey, queueOwned } from '../../src/map/queue.js';
 import type { Owner } from '../../src/vendor/owner.js';

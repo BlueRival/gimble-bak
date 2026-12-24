@@ -3,17 +3,18 @@
   "private": true,
   "type": "module",
   "workspaces": [
+    "packages/server",
     "packages/*"
   ],
   "engines": {
     "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
   },
   "scripts": {
-    "build": "npm run build --workspaces",
+    "build": "npm run build --workspaces --if-present",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "format": "prettier --write .",
-    "lint": "prettier --check . && oxlint && node scripts/check-suppressions.mjs && npm run typecheck --workspaces && node scripts/check-ascii.mjs",
+    "lint": "prettier --check . && oxlint && node scripts/check-suppressions.mjs && npm run typecheck --workspaces --if-present && node scripts/check-ascii.mjs",
     "metrics": "node scripts/metrics.mjs",
     "metrics:repository": "node scripts/metrics-repository.mjs",
     "check:package": "npm run build && npm exec --workspaces -- publint && npm exec --workspaces -- attw --pack . && npm run check:maps && npm run check:packed && npm run check:examples",

@@ -1,7 +1,7 @@
 // The contact handlers: Pipedrive persons. Written from:
 // https://developers.pipedrive.com/docs/api/v2/openapi.yaml (GET /persons/search: fields email, phone and name,
 // exact_match "not case sensitive", limit up to 100; contact sync for birthday, job_title and postal_address)
-import type { Contact, ContactCreate, ContactUpdate, Page, SearchQuery } from 'gimble';
+import type { Contact, ContactCreate, ContactUpdate, Page, SearchQuery } from '@gimble/server';
 import {
   type CallContext,
   fail,
@@ -11,7 +11,7 @@ import {
   type ObjectHandler,
   type Outcome,
   phoneDigits,
-} from 'gimble/connector';
+} from '@gimble/server/connector';
 import { classify } from './classify.js';
 import { readOnly, readWrite } from './features.js';
 import { contactOf, newPersonSent, personSent } from './map/contact.js';

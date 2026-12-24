@@ -1,5 +1,5 @@
-import { FieldDefinition, Instant, Meeting, MeetingUpdate } from 'gimble';
-import { TenantSettings } from 'gimble/connector';
+import { FieldDefinition, Instant, Meeting, MeetingUpdate } from '@gimble/server';
+import { TenantSettings } from '@gimble/server/connector';
 import { describe, expect, it } from 'vitest';
 import { meetingOf, meetingSent } from '../../src/map/meeting.js';
 import { SObject } from '../../src/vendor/sobject.js';

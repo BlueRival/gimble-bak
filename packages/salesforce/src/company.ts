@@ -5,7 +5,7 @@
 // https://developer.salesforce.com/docs/atlas.en-us.soql_sosl.meta/soql_sosl/
 // sforce_api_calls_soql_select_comparisonoperators.htm (= and LIKE on text ignore case, so the rows a search finds are
 // checked again for the exact value; LIKE matches a domain anywhere in the website)
-import type { Company, CompanyCreate, CompanyUpdate, Page, SearchField, SearchQuery } from 'gimble';
+import type { Company, CompanyCreate, CompanyUpdate, Page, SearchField, SearchQuery } from '@gimble/server';
 import {
   type CallContext,
   fail,
@@ -14,7 +14,7 @@ import {
   normalizeName,
   type ObjectHandler,
   type Outcome,
-} from 'gimble/connector';
+} from '@gimble/server/connector';
 import { deletedWindowDays, readOnly, readWrite, unreadable } from './features.js';
 import { accountSent, companyOf } from './map/company.js';
 import { recordHandlers } from './records.js';

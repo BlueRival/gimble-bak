@@ -4,7 +4,7 @@
 // nillable, createable, defaultedOnCreate, updateable; PicklistEntry)
 // https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/field_types.htm (a combobox
 // is a string; currency and percent are doubles)
-import { FieldDefinition, type FieldType, type ObjectType } from 'gimble';
+import { FieldDefinition, type FieldType, type ObjectType } from '@gimble/server';
 import type { DescribedField } from '../vendor/describe.js';
 
 /** The fields of one object that back unified fields, by API name. */

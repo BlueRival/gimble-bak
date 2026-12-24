@@ -1,4 +1,4 @@
-import { Instant } from 'gimble';
+import { Instant } from '@gimble/server';
 import { describe, expect, it } from 'vitest';
 import { deletedPage } from '../../src/deleted.js';
 import { callContext, fakeHttp, instanceUrl } from './http.js';

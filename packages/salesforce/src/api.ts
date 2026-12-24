@@ -2,7 +2,7 @@
 // https://login.salesforce.com/.well-known/openid-configuration (the authorize, token and revoke paths)
 // https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/dome_query.htm (the /services/data path)
 // https://developer.salesforce.com/docs/platform/mobile-sdk/guide/oauth-revoking-tokens.md (revoke at My Domain)
-import type { Credentials } from 'gimble/connector';
+import type { Credentials } from '@gimble/server/connector';
 
 /** The REST API version every call uses, and the name of the connector's one adapter. */
 export const API_VERSION = 'v67.0';

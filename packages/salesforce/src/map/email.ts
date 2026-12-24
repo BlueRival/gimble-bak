@@ -8,8 +8,8 @@
 // sforce_api_calls_soql_relationships_understanding.htm (RelatedTo.Type: the object a polymorphic field points to)
 // https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/system_fields.htm
 // (Id, CreatedDate, SystemModstamp)
-import { type JsonObject, LoggedEmail, type LoggedEmailUpdate, type ObjectType, type RecordRef } from 'gimble';
-import type { Outcome } from 'gimble/connector';
+import { type JsonObject, LoggedEmail, type LoggedEmailUpdate, type ObjectType, type RecordRef } from '@gimble/server';
+import type { Outcome } from '@gimble/server/connector';
 import { z } from 'zod';
 import type { SObject } from '../vendor/sobject.js';
 import type { UnifiedFields } from './fields.js';

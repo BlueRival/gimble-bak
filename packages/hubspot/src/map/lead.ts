@@ -1,8 +1,8 @@
 // How HubSpot lead records become unified leads and back, written from:
 // https://developers.hubspot.com/docs/api-reference/latest/crm/objects/leads/guide
 // https://developers.hubspot.com/docs/api-reference/latest/crm/search-the-crm (default lead properties)
-import { Lead, type LeadUpdate } from 'gimble';
-import type { Outcome } from 'gimble/connector';
+import { Lead, type LeadUpdate } from '@gimble/server';
+import type { Outcome } from '@gimble/server/connector';
 import { nameOf, type Person } from './contact.js';
 import type { VendorRecord } from '../vendor/record.js';
 import type { UnifiedProperties } from './fields.js';

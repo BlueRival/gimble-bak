@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { FieldDefinition, FieldKey, Instant, RemoteId } from 'gimble';
-import { type CallContext, type FieldCache, TenantSettings } from 'gimble/connector';
+import { FieldDefinition, FieldKey, Instant, RemoteId } from '@gimble/server';
+import { type CallContext, type FieldCache, TenantSettings } from '@gimble/server/connector';
 import { companies } from '../../src/company.js';
 import { callContext, fakeHttp } from './http.js';
 

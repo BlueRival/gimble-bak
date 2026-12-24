@@ -1,5 +1,5 @@
-import { FieldDefinition, NoteUpdate } from 'gimble';
-import { TenantSettings } from 'gimble/connector';
+import { FieldDefinition, NoteUpdate } from '@gimble/server';
+import { TenantSettings } from '@gimble/server/connector';
 import { describe, expect, it } from 'vitest';
 import { noteCreated, noteOf, noteProperties } from '../../src/map/note.js';
 

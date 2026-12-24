@@ -4,8 +4,8 @@
 // https://developer.salesforce.com/docs/atlas.en-us.salesforce_app_limits_cheatsheet.meta/ (the Developer Limits and
 // Allocations Quick Reference), page salesforce_app_limits_cheatsheet/salesforce_app_limits_platform_api.htm
 // (the daily API request limit and the long-running request limit)
-import { ConnectorId } from 'gimble';
-import type { ConnectorManifest } from 'gimble/connector';
+import { ConnectorId } from '@gimble/server';
+import type { ConnectorManifest } from '@gimble/server/connector';
 
 export const manifest: ConnectorManifest = {
   id: ConnectorId.parse('salesforce'),

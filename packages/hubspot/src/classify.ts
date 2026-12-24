@@ -2,8 +2,8 @@
 // Written from:
 // - https://developers.hubspot.com/docs/api-reference/error-handling (status codes, error body, 423, 477, 5xx)
 // - https://developers.hubspot.com/docs/developer-tooling/platform/usage-guidelines (429 body, policyName, headers)
-import type { Issue } from 'gimble';
-import { type Classification, type Classifier, type HttpResponse, parseJson } from 'gimble/connector';
+import type { Issue } from '@gimble/server';
+import { type Classification, type Classifier, type HttpResponse, parseJson } from '@gimble/server/connector';
 import { z } from 'zod';
 
 /** The error body. The docs say every field should be treated as optional. */

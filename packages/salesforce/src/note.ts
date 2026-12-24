@@ -1,5 +1,5 @@
-import type { Note, NoteCreate, NoteUpdate } from 'gimble';
-import type { FeatureOf, ObjectHandler } from 'gimble/connector';
+import type { Note, NoteCreate, NoteUpdate } from '@gimble/server';
+import type { FeatureOf, ObjectHandler } from '@gimble/server/connector';
 import { deletedWindowDays, readWrite, unreadable } from './features.js';
 import { noteColumns, noteOf, noteSent } from './map/note.js';
 import { recordHandlers } from './records.js';

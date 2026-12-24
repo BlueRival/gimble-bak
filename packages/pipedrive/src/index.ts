@@ -1,4 +1,4 @@
-import { type Connector, UsageError } from 'gimble/connector';
+import { type Connector, UsageError } from '@gimble/server/connector';
 import { callFeatures, calls, meetingFeatures, meetings, taskFeatures, tasks } from './activity.js';
 import { API_VERSION } from './api.js';
 import { authFor } from './auth.js';

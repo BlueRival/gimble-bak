@@ -1,5 +1,5 @@
-import { CompanyUpdate, CurrencyCode, FieldDefinition } from 'gimble';
-import { TenantSettings } from 'gimble/connector';
+import { CompanyUpdate, CurrencyCode, FieldDefinition } from '@gimble/server';
+import { TenantSettings } from '@gimble/server/connector';
 import { describe, expect, it } from 'vitest';
 import { accountSent, companyOf } from '../../src/map/company.js';
 import { SObject } from '../../src/vendor/sobject.js';

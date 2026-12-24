@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CustomFieldWrite, FieldDefinition, Instant, LocalDate, RemoteId } from 'gimble';
-import { TenantSettings } from 'gimble/connector';
+import { CustomFieldWrite, FieldDefinition, Instant, LocalDate, RemoteId } from '@gimble/server';
+import { TenantSettings } from '@gimble/server/connector';
 import { callFeatures, meetingFeatures, taskFeatures } from '../../src/activity.js';
 import { kindOf } from '../../src/map/activity.js';
 import { callOf, callSent } from '../../src/map/call.js';

@@ -1,4 +1,4 @@
-import { type HttpClient, TenantSummary } from 'gimble/connector';
+import { type HttpClient, TenantSummary } from '@gimble/server/connector';
 import { describe, expect, it } from 'vitest';
 import { fields } from '../../src/fields.js';
 import { authContext, fakeHttp } from './http.js';

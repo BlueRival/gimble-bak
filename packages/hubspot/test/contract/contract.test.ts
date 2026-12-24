@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import { type ContractReport, contractChecks, loadFixtures, runConnectorContract } from 'gimble/testkit';
+import { type ContractReport, contractChecks, loadFixtures, runConnectorContract } from '@gimble/server/testkit';
 import { expect, test } from 'vitest';
 import { hubspot } from '../../src/index.js';
 

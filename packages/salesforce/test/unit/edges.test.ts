@@ -1,5 +1,5 @@
-import { RemoteId } from 'gimble';
-import { Credentials, UsageError } from 'gimble/connector';
+import { RemoteId } from '@gimble/server';
+import { Credentials, UsageError } from '@gimble/server/connector';
 import { describe, expect, it } from 'vitest';
 import { apply, authFor } from '../../src/auth.js';
 import { classify } from '../../src/classify.js';

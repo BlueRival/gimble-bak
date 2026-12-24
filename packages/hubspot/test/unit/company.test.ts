@@ -1,5 +1,5 @@
-import { CompanyUpdate, FieldDefinition } from 'gimble';
-import { TenantSettings } from 'gimble/connector';
+import { CompanyUpdate, FieldDefinition } from '@gimble/server';
+import { TenantSettings } from '@gimble/server/connector';
 import { describe, expect, it } from 'vitest';
 import { companyOf, companyProperties } from '../../src/map/company.js';
 

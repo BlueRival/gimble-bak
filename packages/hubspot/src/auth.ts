@@ -3,7 +3,7 @@
 // https://developers.hubspot.com/docs/api-reference/latest/authentication/manage-oauth-tokens
 // https://developers.hubspot.com/docs/api-reference/latest/authentication/revoke-token
 // https://developers.hubspot.com/docs/api-reference/latest/account/account-information/get-account-details
-import { Instant } from 'gimble';
+import { Instant } from '@gimble/server';
 import {
   type AuthContext,
   type ConnectorAuth,
@@ -12,7 +12,7 @@ import {
   type HttpRequest,
   type Outcome,
   SignedIn,
-} from 'gimble/connector';
+} from '@gimble/server/connector';
 import { ACCOUNT_URL, AUTHORIZE_URL, REVOKE_URL, TOKEN_URL } from './api.js';
 import { classify } from './classify.js';
 import { defaultScopes, type Options } from './options.js';

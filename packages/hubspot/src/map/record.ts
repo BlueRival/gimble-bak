@@ -1,7 +1,7 @@
 // What the mappings of every HubSpot object share, written from:
 // https://developers.hubspot.com/docs/api-reference/latest/crm/properties/guide
-import { Address, CountryCode, type CustomFieldWrite, type FieldDefinition, Instant } from 'gimble';
-import { fail, type Outcome, type TenantSettings } from 'gimble/connector';
+import { Address, CountryCode, type CustomFieldWrite, type FieldDefinition, Instant } from '@gimble/server';
+import { fail, type Outcome, type TenantSettings } from '@gimble/server/connector';
 import type { Link, LinkTarget } from '../links.js';
 import type { VendorRecord } from '../vendor/record.js';
 import type { UnifiedProperties } from './fields.js';

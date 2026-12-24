@@ -3,8 +3,8 @@
 // nextRecordsUrl of a page, such as /services/data/v67.0/query/01gD0000002HU6KIAW-2000, read with no parameters)
 // https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/resources_queryall.htm (GET queryAll/?q=,
 // which also reads records that were deleted or merged away, until they leave the recycle bin)
-import type { Page } from 'gimble';
-import { type FieldsContext, fail, type HttpRequest, type Outcome } from 'gimble/connector';
+import type { Page } from '@gimble/server';
+import { type FieldsContext, fail, type HttpRequest, type Outcome } from '@gimble/server/connector';
 import type { z } from 'zod';
 import { given, rest } from './api.js';
 import { classify } from './classify.js';

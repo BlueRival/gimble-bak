@@ -1,4 +1,4 @@
-import { RemoteId } from 'gimble';
+import { RemoteId } from '@gimble/server';
 import { describe, expect, it } from 'vitest';
 import { authFor } from '../../src/auth.js';
 import { classify } from '../../src/classify.js';

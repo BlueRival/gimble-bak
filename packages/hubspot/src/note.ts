@@ -1,8 +1,8 @@
 // The note handlers, written from:
 // https://developers.hubspot.com/docs/api-reference/latest/crm/activities/notes/guide
 // https://developers.hubspot.com/docs/api-reference/latest/crm/associations/associate-records/guide
-import type { Note, NoteCreate, NoteUpdate } from 'gimble';
-import type { FeatureOf, ObjectHandler } from 'gimble/connector';
+import type { Note, NoteCreate, NoteUpdate } from '@gimble/server';
+import type { FeatureOf, ObjectHandler } from '@gimble/server/connector';
 import { readWrite, unreadable } from './features.js';
 import { type Link, linkedRecords } from './links.js';
 import { noteCreated, noteLinks, noteOf, noteProperties } from './map/note.js';

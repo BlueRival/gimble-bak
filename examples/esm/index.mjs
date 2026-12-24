@@ -1,8 +1,8 @@
 // Loads gimble from a plain JavaScript ES module, the way an application that uses `import` does.
 
 import assert from 'node:assert/strict';
-import { Decimal, connect } from 'gimble';
-import { decodeCursor, encodeCursor } from 'gimble/connector';
+import { Decimal, connect } from '@gimble/server';
+import { decodeCursor, encodeCursor } from '@gimble/server/connector';
 
 assert.equal(typeof connect, 'function');
 assert.equal(Decimal.parse('12.50'), '12.50');

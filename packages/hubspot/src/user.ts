@@ -2,7 +2,7 @@
 // https://developers.hubspot.com/docs/api-reference/latest/crm/owners/guide
 // https://developers.hubspot.com/docs/api-reference/latest/crm/owners/get-owners
 // https://developers.hubspot.com/docs/api-reference/latest/crm/owners/get-owner
-import type { ListQuery, Page, RemoteId, SearchQuery, User } from 'gimble';
+import type { ListQuery, Page, RemoteId, SearchQuery, User } from '@gimble/server';
 import {
   type CallContext,
   decodeCursor,
@@ -13,7 +13,7 @@ import {
   normalizeEmail,
   type ObjectHandler,
   type Outcome,
-} from 'gimble/connector';
+} from '@gimble/server/connector';
 import { z } from 'zod';
 import { OWNERS_URL } from './api.js';
 import { classify, messages } from './classify.js';

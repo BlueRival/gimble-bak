@@ -1,9 +1,9 @@
 // How a meeting maps to and from a Pipedrive activity of type meeting. Written from:
 // https://developers.pipedrive.com/docs/api/v2/openapi.yaml (GET, POST, PATCH /activities: due_date, due_time,
 // duration, location, attendees with email, name, status, person_id and user_id, read with include_fields=attendees)
-import type { JsonObject, Meeting, MeetingAttendee, MeetingUpdate } from 'gimble';
-import type { Outcome } from 'gimble/connector';
-import { RemoteId } from 'gimble';
+import type { JsonObject, Meeting, MeetingAttendee, MeetingUpdate } from '@gimble/server';
+import type { Outcome } from '@gimble/server/connector';
+import { RemoteId } from '@gimble/server';
 import type { VendorActivity, VendorAttendee } from '../vendor/activity.js';
 import {
   activityCleared,

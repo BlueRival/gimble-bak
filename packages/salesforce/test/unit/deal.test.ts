@@ -1,5 +1,5 @@
-import { DealCreate, DealUpdate, FieldDefinition, RemoteId } from 'gimble';
-import { type FieldCache, TenantSettings } from 'gimble/connector';
+import { DealCreate, DealUpdate, FieldDefinition, RemoteId } from '@gimble/server';
+import { type FieldCache, TenantSettings } from '@gimble/server/connector';
 import { describe, expect, it } from 'vitest';
 import { deals } from '../../src/deal.js';
 import { callContext, fakeHttp } from './http.js';

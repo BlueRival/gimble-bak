@@ -1,8 +1,8 @@
 // The facts about Pipedrive that do not depend on the options, from:
 // https://pipedrive.readme.io/docs/marketplace-oauth-authorization (one company per grant, the refresh token)
 // https://pipedrive.readme.io/docs/core-api-concepts-rate-limiting (burst limits per token, per 2 seconds)
-import { ConnectorId } from 'gimble';
-import type { ConnectorManifest } from 'gimble/connector';
+import { ConnectorId } from '@gimble/server';
+import type { ConnectorManifest } from '@gimble/server/connector';
 
 export const manifest: ConnectorManifest = {
   id: ConnectorId.parse('pipedrive'),

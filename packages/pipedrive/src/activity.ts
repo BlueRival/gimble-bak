@@ -3,9 +3,9 @@
 // include_fields "attendees"; GET, PATCH, DELETE /activities/{id}: a delete "marks an activity as deleted. After 30
 // days, the activity will be permanently deleted", is_deleted).
 // A list keeps only the activities of its own kind, so a page can hold fewer records than asked for, or none.
-import type { Call, CallCreate, CallUpdate, JsonObject, ListQuery, Meeting, MeetingCreate } from 'gimble';
-import type { MeetingUpdate, Page, RemoteId, Task, TaskCreate, TaskUpdate } from 'gimble';
-import { type CallContext, fail, type FeatureOf, type ObjectHandler, type Outcome } from 'gimble/connector';
+import type { Call, CallCreate, CallUpdate, JsonObject, ListQuery, Meeting, MeetingCreate } from '@gimble/server';
+import type { MeetingUpdate, Page, RemoteId, Task, TaskCreate, TaskUpdate } from '@gimble/server';
+import { type CallContext, fail, type FeatureOf, type ObjectHandler, type Outcome } from '@gimble/server/connector';
 import { classify, messages } from './classify.js';
 import { readOnly, readWrite, unreadable } from './features.js';
 import { type ActivityKind, type Edit, kindOf } from './map/activity.js';

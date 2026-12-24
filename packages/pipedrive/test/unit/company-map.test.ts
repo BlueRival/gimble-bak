@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CompanyCreate, CompanyUpdate, FieldDefinition } from 'gimble';
-import { TenantSettings } from 'gimble/connector';
+import { CompanyCreate, CompanyUpdate, FieldDefinition } from '@gimble/server';
+import { TenantSettings } from '@gimble/server/connector';
 import { companyOf, organizationSent } from '../../src/map/company.js';
 import { readCustom } from '../../src/map/record.js';
 import { Organization } from '../../src/vendor/organization.js';

@@ -1,7 +1,7 @@
 # Unified model
 
 This is the language core and every connector speak. Every type is `z.infer` of a schema below. The code here is
-the design: field names, types, enums and rules are decided. The schemas are built in `packages/core/src/model/`.
+the design: field names, types, enums and rules are decided. The schemas are built in `packages/server/src/model/`.
 
 ## 1. Conventions
 

@@ -2,8 +2,8 @@
 // https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/ (the Object Reference),
 // page sforce_api_objects_contact.htm (Name is read only; LastName is required; OwnerId cannot be empty; AccountId
 // is the parent account; a contact has no status; a deleted contact goes to the Recycle Bin and can be undeleted)
-import type { Contact, ContactCreate, ContactUpdate } from 'gimble';
-import type { FeatureOf, ObjectHandler } from 'gimble/connector';
+import type { Contact, ContactCreate, ContactUpdate } from '@gimble/server';
+import type { FeatureOf, ObjectHandler } from '@gimble/server/connector';
 import { deletedWindowDays, readOnly, readWrite, unreadable } from './features.js';
 import { contactOf, contactSent } from './map/contact.js';
 import { recordHandlers } from './records.js';

@@ -12,8 +12,8 @@
 // the last deletion given. The log covers every row of the object, so for an object that holds several kinds of
 // record the recycle bin says which rows are of this kind. A row the bin no longer holds is kept: a deletion left out
 // could never be learned of.
-import { type DeletedRecord, Instant, type ObjectType, type Page, RemoteId } from 'gimble';
-import { type CallContext, type DeletedQuery, fail, type Outcome } from 'gimble/connector';
+import { type DeletedRecord, Instant, type ObjectType, type Page, RemoteId } from '@gimble/server';
+import { type CallContext, type DeletedQuery, fail, type Outcome } from '@gimble/server/connector';
 import { rest } from './api.js';
 import { classify } from './classify.js';
 import { text } from './map/record.js';

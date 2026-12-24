@@ -1,8 +1,8 @@
 // How a task maps to and from a Pipedrive activity of any type but call and meeting. Written from:
 // https://developers.pipedrive.com/docs/api/v2/openapi.yaml (GET, POST, PATCH /activities: due_date, due_time, done,
 // marked_as_done_time)
-import { type Due, type JsonObject, LocalDate, type Task, type TaskUpdate } from 'gimble';
-import type { Outcome } from 'gimble/connector';
+import { type Due, type JsonObject, LocalDate, type Task, type TaskUpdate } from '@gimble/server';
+import type { Outcome } from '@gimble/server/connector';
 import type { VendorActivity } from '../vendor/activity.js';
 import { activityCleared, activitySent, activityUnified, baseOf, type Edit } from './activity.js';
 import { instantAt, momentOf, momentSent } from './activity.js';

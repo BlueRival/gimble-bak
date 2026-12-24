@@ -1,8 +1,8 @@
-# gimble/testkit
+# @gimble/server/testkit
 
-`gimble/testkit` tests a gimble connector against the connector contract, without sending a request or waiting.
+`@gimble/server/testkit` tests a gimble connector against the connector contract, without sending a request or waiting.
 
-It is for people who write a connector: the package that lets [gimble](https://www.npmjs.com/package/gimble) talk to
+It is for people who write a connector: the package that lets [gimble](https://www.npmjs.com/package/@gimble/server) talk to
 one CRM. An application that uses gimble does not need it.
 
 - **One suite for every connector:** the same checks run on each connector and on each version of it.
@@ -11,7 +11,7 @@ one CRM. An application that uses gimble does not need it.
 - **Any test framework:** the suite returns a report, and your test asserts on it.
 - **Live runs:** the same program can run against a real test account and save its calls as fixtures.
 
-It is part of the `gimble` package, so there is nothing more to install. An application that does not import it does not
+It is part of the `@gimble/server` package, so there is nothing more to install. An application that does not import it does not
 load it.
 
 ## Quick start
@@ -20,7 +20,7 @@ This is the whole contract test of a connector, here with vitest:
 
 ```javascript
 import { fileURLToPath } from 'node:url';
-import { contractChecks, loadFixtures, runConnectorContract } from 'gimble/testkit';
+import { contractChecks, loadFixtures, runConnectorContract } from '@gimble/server/testkit';
 import { expect, test } from 'vitest';
 import { myCrm } from '../src/index.js';
 

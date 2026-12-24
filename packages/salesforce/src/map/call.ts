@@ -5,8 +5,8 @@
 // CallDurationInSeconds, an int; CallDisposition, the result of the call as text of up to 255 characters)
 // https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/system_fields.htm
 // (Id, CreatedDate, SystemModstamp)
-import { Call, type CallUpdate, type JsonObject } from 'gimble';
-import type { Outcome } from 'gimble/connector';
+import { Call, type CallUpdate, type JsonObject } from '@gimble/server';
+import type { Outcome } from '@gimble/server/connector';
 import type { SObject } from '../vendor/sobject.js';
 import { activityColumns, linksOf, linksSent, ownerOf } from './activity.js';
 import type { UnifiedFields } from './fields.js';

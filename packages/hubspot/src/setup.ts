@@ -1,7 +1,7 @@
 // What setup asks, from:
 // https://developers.hubspot.com/docs/apps/legacy-apps/private-apps/overview
-import type { ConnectorSetup } from 'gimble/connector';
-import { fail } from 'gimble/connector';
+import type { ConnectorSetup } from '@gimble/server/connector';
+import { fail } from '@gimble/server/connector';
 import type { Options } from './options.js';
 
 const accessToken = {

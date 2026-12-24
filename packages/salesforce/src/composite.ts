@@ -5,8 +5,8 @@
 // id an earlier one made as @{referenceId.id}; it answers compositeResponse, one result per subrequest, in order)
 // https://developer.salesforce.com/docs/atlas.en-us.api_rest.meta/api_rest/resources_composite_allornone.htm (with
 // allOrNone the whole call is rolled back when one subrequest fails)
-import type { JsonObject } from 'gimble';
-import type { CallContext, HttpRequest } from 'gimble/connector';
+import type { JsonObject } from '@gimble/server';
+import type { CallContext, HttpRequest } from '@gimble/server/connector';
 import { z } from 'zod';
 import { rest } from './api.js';
 import { Created } from './vendor/sobject.js';

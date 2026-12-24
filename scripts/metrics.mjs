@@ -4,7 +4,7 @@
 // the one that recorded the bars.
 
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 import { compare, improve, measure } from './measure.mjs';
 
@@ -77,7 +77,8 @@ run('npx', [
   '--outputFile',
   testsFile,
 ]);
-const packages = workspaces();
+// packages/gimble has no code of its own to measure: it passes on what @gimble/server exports.
+const packages = workspaces().filter(({ dir }) => existsSync(path.join(dir, 'src')));
 run('npm', ['run', 'build']);
 const measured = measure({
   packages,

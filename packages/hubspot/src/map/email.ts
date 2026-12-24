@@ -2,8 +2,8 @@
 // https://developers.hubspot.com/docs/api-reference/latest/crm/activities/emails/guide
 // https://developers.hubspot.com/docs/api-reference/latest/crm/associations/associate-records/guide
 // https://developers.hubspot.com/docs/api-reference/latest/crm/understanding-the-crm (object type ids)
-import { LoggedEmail, type LoggedEmailUpdate } from 'gimble';
-import type { Outcome } from 'gimble/connector';
+import { LoggedEmail, type LoggedEmailUpdate } from '@gimble/server';
+import type { Outcome } from '@gimble/server/connector';
 import type { Link, LinkSource } from '../links.js';
 import type { VendorRecord } from '../vendor/record.js';
 import type { UnifiedProperties } from './fields.js';

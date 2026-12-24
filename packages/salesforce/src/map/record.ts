@@ -8,9 +8,16 @@
 // Field Type: CurrencyIsoCode exists only in an org with several currencies; setting it converts the record's amounts,
 // and amounts sent in the same call are taken in the new currency without conversion; a code the org does not have is
 // refused)
-import type { CurrencyCode, CustomFields, CustomFieldWrite, FieldDefinition, JsonObject, JsonValue } from 'gimble';
-import { CurrencyCode as Currency } from 'gimble';
-import { fail, type Outcome, type TenantSettings } from 'gimble/connector';
+import type {
+  CurrencyCode,
+  CustomFields,
+  CustomFieldWrite,
+  FieldDefinition,
+  JsonObject,
+  JsonValue,
+} from '@gimble/server';
+import { CurrencyCode as Currency } from '@gimble/server';
+import { fail, type Outcome, type TenantSettings } from '@gimble/server/connector';
 import type { SObject } from '../vendor/sobject.js';
 import type { UnifiedFields } from './fields.js';
 import { readValue, writeValue } from './values.js';

@@ -9,8 +9,8 @@
 // sforce_api_calls_soql_relationships_and_polymorph_keys.htm (Owner.Type in a query, such as Owner.Type = 'User')
 // https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/system_fields.htm
 // (Id, CreatedDate, SystemModstamp)
-import { EmailAddress, FieldDefinition, type JsonObject, Lead, type LeadUpdate, type ObjectType } from 'gimble';
-import { type Outcome } from 'gimble/connector';
+import { EmailAddress, FieldDefinition, type JsonObject, Lead, type LeadUpdate, type ObjectType } from '@gimble/server';
+import { type Outcome } from '@gimble/server/connector';
 import { z } from 'zod';
 import type { SObject } from '../vendor/sobject.js';
 import type { UnifiedFields } from './fields.js';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CurrencyCode, CustomFieldChange, FieldDefinition } from 'gimble';
+import { CurrencyCode, CustomFieldChange, FieldDefinition } from '@gimble/server';
 import { readValue, writeValue } from '../../src/map/values.js';
 
 const field = (type: string, extra: object = {}) =>

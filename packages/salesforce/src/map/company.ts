@@ -5,8 +5,8 @@
 // addresses are fields of their own)
 // https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/system_fields.htm
 // (CreatedDate, SystemModstamp)
-import { Company, type CompanyUpdate, Decimal, type JsonObject } from 'gimble';
-import { normalizeDomain, type Outcome } from 'gimble/connector';
+import { Company, type CompanyUpdate, Decimal, type JsonObject } from '@gimble/server';
+import { normalizeDomain, type Outcome } from '@gimble/server/connector';
 import type { SObject } from '../vendor/sobject.js';
 import { accountPoints, accountUnified } from './account.js';
 import {

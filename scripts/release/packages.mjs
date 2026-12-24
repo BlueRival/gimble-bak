@@ -67,7 +67,8 @@ export function gitSource(repo, ref) {
 }
 
 // The workspace folders, from the "workspaces" list of the root package.json. A pattern is a
-// folder, or a folder and /* for every folder in it.
+// folder, or a folder and /* for every folder in it. A folder that two patterns match counts once,
+// at its first place, as npm does.
 function workspaceFolders(source) {
   const text = source.read('package.json');
   if (text === undefined) {
@@ -77,7 +78,7 @@ function workspaceFolders(source) {
   if (!Array.isArray(patterns) || patterns.some((pattern) => typeof pattern !== 'string')) {
     throw new Error('package.json has no "workspaces" list of folders');
   }
-  return patterns.flatMap((pattern) =>
+  const folders = patterns.flatMap((pattern) =>
     pattern.endsWith('/*')
       ? source
           .folders(pattern.slice(0, -2))
@@ -85,6 +86,7 @@ function workspaceFolders(source) {
           .map((name) => `${pattern.slice(0, -2)}/${name}`)
       : [pattern],
   );
+  return [...new Set(folders)];
 }
 
 /** The published packages: name, version and folder of each, in the order of their folders. */

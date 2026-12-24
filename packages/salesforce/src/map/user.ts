@@ -3,7 +3,7 @@
 // (Name is FirstName and LastName together; IsActive says whether the user can sign in)
 // https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/system_fields.htm
 // (SystemModstamp changes when a user or an automated process changes the record)
-import { User } from 'gimble';
+import { User } from '@gimble/server';
 import type { SalesforceUser } from '../vendor/user.js';
 import { instantOf } from './time.js';
 

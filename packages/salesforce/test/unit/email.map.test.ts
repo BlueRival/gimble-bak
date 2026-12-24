@@ -1,5 +1,5 @@
-import { FieldDefinition, LoggedEmailCreate, LoggedEmailUpdate } from 'gimble';
-import { TenantSettings } from 'gimble/connector';
+import { FieldDefinition, LoggedEmailCreate, LoggedEmailUpdate } from '@gimble/server';
+import { TenantSettings } from '@gimble/server/connector';
 import { describe, expect, it } from 'vitest';
 import { emailOf, emailSent } from '../../src/map/email.js';
 import { SObject } from '../../src/vendor/sobject.js';

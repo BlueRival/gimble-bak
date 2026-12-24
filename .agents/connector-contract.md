@@ -1,7 +1,7 @@
 # Connector contract
 
-The only interface between `gimble` and a connector. Core imports no connector; a connector imports only the
-public exports of core (`gimble` and `gimble/connector`). Everything here lives in core's `contract/`
+The only interface between `@gimble/server` and a connector. Core imports no connector; a connector imports only the
+public exports of core (`@gimble/server` and `@gimble/server/connector`). Everything here lives in core's `contract/`
 layer.
 
 Every connector implements this one interface, with no additions. Core treats every connector the same way and never
@@ -12,7 +12,7 @@ below, and diagnostics for the operator.
 ## 1. Connector
 
 Each connector package exports one `Connector`, under the vendor's name, and the schema and type `Options`. The
-connector is a constant with no state. The application passes it to the functions of `gimble` together with the
+connector is a constant with no state. The application passes it to the functions of `@gimble/server` together with the
 options (architecture 3.1).
 
 ```ts
@@ -361,7 +361,7 @@ export type Classifier = (response: HttpResponse) => Classification;
   stack.
 - Each connector has one `classify.ts` that knows the vendor's error shapes. Status codes alone are not enough for
   several vendors (errors inside 200 responses, several error codes under 400, partial success in batch calls).
-  Classification reads the body when needed, with `parseJson(bodyText, schema)` from `gimble/connector` and a schema of
+  Classification reads the body when needed, with `parseJson(bodyText, schema)` from `@gimble/server/connector` and a schema of
   the vendor's error shape. The vendor notes in `vendors/` say which shapes exist.
 - `classify.ts` writes the unified `message` itself and never copies the vendor's text into it. When the vendor names a
   field, `classify` reports it in `issues` under the unified field or field key.
@@ -380,12 +380,12 @@ back exactly the string it returned, and the page goes to the version that made 
 connector or operation, or from a version the connector no longer has, returns `validation_failed`.
 
 A connector whose position has several parts packs them with `encodeCursor(fields)` and reads them with
-`decodeCursor(cursor, schema)`, which returns an `Outcome`. Both are exported by `gimble/connector`.
+`decodeCursor(cursor, schema)`, which returns an `Outcome`. Both are exported by `@gimble/server/connector`.
 
 ### Jobs
 
 Some vendors do a write as a job: one call starts it, and another tells its status. A connector waits for the job with
-`pollJob(ctx, check)`, exported by `gimble/connector`, and never with a loop or a sleep of its own.
+`pollJob(ctx, check)`, exported by `@gimble/server/connector`, and never with a loop or a sleep of its own.
 
 ```ts
 export function pollJob<T extends object>(
@@ -421,7 +421,7 @@ they are found when it is tested and not looked for again on every `connect`:
 
 ## 9. Testkit contract suite
 
-`gimble/testkit` exports `runConnectorContract({ connector, options, fixtures })`. A connector's test file calls it
+`@gimble/server/testkit` exports `runConnectorContract({ connector, options, fixtures })`. A connector's test file calls it
 once. It makes the checks of section 8, then runs for every version of the connector and, for each declared operation,
 against the mock fetch:
 
@@ -547,7 +547,7 @@ setup? } }`, and checks each file with a zod schema. A file outside the layout, 
 
 ## 10. Live suite and test data generator
 
-`gimble/testkit` also exports `runLiveSuite({ crm, seed, profile?, clock?, log?, record? })`, `recordingFetch`,
+`@gimble/server/testkit` also exports `runLiveSuite({ crm, seed, profile?, clock?, log?, record? })`, `recordingFetch`,
 `scrubOf`, `runLive` and `generate`. A connector's `test/live/` file opens a `Crm` on a sandbox connection and calls
 `runLiveSuite` once, which `runLive` does for it; see Running against a sandbox below. The live suite is the generic
 client of section 9 check 9, run against the real CRM instead of the mock fetch, with values from the generator. It

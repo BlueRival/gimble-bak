@@ -134,7 +134,7 @@ describe('meetingCreated', () => {
   });
 
   it('refuses a link to a record a meeting cannot link to', () => {
-    const got = meetingCreated(write({ links: [{ objectType: 'lead', id: '5' }] }));
+    const got = meetingCreated(write({ links: [{ objectType: 'user', id: '5' }] }));
     expect(got).toMatchObject({ ok: false, error: { code: 'validation_failed', issues: [{ path: 'links.0' }] } });
   });
 });

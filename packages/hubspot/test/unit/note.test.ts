@@ -78,6 +78,7 @@ describe('noteCreated', () => {
       { objectType: 'contact', id: '31' },
       { objectType: 'company', id: '6' },
       { objectType: 'deal', id: '9' },
+      { objectType: 'lead', id: '12' },
     ];
     expect(noteCreated(write({ links }), now)).toEqual({
       ok: true,
@@ -87,6 +88,7 @@ describe('noteCreated', () => {
           { id: '31', typeId: 202 },
           { id: '6', typeId: 190 },
           { id: '9', typeId: 214 },
+          { id: '12', typeId: 855 },
         ],
         linked: links,
       },

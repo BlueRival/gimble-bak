@@ -117,6 +117,8 @@ export interface Link {
 export interface LinkTarget {
   readonly objectType: ObjectType;
   readonly object: string;
+  /** True for an object some accounts do not have. Links to it are left out when HubSpot does not let them be read. */
+  readonly optional?: true;
 }
 
 /** The HubSpot object type id of the records whose links are read, and the objects they can link to. */
@@ -124,6 +126,17 @@ export interface LinkSource {
   readonly object: string;
   readonly operation: string;
   readonly targets: readonly LinkTarget[];
+}
+
+/** The associations to one target. An optional object gives none when HubSpot does not let it be read. */
+async function targetLinks(
+  ctx: CallContext,
+  { object, operation, target }: Omit<LinkSource, 'targets'> & { readonly target: LinkTarget },
+  ids: readonly string[],
+): Promise<Outcome<Found>> {
+  const got = await associations(ctx, { from: object, to: target.object, operation }, { ids, enough: () => false });
+  const absent = target.optional === true && !got.ok && got.error.code === 'permission_denied';
+  return absent ? { ok: true, value: new Map() } : got;
 }
 
 /** Every record each record is associated with, of every target object, read with one batch per object and page. */
@@ -134,11 +147,11 @@ export async function linkedRecords(
 ): Promise<Outcome<Links<readonly Link[]>>> {
   const links = new Map<string, readonly Link[]>();
   if (ids.length === 0) return { ok: true, value: links };
-  for (const { objectType, object: to } of targets) {
-    const got = await associations(ctx, { from: object, to, operation }, { ids, enough: () => false });
+  for (const target of targets) {
+    const got = await targetLinks(ctx, { object, operation, target }, ids);
     if (!got.ok) return got;
     for (const [id, found] of got.value) {
-      const refs = found.map(({ toObjectId }) => ({ objectType, id: toObjectId }));
+      const refs = found.map(({ toObjectId }) => ({ objectType: target.objectType, id: toObjectId }));
       links.set(id, [...(links.get(id) ?? []), ...refs]);
     }
   }

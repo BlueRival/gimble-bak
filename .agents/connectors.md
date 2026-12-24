@@ -263,11 +263,12 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
     (`hs_timestamp`) to the handle's clock, except for a task, where it is the due time, a call, where it is the call's
     `at`, a meeting, where it is the start, and an email, where it is the email's `at`, and returns the links it sent
     without reading them back. Links are read with one batch association read per linked object, all pages, in paths
-    that use object type ids (`0-1` contacts, `0-2` companies, `0-3` deals). No engagement has a search field, so none
-    has `search`.
+    that use object type ids (`0-1` contacts, `0-2` companies, `0-3` deals, `0-136` leads). Leads exist only on some
+    plans, so `narrow` asks for one lead: when HubSpot refuses, `maxLinks.lead` is 0 on notes, tasks, calls and
+    meetings. A read of the links to leads that is refused for a missing permission counts as no links. No engagement
+    has a search field, so none has `search`.
   - note: `hs_note_body` is `body`; `subject` and `bodyHtml` are not declared, because whether the body comes back as
-    HTML is unsettled. Links to contacts, companies and deals. Leads are not linked yet (`maxLinks` 0): reading them
-    needs a scope only some plans have, and a missing scope would fail every note read.
+    HTML is unsettled. Links to contacts, companies, deals and leads (type ids 202, 190, 214, 855).
   - task: `tasks` (`0-27`). `hs_task_subject` is `subject`, `hs_task_body` is `body`, `hubspot_owner_id` is
     `ownerId`. `hs_timestamp` is `due`, always an `instant`: HubSpot keeps a moment, so `dueKinds` is `instant`
     and core refuses a `date` due, and `due` is required on create because `hs_timestamp` is. `hs_task_status` is
@@ -276,7 +277,7 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
     sends `COMPLETED` or `NOT_STARTED`. `hs_task_priority` `LOW`, `MEDIUM`, `HIGH` are `low`, `normal`, `high`; any
     other value is left out. `hs_task_type` and the other task properties are custom fields of the account.
     `completedAt` and `bodyHtml` are not declared: the docs name no completion time property, and whether the body
-    is HTML is unsettled. Links to contacts, companies and deals (type ids 204, 192, 216); leads not yet, as for notes.
+    is HTML is unsettled. Links to contacts, companies, deals and leads (type ids 204, 192, 216, 647).
   - call: `calls` (`0-48`). `hs_call_title` is `subject`, `hs_call_body` is `body`, `hubspot_owner_id` is `ownerId`,
     `hs_timestamp` is `at` (required on create, not clearable), `hs_call_direction` `INBOUND`, `OUTBOUND` is
     `direction`, `hs_call_duration` (milliseconds) is `durationSeconds`, rounded, and `hs_call_disposition` is
@@ -285,7 +286,7 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
     the direction is unknown. A write with `phone` and no `direction` is `validation_failed`, because the direction
     says which property to send. `phone` is not clearable: HubSpot keeps both numbers. `hs_call_status` and the other
     call properties are custom fields of the account. `bodyHtml` is not declared, as for tasks. Links to contacts,
-    companies and deals (type ids 194, 182, 206); leads not yet.
+    companies, deals and leads (type ids 194, 182, 206, 597).
   - meeting: `meetings` (`0-47`). `hs_meeting_title` is `subject`, `hs_meeting_body` is `body`, `hubspot_owner_id` is
     `ownerId`, `hs_meeting_location` is `location`. `hs_meeting_start_time` is `startAt`, and a write sends it as
     `hs_timestamp` too, because the docs ask for the two to match; a read with no start time uses `hs_timestamp`, then
@@ -294,8 +295,8 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
     unified model requires it; none of the four is clearable. HubSpot has no attendees and no all-day property, so
     `attendees` and `allDay` are listed unreadable and never writable: reads give an empty list and `false`, and core
     lets a write through only with those empty values. `hs_meeting_outcome` and the other meeting properties are custom
-    fields of the account. `bodyHtml` is not declared, as for tasks. Links to contacts, companies and deals (type ids
-    200, 188, 212); leads not yet.
+    fields of the account. `bodyHtml` is not declared, as for tasks. Links to contacts, companies, deals and leads (type
+    ids 200, 188, 212, 601).
   - email: `emails` (`0-49`). `hs_email_subject` is `subject`, `hs_email_text` is `body`, `hs_email_html` is
     `bodyHtml`, `hubspot_owner_id` is `ownerId`, `hs_timestamp` is `at` (required on create, not clearable).
     `hs_email_direction` `EMAIL` is `outbound` and `INCOMING_EMAIL` is `inbound`; `FORWARDED_EMAIL` and any other value
@@ -306,7 +307,8 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
     definitions name `hs_email_headers` as backing `from`, because core makes a field whose backing properties are all
     read-only unwritable, and `from` is also read from the read-only `hs_email_from_email`; `hs_email_to_email` backs
     no field and is a read-only custom field. `hs_email_status` and the other email properties are custom fields of
-    the account. Links to contacts, companies and deals (type ids 198, 186, 210); leads not yet.
+    the account. Links to contacts, companies and deals (type ids 198, 186, 210), not to leads: the
+    vendor's list of association types has none from an email to a lead.
   - Requests ask for every property key of the object from the field cache, because the vendor returns only a default
     set otherwise.
 - Sync: no modified-since list parameter. `list` with `modifiedSince` uses search filtered on the last-modified
@@ -353,9 +355,9 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   the guide differ; both are accepted); whether a contact with no companies comes back in `results` or in the `errors`
   of a `207`; whether a note, task, call or meeting body comes back as HTML; whether `hs_email_headers` without names is
   accepted; how `hs_email_to_email` lists several recipients; which property, if any, holds the time a task was
-  completed; whether reading a note's links to leads fails without the leads scope; which owner fields hold a queue's
-  name; which lead property holds the lead owner (the docs name only "Lead Owner"); how a converted lead can be told
-  apart; whether the companies scopes are enough for every lead endpoint in practice.
+  completed; whether an account without leads refuses the list of leads and an activity's links to leads, and with which
+  status; the type id of an email's association to a lead; which owner fields hold a queue's name; which
+  lead property holds the lead owner (the docs name only "Lead Owner"); how a converted lead can be told apart; whether the companies scopes are enough for every lead endpoint in practice.
 
 - Changes: proof `app`, with version 3 of the request signature and `clientSecret`; without it the connector reports no
   changes. The operator subscribes once in the app's webhook settings, so `watch` sends nothing. Both the classic events

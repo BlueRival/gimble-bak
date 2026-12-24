@@ -46,7 +46,9 @@ one of them, pass the limits of that plan in `limitsOverride`.
 - A company, contact, note, task, call, meeting or email owned by a queue has no `ownerId`. Its queue is in the
   read-only custom field `owner_queue`, whose options are the account's queues.
 - Notes: list, list by time of change, list deleted, get, create, update and delete. A note links to contacts,
-  companies and deals, set when it is created. It is placed on the timeline at the time it is created.
+  companies, deals and leads, set when it is created. It is placed on the timeline at the time it is created. Some
+  HubSpot plans have no leads: there `capabilities()` allows no links to leads (`maxLinks.lead` is 0), and links to
+  leads are left out of what is read.
 - Tasks: the same operations as notes, with the same links. A task's `due` is a moment (`kind: 'instant'`), and is
   required on create; a due date without a time is refused. `taskStatus` is HubSpot's task status, and `done` is true
   when it is `COMPLETED`. The time a task was completed is not read.
@@ -59,7 +61,7 @@ one of them, pass the limits of that plan in `limitsOverride`.
   required on create and cannot be cleared. HubSpot keeps no attendees and no all-day flag: a meeting reads with
   `allDay` false and no attendees, and a write may give them only as `false` and an empty list. A meeting with no end
   time reads as ending when it starts. HubSpot's meeting outcome is the custom field `hs_meeting_outcome`.
-- Emails: the same operations as notes, with the same links. An email's `at` is required on create. `direction` is
+- Emails: the same operations as notes. An email links to contacts, companies and deals, not to leads. An email's `at` is required on create. `direction` is
   `outbound` for an email sent or logged from HubSpot and `inbound` for a reply; a forwarded email has no direction.
   `from`, `to` and `cc` are written once, when the email is created, as the email's headers. `from` is read back;
   `to` and `cc` are not, and HubSpot's recipient text is the read-only custom field `hs_email_to_email`. The send

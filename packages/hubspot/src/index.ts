@@ -10,6 +10,7 @@ import { contactFeatures, contacts } from './contact.js';
 import { fields } from './fields.js';
 import { leadFeatures, leads } from './lead.js';
 import { manifest } from './manifest.js';
+import { withLeadLinks } from './narrow.js';
 import { noteFeatures, notes } from './note.js';
 import { Options } from './options.js';
 import { setupFor } from './setup.js';
@@ -42,6 +43,7 @@ const version = {
     email: emails,
   },
   fields,
+  narrow: withLeadLinks,
 };
 
 /** The HubSpot connector. Its options are `Options`. */

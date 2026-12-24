@@ -3,8 +3,9 @@ import { fail, type Outcome } from '../contract/outcome.js';
 import type { SetupStep } from '../model/setup.js';
 import type { Target } from '../runtime/connect.js';
 import { continueSetup, startSetup } from '../runtime/setup.js';
-import { accountOf, heldBy, keep, missing, targetFor } from './connections.js';
+import { accountOf, heldBy, keep, missing } from './connections.js';
 import { type AppContext, type Caller, type Ended, ShownStep } from './context.js';
+import { targetFor } from './options.js';
 import type { Entry, EntryKey } from './storage.js';
 
 /** What a page asks for: a new connection to a target, or a new sign-in for a connection that exists. */

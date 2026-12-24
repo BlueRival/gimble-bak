@@ -582,6 +582,7 @@ interface App {
   open(i: { owner: string; connectionId: string }): Promise<Result<Crm>>;
   connections(i: { owner: string; after?: string }): Promise<readonly ConnectionInfo[]>;
   disconnect(i: { owner: string; connectionId: string; force?: boolean }): Promise<Ended<void>>;
+  options: { set(i): Promise<Ended>; list(i): Promise<readonly string[]>; delete(i): Promise<boolean> };
   maintain(): Promise<{ renewed: number; signInNeeded: readonly Owned[]; failed: readonly Owned[] }>;
 }
 ```
@@ -619,6 +620,10 @@ Rules:
 - `disconnect` ends the sign-in at the CRM first. When the CRM cannot be reached, the connection stays and the error is
   returned, unless `force` is set. A CRM that cannot end a sign-in, or has ended it already, is no obstacle.
 - A stored connection that no key opens is left out of the list and named in the operator's log. `force` deletes it.
+- `options` stores connector options that a customer brings, such as a client id of its own. `set` checks them with the
+  connector first, and nothing gives them back except to the application's `target` function, whose third argument they
+  are. That function decides how they combine with the application's own. No route changes them, because only the
+  application knows who is an administrator.
 - `maintain` renews connections that were not refreshed for 7 days, and deletes setups that ended. A connection that
   fails is tried again after a day. It looks at 100 of each at a time and starts no timer: the application calls it.
 - An error of the storage is thrown to the caller, because only the application can say what it means.

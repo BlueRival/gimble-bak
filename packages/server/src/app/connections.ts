@@ -3,6 +3,7 @@ import { fail, type Outcome } from '../contract/outcome.js';
 import { connect, type ConnectInput, renew } from '../runtime/connect.js';
 import { inspect, revoke } from '../runtime/manage.js';
 import { type AppContext, type Ended, StoredConnection } from './context.js';
+import { targetFor } from './options.js';
 import type { Entry, EntryKey } from './storage.js';
 
 /** A connection as its owner may see it. */
@@ -27,14 +28,8 @@ export const idleMs = 7 * dayMs;
 const retryMs = dayMs;
 
 export const missing = fail('not_found', 'There is no such connection.');
-const noTarget = fail('not_found', 'This CRM cannot be connected here.');
 
 const keyOf = (id: string): EntryKey => ({ collection: 'connection', id });
-
-export async function targetFor({ input }: AppContext, name: string, owner: string) {
-  const target = await input.target(name, owner);
-  return target === undefined ? noTarget : ({ ok: true, value: target } as const);
-}
 
 interface Held {
   readonly entry: Entry;

@@ -240,6 +240,12 @@ const opened = await app.open({ owner: 'customer-1', connectionId });
 
 A connection stays when the CRM cannot be reached to end its sign-in. Add `?force=true` to delete it anyway.
 
+When customers bring a client id of their own, store it with
+`app.options.set({ owner, target: 'crm', options: { clientId, clientSecret } })`. It is checked with the connector,
+encrypted, and passed to your `target` function as its third argument, `own`. `app.options.list({ owner })` gives the
+names of the targets, and `app.options.delete({ owner, target })` removes the options of one. Connections made with a
+client id need the same one to stay alive.
+
 Call `app.maintain()` about once an hour. It renews connections that were not used for a week, deletes setups that
 ended, and names the connections that need a person to sign in again.
 

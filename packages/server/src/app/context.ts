@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import type { JsonObject } from '../contract/json.js';
 import type { ClassifiedError } from '../contract/outcome.js';
 import { InputField } from '../model/setup.js';
 import type { Target } from '../runtime/connect.js';
@@ -22,8 +23,11 @@ export interface AppInput extends Runtime {
   readonly storage: Storage;
   /** Keys of 32 random bytes. The first encrypts, and all of them decrypt. */
   readonly keys: readonly Uint8Array[];
-  /** Gives the connector and options of a target, or undefined when this customer may not use it. */
-  readonly target: (name: string, owner: string) => Promise<Target | undefined>;
+  /**
+   * Gives the connector and options of a target, or undefined when this customer may not use it. `own` holds the
+   * options stored for this customer with `options.set`, for the application to combine with its own.
+   */
+  readonly target: (name: string, owner: string, own: JsonObject | undefined) => Promise<Target | undefined>;
 }
 
 /** What the parts of the shared layer have in common. */

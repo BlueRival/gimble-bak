@@ -1,5 +1,5 @@
-/** What an entry is about: a setup that is not finished, or a connection. */
-export type Collection = 'setup' | 'connection';
+/** What an entry is about: a setup that is not finished, a connection, or connector options of a customer. */
+export type Collection = 'setup' | 'connection' | 'options';
 
 export interface EntryKey {
   readonly collection: Collection;

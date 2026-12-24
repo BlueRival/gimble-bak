@@ -12,6 +12,7 @@ import {
   renewConnection,
 } from './app/connections.js';
 import type { AppContext, AppInput, Caller, Ended } from './app/context.js';
+import { type OptionsStore, optionsStore } from './app/options.js';
 import { handle } from './app/routes.js';
 import { createVault } from './app/vault.js';
 import type { Crm } from './runtime/api.js';
@@ -19,6 +20,7 @@ import { finish } from './runtime/report.js';
 import { createEnvironment, systemClock } from './runtime/environment.js';
 
 export type { ConnectionInfo, Owned } from './app/connections.js';
+export type { OptionsStore, OwnedTarget } from './app/options.js';
 export type { AppInput, Caller, Ended, ShownStep } from './app/context.js';
 export type { Collection, Entry, EntryContent, EntryKey, Storage } from './app/storage.js';
 
@@ -40,6 +42,8 @@ export interface App {
   connections: (query: { readonly owner: string; readonly after?: string }) => Promise<readonly ConnectionInfo[]>;
   /** Ends the sign-in at the CRM and deletes the connection, which stays when that fails, unless `force` is true. */
   disconnect: (connection: Owned & { readonly force?: boolean }) => Promise<Ended<void>>;
+  /** Connector options that customers bring themselves. Let only an administrator of the customer change them. */
+  readonly options: OptionsStore;
   /**
    * Renews connections that nobody used for a week, because an unused sign-in ends at some CRMs, and deletes setups
    * that ended. Call it about once an hour. It looks at no more than 100 connections each time, those due first.
@@ -92,6 +96,7 @@ export function createApp(input: AppInput): App {
     open: async (owned) => opened(ctx, owned),
     connections: async (query) => listConnections(ctx, { ...query, limit: pageSize }),
     disconnect: async ({ force = false, ...owned }) => disconnect(ctx, owned, force),
+    options: optionsStore(ctx),
     maintain: async () => maintained(ctx),
   };
 }

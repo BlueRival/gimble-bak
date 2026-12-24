@@ -1,3 +1,7 @@
+## 0.0.119 - 2026-12-24
+
+- The README and the project page no longer show the npm version and license badges.
+
 ## 0.0.118 - 2026-12-23
 
 - Internal: a type test no longer has a line that CodeQL reports.

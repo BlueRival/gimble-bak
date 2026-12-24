@@ -12,13 +12,8 @@ const root = path.resolve(import.meta.dirname, '..');
 const recordedFile = path.join(root, 'metrics.json');
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
 
-/** `owner/name` of the repository, from the repository URL that the core package publishes. */
-function slug() {
-  const { url } = readJson(path.join(root, 'packages', 'server', 'package.json')).repository;
-  const match = /github\.com\/([^/]+\/[^/.]+)/.exec(url);
-  if (match?.[1] === undefined) throw new Error(`The repository URL ${url} names no GitHub repository.`);
-  return match[1];
-}
+/** The repository on GitHub. It is written here and not read from a file, so no file decides where a request goes. */
+const repo = 'BlueRival/gimble';
 
 function audit() {
   try {
@@ -30,14 +25,8 @@ function audit() {
   }
 }
 
-/** The one place that sends a request. */
-async function get(url, headers = {}) {
+async function getJson(url, headers = {}) {
   const response = await fetch(url, { headers: { accept: 'application/json', ...headers } });
-  return response;
-}
-
-async function getJson(url, headers) {
-  const response = await get(url, headers);
   if (!response.ok) throw new Error(`${url} answered ${response.status}.`);
   return response.json();
 }
@@ -45,7 +34,7 @@ async function getJson(url, headers) {
 /** The project at Scorecard's public API, or why that service gave no answer. */
 async function scorecardOf(repo) {
   const url = `https://api.securityscorecards.dev/projects/github.com/${repo}`;
-  const response = await get(url).catch((error) => ({ failed: error.message }));
+  const response = await fetch(url).catch((error) => ({ failed: error.message }));
   if (response.failed !== undefined) return { unavailable: `${url} did not answer: ${response.failed}.` };
   if (outageOf(response.status)) return { unavailable: `${url} answered ${response.status}.` };
   if (!response.ok) throw new Error(`${url} answered ${response.status}.`);
@@ -62,7 +51,6 @@ async function latestRelease(repo) {
   return { mergedAt: commit.commit?.committer?.date, publishedAt: release.published_at };
 }
 
-const repo = slug();
 const scorecard = await scorecardOf(repo);
 const measured = measureRepository({
   audit: audit(),

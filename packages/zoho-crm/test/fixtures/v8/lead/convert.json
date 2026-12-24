@@ -1,0 +1,72 @@
+{
+  "source": "https://www.zoho.com/crm/developer/docs/api/v8/convert-lead.html",
+  "operation": "convert",
+  "input": {
+    "id": "3652397000000649040",
+    "input": {
+      "contact": {
+        "mode": "create"
+      },
+      "company": {
+        "mode": "existing",
+        "id": "3652397000000649001"
+      },
+      "deal": {
+        "name": "First order",
+        "closeDate": "2026-06-30",
+        "pipelineId": "Standard (Standard)",
+        "stageId": "Qualification"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "url": "https://www.zohoapis.eu/crm/v8/Leads/3652397000000649040/actions/convert",
+    "body": {
+      "data": [
+        {
+          "Accounts": {
+            "id": "3652397000000649001"
+          },
+          "Deals": {
+            "Deal_Name": "First order",
+            "Closing_Date": "2026-06-30",
+            "Pipeline": "Standard (Standard)",
+            "Stage": "Qualification"
+          }
+        }
+      ]
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "data": [
+          {
+            "code": "SUCCESS",
+            "details": {
+              "Contacts": {
+                "name": "Bo Example",
+                "id": "3652397000000649020"
+              },
+              "Deals": {
+                "name": "First order",
+                "id": "3652397000000649030"
+              },
+              "Accounts": {
+                "name": "Example Co",
+                "id": "3652397000000649001"
+              }
+            },
+            "message": "The record has been converted successfully",
+            "status": "success"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

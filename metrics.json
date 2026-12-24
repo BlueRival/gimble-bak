@@ -6,7 +6,7 @@
     "testMs": 592,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 2591319
+    "unpackedBytes": 2591329
   },
   "@gimble/hubspot": {
     "linesPct": 100,
@@ -34,6 +34,15 @@
     "lintProblems": 0,
     "strayFiles": 0,
     "unpackedBytes": 931066
+  },
+  "@gimble/zoho-crm": {
+    "linesPct": 99.77,
+    "branchesPct": 88.85,
+    "tests": 135,
+    "testMs": 444,
+    "lintProblems": 0,
+    "strayFiles": 0,
+    "unpackedBytes": 950459
   },
   "repository": {
     "vulnerabilities": 0,

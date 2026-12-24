@@ -1,0 +1,56 @@
+{
+  "source": "https://www.zoho.com/crm/developer/docs/api/v8/insert-records.html",
+  "operation": "create",
+  "input": {
+    "name": "Example Co",
+    "website": "https://www.example.test",
+    "industry": "Technology",
+    "description": "An example company",
+    "employeeCount": 50,
+    "annualRevenue": {
+      "amount": "1000000",
+      "currency": "EUR"
+    },
+    "parentCompanyId": "3652397000000649002",
+    "addresses": [
+      {
+        "kind": "billing",
+        "line1": "1 Example Street",
+        "city": "Berlin",
+        "postalCode": "10115",
+        "country": "Germany"
+      }
+    ],
+    "phones": [
+      {
+        "number": "+1 555 0100",
+        "kind": "work",
+        "primary": true
+      }
+    ],
+    "ownerId": "3652397000000186017"
+  },
+  "responses": [
+    {
+      "status": 202,
+      "body": {
+        "data": [
+          {
+            "code": "INVALID_DATA",
+            "details": {
+              "expected_data_type": "integer",
+              "api_name": "Seats"
+            },
+            "message": "invalid data",
+            "status": "error"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "validation_failed",
+    "retryable": false
+  }
+}

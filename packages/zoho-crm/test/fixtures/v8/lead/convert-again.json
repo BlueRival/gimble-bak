@@ -1,0 +1,35 @@
+{
+  "source": "https://www.zoho.com/crm/developer/docs/api/v8/convert-lead.html",
+  "operation": "convert",
+  "input": {
+    "id": "3652397000000649040",
+    "input": {
+      "contact": {
+        "mode": "create"
+      },
+      "company": {
+        "mode": "create"
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 400,
+      "body": {
+        "data": [
+          {
+            "code": "ID_ALREADY_CONVERTED",
+            "details": {},
+            "message": "id already converted",
+            "status": "error"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "conflict",
+    "retryable": false
+  }
+}

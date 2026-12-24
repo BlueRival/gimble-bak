@@ -1,0 +1,489 @@
+{
+  "source": "https://www.zoho.com/crm/developer/docs/api/v8/field-meta.html",
+  "request": {
+    "method": "GET",
+    "url": "https://www.zohoapis.eu/crm/v8/settings/fields",
+    "query": {
+      "module": "Tasks"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "fields": [
+          {
+            "api_name": "Subject",
+            "field_label": "Subject",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": true,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 300
+          },
+          {
+            "api_name": "Due_Date",
+            "field_label": "Due Date",
+            "data_type": "date",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            }
+          },
+          {
+            "api_name": "Status",
+            "field_label": "Status",
+            "data_type": "picklist",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "pick_list_values": [
+              {
+                "display_value": "Not Started",
+                "sequence_number": 1,
+                "actual_value": "Not Started",
+                "type": "used"
+              },
+              {
+                "display_value": "In Progress",
+                "sequence_number": 2,
+                "actual_value": "In Progress",
+                "type": "used"
+              },
+              {
+                "display_value": "Completed",
+                "sequence_number": 3,
+                "actual_value": "Completed",
+                "type": "used"
+              }
+            ]
+          },
+          {
+            "api_name": "Priority",
+            "field_label": "Priority",
+            "data_type": "picklist",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "pick_list_values": [
+              {
+                "display_value": "High",
+                "sequence_number": 1,
+                "actual_value": "High",
+                "type": "used"
+              },
+              {
+                "display_value": "Highest",
+                "sequence_number": 2,
+                "actual_value": "Highest",
+                "type": "used"
+              },
+              {
+                "display_value": "Low",
+                "sequence_number": 3,
+                "actual_value": "Low",
+                "type": "used"
+              },
+              {
+                "display_value": "Lowest",
+                "sequence_number": 4,
+                "actual_value": "Lowest",
+                "type": "used"
+              },
+              {
+                "display_value": "Normal",
+                "sequence_number": 5,
+                "actual_value": "Normal",
+                "type": "used"
+              }
+            ]
+          },
+          {
+            "api_name": "Closed_Time",
+            "field_label": "Closed Time",
+            "data_type": "datetime",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": true,
+            "read_only": true,
+            "operation_type": {
+              "web_create": false,
+              "web_update": false,
+              "api_create": false,
+              "api_update": false
+            }
+          },
+          {
+            "api_name": "Description",
+            "field_label": "Description",
+            "data_type": "textarea",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 32000
+          },
+          {
+            "api_name": "Who_Id",
+            "field_label": "Who Id",
+            "data_type": "lookup",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "lookup": {
+              "module": {
+                "api_name": "Contacts",
+                "id": "3652397000000000001"
+              }
+            }
+          },
+          {
+            "api_name": "What_Id",
+            "field_label": "What Id",
+            "data_type": "multi_module_lookup",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            }
+          },
+          {
+            "api_name": "Owner",
+            "field_label": "Owner",
+            "data_type": "ownerlookup",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            }
+          },
+          {
+            "api_name": "Created_Time",
+            "field_label": "Created Time",
+            "data_type": "datetime",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": true,
+            "read_only": true,
+            "operation_type": {
+              "web_create": false,
+              "web_update": false,
+              "api_create": false,
+              "api_update": false
+            }
+          },
+          {
+            "api_name": "Modified_Time",
+            "field_label": "Modified Time",
+            "data_type": "datetime",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": true,
+            "read_only": true,
+            "operation_type": {
+              "web_create": false,
+              "web_update": false,
+              "api_create": false,
+              "api_update": false
+            }
+          },
+          {
+            "api_name": "Region",
+            "field_label": "Region",
+            "data_type": "picklist",
+            "custom_field": true,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "pick_list_values": [
+              {
+                "display_value": "North",
+                "sequence_number": 1,
+                "actual_value": "north",
+                "type": "used"
+              },
+              {
+                "display_value": "South",
+                "sequence_number": 2,
+                "actual_value": "south",
+                "type": "used"
+              }
+            ]
+          },
+          {
+            "api_name": "Seats",
+            "field_label": "Seats",
+            "data_type": "integer",
+            "custom_field": true,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "objectType": "task",
+      "key": "Subject",
+      "label": "Subject",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "subject",
+      "required": true,
+      "readOnly": false,
+      "maxLength": 300
+    },
+    {
+      "objectType": "task",
+      "key": "Due_Date",
+      "label": "Due Date",
+      "type": "date",
+      "custom": false,
+      "unifiedField": "due",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "task",
+      "key": "Status",
+      "label": "Status",
+      "type": "enum",
+      "custom": false,
+      "unifiedField": "taskStatus",
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "Not Started",
+          "label": "Not Started",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "In Progress",
+          "label": "In Progress",
+          "active": true,
+          "order": 1
+        },
+        {
+          "key": "Completed",
+          "label": "Completed",
+          "active": true,
+          "order": 2
+        }
+      ]
+    },
+    {
+      "objectType": "task",
+      "key": "Priority",
+      "label": "Priority",
+      "type": "enum",
+      "custom": false,
+      "unifiedField": "priority",
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "High",
+          "label": "High",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "Highest",
+          "label": "Highest",
+          "active": true,
+          "order": 1
+        },
+        {
+          "key": "Low",
+          "label": "Low",
+          "active": true,
+          "order": 2
+        },
+        {
+          "key": "Lowest",
+          "label": "Lowest",
+          "active": true,
+          "order": 3
+        },
+        {
+          "key": "Normal",
+          "label": "Normal",
+          "active": true,
+          "order": 4
+        }
+      ]
+    },
+    {
+      "objectType": "task",
+      "key": "Closed_Time",
+      "label": "Closed Time",
+      "type": "datetime",
+      "custom": false,
+      "unifiedField": "completedAt",
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "task",
+      "key": "Description",
+      "label": "Description",
+      "type": "textarea",
+      "custom": false,
+      "unifiedField": "body",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 32000
+    },
+    {
+      "objectType": "task",
+      "key": "Who_Id",
+      "label": "Who Id",
+      "type": "reference",
+      "custom": false,
+      "unifiedField": "links",
+      "required": false,
+      "readOnly": false,
+      "referenceTo": [
+        "contact"
+      ]
+    },
+    {
+      "objectType": "task",
+      "key": "What_Id",
+      "label": "What Id",
+      "type": "unsupported",
+      "custom": false,
+      "unifiedField": "links",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "task",
+      "key": "Owner",
+      "label": "Owner",
+      "type": "user",
+      "custom": false,
+      "unifiedField": "ownerId",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "task",
+      "key": "Created_Time",
+      "label": "Created Time",
+      "type": "datetime",
+      "custom": false,
+      "unifiedField": "createdAt",
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "task",
+      "key": "Modified_Time",
+      "label": "Modified Time",
+      "type": "datetime",
+      "custom": false,
+      "unifiedField": "updatedAt",
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "task",
+      "key": "Region",
+      "label": "Region",
+      "type": "enum",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "north",
+          "label": "North",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "south",
+          "label": "South",
+          "active": true,
+          "order": 1
+        }
+      ]
+    },
+    {
+      "objectType": "task",
+      "key": "Seats",
+      "label": "Seats",
+      "type": "number",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    }
+  ]
+}

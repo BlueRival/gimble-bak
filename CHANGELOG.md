@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.123 - 2026-12-24
+
+- Internal: a Zoho CRM connector is in development, and is not published yet.
+
 ## 0.0.122 - 2026-12-24
 
 - Added: the package `@gimble/server`, which holds the code. Import from it. `gimble` passes on the same functions and keeps working.

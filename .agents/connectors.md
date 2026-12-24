@@ -494,7 +494,8 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   ordinary OAuth grant. Data centers: the redirect carries `accounts-server`, and `exchange` sends the code to that
   accounts server (any other host fails with `invalid_client`). The token response's `api_domain` is kept in
   `credentials.attributes.apiDomain` and the accounts server in `credentials.attributes.accountsServer`, which
-  `refresh` and `revoke` use. Access tokens last 60 minutes. Refresh tokens do not expire, but a user keeps at most
+  `refresh` and `revoke` use. The client secret can differ per data center, so the option `clientSecret` is one secret, or
+  one per data center. Access tokens last 60 minutes. Refresh tokens do not expire, but a user keeps at most
   20 and the 21st invalidates the oldest (a README note says so). The vendor allows 10 refreshes per 10 minutes per
   refresh token, which core's refresh coordination keeps far below. `pkce: false` (not documented).
   `refreshTokenRotation: 'unknown'`. Revoke endpoint exists.
@@ -507,7 +508,7 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   data center's `zohoapis` domain). An `accounts-server` or `api_domain` outside the table fails the grant with
   `response_invalid`. The API domains of the data centers the docs do not show are unsettled.
 - Objects:
-  - user: `users`, read only; inactive users from the deactivated list.
+  - user: `users`, read only; every user, the inactive ones included, with the type `AllUsers`.
   - company: `Accounts`. contact: `Contacts`; `companyId` from the `Account_Name` lookup.
   - lead: `Leads`. `converted` from `Converted__s`; ids of the converted records from the convert fields.
   - lead convert: declared, one call. `existing` contact and company map to the vendor's `Contacts` and `Accounts`
@@ -516,17 +517,26 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   - deal: `Deals`. `contactIds` is `[Contact_Name]`; the contact roles list is not read in version 1. `outcome` from
     the stage's forecast type (`Open`, `Closed Won`, `Closed Lost`).
   - pipeline: the pipelines API, read for each deal layout. A tenant without pipelines gets one pipeline from the
-    `Stage` picklist. Stage probability is unsettled.
-  - task: `Tasks`. call: `Calls`. meeting: `Events`. note: `Notes`. email: not declared.
+    `Stage` picklist. A deal holds its pipeline and stage by name, so the stored names are the ids. The values of the
+    `Stage` field carry the forecast type and the probability of each stage (from the vendor's SDK), so a read of deals
+    reads that field too.
+  - task: `Tasks`; `done` is the status `Completed`. call: `Calls`; the length is read from the field in seconds and
+    written as hours and minutes. meeting: `Events`; a query does not give the participants, so a list reads them with a
+    second request, and a write sends no invitations. email: not declared.
+  - Links: `Who_Id` is a contact and `What_Id` any other record, with its module in `$se_module`. A list asks for the id
+    of the record in `What_Id` per module (`'What_Id->Accounts.id'`), because a query does not name the module.
+  - note: `Notes`, with its own endpoints, not queries: `GET /Notes` by page, for administrators only, without
+    `modifiedSince` and without a list of deleted notes.
 - Sync: `list` uses the query language (COQL), because the plain list endpoint returns at most 50 fields per call:
   `Modified_Time` at or after `modifiedSince`, ordered by `Modified_Time` and `id`, 2,000 rows per call. A query can
   reach 100,000 rows, so the cursor keeps the last timestamp and id and starts a new query from there
   (`modifiedSince: reliable`). `get` uses the record endpoint.
 - Deletes: the deleted-records endpoint with `If-Modified-Since`; entries stay 60 days (recycle bin) or 120 days
   (permanent). `mergedInto` is unsettled.
-- Search: the search endpoint's `email` and `phone` parameters, and `criteria` with `equals` for names and `Website`.
-  The vendor's `equals` matches like "contains", so core's exact filter always runs after it. Needs the vendor's
-  search scope as well. `searchConsistency: eventual` (inferred, not stated).
+- Search: names, `Email` and `Website` with COQL, which sees a record as soon as it is written. Phone numbers with the
+  search endpoint's `phone` parameter, which finds a number in any phone field however it is written, but misses
+  records written a moment ago and needs the vendor's search scope as well. The exact value is always checked again.
+  `searchConsistency: eventual`, for the phone search.
 - Concurrency: the vendor takes `If-Unmodified-Since` on update, but the error on a mismatch is not documented, so
   `optimisticConcurrency: false` until a sandbox call proves it. Clearing a field sends `null`.
 - Writes: at most 100 records per call; a `207` means some records failed, each with its own code.
@@ -547,8 +557,9 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
 - Unsettled: the organization endpoint and its fields; the API domains of the CA, SA, JP, IN and AU data centers;
   refresh request parameters and rotation; PKCE; Retry-After; how a daily-budget `429` differs from a concurrency
   `429`; COQL's rules (required WHERE clause, field types it cannot select, date format); the `If-Unmodified-Since`
-  error; multi-currency fields; stage probability; activity link fields (`What_Id`, `Who_Id`); converting without a
-  company; merged records; search page size.
+  error; the unit of `Call_Duration` (the API pages say hours and minutes, the help pages minutes and seconds); the
+  times of an all-day event; a query over three modules of `What_Id`; a deal in a layout that is not the default one;
+  converting without a company; merged records; search page size.
 
 ## 5. Dynamics 365 Sales (`dynamics-365`)
 

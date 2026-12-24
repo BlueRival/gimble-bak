@@ -1,0 +1,662 @@
+{
+  "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/query-metadata-web-api",
+  "request": {
+    "method": "GET",
+    "url": "https://example.api.crm4.dynamics.com/api/data/v9.2/EntityDefinitions(LogicalName='appointment')/Attributes",
+    "query": {
+      "$select": "LogicalName,AttributeType,AttributeTypeName,AttributeOf,IsCustomAttribute,IsValidForRead,IsValidForCreate,IsValidForUpdate,RequiredLevel,DisplayName"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "LogicalName": "activityid",
+            "AttributeType": "Uniqueidentifier",
+            "AttributeTypeName": {
+              "Value": "UniqueidentifierType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": false,
+            "IsValidForUpdate": false,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Activityid",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "subject",
+            "AttributeType": "String",
+            "AttributeTypeName": {
+              "Value": "StringType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "ApplicationRequired",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Subject",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "description",
+            "AttributeType": "Memo",
+            "AttributeTypeName": {
+              "Value": "MemoType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Description",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "scheduledstart",
+            "AttributeType": "DateTime",
+            "AttributeTypeName": {
+              "Value": "DateTimeType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "ApplicationRequired",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Scheduledstart",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "scheduledend",
+            "AttributeType": "DateTime",
+            "AttributeTypeName": {
+              "Value": "DateTimeType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "ApplicationRequired",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Scheduledend",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "isalldayevent",
+            "AttributeType": "Boolean",
+            "AttributeTypeName": {
+              "Value": "BooleanType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Isalldayevent",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "location",
+            "AttributeType": "String",
+            "AttributeTypeName": {
+              "Value": "StringType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Location",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "regardingobjectid",
+            "AttributeType": "Lookup",
+            "AttributeTypeName": {
+              "Value": "LookupType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Regardingobjectid",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "createdon",
+            "AttributeType": "DateTime",
+            "AttributeTypeName": {
+              "Value": "DateTimeType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": false,
+            "IsValidForUpdate": false,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Createdon",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "modifiedon",
+            "AttributeType": "DateTime",
+            "AttributeTypeName": {
+              "Value": "DateTimeType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": false,
+            "IsValidForUpdate": false,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Modifiedon",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "ownerid",
+            "AttributeType": "Owner",
+            "AttributeTypeName": {
+              "Value": "OwnerType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Ownerid",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "transactioncurrencyid",
+            "AttributeType": "Lookup",
+            "AttributeTypeName": {
+              "Value": "LookupType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": false,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "Transactioncurrencyid",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "new_region",
+            "AttributeType": "Picklist",
+            "AttributeTypeName": {
+              "Value": "PicklistType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": true,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "New Region",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "new_seats",
+            "AttributeType": "Integer",
+            "AttributeTypeName": {
+              "Value": "IntegerType"
+            },
+            "AttributeOf": null,
+            "IsCustomAttribute": true,
+            "IsValidForRead": true,
+            "IsValidForCreate": true,
+            "IsValidForUpdate": true,
+            "RequiredLevel": {
+              "Value": "None",
+              "CanBeChanged": true
+            },
+            "DisplayName": {
+              "LocalizedLabels": [],
+              "UserLocalizedLabel": {
+                "Label": "New Seats",
+                "LanguageCode": 1033
+              }
+            }
+          },
+          {
+            "LogicalName": "owneridname",
+            "AttributeTypeName": {
+              "Value": "StringType"
+            },
+            "AttributeOf": "ownerid",
+            "IsValidForRead": true
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "LogicalName": "subject",
+            "MaxLength": 200,
+            "FormatName": {
+              "Value": "Text"
+            }
+          },
+          {
+            "LogicalName": "location",
+            "MaxLength": 200,
+            "FormatName": {
+              "Value": "Text"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "LogicalName": "description",
+            "MaxLength": 2000
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "LogicalName": "scheduledstart",
+            "DateTimeBehavior": {
+              "Value": "UserLocal"
+            }
+          },
+          {
+            "LogicalName": "scheduledend",
+            "DateTimeBehavior": {
+              "Value": "UserLocal"
+            }
+          },
+          {
+            "LogicalName": "createdon",
+            "DateTimeBehavior": {
+              "Value": "UserLocal"
+            }
+          },
+          {
+            "LogicalName": "modifiedon",
+            "DateTimeBehavior": {
+              "Value": "UserLocal"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": []
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": []
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "LogicalName": "regardingobjectid",
+            "Targets": [
+              "account",
+              "contact",
+              "lead",
+              "opportunity",
+              "knowledgearticle"
+            ]
+          },
+          {
+            "LogicalName": "ownerid",
+            "Targets": [
+              "systemuser",
+              "team"
+            ]
+          },
+          {
+            "LogicalName": "transactioncurrencyid",
+            "Targets": [
+              "transactioncurrency"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "LogicalName": "new_region",
+            "OptionSet": {
+              "Options": [
+                {
+                  "Value": 1,
+                  "Label": {
+                    "LocalizedLabels": [],
+                    "UserLocalizedLabel": {
+                      "Label": "North",
+                      "LanguageCode": 1033
+                    }
+                  }
+                },
+                {
+                  "Value": 2,
+                  "Label": {
+                    "LocalizedLabels": [],
+                    "UserLocalizedLabel": {
+                      "Label": "South",
+                      "LanguageCode": 1033
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": []
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": []
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "objectType": "meeting",
+      "key": "activityid",
+      "label": "Activityid",
+      "type": "unsupported",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "id"
+    },
+    {
+      "objectType": "meeting",
+      "key": "subject",
+      "label": "Subject",
+      "type": "text",
+      "custom": false,
+      "required": true,
+      "readOnly": false,
+      "unifiedField": "subject",
+      "maxLength": 200
+    },
+    {
+      "objectType": "meeting",
+      "key": "description",
+      "label": "Description",
+      "type": "textarea",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "body",
+      "maxLength": 2000
+    },
+    {
+      "objectType": "meeting",
+      "key": "scheduledstart",
+      "label": "Scheduledstart",
+      "type": "datetime",
+      "custom": false,
+      "required": true,
+      "readOnly": false,
+      "unifiedField": "startAt"
+    },
+    {
+      "objectType": "meeting",
+      "key": "scheduledend",
+      "label": "Scheduledend",
+      "type": "datetime",
+      "custom": false,
+      "required": true,
+      "readOnly": false,
+      "unifiedField": "endAt"
+    },
+    {
+      "objectType": "meeting",
+      "key": "isalldayevent",
+      "label": "Isalldayevent",
+      "type": "boolean",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "allDay"
+    },
+    {
+      "objectType": "meeting",
+      "key": "location",
+      "label": "Location",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "location",
+      "maxLength": 200
+    },
+    {
+      "objectType": "meeting",
+      "key": "regardingobjectid",
+      "label": "Regardingobjectid",
+      "type": "reference",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "links",
+      "referenceTo": [
+        "company",
+        "contact",
+        "lead",
+        "deal"
+      ]
+    },
+    {
+      "objectType": "meeting",
+      "key": "createdon",
+      "label": "Createdon",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "createdAt"
+    },
+    {
+      "objectType": "meeting",
+      "key": "modifiedon",
+      "label": "Modifiedon",
+      "type": "datetime",
+      "custom": false,
+      "required": false,
+      "readOnly": true,
+      "unifiedField": "updatedAt"
+    },
+    {
+      "objectType": "meeting",
+      "key": "ownerid",
+      "label": "Ownerid",
+      "type": "user",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "ownerId"
+    },
+    {
+      "objectType": "meeting",
+      "key": "transactioncurrencyid",
+      "label": "Transactioncurrencyid",
+      "type": "reference",
+      "custom": false,
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "meeting",
+      "key": "new_region",
+      "label": "New Region",
+      "type": "enum",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "1",
+          "label": "North",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "2",
+          "label": "South",
+          "active": true,
+          "order": 1
+        }
+      ]
+    },
+    {
+      "objectType": "meeting",
+      "key": "new_seats",
+      "label": "New Seats",
+      "type": "number",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    }
+  ]
+}

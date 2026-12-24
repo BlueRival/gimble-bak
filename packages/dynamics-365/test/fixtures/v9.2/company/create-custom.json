@@ -1,0 +1,262 @@
+{
+  "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/associate-disassociate-table-rows",
+  "operation": "create",
+  "input": {
+    "name": "Example Co",
+    "annualRevenue": {
+      "amount": "1000000",
+      "currency": "EUR"
+    },
+    "customFields": {
+      "new_code": {
+        "type": "text",
+        "value": "A-1"
+      },
+      "new_memo": {
+        "type": "textarea",
+        "value": "First line"
+      },
+      "new_seats": {
+        "type": "number",
+        "value": "25"
+      },
+      "new_budget": {
+        "type": "money",
+        "value": {
+          "amount": "1500.75",
+          "currency": "EUR"
+        }
+      },
+      "new_active": {
+        "type": "boolean",
+        "value": true
+      },
+      "new_renewal": {
+        "type": "date",
+        "value": "2026-12-31"
+      },
+      "new_checked": {
+        "type": "datetime",
+        "value": "2026-02-01T09:00:00.000Z"
+      },
+      "new_billingemail": {
+        "type": "email",
+        "value": "billing@example.test"
+      },
+      "new_desk": {
+        "type": "phone",
+        "value": "+1 555 0101"
+      },
+      "new_portal": {
+        "type": "url",
+        "value": "https://portal.example.test"
+      },
+      "new_region": {
+        "type": "enum",
+        "value": "1"
+      },
+      "new_tags": {
+        "type": "multi_enum",
+        "value": [
+          "1",
+          "2"
+        ]
+      },
+      "new_partner": {
+        "type": "reference",
+        "value": {
+          "objectType": "company",
+          "id": "00000000-0000-4000-8000-000000000011"
+        }
+      },
+      "new_manager": {
+        "type": "user",
+        "value": "00000000-0000-4000-8000-000000000001"
+      }
+    }
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://example.api.crm4.dynamics.com/api/data/v9.2/EntityDefinitions(LogicalName='account')/ManyToOneRelationships",
+    "query": {
+      "$select": "ReferencingAttribute,ReferencedEntity,ReferencingEntityNavigationPropertyName"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "ReferencingAttribute": "new_partner",
+            "ReferencedEntity": "account",
+            "ReferencingEntityNavigationPropertyName": "new_Partner"
+          },
+          {
+            "ReferencingAttribute": "new_manager",
+            "ReferencedEntity": "systemuser",
+            "ReferencingEntityNavigationPropertyName": "new_Manager"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "transactioncurrencyid": "00000000-0000-4000-8000-000000000100",
+            "isocurrencycode": "EUR"
+          },
+          {
+            "transactioncurrencyid": "00000000-0000-4000-8000-000000000101",
+            "isocurrencycode": "USD"
+          }
+        ]
+      }
+    },
+    {
+      "status": 201,
+      "body": {
+        "accountid": "00000000-0000-4000-8000-000000000010"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "@odata.etag": "W/\"1001\"",
+        "createdon": "2026-01-05T10:00:00Z",
+        "modifiedon": "2026-02-10T12:30:00Z",
+        "_ownerid_value": "00000000-0000-4000-8000-000000000001",
+        "_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "systemuser",
+        "_transactioncurrencyid_value": "00000000-0000-4000-8000-000000000100",
+        "transactioncurrencyid": {
+          "transactioncurrencyid": "00000000-0000-4000-8000-000000000100",
+          "isocurrencycode": "EUR"
+        },
+        "accountid": "00000000-0000-4000-8000-000000000010",
+        "name": "Example Co",
+        "websiteurl": "https://www.example.test",
+        "industrycode": 1,
+        "description": "An example company",
+        "numberofemployees": 50,
+        "revenue": 1000000,
+        "emailaddress1": "hello@example.test",
+        "telephone1": "+1 555 0100",
+        "telephone2": null,
+        "fax": null,
+        "statuscode": 1,
+        "address1_line1": "1 Example Street",
+        "address1_line2": null,
+        "address1_line3": null,
+        "address1_city": "Berlin",
+        "address1_stateorprovince": null,
+        "address1_postalcode": "10115",
+        "address1_country": "Germany",
+        "address2_line1": null,
+        "address2_line2": null,
+        "address2_line3": null,
+        "address2_city": null,
+        "address2_stateorprovince": null,
+        "address2_postalcode": null,
+        "address2_country": null,
+        "new_code": "A-1",
+        "new_memo": "First line",
+        "new_seats": 25,
+        "new_budget": 1500.75,
+        "new_active": true,
+        "new_renewal": "2026-12-31",
+        "new_checked": "2026-02-01T09:00:00Z",
+        "new_billingemail": "billing@example.test",
+        "new_desk": "+1 555 0101",
+        "new_portal": "https://portal.example.test",
+        "new_region": 1,
+        "new_tags": "1,2",
+        "_parentaccountid_value": "00000000-0000-4000-8000-000000000011",
+        "statecode": 0,
+        "_new_partner_value": "00000000-0000-4000-8000-000000000011",
+        "_new_manager_value": "00000000-0000-4000-8000-000000000001"
+      }
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "customFields": {
+      "new_code": {
+        "type": "text",
+        "value": "A-1"
+      },
+      "new_memo": {
+        "type": "textarea",
+        "value": "First line"
+      },
+      "new_seats": {
+        "type": "number",
+        "value": "25"
+      },
+      "new_budget": {
+        "type": "money",
+        "value": {
+          "amount": "1500.75",
+          "currency": "EUR"
+        }
+      },
+      "new_active": {
+        "type": "boolean",
+        "value": true
+      },
+      "new_renewal": {
+        "type": "date",
+        "value": "2026-12-31"
+      },
+      "new_checked": {
+        "type": "datetime",
+        "value": "2026-02-01T09:00:00.000Z"
+      },
+      "new_billingemail": {
+        "type": "email",
+        "value": "billing@example.test"
+      },
+      "new_desk": {
+        "type": "phone",
+        "value": "+1 555 0101"
+      },
+      "new_portal": {
+        "type": "url",
+        "value": "https://portal.example.test"
+      },
+      "new_region": {
+        "type": "enum",
+        "value": "1"
+      },
+      "new_tags": {
+        "type": "multi_enum",
+        "value": [
+          "1",
+          "2"
+        ]
+      },
+      "new_partner": {
+        "type": "reference",
+        "value": {
+          "objectType": "company",
+          "id": "00000000-0000-4000-8000-000000000011"
+        }
+      },
+      "new_manager": {
+        "type": "user",
+        "value": "00000000-0000-4000-8000-000000000001"
+      },
+      "transactioncurrencyid": {
+        "type": "reference",
+        "value": {
+          "id": "00000000-0000-4000-8000-000000000100"
+        }
+      },
+      "statuscode": {
+        "type": "enum",
+        "value": "1"
+      }
+    }
+  }
+}

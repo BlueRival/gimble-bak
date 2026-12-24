@@ -1,0 +1,506 @@
+{
+  "source": "https://pipedrive.readme.io/docs/guide-for-webhooks-v2",
+  "watch": {
+    "secret": "watch-secret",
+    "objectTypes": [
+      "user",
+      "company",
+      "contact",
+      "lead",
+      "deal",
+      "pipeline",
+      "task",
+      "call",
+      "meeting",
+      "note"
+    ],
+    "responses": [
+      {
+        "status": 201,
+        "body": {
+          "status": "ok",
+          "success": true,
+          "data": {
+            "id": 1
+          }
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "status": "ok",
+          "success": true,
+          "data": {
+            "id": 2
+          }
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "status": "ok",
+          "success": true,
+          "data": {
+            "id": 3
+          }
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "status": "ok",
+          "success": true,
+          "data": {
+            "id": 4
+          }
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "status": "ok",
+          "success": true,
+          "data": {
+            "id": 5
+          }
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "status": "ok",
+          "success": true,
+          "data": {
+            "id": 6
+          }
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "status": "ok",
+          "success": true,
+          "data": {
+            "id": 7
+          }
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "status": "ok",
+          "success": true,
+          "data": {
+            "id": 8
+          }
+        }
+      },
+      {
+        "status": 201,
+        "body": {
+          "status": "ok",
+          "success": true,
+          "data": {
+            "id": 9
+          }
+        }
+      },
+      {
+        "status": 200,
+        "body": {
+          "status": "ok",
+          "success": true
+        }
+      }
+    ],
+    "requests": [
+      "POST https://example-co.pipedrive.com/api/v1/webhooks",
+      "POST https://example-co.pipedrive.com/api/v1/webhooks",
+      "POST https://example-co.pipedrive.com/api/v1/webhooks",
+      "POST https://example-co.pipedrive.com/api/v1/webhooks",
+      "POST https://example-co.pipedrive.com/api/v1/webhooks",
+      "POST https://example-co.pipedrive.com/api/v1/webhooks",
+      "POST https://example-co.pipedrive.com/api/v1/webhooks",
+      "POST https://example-co.pipedrive.com/api/v1/webhooks",
+      "POST https://example-co.pipedrive.com/api/v1/webhooks",
+      "DELETE https://example-co.pipedrive.com/api/v1/webhooks/1",
+      "DELETE https://example-co.pipedrive.com/api/v1/webhooks/2",
+      "DELETE https://example-co.pipedrive.com/api/v1/webhooks/3",
+      "DELETE https://example-co.pipedrive.com/api/v1/webhooks/4",
+      "DELETE https://example-co.pipedrive.com/api/v1/webhooks/5",
+      "DELETE https://example-co.pipedrive.com/api/v1/webhooks/6",
+      "DELETE https://example-co.pipedrive.com/api/v1/webhooks/7",
+      "DELETE https://example-co.pipedrive.com/api/v1/webhooks/8",
+      "DELETE https://example-co.pipedrive.com/api/v1/webhooks/9"
+    ]
+  },
+  "received": [
+    {
+      "at": "2022-11-24T15:25:44.461Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1",
+        "headers": {
+          "authorization": "Basic Z2ltYmxlOndhdGNoLXNlY3JldA==",
+          "content-type": "application/json"
+        },
+        "body": {
+          "data": {
+            "id": 10,
+            "name": "Ada Example"
+          },
+          "previous": null,
+          "meta": {
+            "action": "create",
+            "company_id": "7001",
+            "entity": "person",
+            "entity_id": "10",
+            "timestamp": "2022-11-24T15:25:44.461Z",
+            "version": "2.0",
+            "attempt": 1
+          }
+        }
+      },
+      "changes": [
+        {
+          "tenantId": "7001",
+          "objectType": "contact",
+          "id": "10",
+          "change": "created",
+          "at": "2022-11-24T15:25:44.461Z"
+        }
+      ]
+    },
+    {
+      "at": "2022-11-24T15:25:44.461Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1",
+        "headers": {
+          "authorization": "Basic Z2ltYmxlOndhdGNoLXNlY3JldA==",
+          "content-type": "application/json"
+        },
+        "body": {
+          "data": null,
+          "previous": {
+            "id": 20,
+            "name": "Example Ltd"
+          },
+          "meta": {
+            "action": "delete",
+            "company_id": "7001",
+            "entity": "organization",
+            "entity_id": "20",
+            "timestamp": "2022-11-24T15:25:44.461Z",
+            "version": "2.0",
+            "attempt": 1,
+            "merged_to_id": "21"
+          }
+        }
+      },
+      "changes": [
+        {
+          "tenantId": "7001",
+          "objectType": "company",
+          "id": "20",
+          "change": "merged",
+          "mergedInto": "21",
+          "at": "2022-11-24T15:25:44.461Z"
+        }
+      ]
+    },
+    {
+      "at": "2022-11-24T15:25:44.461Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1",
+        "headers": {
+          "authorization": "Basic Z2ltYmxlOndhdGNoLXNlY3JldA==",
+          "content-type": "application/json"
+        },
+        "body": {
+          "data": {
+            "id": 30,
+            "title": "Pumps"
+          },
+          "previous": {
+            "title": "Pump"
+          },
+          "meta": {
+            "action": "change",
+            "company_id": "7001",
+            "entity": "deal",
+            "entity_id": "30",
+            "timestamp": "2022-11-24T15:25:44.461Z",
+            "version": "2.0",
+            "attempt": 1
+          }
+        }
+      },
+      "changes": [
+        {
+          "tenantId": "7001",
+          "objectType": "deal",
+          "id": "30",
+          "change": "updated",
+          "at": "2022-11-24T15:25:44.461Z"
+        }
+      ]
+    },
+    {
+      "at": "2022-11-24T15:25:44.461Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1",
+        "headers": {
+          "authorization": "Basic Z2ltYmxlOndhdGNoLXNlY3JldA==",
+          "content-type": "application/json"
+        },
+        "body": {
+          "data": {
+            "title": "Valves"
+          },
+          "previous": null,
+          "meta": {
+            "action": "create",
+            "company_id": "7001",
+            "entity": "lead",
+            "entity_id": "adf21080-0e10-11eb-879b-05d71fb426ec",
+            "timestamp": "2022-11-24T15:25:44.461Z",
+            "version": "2.0",
+            "attempt": 1
+          }
+        }
+      },
+      "changes": [
+        {
+          "tenantId": "7001",
+          "objectType": "lead",
+          "id": "adf21080-0e10-11eb-879b-05d71fb426ec",
+          "change": "created",
+          "at": "2022-11-24T15:25:44.461Z"
+        }
+      ]
+    },
+    {
+      "at": "2022-11-24T15:25:44.461Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1",
+        "headers": {
+          "authorization": "Basic Z2ltYmxlOndhdGNoLXNlY3JldA==",
+          "content-type": "application/json"
+        },
+        "body": {
+          "data": {
+            "id": 2,
+            "type": "meeting"
+          },
+          "previous": {
+            "type": "call"
+          },
+          "meta": {
+            "action": "change",
+            "company_id": "7001",
+            "entity": "activity",
+            "entity_id": "2",
+            "timestamp": "2022-11-24T15:25:44.461Z",
+            "version": "2.0",
+            "attempt": 1
+          }
+        }
+      },
+      "changes": [
+        {
+          "tenantId": "7001",
+          "objectType": "call",
+          "id": "2",
+          "change": "deleted",
+          "at": "2022-11-24T15:25:44.461Z"
+        },
+        {
+          "tenantId": "7001",
+          "objectType": "meeting",
+          "id": "2",
+          "change": "created",
+          "at": "2022-11-24T15:25:44.461Z"
+        }
+      ]
+    },
+    {
+      "at": "2022-11-24T15:25:44.461Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1",
+        "headers": {
+          "authorization": "Basic Z2ltYmxlOndhdGNoLXNlY3JldA==",
+          "content-type": "application/json"
+        },
+        "body": {
+          "data": null,
+          "previous": {
+            "id": 3,
+            "type": "lunch"
+          },
+          "meta": {
+            "action": "delete",
+            "company_id": "7001",
+            "entity": "activity",
+            "entity_id": "3",
+            "timestamp": "2022-11-24T15:25:44.461Z",
+            "version": "2.0",
+            "attempt": 1
+          }
+        }
+      },
+      "changes": [
+        {
+          "tenantId": "7001",
+          "objectType": "task",
+          "id": "3",
+          "change": "deleted",
+          "at": "2022-11-24T15:25:44.461Z"
+        }
+      ]
+    },
+    {
+      "at": "2022-11-24T15:25:44.461Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1",
+        "headers": {
+          "authorization": "Basic Z2ltYmxlOndhdGNoLXNlY3JldA==",
+          "content-type": "application/json"
+        },
+        "body": {
+          "data": {
+            "id": 5,
+            "pipeline_id": 2
+          },
+          "previous": {
+            "name": "Won"
+          },
+          "meta": {
+            "action": "change",
+            "company_id": "7001",
+            "entity": "stage",
+            "entity_id": "5",
+            "timestamp": "2022-11-24T15:25:44.461Z",
+            "version": "2.0",
+            "attempt": 1
+          }
+        }
+      },
+      "changes": [
+        {
+          "tenantId": "7001",
+          "objectType": "pipeline",
+          "id": "2",
+          "change": "updated",
+          "at": "2022-11-24T15:25:44.461Z"
+        }
+      ]
+    },
+    {
+      "at": "2022-11-24T15:25:44.461Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1",
+        "headers": {
+          "authorization": "Basic Z2ltYmxlOndhdGNoLXNlY3JldA==",
+          "content-type": "application/json"
+        },
+        "body": {
+          "data": {
+            "id": 60
+          },
+          "previous": null,
+          "meta": {
+            "action": "create",
+            "company_id": "7001",
+            "entity": "note",
+            "entity_id": "60",
+            "timestamp": "2022-11-24T15:25:44.461Z",
+            "version": "2.0",
+            "attempt": 1
+          }
+        }
+      },
+      "changes": [
+        {
+          "tenantId": "7001",
+          "objectType": "note",
+          "id": "60",
+          "change": "created",
+          "at": "2022-11-24T15:25:44.461Z"
+        }
+      ]
+    },
+    {
+      "at": "2022-11-24T15:25:44.461Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1",
+        "headers": {
+          "authorization": "Basic Z2ltYmxlOndhdGNoLXNlY3JldA==",
+          "content-type": "application/json"
+        },
+        "body": {
+          "data": {
+            "id": 70
+          },
+          "previous": {
+            "name": "Ada"
+          },
+          "meta": {
+            "action": "change",
+            "company_id": "7001",
+            "entity": "user",
+            "entity_id": "70",
+            "timestamp": "2022-11-24T15:25:44.461Z",
+            "version": "2.0",
+            "attempt": 1
+          }
+        }
+      },
+      "changes": [
+        {
+          "tenantId": "7001",
+          "objectType": "user",
+          "id": "70",
+          "change": "updated",
+          "at": "2022-11-24T15:25:44.461Z"
+        }
+      ]
+    },
+    {
+      "at": "2022-11-24T15:25:44.461Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1",
+        "headers": {
+          "authorization": "Basic Z2ltYmxlOndhdGNoLXNlY3JldA==",
+          "content-type": "application/json"
+        },
+        "body": {
+          "data": {
+            "id": 80
+          },
+          "previous": {
+            "name": "Pump"
+          },
+          "meta": {
+            "action": "change",
+            "company_id": "7001",
+            "entity": "product",
+            "entity_id": "80",
+            "timestamp": "2022-11-24T15:25:44.461Z",
+            "version": "2.0",
+            "attempt": 1
+          }
+        }
+      },
+      "changes": []
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/manage-duplicate-detection-create-update",
+  "operation": "create",
+  "input": {
+    "name": "Example Co"
+  },
+  "responses": [
+    {
+      "status": 500,
+      "body": {
+        "error": {
+          "code": "0x80040333",
+          "message": "A record was not created or updated because a duplicate of the current record already exists."
+        }
+      }
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "duplicate",
+    "retryable": false
+  }
+}

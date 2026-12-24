@@ -1,0 +1,153 @@
+{
+  "source": "https://crmsupport.freshworks.com/support/solutions/articles/50000002418-how-to-use-workflows-with-webhooks-",
+  "watch": {
+    "secret": "watch-secret",
+    "objectTypes": [
+      "company",
+      "contact",
+      "deal"
+    ],
+    "responses": [],
+    "requests": []
+  },
+  "received": [
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1",
+        "headers": {
+          "content-type": "application/json",
+          "x-gimble-secret": "watch-secret"
+        },
+        "body": {
+          "object": "company",
+          "change": "created",
+          "id": "12345"
+        }
+      },
+      "changes": [
+        {
+          "objectType": "company",
+          "id": "12345",
+          "change": "created"
+        }
+      ]
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1",
+        "headers": {
+          "content-type": "application/json",
+          "x-gimble-secret": "watch-secret"
+        },
+        "body": {
+          "object": "company",
+          "change": "updated",
+          "id": "12345"
+        }
+      },
+      "changes": [
+        {
+          "objectType": "company",
+          "id": "12345",
+          "change": "updated"
+        }
+      ]
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1",
+        "headers": {
+          "content-type": "application/json",
+          "x-gimble-secret": "watch-secret"
+        },
+        "body": {
+          "object": "contact",
+          "change": "created",
+          "id": "12345"
+        }
+      },
+      "changes": [
+        {
+          "objectType": "contact",
+          "id": "12345",
+          "change": "created"
+        }
+      ]
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1",
+        "headers": {
+          "content-type": "application/json",
+          "x-gimble-secret": "watch-secret"
+        },
+        "body": {
+          "object": "contact",
+          "change": "updated",
+          "id": "12345"
+        }
+      },
+      "changes": [
+        {
+          "objectType": "contact",
+          "id": "12345",
+          "change": "updated"
+        }
+      ]
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1",
+        "headers": {
+          "content-type": "application/json",
+          "x-gimble-secret": "watch-secret"
+        },
+        "body": {
+          "object": "deal",
+          "change": "created",
+          "id": "12345"
+        }
+      },
+      "changes": [
+        {
+          "objectType": "deal",
+          "id": "12345",
+          "change": "created"
+        }
+      ]
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "request": {
+        "method": "POST",
+        "url": "https://app.example.com/changes?watch=w-1",
+        "headers": {
+          "content-type": "application/json",
+          "x-gimble-secret": "watch-secret"
+        },
+        "body": {
+          "object": "deal",
+          "change": "updated",
+          "id": "12345"
+        }
+      },
+      "changes": [
+        {
+          "objectType": "deal",
+          "id": "12345",
+          "change": "updated"
+        }
+      ]
+    }
+  ]
+}

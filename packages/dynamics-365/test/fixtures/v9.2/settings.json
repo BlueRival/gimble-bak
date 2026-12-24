@@ -1,0 +1,30 @@
+{
+  "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/reference/entities/organization",
+  "request": {
+    "method": "GET",
+    "url": "https://example.api.crm4.dynamics.com/api/data/v9.2/organizations",
+    "query": {
+      "$select": "organizationid",
+      "$expand": "basecurrencyid($select=isocurrencycode)"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "organizationid": "00000000-0000-4000-8000-000000000007",
+            "basecurrencyid": {
+              "transactioncurrencyid": "00000000-0000-4000-8000-000000000100",
+              "isocurrencycode": "EUR"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "settings": {
+    "defaultCurrency": "EUR"
+  }
+}

@@ -15,8 +15,9 @@ each customer uses.**
 
 gimble is for applications that link their customers' CRM accounts: users, companies, contacts, leads, deals,
 pipelines, tasks, notes, calls and meetings, custom fields included. This package is the part that is the same for
-every CRM. Each CRM has its own connector package. It is at version 0.0.x: connectors for HubSpot, Salesforce and
-Pipedrive are written but not on npm yet, so this package cannot reach a CRM on its own, and its interface will change.
+every CRM. Each CRM has its own connector package. It is at version 0.0.x: connectors for HubSpot, Salesforce,
+Pipedrive, Zoho CRM, Dynamics 365 Sales and Freshsales are written but not on npm yet, so this package cannot reach a
+CRM on its own, and its interface will change.
 
 - **Typed:** every record, input and result has a TypeScript type and a zod schema that checks it at run time.
 - **No throws for expected outcomes:** not found, refused, rate limited and unsupported come back as results.
@@ -52,16 +53,17 @@ async function firstContactNames(crm: Crm): Promise<string[]> {
 
 ## Functions
 
-| Function                          | What it does                                                         |
-| --------------------------------- | -------------------------------------------------------------------- |
-| [`startSetup`](#startsetup)       | Starts to link a customer's CRM account and gives the first step.    |
-| [`continueSetup`](#continuesetup) | Takes the answers to a step and gives the next, until it is `ready`. |
-| [`connect`](#connect)             | Opens a saved connection and gives a `Crm` handle.                   |
-| [`inspect`](#inspect)             | Tells what is in a saved connection, without its credentials.        |
-| [`change`](#change)               | Gives a saved connection with another connector version or limits.   |
-| [`revoke`](#revoke)               | Ends the sign-in at the CRM.                                         |
-| [`createLimiter`](#createlimiter) | Makes a rate limiter that handles of the same account can share.     |
-| [`UsageError`](#usageerror)       | The error thrown when gimble is used in a way that can never work.   |
+| Function                            | What it does                                                         |
+| ----------------------------------- | -------------------------------------------------------------------- |
+| [`startSetup`](#startsetup)         | Starts to link a customer's CRM account and gives the first step.    |
+| [`continueSetup`](#continuesetup)   | Takes the answers to a step and gives the next, until it is `ready`. |
+| [`connect`](#connect)               | Opens a saved connection and gives a `Crm` handle.                   |
+| [`inspect`](#inspect)               | Tells what is in a saved connection, without its credentials.        |
+| [`change`](#change)                 | Gives a saved connection with another connector version or limits.   |
+| [`revoke`](#revoke)                 | Ends the sign-in at the CRM.                                         |
+| [`receiveChanges`](#receivechanges) | Reads a request in which a CRM says that records have changed.       |
+| [`createLimiter`](#createlimiter)   | Makes a rate limiter that handles of the same account can share.     |
+| [`UsageError`](#usageerror)         | The error thrown when gimble is used in a way that can never work.   |
 
 ## Usage
 
@@ -146,6 +148,33 @@ const ended = await revoke({ connector, options, connection: saved });
 ```
 
 Ends the sign-in at the CRM. Deleting the saved connection is up to your application.
+
+## receiveChanges
+
+A CRM can call your application when records change. Start a watch, and store what it gives under its `watchId`:
+
+```ts
+const started = await crm.changes.watch({ address: 'https://app.example.com/crm/changes', objectTypes: ['contact'] });
+if (started.ok) await saveWatch(started.value.watchId, started.value.watch);
+```
+
+Then pass every request that arrives at that address to `receiveChanges`, with its body as bytes, unchanged:
+
+```ts
+const received = await receiveChanges({ connector, options, request: { method, url, headers, body }, findWatch });
+```
+
+- `findWatch` gets a `watchId` and returns the stored watch, or `undefined`.
+- Each change has the `tenantId`, `objectType`, `id` and `change` of a record, and never its data. Read the record with
+  `get`.
+- When it succeeds, store the changes, answer with status 200, and do your work after that. Answer with 401 when the
+  error code is `permission_denied`, since the request does not come from the CRM, and with 500 for any other error, so
+  that the CRM can send it again.
+- When a watch has `steps`, show them to an administrator of the CRM account, who sets the changes up by hand. They hold
+  the secret of the watch, so show them to nobody else.
+- When a watch has an `endsAt`, start one that `replaces` it before then.
+- A change can arrive twice, late or not at all, so also list with `modifiedSince` now and then.
+- `crm.capabilities()` says which changes a connection can report. `crm.changes.stop({ watch })` ends a watch.
 
 ## createLimiter
 

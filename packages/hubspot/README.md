@@ -13,11 +13,11 @@ account.
 `npm run test:live -w @gimble/hubspot` runs the connector checks against a real HubSpot account. It is never part of
 `npm test` or CI. It reads these environment variables:
 
-| Variable               | What it holds                                                                                                                                                    |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `GIMBLE_HUBSPOT_TOKEN` | Required: the access token of a private app in a HubSpot test account, with the scopes listed under Scopes. Without it the run stops before sending any request. |
-| `GIMBLE_LIVE_SEED`     | Optional: the number that picks the test data. Each run logs the seed it used, so a failing run can be repeated.                                                 |
-| `GIMBLE_LIVE_RECORD`   | Optional: `1` saves every call of the run under `test/fixtures/`, with the token and the account id replaced, for `npm test` to replay.                          |
+| Variable               | What it holds                                                                                                                                                                      |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GIMBLE_HUBSPOT_TOKEN` | Required: a service key of a HubSpot test account, or the access token of a private app, with the scopes listed under Scopes. Without it the run stops before sending any request. |
+| `GIMBLE_LIVE_SEED`     | Optional: the number that picks the test data. Each run logs the seed it used, so a failing run can be repeated.                                                                   |
+| `GIMBLE_LIVE_RECORD`   | Optional: `1` saves every call of the run under `test/fixtures/`, with the token and the account id replaced, for `npm test` to replay.                                            |
 
 The run creates records in the account and deletes them at the end.
 
@@ -35,8 +35,8 @@ If your app has other scopes, pass the same list in the connector's `scopes` opt
 ## Request limits
 
 The connector paces requests to the limits of a HubSpot marketplace app: 110 requests per 10 seconds for each
-connected account, and 5 per second for searches. A private app has lower limits, which depend on the account's plan.
-When you connect with a private app's access token, pass the limits of that plan in `limitsOverride`.
+connected account, and 5 per second for searches. A service key and a private app have lower limits, which depend on the account's plan. When you connect with
+one of them, pass the limits of that plan in `limitsOverride`.
 
 ## Objects
 
@@ -72,6 +72,23 @@ When you connect with a private app's access token, pass the limits of that plan
 - Company search: by name or domain. Contact search: by email address. Lead search: by name.
 - A contact has one email address, up to three phone numbers (work, mobile and fax, one each) and one address.
   A contact's company is its primary company, read only. A contact's birthday is not read yet.
+
+## Changes
+
+HubSpot sends the changes of every connected account to one address of your app. Set it up once, in the webhook settings
+of the app: enter the address your application passes to `watch`, and subscribe to the events you want. The connector
+reads creation, deletion, privacy deletion, restore, merge, property change and association change, for companies,
+contacts, leads, tasks, calls, meetings, notes and emails.
+
+- `crm.changes.watch` sends nothing to HubSpot, so its `objectTypes` do not limit what arrives. Your subscriptions do.
+- Every request is checked with the app's `clientSecret`. Without it the connector reports no changes.
+- Pass `receiveChanges` the public address that HubSpot called, because it is a part of the signature.
+- A request that takes more than 5 minutes to arrive is refused.
+- Events for leads, tasks, calls, meetings, notes and emails exist only in HubSpot's newer format (`object.creation` and
+  the like), which HubSpot calls a beta. For companies and contacts both formats are read.
+
+Not yet checked against a HubSpot account: the name of the field that holds the type of an event, which HubSpot's
+documentation gives in two ways. Both are read.
 
 ## Changes since a time
 

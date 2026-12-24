@@ -1,0 +1,494 @@
+{
+  "source": "https://developers.freshworks.com/crm/api/#list_all_deal_fields",
+  "request": {
+    "method": "GET",
+    "url": "https://example.myfreshworks.com/crm/sales/api/settings/deals/fields"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "fields": [
+          {
+            "id": 9417,
+            "name": "name",
+            "label": "Name",
+            "type": "text",
+            "default": true,
+            "required": true,
+            "visible": true,
+            "choices": []
+          },
+          {
+            "id": 9660,
+            "name": "amount",
+            "label": "Deal value",
+            "type": "number",
+            "default": true,
+            "required": true,
+            "visible": true,
+            "choices": []
+          },
+          {
+            "id": 10479,
+            "name": "expected_close",
+            "label": "Expected close date",
+            "type": "date",
+            "default": true,
+            "required": false,
+            "visible": true,
+            "choices": []
+          },
+          {
+            "id": 10185,
+            "name": "probability",
+            "label": "Probability (%)",
+            "type": "number",
+            "default": true,
+            "required": false,
+            "visible": true,
+            "choices": []
+          },
+          {
+            "id": 10449,
+            "name": "deal_reason_id",
+            "label": "Lost reason",
+            "type": "dropdown",
+            "default": true,
+            "required": false,
+            "visible": true,
+            "choices": [
+              {
+                "id": 701,
+                "value": "Price",
+                "position": 1
+              }
+            ]
+          },
+          {
+            "id": 10458,
+            "name": "lead_source_id",
+            "label": "Source",
+            "type": "dropdown",
+            "default": true,
+            "required": false,
+            "visible": true,
+            "choices": [
+              {
+                "id": 801,
+                "value": "Web",
+                "position": 1
+              }
+            ]
+          },
+          {
+            "id": 10680,
+            "name": "sales_account_id",
+            "label": "Account name",
+            "type": "auto_complete",
+            "default": true,
+            "required": false,
+            "visible": true,
+            "choices": [],
+            "lookup_type": "sales_account"
+          },
+          {
+            "id": 9855,
+            "name": "owner_id",
+            "label": "Sales owner",
+            "type": "dropdown",
+            "default": true,
+            "required": false,
+            "visible": true,
+            "choices": [
+              {
+                "id": 1,
+                "value": "Ada Example",
+                "position": 1
+              },
+              {
+                "id": 2,
+                "value": "Bo Example",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "id": 10051,
+            "name": "cf_segment",
+            "label": "Segment",
+            "type": "dropdown",
+            "default": false,
+            "required": false,
+            "visible": true,
+            "choices": [
+              {
+                "id": 501,
+                "value": "Retail",
+                "position": 1
+              },
+              {
+                "id": 502,
+                "value": "Wholesale",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "id": 9840,
+            "name": "cf_seats",
+            "label": "Seats",
+            "type": "number",
+            "default": false,
+            "required": false,
+            "visible": true,
+            "choices": []
+          },
+          {
+            "id": 10333,
+            "name": "deal_stage_id",
+            "label": "Deal stage",
+            "type": "dropdown",
+            "default": true,
+            "required": false,
+            "visible": true,
+            "choices": [
+              {
+                "id": 301,
+                "value": "New",
+                "position": 1,
+                "choice_type": 1
+              },
+              {
+                "id": 302,
+                "value": "Won",
+                "position": 2,
+                "choice_type": 4
+              },
+              {
+                "id": 303,
+                "value": "Lost",
+                "position": 3,
+                "choice_type": 4
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "currencies": [
+          {
+            "id": 601,
+            "currency_code": "EUR",
+            "is_active": true
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "deal_pipelines": [
+          {
+            "id": 201,
+            "name": "Default pipeline"
+          },
+          {
+            "id": 202,
+            "name": "Partners"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "deal_stages": [
+          {
+            "id": 301,
+            "name": "New",
+            "position": 1,
+            "deal_pipeline_id": 201
+          },
+          {
+            "id": 302,
+            "name": "Won",
+            "position": 2,
+            "deal_pipeline_id": 201
+          },
+          {
+            "id": 303,
+            "name": "Lost",
+            "position": 3,
+            "deal_pipeline_id": 201
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "deal_stages": [
+          {
+            "id": 311,
+            "name": "New",
+            "position": 1,
+            "deal_pipeline_id": 202
+          },
+          {
+            "id": 312,
+            "name": "Won",
+            "position": 2,
+            "deal_pipeline_id": 202
+          },
+          {
+            "id": 313,
+            "name": "Lost",
+            "position": 3,
+            "deal_pipeline_id": 202
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "objectType": "deal",
+      "key": "name",
+      "label": "Name",
+      "type": "text",
+      "custom": false,
+      "required": true,
+      "readOnly": false,
+      "unifiedField": "name"
+    },
+    {
+      "objectType": "deal",
+      "key": "amount",
+      "label": "Deal value",
+      "type": "number",
+      "custom": false,
+      "required": true,
+      "readOnly": false,
+      "unifiedField": "amount"
+    },
+    {
+      "objectType": "deal",
+      "key": "expected_close",
+      "label": "Expected close date",
+      "type": "date",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "closeDate"
+    },
+    {
+      "objectType": "deal",
+      "key": "probability",
+      "label": "Probability (%)",
+      "type": "number",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "probability"
+    },
+    {
+      "objectType": "deal",
+      "key": "deal_reason_id",
+      "label": "Lost reason",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "701",
+          "label": "Price",
+          "active": true,
+          "order": 0
+        }
+      ],
+      "unifiedField": "lostReason"
+    },
+    {
+      "objectType": "deal",
+      "key": "lead_source_id",
+      "label": "Source",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "801",
+          "label": "Web",
+          "active": true,
+          "order": 0
+        }
+      ],
+      "unifiedField": "source"
+    },
+    {
+      "objectType": "deal",
+      "key": "sales_account_id",
+      "label": "Account name",
+      "type": "reference",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "referenceTo": [
+        "company"
+      ],
+      "unifiedField": "companyId"
+    },
+    {
+      "objectType": "deal",
+      "key": "owner_id",
+      "label": "Sales owner",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "1",
+          "label": "Ada Example",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "2",
+          "label": "Bo Example",
+          "active": true,
+          "order": 1
+        }
+      ],
+      "unifiedField": "ownerId"
+    },
+    {
+      "objectType": "deal",
+      "key": "cf_segment",
+      "label": "Segment",
+      "type": "enum",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "Retail",
+          "label": "Retail",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "Wholesale",
+          "label": "Wholesale",
+          "active": true,
+          "order": 1
+        }
+      ]
+    },
+    {
+      "objectType": "deal",
+      "key": "cf_seats",
+      "label": "Seats",
+      "type": "number",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "deal",
+      "key": "currency_id",
+      "label": "currency_id",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "601",
+          "label": "EUR",
+          "active": true,
+          "order": 0
+        }
+      ],
+      "unifiedField": "amount"
+    },
+    {
+      "objectType": "deal",
+      "key": "deal_pipeline_id",
+      "label": "deal_pipeline_id",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "201",
+          "label": "Default pipeline",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "202",
+          "label": "Partners",
+          "active": true,
+          "order": 1
+        }
+      ],
+      "unifiedField": "pipelineId"
+    },
+    {
+      "objectType": "deal",
+      "key": "deal_stage_id",
+      "label": "Deal stage",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "301",
+          "label": "New",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "302",
+          "label": "Won",
+          "active": true,
+          "order": 1
+        },
+        {
+          "key": "303",
+          "label": "Lost",
+          "active": true,
+          "order": 2
+        },
+        {
+          "key": "311",
+          "label": "New",
+          "active": true,
+          "order": 3
+        },
+        {
+          "key": "312",
+          "label": "Won",
+          "active": true,
+          "order": 4
+        },
+        {
+          "key": "313",
+          "label": "Lost",
+          "active": true,
+          "order": 5
+        }
+      ],
+      "unifiedField": "stageId"
+    }
+  ]
+}

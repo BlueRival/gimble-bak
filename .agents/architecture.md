@@ -316,6 +316,7 @@ interface Crm {
     list(objectType: ObjectType): Promise<Result<readonly FieldDefinition[]>>;
     refresh(objectType: ObjectType): void;
   };
+  readonly changes: ChangesApi; // section 9
   close(): Promise<void>; // section 3.3
   capabilities(): Promise<Result<Capabilities>>;
   limits(): Promise<Result<readonly QuotaReading[]>>; // the last known remaining quota; empty when not known
@@ -323,7 +324,7 @@ interface Crm {
 ```
 
 - `Crm` has `users`, `companies`, `contacts`, `leads`, `deals`, `pipelines`, `tasks`, `calls`, `meetings`, `notes`,
-  `emails`, `fields`, `capabilities()`, `limits()` and `close()`. All are always present.
+  `emails`, `fields`, `changes`, `capabilities()`, `limits()` and `close()`. All are always present.
 - Every object type has the same operation set: `list`, `all` (async iterator over every page), `get`, `create`,
   `update`, `delete`, `search`, `listDeleted`. Leads also have `convert`. Every method always exists. One the
   connector does not support returns `unsupported` before anything is sent.
@@ -516,13 +517,49 @@ vendorMessage })` for every error a call returns. The logger gets the same event
 - Logs and hooks are for operators. The docs tell hosts not to feed them back into client code.
 - Hooks are awaited for at most 5 s and their failures are logged, never propagated into the data call.
 
-## 9. Webhooks (later milestone)
+## 9. Changes
 
-Each connector will offer `webhooks.verify(headers, rawBody, secret)` returning unified change events
-(`{ connectionHint, objectType, id, change: 'created' | 'updated' | 'deleted' | 'merged' }`), and where the vendor
-allows it by API, `webhooks.subscribe` and `webhooks.unsubscribe` per connection. Hosts use events as a trigger to
-fetch with `get` or sync with `modifiedSince`, never as the data itself. Not in version 1.
+A CRM can tell the application that records have changed, by sending a request to an address of the application. The
+application starts a watch on a connection, and passes every request it receives to one function.
 
-The same swap rule applies: the host passes every webhook request to one function, with the target the webhook address
-belongs to, and gets back unified events, each with the account it came from in a form the host can match to a saved
-connection. The client never sees the connector's `verify` or a vendor payload.
+```ts
+interface Crm {
+  readonly changes: {
+    watch(input: { address: string; objectTypes: readonly ObjectType[]; replaces?: string }): Promise<Result<Watch>>;
+    stop(input: { watch: string }): Promise<Result<void>>;
+  };
+}
+interface Watch {
+  readonly watchId: WatchId; // in the address of every request
+  readonly watch: SavedWatch; // opaque; holds a secret; the application stores it under watchId
+  readonly endsAt?: Instant; // when the CRM ends the watch by itself
+  readonly steps?: readonly WatchStep[]; // what a person must do at the CRM first: { text, values: { label, value }[] }
+}
+
+receiveChanges({ ...target, request, findWatch }): Promise<Result<readonly RecordChange[]>>;
+// request: { method, url, headers, body: Uint8Array }; findWatch(watchId): Promise<string | undefined>
+```
+
+- A change says which record changed and how, never what is in it (`RecordChange`, unified-model section 8). The
+  application reads the record with `get`, or syncs with `modifiedSince`. A change can arrive twice, late or out of
+  order, and one can be lost, so a sync with `modifiedSince` still runs now and then.
+- `capabilities().changes` lists the kinds of change by object. An object that is not listed returns `unsupported` from
+  `watch`. When nothing is listed, `changes` is absent.
+- One address serves every connection of a target. Core adds `?watch=<watchId>` to it.
+- Core makes the secret of a watch and keeps it in the `SavedWatch`. The `watchId` alone proves nothing.
+- Some CRMs prove a request with a secret of the operator's app and call one address for all accounts. The operator sets
+  that address up at the CRM once. `watch` then sends nothing, and `receiveChanges` does not call `findWatch`. The
+  application's code is the same.
+- A CRM that has no API for this can still have a page where an administrator sets it up. `watch` then sends nothing and
+  returns `steps`: texts to show to that administrator, with the values to enter, the secret included. The application
+  shows them whenever they are present, for any CRM. `stop` cannot undo them, but a request is refused once the
+  application has forgotten the watch.
+- The account of a change comes from the watch. A request that names another account is refused. Without a watch it comes
+  from the request, which the app's secret has proven.
+- `receiveChanges` sends nothing and never throws for a request. One without a valid proof, or for a watch that does not
+  exist, returns `permission_denied`. One that cannot be read returns `response_invalid`. A `findWatch` that throws
+  returns `unavailable`. Secrets are compared in constant time.
+- It gives only changes of the objects the watch is for, and each change once.
+- `replaces` starts the new watch before it stops the old one, so no change is missed. The application keeps the old one
+  until its `endsAt`, or for a day, because requests for it can still arrive. When the old one cannot be stopped, the
+  new one still counts, and the operator is told.

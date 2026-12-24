@@ -28,8 +28,8 @@ The run creates records and deletes them at the end. Use an account that holds n
 
 - Pass your external client app's `clientId` and `clientSecret`. Setup sends the user to Salesforce to approve the
   app, with PKCE, and asks for the `api` and `refresh_token` scopes. The app must allow both.
-- `loginHost` is `login.salesforce.com` unless you pass another: `test.salesforce.com` or an org's My Domain host
-  (`<name>.my.salesforce.com`).
+- `loginHost` is `login.salesforce.com` unless you pass an org's My Domain host (`<name>.my.salesforce.com`). A sandbox
+  needs its own: `<name>--<sandbox>.sandbox.my.salesforce.com`. `test.salesforce.com` is not accepted.
 - Each sign-in links one Salesforce org. Every request goes to the org's own host, which Salesforce names at sign-in.
 - Salesforce does not say when an access token expires: it lasts as long as the org's session timeout. When a request
   is refused for the token, the connector gets a new one with the refresh token. Revoking a link revokes the refresh

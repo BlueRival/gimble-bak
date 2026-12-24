@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 import type { objectSchemas, RecordOf } from '../contract/objects.js';
-import type { WatchInput } from '../model/changes.js';
+import type { WatchInput, WatchStep } from '../model/changes.js';
 import type { QuotaReading } from '../model/connection.js';
 import type { FieldDefinition } from '../model/fields.js';
 import type { Capabilities, DeletedRecord, ListQuery, ObjectType, Page, SearchQuery } from '../model/operations.js';
@@ -65,6 +65,11 @@ export interface Watch {
   readonly watch: SavedWatch;
   /** When the CRM ends the watch. Start one that `replaces` it before then. Absent when it does not end by itself. */
   readonly endsAt?: Instant;
+  /**
+   * What an administrator of the CRM account must do before the CRM sends anything. Absent when nothing is left to do.
+   * It can hold the secret of the watch, so show it to nobody else and do not log it.
+   */
+  readonly steps?: readonly WatchStep[];
 }
 
 /** Tells the application about records that change. `capabilities()` says which changes a connection can report. */

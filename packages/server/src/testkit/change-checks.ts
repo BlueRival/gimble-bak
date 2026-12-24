@@ -85,6 +85,8 @@ async function watchProblems(run: VersionRun, { watch }: ChangesFixture): Promis
   const use = async (crm: Crm, sent: () => readonly Sending[]): Promise<readonly string[]> => {
     const started = await crm.changes.watch({ address: 'https://app.example.com/changes', objectTypes });
     if (!started.ok) return [`starting the watch returned ${told(started.error)}.`];
+    const isSilent = sent().every(({ file }) => file !== fallback);
+    if (isSilent && !started.value.steps?.length) return ['starting the watch sent nothing and gave no steps.'];
     const stopped = await crm.changes.stop({ watch: started.value.watch });
     if (!stopped.ok) return [`stopping the watch returned ${told(stopped.error)}.`];
     const own = sent().filter(({ file }) => file === fallback);

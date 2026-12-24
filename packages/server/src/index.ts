@@ -12,7 +12,7 @@ export type {
 } from './contract/services.js';
 export { UsageError } from './contract/usage-error.js';
 export * from './model/activities.js';
-export { RecordChange, WatchInput } from './model/changes.js';
+export { RecordChange, WatchInput, WatchStep } from './model/changes.js';
 export { ConnectionSummary, LimitRule, QuotaReading } from './model/connection.js';
 export * from './model/deals.js';
 export { CrmError, ErrorCode, Issue } from './model/errors.js';

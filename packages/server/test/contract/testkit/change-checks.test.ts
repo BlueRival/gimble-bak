@@ -1,4 +1,5 @@
 import { type ConfiguredConnector, fail, type WatchChanges } from '@gimble/server/connector';
+import type { WatchStep } from '@gimble/server';
 import { expect, test } from 'vitest';
 import { runConnectorContract } from '../../../src/testkit/contract.js';
 import type { ChangesFixture } from '../../../src/testkit/fixtures.js';
@@ -110,4 +111,16 @@ test('finds a watch that does not start or stop, and requests other than those o
     },
   };
   expect(await problems(lost, changes)).toContain('No fixture answers');
+});
+
+test('needs steps from a watch that sends nothing', async () => {
+  const silent = { ...changes, watch: { ...watch, responses: [], requests: [] } };
+  const stop: WatchChanges['stop'] = async () => ({ ok: true, value: undefined });
+  const byHand = (steps: readonly WatchStep[]): WatchChanges => ({
+    ...good,
+    start: async () => ({ ok: true, value: { attributes: {}, steps } }),
+    stop,
+  });
+  expect(await problems(byHand([{ text: 'Make a workflow.', values: [] }]), silent)).toBe('');
+  expect(await problems(byHand([]), silent)).toContain('gave no steps');
 });

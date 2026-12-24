@@ -1,6 +1,7 @@
 import { json } from '@gimble/server/testkit';
 import { describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
+import type { WatchChanges } from '../../../src/contract/changes.js';
 import { fail } from '../../../src/contract/outcome.js';
 import { Instant } from '../../../src/model/primitives.js';
 import { receiveChanges } from '../../../src/runtime/receive.js';
@@ -39,6 +40,14 @@ describe('crm.changes.watch', () => {
     expect(asked.objectTypes).toBe('company');
     expect(asked.secret).toHaveLength(43);
     expect(Object.keys(started).sort()).toEqual(['watch', 'watchId']);
+  });
+
+  it('gives the steps that a person must take at the CRM', async () => {
+    const steps = [{ text: 'Make a workflow.', values: [{ label: 'Address', value: address }] }];
+    const start: WatchChanges['start'] = async () => ({ ok: true, value: { attributes: {}, steps } });
+    const { crm } = await openCrm({ objects: watched, changes: { ...watchChanges(), start } });
+    const started = await crm.changes.watch({ address, objectTypes: ['company'] });
+    expect(started).toMatchObject({ ok: true, value: { steps } });
   });
 
   it('refuses an address without https, no object types, and objects it cannot report', async () => {

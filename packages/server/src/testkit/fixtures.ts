@@ -118,7 +118,8 @@ export const ChangesFixture = z
         /** The secret that the received requests carry. */
         secret: z.string().min(1),
         objectTypes: z.array(ObjectType).min(1).readonly(),
-        responses: Exchange.responses,
+        /** Empty, like `requests`, when the connector sends nothing and gives steps for a person. */
+        responses: z.array(Response.readonly()).readonly(),
         /** The requests that must be sent, in order, such as "POST https://api.example.com/hooks". */
         requests: z.array(z.string().min(1)).readonly(),
       })

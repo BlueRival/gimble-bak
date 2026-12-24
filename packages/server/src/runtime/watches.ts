@@ -113,12 +113,12 @@ export async function startWatch(session: Session, given: Input<typeof WatchInpu
   const started = await begin(session, handler, { input, watchId, secret });
   if (!started.ok) return started;
   await endReplaced(session, handler, old);
-  const { attributes, ...ends } = started.value;
+  const { attributes, ...rest } = started.value;
   const connectorId = ConnectorId.parse(session.connectorId);
   const { objectTypes } = input;
   const data: WatchData = { format: 1, connectorId, watchId, tenantId, objectTypes, secret, attributes };
   const watch = SavedWatch.parse(encodeOpaque(data));
-  return { ok: true, value: { watchId, watch, ...ends } };
+  return { ok: true, value: { watchId, watch, ...rest } };
 }
 
 export async function stopWatch(

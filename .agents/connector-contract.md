@@ -547,7 +547,7 @@ Sandbox fixtures are scrubbed (see AGENTS.md). One call's fixture:
   browser brings back from the vendor's sign-in page (without `state`) as `callbackParams?`, and the tenant id to choose
   when the grant reaches several as `account?` (the first one otherwise). A changes file has `source`, `received`, and for
   proof `watch` also `watch`: the `secret`, the `objectTypes`, and the `responses` and `requests` of starting and
-  stopping it. `received` holds each request of the CRM with the time it arrives `at` and the `changes` it gives.
+  stopping it, both empty for a connector that sends nothing and gives `steps`. `received` holds each request of the CRM with the time it arrives `at` and the `changes` it gives.
 - The same `<case>` name under two versions is the same record in each version's format (check 11).
 - `loadFixtures(directory)` reads the tree into one value, `{ [version]: { calls, fields, settings?, capabilities?,
 setup?, changes? } }`, and checks each file with a zod schema. A file outside the layout, a file that is not JSON, and a file
@@ -681,7 +681,7 @@ interface AppChanges {
 interface WatchChanges {
   readonly proof: 'watch'; // the CRM proves each request with the secret of one watch
   readonly supports: ChangeKinds;
-  start(ctx: CallContext, input: { address; secret; objectTypes }): Promise<Outcome<{ endsAt?; attributes }>>;
+  start(ctx: CallContext, input: { address; secret; objectTypes }): Promise<Outcome<{ endsAt?; steps?; attributes }>>;
   stop(ctx: CallContext, input: { attributes }): Promise<Outcome<void>>;
   read(request: IncomingRequest, input: { now: number; secret: string }): Outcome<readonly VendorChange[]>;
 }
@@ -693,6 +693,7 @@ interface WatchChanges {
   constant time. `IncomingRequest` has header names in lower case and the body as text.
 - A connector whose proof is `app` always gives the `tenantId` of a change, equal to the one of its sign-in. One whose
   proof is `watch` gives it when the request names an account, and core compares it.
+- `start` returns `steps` when only a person can set the changes up at the CRM, and then sends nothing.
 - `start` leaves nothing behind when it fails. `stop` returns `not_found` for a watch that is gone, which core counts as
   stopped.
 - An event about something that has no unified object gives no change. It is not an error.

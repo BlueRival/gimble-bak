@@ -1,4 +1,5 @@
 import type { Attributes } from '../model/connection.js';
+import type { WatchStep } from '../model/changes.js';
 import type { ChangeKind, ChangeKinds, ObjectType } from '../model/operations.js';
 import type { Instant } from '../model/primitives.js';
 import type { CallContext } from './connector.js';
@@ -36,6 +37,8 @@ export interface StartInput {
 export interface StartedWatch {
   /** When the CRM ends the watch by itself. Absent when it does not. */
   readonly endsAt?: Instant;
+  /** What a person must do at the CRM, when no API can start the watch. */
+  readonly steps?: readonly WatchStep[];
   /** What `stop` needs, such as the ids of the subscriptions. */
   readonly attributes: Attributes;
 }

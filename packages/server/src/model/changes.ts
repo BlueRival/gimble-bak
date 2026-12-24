@@ -35,6 +35,16 @@ export const WatchInput = z
   .readonly();
 export type WatchInput = z.infer<typeof WatchInput>;
 
+/** One thing a person must do at the CRM before a watch works. The texts are to show to that person. */
+export const WatchStep = z
+  .strictObject({
+    text: z.string().min(1),
+    /** What to enter, as it stands. One of the values can be the secret of the watch. */
+    values: z.array(z.strictObject({ label: z.string().min(1), value: z.string() }).readonly()).readonly(),
+  })
+  .readonly();
+export type WatchStep = z.infer<typeof WatchStep>;
+
 /** What is inside a `SavedWatch`. */
 export const WatchData = z
   .strictObject({

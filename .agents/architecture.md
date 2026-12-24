@@ -533,6 +533,7 @@ interface Watch {
   readonly watchId: WatchId; // in the address of every request
   readonly watch: SavedWatch; // opaque; holds a secret; the application stores it under watchId
   readonly endsAt?: Instant; // when the CRM ends the watch by itself
+  readonly steps?: readonly WatchStep[]; // what a person must do at the CRM first: { text, values: { label, value }[] }
 }
 
 receiveChanges({ ...target, request, findWatch }): Promise<Result<readonly RecordChange[]>>;
@@ -549,6 +550,10 @@ receiveChanges({ ...target, request, findWatch }): Promise<Result<readonly Recor
 - Some CRMs prove a request with a secret of the operator's app and call one address for all accounts. The operator sets
   that address up at the CRM once. `watch` then sends nothing, and `receiveChanges` does not call `findWatch`. The
   application's code is the same.
+- A CRM that has no API for this can still have a page where an administrator sets it up. `watch` then sends nothing and
+  returns `steps`: texts to show to that administrator, with the values to enter, the secret included. The application
+  shows them whenever they are present, for any CRM. `stop` cannot undo them, but a request is refused once the
+  application has forgotten the watch.
 - The account of a change comes from the watch. A request that names another account is refused. Without a watch it comes
   from the request, which the app's secret has proven.
 - `receiveChanges` sends nothing and never throws for a request. One without a valid proof, or for a watch that does not

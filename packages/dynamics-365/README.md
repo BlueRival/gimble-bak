@@ -13,12 +13,13 @@ connector checks against a Dynamics 365 Sales test environment.
 `npm run test:live -w @gimble/dynamics-365` runs the connector checks against a real Dynamics 365 Sales environment. It is never part of
 `npm test` or CI. It reads these environment variables, and stops before any request when a required one is missing:
 
-| Variable                          | What it holds                                                                                                    |
-| --------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `GIMBLE_DYNAMICS_CLIENT_ID`       | Required: the application id of your Entra ID app registration.                                                  |
-| `GIMBLE_DYNAMICS_CLIENT_SECRET`   | Required: a client secret of the same registration.                                                              |
-| `GIMBLE_DYNAMICS_ENVIRONMENT_URL` | Required: the address of the environment, such as `https://example.crm.dynamics.com`.                            |
-| `GIMBLE_LIVE_SEED`                | Optional: the number that picks the test data. Each run logs the seed it used, so a failing run can be repeated. |
+| Variable                          | What it holds                                                                                                                                                                    |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GIMBLE_DYNAMICS_CLIENT_ID`       | Required: the application id of your Entra ID app registration.                                                                                                                  |
+| `GIMBLE_DYNAMICS_CLIENT_SECRET`   | Required: a client secret of the same registration.                                                                                                                              |
+| `GIMBLE_DYNAMICS_ENVIRONMENT_URL` | Required: the address of the environment, such as `https://example.crm.dynamics.com`.                                                                                            |
+| `GIMBLE_LIVE_SEED`                | Optional: the number that picks the test data. Each run logs the seed it used, so a failing run can be repeated.                                                                 |
+| `GIMBLE_LIVE_RECORD`              | Optional: `1` saves every call of the run under `test/fixtures/`, without tokens and with the account replaced, for `npm test` to replay. Read the files before you commit them. |
 
 The run prints an address. Open it in a browser and sign in to the test account. The browser then returns to
 `http://localhost:8765/callback` on your machine, so add that address to the app at the CRM first.

@@ -1,0 +1,370 @@
+{
+  "source": "https://developers.freshworks.com/crm/api/#list_all_contact_fields",
+  "request": {
+    "method": "GET",
+    "url": "https://example.myfreshworks.com/crm/sales/api/settings/contacts/fields"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "fields": [
+          {
+            "id": 10064,
+            "name": "first_name",
+            "label": "First name",
+            "type": "text",
+            "default": true,
+            "required": false,
+            "visible": true,
+            "choices": []
+          },
+          {
+            "id": 9948,
+            "name": "last_name",
+            "label": "Last name",
+            "type": "text",
+            "default": true,
+            "required": true,
+            "visible": true,
+            "choices": []
+          },
+          {
+            "id": 9956,
+            "name": "job_title",
+            "label": "Job title",
+            "type": "text",
+            "default": true,
+            "required": false,
+            "visible": true,
+            "choices": []
+          },
+          {
+            "id": 9635,
+            "name": "emails",
+            "label": "Emails",
+            "type": "text",
+            "default": true,
+            "required": false,
+            "visible": true,
+            "choices": []
+          },
+          {
+            "id": 10195,
+            "name": "work_number",
+            "label": "Work",
+            "type": "text",
+            "default": true,
+            "required": false,
+            "visible": true,
+            "choices": []
+          },
+          {
+            "id": 10376,
+            "name": "mobile_number",
+            "label": "Mobile",
+            "type": "text",
+            "default": true,
+            "required": false,
+            "visible": true,
+            "choices": []
+          },
+          {
+            "id": 10495,
+            "name": "sales_accounts",
+            "label": "Accounts",
+            "type": "auto_complete",
+            "default": true,
+            "required": false,
+            "visible": true,
+            "choices": [],
+            "lookup_type": "sales_account"
+          },
+          {
+            "id": 9855,
+            "name": "owner_id",
+            "label": "Sales owner",
+            "type": "dropdown",
+            "default": true,
+            "required": false,
+            "visible": true,
+            "choices": [
+              {
+                "id": 1,
+                "value": "Ada Example",
+                "position": 1
+              },
+              {
+                "id": 2,
+                "value": "Bo Example",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "id": 9742,
+            "name": "address",
+            "label": "Address",
+            "type": "textarea",
+            "default": true,
+            "required": false,
+            "visible": true,
+            "choices": []
+          },
+          {
+            "id": 9441,
+            "name": "city",
+            "label": "City",
+            "type": "text",
+            "default": true,
+            "required": false,
+            "visible": true,
+            "choices": []
+          },
+          {
+            "id": 9545,
+            "name": "state",
+            "label": "State",
+            "type": "text",
+            "default": true,
+            "required": false,
+            "visible": true,
+            "choices": []
+          },
+          {
+            "id": 9750,
+            "name": "zipcode",
+            "label": "Zip code",
+            "type": "text",
+            "default": true,
+            "required": false,
+            "visible": true,
+            "choices": []
+          },
+          {
+            "id": 9788,
+            "name": "country",
+            "label": "Country",
+            "type": "text",
+            "default": true,
+            "required": false,
+            "visible": true,
+            "choices": []
+          },
+          {
+            "id": 10051,
+            "name": "cf_segment",
+            "label": "Segment",
+            "type": "dropdown",
+            "default": false,
+            "required": false,
+            "visible": true,
+            "choices": [
+              {
+                "id": 501,
+                "value": "Retail",
+                "position": 1
+              },
+              {
+                "id": 502,
+                "value": "Wholesale",
+                "position": 2
+              }
+            ]
+          },
+          {
+            "id": 9840,
+            "name": "cf_seats",
+            "label": "Seats",
+            "type": "number",
+            "default": false,
+            "required": false,
+            "visible": true,
+            "choices": []
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "objectType": "contact",
+      "key": "first_name",
+      "label": "First name",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "firstName"
+    },
+    {
+      "objectType": "contact",
+      "key": "last_name",
+      "label": "Last name",
+      "type": "text",
+      "custom": false,
+      "required": true,
+      "readOnly": false,
+      "unifiedField": "lastName"
+    },
+    {
+      "objectType": "contact",
+      "key": "job_title",
+      "label": "Job title",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "title"
+    },
+    {
+      "objectType": "contact",
+      "key": "emails",
+      "label": "Emails",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "emails"
+    },
+    {
+      "objectType": "contact",
+      "key": "work_number",
+      "label": "Work",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "phones"
+    },
+    {
+      "objectType": "contact",
+      "key": "mobile_number",
+      "label": "Mobile",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "phones"
+    },
+    {
+      "objectType": "contact",
+      "key": "sales_accounts",
+      "label": "Accounts",
+      "type": "reference",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "referenceTo": [
+        "company"
+      ],
+      "unifiedField": "companyId"
+    },
+    {
+      "objectType": "contact",
+      "key": "owner_id",
+      "label": "Sales owner",
+      "type": "enum",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "1",
+          "label": "Ada Example",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "2",
+          "label": "Bo Example",
+          "active": true,
+          "order": 1
+        }
+      ],
+      "unifiedField": "ownerId"
+    },
+    {
+      "objectType": "contact",
+      "key": "address",
+      "label": "Address",
+      "type": "textarea",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "contact",
+      "key": "city",
+      "label": "City",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "contact",
+      "key": "state",
+      "label": "State",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "contact",
+      "key": "zipcode",
+      "label": "Zip code",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "contact",
+      "key": "country",
+      "label": "Country",
+      "type": "text",
+      "custom": false,
+      "required": false,
+      "readOnly": false,
+      "unifiedField": "addresses"
+    },
+    {
+      "objectType": "contact",
+      "key": "cf_segment",
+      "label": "Segment",
+      "type": "enum",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "Retail",
+          "label": "Retail",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "Wholesale",
+          "label": "Wholesale",
+          "active": true,
+          "order": 1
+        }
+      ]
+    },
+    {
+      "objectType": "contact",
+      "key": "cf_seats",
+      "label": "Seats",
+      "type": "number",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    }
+  ]
+}

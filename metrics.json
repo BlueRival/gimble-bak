@@ -8,6 +8,15 @@
     "strayFiles": 0,
     "unpackedBytes": 1091211
   },
+  "@gimble/freshsales": {
+    "linesPct": 99.55,
+    "branchesPct": 90.63,
+    "tests": 121,
+    "testMs": 441,
+    "lintProblems": 0,
+    "strayFiles": 0,
+    "unpackedBytes": 824111
+  },
   "@gimble/hubspot": {
     "linesPct": 100,
     "branchesPct": 95.56,
@@ -42,7 +51,7 @@
     "testMs": 592,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 2591371
+    "unpackedBytes": 2591383
   },
   "@gimble/zoho-crm": {
     "linesPct": 99.77,

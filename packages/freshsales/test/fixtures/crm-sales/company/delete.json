@@ -1,0 +1,20 @@
+{
+  "source": "https://developers.freshworks.com/crm/api/#delete_account",
+  "operation": "delete",
+  "input": {
+    "id": "10"
+  },
+  "request": {
+    "method": "DELETE",
+    "url": "https://example.myfreshworks.com/crm/sales/api/sales_accounts/10"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": true
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

@@ -24,20 +24,20 @@ export function scrubOf(secrets: readonly string[]): (text: string) => string {
   return (text) => rules.reduce((scrubbed, { pattern, to }) => scrubbed.replace(pattern, to), text);
 }
 
+const host = /(?<![\w.-])[a-z0-9-]+(?:\.[a-z0-9-]+)+/gi;
+
 /**
  * Gives a scrub that replaces the name of the account in an address of its own. `allowedHosts` is the manifest's: a
  * suffix such as `*.example.com` stands for addresses that name an account, and an exact host is shared by all.
  */
 export function scrubHosts(allowedHosts: readonly string[]): (text: string) => string {
-  const shared = new Set(allowedHosts);
-  const patterns = allowedHosts
-    .filter((host) => host.startsWith('*.'))
-    .map((host) => {
-      const suffix = host.slice(1).replace(special, '\\$&');
-      return new RegExp(`(?<![\\w.-])[a-z0-9-]+((?:\\.[a-z0-9-]+)*${suffix})(?!\\.?[\\w-])`, 'gi');
-    });
-  const named = (address: string, rest: string) => (shared.has(address.toLowerCase()) ? address : `example-co${rest}`);
-  return (text) => patterns.reduce((scrubbed, pattern) => scrubbed.replace(pattern, named), text);
+  const suffixes = allowedHosts.filter((allowed) => allowed.startsWith('*.')).map((allowed) => allowed.slice(1));
+  const namesAccount = (address: string) =>
+    !allowedHosts.includes(address) && suffixes.some((suffix) => address.endsWith(suffix));
+  return (text) =>
+    text.replace(host, (address) =>
+      namesAccount(address.toLowerCase()) ? `example-co${address.slice(address.indexOf('.'))}` : address,
+    );
 }
 
 // Not the name of a property, which can hold an at sign too.

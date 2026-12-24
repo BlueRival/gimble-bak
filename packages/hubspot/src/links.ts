@@ -1,8 +1,8 @@
 // What a record links to, read from its associations, written from:
 // https://developers.hubspot.com/docs/api-reference/latest/crm/associations/associate-records/guide
 // https://developers.hubspot.com/docs/api-reference/latest/crm/associations/associate-records/batch/get-associations
-import type { ObjectType } from 'gimble';
-import type { CallContext, HttpRequest, Outcome } from 'gimble/connector';
+import type { ObjectType } from '@gimble/core';
+import type { CallContext, HttpRequest, Outcome } from '@gimble/core/connector';
 import { associationsUrl } from './api.js';
 import { classify } from './classify.js';
 import { AssociationBatch, type AssociationType, type Associated } from './vendor/association.js';

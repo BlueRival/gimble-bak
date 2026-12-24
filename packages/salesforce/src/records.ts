@@ -12,8 +12,8 @@
 // (SystemModstamp misses some changes, so modified-since is best effort)
 // A search is a query with the object's condition, such as one on the name (company.ts).
 // A write that comes with other writes, such as a deal with its contact roles, is one composite call (composite.ts).
-import type { FieldKey, JsonObject, ListQuery, ObjectType, Page, RemoteId } from 'gimble';
-import { type CallContext, type DeletedQuery, fail, type HttpRequest, type Outcome } from 'gimble/connector';
+import type { FieldKey, JsonObject, ListQuery, ObjectType, Page, RemoteId } from '@gimble/core';
+import { type CallContext, type DeletedQuery, fail, type HttpRequest, type Outcome } from '@gimble/core/connector';
 import { z } from 'zod';
 import { rest, restPath, salesforceId } from './api.js';
 import { classify, messages } from './classify.js';

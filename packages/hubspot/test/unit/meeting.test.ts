@@ -1,5 +1,5 @@
-import { FieldDefinition, MeetingUpdate } from 'gimble';
-import { TenantSettings } from 'gimble/connector';
+import { FieldDefinition, MeetingUpdate } from '@gimble/core';
+import { TenantSettings } from '@gimble/core/connector';
 import { describe, expect, it } from 'vitest';
 import { meetingCreated, meetingOf, meetingProperties } from '../../src/map/meeting.js';
 

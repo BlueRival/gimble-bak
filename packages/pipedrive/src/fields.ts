@@ -4,8 +4,8 @@
 // /activityFields: limit up to 500, cursor)
 // https://developers.pipedrive.com/docs/api/v1/openapi.yaml (GET /leads: leads "inherit the custom fields' structure
 // from deals")
-import type { FieldDefinition, Page } from 'gimble';
-import { type FieldsContext, fail, type FieldsHandler, type Outcome, TenantSettings } from 'gimble/connector';
+import type { FieldDefinition, Page } from '@gimble/core';
+import { type FieldsContext, fail, type FieldsHandler, type Outcome, TenantSettings } from '@gimble/core/connector';
 import { v1, v2 } from './api.js';
 import { classify } from './classify.js';
 import { callUnified } from './map/call.js';

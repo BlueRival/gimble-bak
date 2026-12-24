@@ -3,9 +3,9 @@ import * as gimble from '../../src/index.js';
 import { deal } from '../samples/deals.js';
 import { oauthConnection } from '../samples/connections.js';
 import { handlers } from '../support/deal-handlers.js';
-import { fakeClock } from 'gimble/testkit';
+import { fakeClock } from '@gimble/core/testkit';
 import { mockConnector, mockFeatures, mockVersion } from '../support/mock-connector.js';
-import { json, mockFetch } from 'gimble/testkit';
+import { json, mockFetch } from '@gimble/core/testkit';
 import { mockStore } from '../support/mock-store.js';
 
 const { credentials, tenant } = oauthConnection();

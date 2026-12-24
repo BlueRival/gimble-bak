@@ -1,0 +1,84 @@
+{
+  "name": "gimble",
+  "version": "0.0.120",
+  "type": "module",
+  "description": "One TypeScript interface for many CRM systems. The short name of @gimble/core.",
+  "keywords": [
+    "crm",
+    "typescript",
+    "integration",
+    "unified-api",
+    "contacts",
+    "deals"
+  ],
+  "homepage": "https://bluerival.com/oss/gimble",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/BlueRival/gimble.git",
+    "directory": "packages/gimble"
+  },
+  "bugs": {
+    "url": "https://github.com/BlueRival/gimble/issues"
+  },
+  "license": "MIT",
+  "author": "BlueRival Software",
+  "main": "./index.cjs",
+  "types": "./index.d.cts",
+  "typesVersions": {
+    "*": {
+      "connector": [
+        "./connector.d.cts"
+      ],
+      "testkit": [
+        "./testkit.d.cts"
+      ]
+    }
+  },
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./index.d.mts",
+        "default": "./index.mjs"
+      },
+      "require": {
+        "types": "./index.d.cts",
+        "default": "./index.cjs"
+      }
+    },
+    "./connector": {
+      "import": {
+        "types": "./connector.d.mts",
+        "default": "./connector.mjs"
+      },
+      "require": {
+        "types": "./connector.d.cts",
+        "default": "./connector.cjs"
+      }
+    },
+    "./testkit": {
+      "import": {
+        "types": "./testkit.d.mts",
+        "default": "./testkit.mjs"
+      },
+      "require": {
+        "types": "./testkit.d.cts",
+        "default": "./testkit.cjs"
+      }
+    }
+  },
+  "files": [
+    "*.mjs",
+    "*.cjs",
+    "*.d.mts",
+    "*.d.cts",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
+  },
+  "dependencies": {
+    "@gimble/core": "^0.0.120"
+  }
+}

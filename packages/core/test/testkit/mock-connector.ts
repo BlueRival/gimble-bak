@@ -8,8 +8,8 @@ import {
   type FeatureOf,
   type ObjectFeature,
   type ObjectHandlers,
-} from 'gimble/connector';
-import { ConnectorId } from 'gimble';
+} from '@gimble/core/connector';
+import { ConnectorId } from '@gimble/core';
 
 export const field = (changes: Partial<FieldFeature> = {}): FieldFeature => ({
   readable: true,

@@ -3,8 +3,8 @@
 // https://developers.hubspot.com/docs/api-reference/latest/account/account-information/get-account-details
 // https://developers.hubspot.com/docs/api-reference/latest/crm/owners/guide (owners have no properties)
 // https://developers.hubspot.com/docs/api-reference/latest/crm/owners/get-owners (the queues among the owners)
-import type { FieldDefinition, ObjectType } from 'gimble';
-import { fail, type FieldsContext, type FieldsHandler, type HttpRequest, type Outcome } from 'gimble/connector';
+import type { FieldDefinition, ObjectType } from '@gimble/core';
+import { fail, type FieldsContext, type FieldsHandler, type HttpRequest, type Outcome } from '@gimble/core/connector';
 import { ACCOUNT_URL, OWNERS_URL, propertiesUrl } from './api.js';
 import { classify } from './classify.js';
 import { callUnified } from './map/call.js';

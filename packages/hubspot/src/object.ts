@@ -6,8 +6,8 @@
 // https://developers.hubspot.com/docs/api-reference/latest/crm/objects/companies/delete-company
 // https://developers.hubspot.com/docs/api-reference/latest/crm/objects/contacts/guide
 // https://developers.hubspot.com/docs/api-reference/latest/crm/search-the-crm
-import type { FieldKey, ListQuery, ObjectType, Page, SearchQuery } from 'gimble';
-import type { CallContext, HttpBody, HttpRequest, ObjectHandler, Outcome } from 'gimble/connector';
+import type { FieldKey, ListQuery, ObjectType, Page, SearchQuery } from '@gimble/core';
+import type { CallContext, HttpBody, HttpRequest, ObjectHandler, Outcome } from '@gimble/core/connector';
 import { objectsUrl } from './api.js';
 import { queueKey, queueOwned } from './map/queue.js';
 import { classify } from './classify.js';

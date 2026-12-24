@@ -1,8 +1,8 @@
 // The facts about HubSpot that do not depend on the options, from:
 // https://developers.hubspot.com/docs/developer-tooling/platform/usage-guidelines
 // https://developers.hubspot.com/docs/apps/developer-platform/build-apps/authentication/oauth/working-with-oauth
-import { ConnectorId } from 'gimble';
-import type { ConnectorManifest } from 'gimble/connector';
+import { ConnectorId } from '@gimble/core';
+import type { ConnectorManifest } from '@gimble/core/connector';
 
 export const manifest: ConnectorManifest = {
   id: ConnectorId.parse('hubspot'),

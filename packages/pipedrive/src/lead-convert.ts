@@ -6,8 +6,8 @@
 // organization_id, and expected_close_date, "The date of when the deal which will be created from the lead is
 // expected to be closed")
 // A conversion makes a deal from the lead as it stands, so the lead is first set to what the deal should have.
-import { type JsonObject, type LeadConvert, type LeadConvertResult, RemoteId } from 'gimble';
-import { type CallContext, fail, type Outcome, pollJob } from 'gimble/connector';
+import { type JsonObject, type LeadConvert, type LeadConvertResult, RemoteId } from '@gimble/core';
+import { type CallContext, fail, type Outcome, pollJob } from '@gimble/core/connector';
 import { classify } from './classify.js';
 import { vendorLead } from './lead-read.js';
 import { entry, idPart, invalid, joinParts, type Part } from './map/record.js';

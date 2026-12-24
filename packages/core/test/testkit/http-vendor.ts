@@ -1,6 +1,6 @@
 /** A CRM over HTTP that keeps its companies in memory, and a connector for it, for recording a live run. */
-import type { CompanyUpdate, ListQuery, SearchQuery } from 'gimble';
-import { type CallContext, SignedIn } from 'gimble/connector';
+import type { CompanyUpdate, ListQuery, SearchQuery } from '@gimble/core';
+import { type CallContext, SignedIn } from '@gimble/core/connector';
 import { z } from 'zod';
 import { json, mockFetch } from '../../src/testkit/mock-fetch.js';
 import {

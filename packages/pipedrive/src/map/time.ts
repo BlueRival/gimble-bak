@@ -1,6 +1,6 @@
 // Times in version 1 answers, written from:
 // https://developers.pipedrive.com/docs/api/v1/openapi.yaml (GET /recents: "in UTC. Format: YYYY-MM-DD HH:MM:SS")
-import { Instant, LocalDate } from 'gimble';
+import { Instant, LocalDate } from '@gimble/core';
 
 const v1Time = /^(\d{4}-\d{2}-\d{2}) (\d{2}:\d{2}:\d{2})$/;
 

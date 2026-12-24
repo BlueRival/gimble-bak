@@ -2,7 +2,7 @@
 // https://developers.pipedrive.com/docs/api/v2/openapi.yaml (GET /pipelines: order_nr, "The pipeline with the lowest
 // `order_nr` is considered the default", is_deleted, is_deal_probability_enabled; GET /stages: order_nr,
 // deal_probability, pipeline_id, is_deleted; GET /deals: status "open", "won", "lost")
-import { Pipeline } from 'gimble';
+import { Pipeline } from '@gimble/core';
 import type { VendorPipeline, VendorStage } from '../vendor/pipeline.js';
 import { decimalOf, entry, filled } from './record.js';
 import type { ClosedOutcome } from './stage.js';

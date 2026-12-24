@@ -2,8 +2,8 @@
 // https://developers.hubspot.com/docs/api-reference/latest/crm/objects/companies/get-companies
 // HubSpot lists archived records with `archived=true`, each with `archivedAt`. It has no filter on that time and does
 // not say in what order the records come, so every archived record is read and the time is checked here.
-import { DeletedRecord, type Page } from 'gimble';
-import type { CallContext, Outcome } from 'gimble/connector';
+import { DeletedRecord, type Page } from '@gimble/core';
+import type { CallContext, Outcome } from '@gimble/core/connector';
 import { classify } from './classify.js';
 import { RecordPage, type VendorRecord } from './vendor/record.js';
 

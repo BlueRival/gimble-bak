@@ -1,5 +1,5 @@
-import { type FieldCapability, FieldDefinition } from 'gimble';
-import type { JsonObject } from 'gimble/connector';
+import { type FieldCapability, FieldDefinition } from '@gimble/core';
+import type { JsonObject } from '@gimble/core/connector';
 import { describe, expect, test } from 'vitest';
 import { coverageProblems, fieldGaps } from '../../../src/testkit/field-coverage.js';
 import { CallFixture } from '../../../src/testkit/fixtures.js';

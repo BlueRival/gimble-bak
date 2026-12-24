@@ -1,8 +1,8 @@
 // How a call maps to and from a Pipedrive activity of type call. Written from:
 // https://developers.pipedrive.com/docs/api/v2/openapi.yaml (GET, POST, PATCH /activities: due_date, due_time,
 // duration "in H:MM format")
-import type { Call, CallUpdate, JsonObject } from 'gimble';
-import type { Outcome } from 'gimble/connector';
+import type { Call, CallUpdate, JsonObject } from '@gimble/core';
+import type { Outcome } from '@gimble/core/connector';
 import type { VendorActivity } from '../vendor/activity.js';
 import {
   activityCleared,

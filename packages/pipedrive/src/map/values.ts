@@ -8,7 +8,7 @@ import {
   CustomFieldValue as Value,
   type FieldDefinition,
   type JsonValue,
-} from 'gimble';
+} from '@gimble/core';
 import type { FieldValue } from '../vendor/value.js';
 
 const idOf = (value: FieldValue) =>

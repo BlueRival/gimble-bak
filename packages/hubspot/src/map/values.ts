@@ -6,7 +6,7 @@ import {
   type CustomFieldValue,
   CustomFieldValue as Value,
   type FieldDefinition,
-} from 'gimble';
+} from '@gimble/core';
 
 /** The value of a property as a custom field value, or undefined when it is empty or does not parse. */
 function candidate(type: FieldDefinition['type'], text: string, currency: CurrencyCode | undefined) {

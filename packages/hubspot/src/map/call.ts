@@ -2,8 +2,8 @@
 // https://developers.hubspot.com/docs/api-reference/latest/crm/activities/calls/guide
 // https://developers.hubspot.com/docs/api-reference/latest/crm/associations/associate-records/guide
 // https://developers.hubspot.com/docs/api-reference/latest/crm/understanding-the-crm (object type ids)
-import { Call, type CallUpdate } from 'gimble';
-import type { Outcome } from 'gimble/connector';
+import { Call, type CallUpdate } from '@gimble/core';
+import type { Outcome } from '@gimble/core/connector';
 import type { Link, LinkSource } from '../links.js';
 import type { VendorRecord } from '../vendor/record.js';
 import type { UnifiedProperties } from './fields.js';

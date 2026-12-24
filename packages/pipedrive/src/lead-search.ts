@@ -3,8 +3,8 @@
 // exact_match "only full exact matches", "not case sensitive"; limit "a maximum value of 100"; cursor)
 // The search answers ids and titles only, and leads have no list by ids, so each hit is read on its own. A page holds
 // at most 20 hits, the fewest requests an API token may send in one 2 second window, so a page stays quick to read.
-import type { Lead, Page, SearchQuery } from 'gimble';
-import { type CallContext, fail, normalizeName, type Outcome } from 'gimble/connector';
+import type { Lead, Page, SearchQuery } from '@gimble/core';
+import { type CallContext, fail, normalizeName, type Outcome } from '@gimble/core/connector';
 import { classify } from './classify.js';
 import { leadsOf, vendorLead } from './lead-read.js';
 import { entry } from './map/record.js';

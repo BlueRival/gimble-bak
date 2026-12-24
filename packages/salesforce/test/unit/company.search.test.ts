@@ -1,5 +1,5 @@
-import { FieldDefinition, RemoteId, SearchQuery } from 'gimble';
-import { type FieldCache, TenantSettings } from 'gimble/connector';
+import { FieldDefinition, RemoteId, SearchQuery } from '@gimble/core';
+import { type FieldCache, TenantSettings } from '@gimble/core/connector';
 import { describe, expect, it } from 'vitest';
 import { companies } from '../../src/company.js';
 import { callContext, fakeHttp, instanceUrl } from './http.js';

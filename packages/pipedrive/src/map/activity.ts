@@ -5,8 +5,8 @@
 // format"; note)
 // https://developers.pipedrive.com/docs/api/v1/openapi.yaml (GET /activities: due_time "The due time of the activity in
 // UTC")
-import { type CustomFieldWrite, Instant, type JsonObject, LocalDate, type RecordRef, RemoteId } from 'gimble';
-import type { Outcome } from 'gimble/connector';
+import { type CustomFieldWrite, Instant, type JsonObject, LocalDate, type RecordRef, RemoteId } from '@gimble/core';
+import type { Outcome } from '@gimble/core/connector';
 import type { VendorActivity } from '../vendor/activity.js';
 import type { UnifiedFields } from './fields.js';
 import { customSent, entry, filled, idPart, invalid, joinParts, type Part, readCustom, remoteIdOf } from './record.js';

@@ -134,7 +134,7 @@ when one is approved (#14).
   vendor's name, because such text can reach the client. Comments and identifiers may. `manifest.ts` and `setup.ts`
   name the CRM on purpose and are left out. A message says "this CRM" instead.
 - `no-restricted-imports`: core may not import any connector; nothing imports a package's inner paths, only its
-  published entry points (`gimble`, `gimble/connector`, `@gimble/<name>`).
+  published entry points (`@gimble/core`, `@gimble/core/connector`, `@gimble/<name>`).
 - Tests differ in four rules: `max-lines-per-function` is off, `max-nested-callbacks` is 4, `require-await` is off
   (mocks implement async contracts with plain values), and `no-unsafe-assignment` and `no-unsafe-argument` are off
   (the matchers of vitest are typed `any`, and tests pass input of the wrong type on purpose). Type tests in
@@ -304,8 +304,8 @@ The steps to check a release are in `.agents/procedures.md`, section 4.
 
 ## 10. Documentation
 
-- Root `README.md`: the README of the `gimble` package, laid out as the OSS standard's C16 requires, with every link
-  and picture as a full `https://` address. Packing `gimble` copies it into the package (`prepack`), so it is
+- Root `README.md`: the README of the `@gimble/core` package, laid out as the OSS standard's C16 requires, with every link
+  and picture as a full `https://` address. Packing `@gimble/core` copies it into the package (`prepack`), so it is
   written in one place and shown on both GitHub and npm. A connector list with a capability table generated from each
   connector version's features (`npm run docs:capabilities`) joins it once a connector is on npm.
 - Each connector's `README.md`: app registration steps at the vendor, connector options, scopes, limits, known gaps.

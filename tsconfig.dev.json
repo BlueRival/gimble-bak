@@ -2,12 +2,12 @@
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "paths": {
-      "gimble": ["./packages/core/src/index.ts"],
-      "gimble/connector": ["./packages/core/src/connector.ts"],
+      "@gimble/core": ["./packages/core/src/index.ts"],
+      "@gimble/core/connector": ["./packages/core/src/connector.ts"],
       "@gimble/hubspot": ["./packages/hubspot/src/index.ts"],
       "@gimble/pipedrive": ["./packages/pipedrive/src/index.ts"],
       "@gimble/salesforce": ["./packages/salesforce/src/index.ts"],
-      "gimble/testkit": ["./packages/core/src/testkit.ts"]
+      "@gimble/core/testkit": ["./packages/core/src/testkit.ts"]
     }
   }
 }

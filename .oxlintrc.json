@@ -147,8 +147,12 @@
           {
             "patterns": [
               {
-                "group": ["gimble/**", "!gimble/connector", "!gimble/testkit", "@gimble/*/**"],
+                "group": ["@gimble/*/**", "!@gimble/core/connector", "!@gimble/core/testkit"],
                 "message": "Import only the public entry points of a package."
+              },
+              {
+                "group": ["gimble", "gimble/**"],
+                "message": "Import @gimble/core. The package gimble only points to it."
               }
             ]
           }
@@ -163,8 +167,12 @@
           {
             "patterns": [
               {
-                "group": ["gimble/**", "!gimble/connector", "!gimble/testkit", "@gimble/*/**"],
+                "group": ["@gimble/*/**", "!@gimble/core/connector", "!@gimble/core/testkit"],
                 "message": "Import only the public entry points of a package."
+              },
+              {
+                "group": ["gimble", "gimble/**"],
+                "message": "Import @gimble/core. The package gimble only points to it."
               },
               { "group": ["@gimble/**"], "message": "Core never imports a connector." },
               {

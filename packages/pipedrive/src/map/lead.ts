@@ -3,8 +3,8 @@
 // deal_id, is_archived; POST /leads: "A lead always has to be linked to a person or an organization or both"; PATCH
 // /leads/{id}: "Send null to unset a property"; custom fields "in the same format as with the Deals endpoints", which
 // for money is the amount under the field code and the currency under `<code>_currency`)
-import { type CustomFieldWrite, type JsonObject, type Lead, RemoteId } from 'gimble';
-import type { Outcome } from 'gimble/connector';
+import { type CustomFieldWrite, type JsonObject, type Lead, RemoteId } from '@gimble/core';
+import type { Outcome } from '@gimble/core/connector';
 import type { Organization } from '../vendor/organization.js';
 import type { Person } from '../vendor/person.js';
 import type { VendorLead } from '../vendor/lead.js';

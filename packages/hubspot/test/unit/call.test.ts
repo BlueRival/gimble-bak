@@ -1,5 +1,5 @@
-import { CallUpdate, FieldDefinition } from 'gimble';
-import { TenantSettings } from 'gimble/connector';
+import { CallUpdate, FieldDefinition } from '@gimble/core';
+import { TenantSettings } from '@gimble/core/connector';
 import { describe, expect, it } from 'vitest';
 import { callCreated, callOf, callProperties } from '../../src/map/call.js';
 

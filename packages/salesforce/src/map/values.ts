@@ -11,7 +11,7 @@ import {
   CustomFieldValue as Value,
   type FieldDefinition,
   type JsonValue,
-} from 'gimble';
+} from '@gimble/core';
 import { instantOf } from './time.js';
 
 const textOf = (value: JsonValue) => (typeof value === 'string' ? value : undefined);

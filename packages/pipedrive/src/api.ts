@@ -2,7 +2,7 @@
 // https://pipedrive.readme.io/docs/marketplace-oauth-authorization (authorize and token URLs, api_domain)
 // https://pipedrive.readme.io/docs/core-api-concepts-authentication (the shared host for API tokens)
 // https://pipedrive.readme.io/docs/pipedrive-api-v2-migration-guide (the /api/v1 and /api/v2 path prefixes)
-import type { Credentials } from 'gimble/connector';
+import type { Credentials } from '@gimble/core/connector';
 
 /** The name of the connector's one adapter: Pipedrive's API version 2, with version 1 where it has no endpoint. */
 export const API_VERSION = 'v2';

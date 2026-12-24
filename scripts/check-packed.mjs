@@ -43,6 +43,15 @@ if (process.argv[4] === 'true') result.require = Object.keys(createRequire(impor
 console.log(JSON.stringify(result));
 `;
 
+// `gimble` and a connector must share one copy of core with the application: the same functions, not equal ones.
+const SAME = `
+for (const entry of ['', '/connector', '/testkit']) {
+  const [short, core] = [await import('gimble' + entry), await import('@gimble/core' + entry)];
+  const wrong = Object.keys(core).filter((name) => short[name] !== core[name]);
+  if (wrong.length > 0) throw new Error('gimble' + entry + ' gives another ' + wrong.join(', ') + ' than @gimble/core');
+}
+`;
+
 let failures = 0;
 try {
   const root = process.cwd();
@@ -59,6 +68,7 @@ try {
   });
   writeFileSync(path.join(project, 'package.json'), JSON.stringify({ name: 'packed-check', private: true }));
   writeFileSync(path.join(project, 'load.mjs'), LOADER);
+  writeFileSync(path.join(project, 'same.mjs'), SAME);
   run('npm', ['install', '--no-audit', '--no-fund', '--no-package-lock', ...packed], project);
 
   for (const workspace of workspaces) {
@@ -84,6 +94,13 @@ try {
     }
     const verdict = failures === failuresBefore ? 'load the same names with import and require' : 'have problems';
     console.log(`${manifest.name}@${manifest.version}: ${String(entries.length)} entry points ${verdict}.`);
+  }
+  try {
+    run('node', ['same.mjs'], project, 'pipe');
+    console.log('gimble and @gimble/core give the same functions.');
+  } catch (caught) {
+    console.error(firstErrorLine(caught));
+    failures += 1;
   }
 } finally {
   rmSync(scratch, { recursive: true, force: true });

@@ -1,4 +1,4 @@
-import { fail, type HttpClient } from 'gimble/connector';
+import { fail, type HttpClient } from '@gimble/core/connector';
 import { describe, expect, it } from 'vitest';
 import { linkedRecords, primaryCompanies } from '../../src/links.js';
 import { callContext, fakeHttp } from './http.js';

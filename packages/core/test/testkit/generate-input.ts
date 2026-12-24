@@ -1,6 +1,6 @@
 /** Inputs for generate tests: references, field definitions of every type, and a connection that writes every field. */
-import { type FieldCapability, FieldDefinition, RemoteId } from 'gimble';
-import { unifiedFields } from 'gimble/connector';
+import { type FieldCapability, FieldDefinition, RemoteId } from '@gimble/core';
+import { unifiedFields } from '@gimble/core/connector';
 import type { GenerateInput } from '../../src/testkit/generate.js';
 import type { WritableType } from '../../src/testkit/makers.js';
 import { features, field } from './mock-connector.js';

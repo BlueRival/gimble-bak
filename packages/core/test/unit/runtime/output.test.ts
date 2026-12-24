@@ -4,7 +4,7 @@ import { fail } from '../../../src/contract/outcome.js';
 import type { DiagnosticEvent, LogFields, Logger } from '../../../src/contract/services.js';
 import { createEnvironment } from '../../../src/runtime/environment.js';
 import { badOutput, received, reported } from '../../../src/runtime/output.js';
-import { fakeClock } from 'gimble/testkit';
+import { fakeClock } from '@gimble/core/testkit';
 
 function setUp() {
   const logged: { level: string; event: string; fields: LogFields }[] = [];

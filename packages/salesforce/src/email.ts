@@ -1,5 +1,5 @@
-import type { LoggedEmail, LoggedEmailCreate, LoggedEmailUpdate } from 'gimble';
-import type { FeatureOf, ObjectHandler } from 'gimble/connector';
+import type { LoggedEmail, LoggedEmailCreate, LoggedEmailUpdate } from '@gimble/core';
+import type { FeatureOf, ObjectHandler } from '@gimble/core/connector';
 import { deletedWindowDays, unreadable } from './features.js';
 import { draftStatus, emailChanged, emailColumns, emailOf, emailSent } from './map/email.js';
 import { recordHandlers } from './records.js';

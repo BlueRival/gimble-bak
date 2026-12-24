@@ -1,11 +1,11 @@
-# gimble
+# @gimble/core
 
 <img src="https://bluerival.com/oss/gimble/_assets/_mascot/icon_center_300.png" alt="The gimble gibbon" width="180" align="right">
 
 [![CI](https://github.com/BlueRival/gimble/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BlueRival/gimble/actions/workflows/ci.yml)
 [![Security](https://github.com/BlueRival/gimble/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/BlueRival/gimble/actions/workflows/security.yml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/BlueRival/gimble/badge)](https://scorecard.dev/viewer/?uri=github.com/BlueRival/gimble)
-[![Socket Badge](https://badge.socket.dev/npm/package/gimble)](https://badge.socket.dev/npm/package/gimble)
+[![Socket Badge](https://badge.socket.dev/npm/package/@gimble/core)](https://badge.socket.dev/npm/package/@gimble/core)
 
 **gimble reads and writes your customers' CRM data through one set of types, so the same code works whichever CRM
 each customer uses.**
@@ -29,17 +29,17 @@ Pipedrive are written but not on npm yet, so this package cannot reach a CRM on 
 ## Install
 
 ```sh
-npm install gimble
+npm install @gimble/core
 ```
 
-Runs on Node.js 22.12 or newer.
+Runs on Node.js 22.12 or newer. The package `gimble` is a short name for this one: it passes on the same functions.
 
 ## Quick start
 
 This function lists contacts on any connection, whichever CRM is behind it:
 
 ```ts
-import type { Crm } from 'gimble';
+import type { Crm } from '@gimble/core';
 
 async function firstContactNames(crm: Crm): Promise<string[]> {
   const page = await crm.contacts.list({ pageSize: 2 });
@@ -66,16 +66,16 @@ async function firstContactNames(crm: Crm): Promise<string[]> {
 ## Usage
 
 ```ts
-import { connect, startSetup } from 'gimble';
+import { connect, startSetup } from '@gimble/core';
 ```
 
 ```js
-const { connect, startSetup } = require('gimble');
+const { connect, startSetup } = require('@gimble/core');
 ```
 
 Every record, input and result type is exported, with the zod schema of the same name: for example `Contact`,
 `ContactCreate`, `CrmError`, `Capabilities` and `SetupStep`. `Crm` is the type of a connection handle. Connector
-authors import from `gimble/connector`, and test with
+authors import from `@gimble/core/connector`, and test with
 [`gimble/testkit`](https://github.com/BlueRival/gimble/blob/main/docs/testkit.md).
 
 Every function that can fail for an expected reason returns a `Result`: `{ ok: true, value }`, or

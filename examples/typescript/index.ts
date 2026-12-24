@@ -1,8 +1,8 @@
 // Compiles against the type declarations of gimble, the way a strict TypeScript application does.
 
-import { Decimal, connect } from 'gimble';
-import type { Crm } from 'gimble';
-import { encodeCursor } from 'gimble/connector';
+import { Decimal, connect } from '@gimble/core';
+import type { Crm } from '@gimble/core';
+import { encodeCursor } from '@gimble/core/connector';
 
 const amount: Decimal = Decimal.parse('12.50');
 const cursor: string = encodeCursor({ page: 2 });

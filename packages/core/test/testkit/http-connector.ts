@@ -6,10 +6,10 @@ import {
   type ErrorCode,
   FieldDefinition,
   type ListQuery,
-} from 'gimble';
-import { Credentials, SignedIn, TenantSettings } from 'gimble/connector';
+} from '@gimble/core';
+import { Credentials, SignedIn, TenantSettings } from '@gimble/core/connector';
 import type { CallFixture, FixtureResponse, Fixtures } from '../../src/testkit/fixtures.js';
-import type { CallContext, Classifier, ConnectorVersion, FieldsContext, HttpRequest } from 'gimble/connector';
+import type { CallContext, Classifier, ConnectorVersion, FieldsContext, HttpRequest } from '@gimble/core/connector';
 import { z } from 'zod';
 import { apply, companyFeatures, field, mockConnector, mockVersion } from './mock-connector.js';
 

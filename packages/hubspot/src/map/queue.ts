@@ -1,7 +1,7 @@
 // Records owned by a queue. A queue is an owner, not a user, so it is read into a field of its own. Written from:
 // https://developers.hubspot.com/docs/api-reference/latest/crm/owners/get-owners
 // https://developers.hubspot.com/docs/api-reference/latest/crm/owners/guide
-import { FieldDefinition, type ObjectType } from 'gimble';
+import { FieldDefinition, type ObjectType } from '@gimble/core';
 import type { VendorRecord } from '../vendor/record.js';
 import type { Owner } from '../vendor/owner.js';
 import type { View } from './record.js';

@@ -1,5 +1,5 @@
 import { fileURLToPath } from 'node:url';
-import { type ContractReport, contractChecks, loadFixtures, runConnectorContract } from 'gimble/testkit';
+import { type ContractReport, contractChecks, loadFixtures, runConnectorContract } from '@gimble/core/testkit';
 import { expect, test } from 'vitest';
 import { salesforce } from '../../src/index.js';
 

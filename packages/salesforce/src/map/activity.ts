@@ -5,7 +5,7 @@
 // https://developer.salesforce.com/docs/atlas.en-us.soql_sosl.meta/soql_sosl/ (the SOQL and SOSL Reference), page
 // sforce_api_calls_soql_relationships_understanding.htm (Who.Type, What.Type and Owner.Type: the object a
 // polymorphic field points to)
-import type { ObjectType, RecordRef } from 'gimble';
+import type { ObjectType, RecordRef } from '@gimble/core';
 import { z } from 'zod';
 import type { SObject } from '../vendor/sobject.js';
 import { invalid, type Part, text } from './record.js';

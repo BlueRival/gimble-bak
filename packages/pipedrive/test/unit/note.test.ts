@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { Instant, RemoteId } from 'gimble';
-import type { HttpClient } from 'gimble/connector';
+import { Instant, RemoteId } from '@gimble/core';
+import type { HttpClient } from '@gimble/core/connector';
 import { noteSent } from '../../src/map/note.js';
 import { notes } from '../../src/note.js';
 import { callContext, fakeHttp } from './http.js';

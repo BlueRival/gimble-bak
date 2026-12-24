@@ -120,8 +120,8 @@ jobs:
       - run: npm run lint
       - run: npm test
       - run: npm run check:package
-      - name: Pack the package
-        run: npm pack --workspace gimble
+      - name: Pack the packages
+        run: npm pack --workspace @gimble/core --workspace gimble
       # Signs, with Sigstore, a statement of which workflow built the package from which
       # commit (SLSA build provenance), and stores it with GitHub. Anyone can check it with
       #   gh attestation verify gimble-<version>.tgz --repo BlueRival/gimble
@@ -137,25 +137,39 @@ jobs:
         env:
           BUNDLE: ${{ steps.provenance.outputs.bundle-path }}
         run: |
-          package="$(ls gimble-*.tgz)"
+          package="gimble-${TAG#v}.tgz"
           cp "$BUNDLE" "$package.sigstore.json"
           jq -ec 'select(.dsseEnvelope.payloadType == "application/vnd.in-toto+json") | .dsseEnvelope' \
             "$BUNDLE" > "$package.intoto.jsonl"
       # npm adds its own provenance statement, because this is trusted publishing from a public
       # repository.
-      - name: Publish that package
+      # gimble depends on this version of @gimble/core, so core goes first. A run that is started
+      # again leaves out what the first one published.
+      - name: Publish those packages
         env:
           NPM_TAG: ${{ needs.npm-tag.outputs.tag }}
-        run: npm publish --tag "$NPM_TAG" ./gimble-*.tgz
+        run: |
+          version="${TAG#v}"
+          publish() {
+            if npm view "$1@$version" version --prefer-online >/dev/null 2>&1; then
+              echo "$1@$version is on npm already."
+            else
+              npm publish --tag "$NPM_TAG" "$2"
+            fi
+          }
+          publish @gimble/core "./gimble-core-$version.tgz"
+          publish gimble "./gimble-$version.tgz"
       # npm takes minutes before it shows a new version. The next release checks that this one
       # is on npm, so this release ends only once npm shows it: up to 15 minutes, then it fails.
       - name: npm shows the version
         timeout-minutes: 15
         run: |
-          until npm view "gimble@${TAG#v}" version --prefer-online >/dev/null 2>&1; do
-            sleep 15
+          for package in @gimble/core gimble; do
+            until npm view "$package@${TAG#v}" version --prefer-online >/dev/null 2>&1; do
+              sleep 15
+            done
+            echo "npm shows $package@${TAG#v}."
           done
-          echo "npm shows gimble@${TAG#v}."
       # The release notes are the entries of this version in CHANGELOG.md, which the release
       # queue wrote.
       - name: GitHub release, with the package and its provenance

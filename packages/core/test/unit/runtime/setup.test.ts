@@ -9,7 +9,7 @@ import type { InputField, SetupStep } from '../../../src/model/setup.js';
 import { openConnection, saveConnection } from '../../../src/runtime/saved.js';
 import { continueSetup, startSetup } from '../../../src/runtime/setup.js';
 import { oauthConnection } from '../../samples/connections.js';
-import { fakeClock } from 'gimble/testkit';
+import { fakeClock } from '@gimble/core/testkit';
 import { mockConnector, mockVersion } from '../../support/mock-connector.js';
 
 const returnUrl = 'https://app.example.com/return';

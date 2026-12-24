@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { type LeadConvert, LocalDate, RemoteId } from 'gimble';
-import type { CallContext } from 'gimble/connector';
+import { type LeadConvert, LocalDate, RemoteId } from '@gimble/core';
+import type { CallContext } from '@gimble/core/connector';
 import { leads } from '../../src/lead.js';
 import { callContext, fakeHttp } from './http.js';
 

@@ -1,5 +1,5 @@
-import { Company } from 'gimble';
-import type { CallContext, JsonObject } from 'gimble/connector';
+import { Company } from '@gimble/core';
+import type { CallContext, JsonObject } from '@gimble/core/connector';
 import { describe, expect, test } from 'vitest';
 import { runConnectorContract } from '../../../src/testkit/contract.js';
 import { CallFixture, FieldsFixture } from '../../../src/testkit/fixtures.js';

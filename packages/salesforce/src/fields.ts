@@ -5,8 +5,8 @@
 // page sforce_api_objects_organization.htm (TimeZoneSidKey: the default time zone of the org; it names no currency)
 // The currency of an org is not read yet: CurrencyType names the corporate currency, but only in orgs with more than
 // one currency, and what a query of it answers in other orgs is not stated.
-import type { FieldDefinition, ObjectType, Page } from 'gimble';
-import { type FieldsContext, type FieldsHandler, type Outcome, TenantSettings } from 'gimble/connector';
+import type { FieldDefinition, ObjectType, Page } from '@gimble/core';
+import { type FieldsContext, type FieldsHandler, type Outcome, TenantSettings } from '@gimble/core/connector';
 import { z } from 'zod';
 import { rest } from './api.js';
 import { classify } from './classify.js';

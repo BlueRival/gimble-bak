@@ -1,5 +1,5 @@
-import { CompanyCreate, CompanyUpdate, FieldDefinition, FieldKey, Instant, RemoteId } from 'gimble';
-import { type FieldCache, type HttpClient, TenantSettings } from 'gimble/connector';
+import { CompanyCreate, CompanyUpdate, FieldDefinition, FieldKey, Instant, RemoteId } from '@gimble/core';
+import { type FieldCache, type HttpClient, TenantSettings } from '@gimble/core/connector';
 import { describe, expect, it } from 'vitest';
 import { companies } from '../../src/company.js';
 import { callContext, fakeHttp, instanceUrl } from './http.js';

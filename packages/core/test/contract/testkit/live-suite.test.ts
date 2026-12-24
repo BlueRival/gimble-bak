@@ -1,4 +1,4 @@
-import { type Crm, CrmError, type JsonObject, ObjectType, Operation, type Result } from 'gimble';
+import { type Crm, CrmError, type JsonObject, ObjectType, Operation, type Result } from '@gimble/core';
 import { describe, expect, test, vi } from 'vitest';
 import { checked } from '../../../src/testkit/live-run.js';
 import { runLiveSuite } from '../../../src/testkit/live-suite.js';

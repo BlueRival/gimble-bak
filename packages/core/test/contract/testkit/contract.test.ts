@@ -1,4 +1,4 @@
-import type { Connector } from 'gimble/connector';
+import type { Connector } from '@gimble/core/connector';
 import { describe, expect, test } from 'vitest';
 import { contractChecks } from '../../../src/testkit.js';
 import { runConnectorContract } from '../../../src/testkit/contract.js';

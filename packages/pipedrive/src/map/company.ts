@@ -1,9 +1,9 @@
 // How Pipedrive organizations become unified companies and back, written from:
 // https://developers.pipedrive.com/docs/api/v2/openapi.yaml (GET, POST, PATCH /organizations/{id}: the fields, the
 // address object, "To clear the address, send an empty object")
-import type { Address, Company, CompanyUpdate, JsonObject } from 'gimble';
-import { RemoteId } from 'gimble';
-import type { Outcome } from 'gimble/connector';
+import type { Address, Company, CompanyUpdate, JsonObject } from '@gimble/core';
+import { RemoteId } from '@gimble/core';
+import type { Outcome } from '@gimble/core/connector';
 import type { Organization } from '../vendor/organization.js';
 import type { UnifiedFields } from './fields.js';
 import {

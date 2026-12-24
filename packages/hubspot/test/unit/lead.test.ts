@@ -1,5 +1,5 @@
-import { FieldDefinition, LeadCreate, LeadUpdate, ListQuery, RemoteId, SearchQuery } from 'gimble';
-import { TenantSettings, type FieldCache } from 'gimble/connector';
+import { FieldDefinition, LeadCreate, LeadUpdate, ListQuery, RemoteId, SearchQuery } from '@gimble/core';
+import { TenantSettings, type FieldCache } from '@gimble/core/connector';
 import { describe, expect, it } from 'vitest';
 import { leads } from '../../src/lead.js';
 import { manifest } from '../../src/manifest.js';

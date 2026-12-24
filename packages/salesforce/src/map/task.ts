@@ -9,8 +9,8 @@
 // polymorphic field points to)
 // https://developer.salesforce.com/docs/atlas.en-us.object_reference.meta/object_reference/system_fields.htm
 // (Id, CreatedDate, SystemModstamp)
-import { type JsonObject, LocalDate, Task, type TaskUpdate } from 'gimble';
-import type { Outcome } from 'gimble/connector';
+import { type JsonObject, LocalDate, Task, type TaskUpdate } from '@gimble/core';
+import type { Outcome } from '@gimble/core/connector';
 import type { SObject } from '../vendor/sobject.js';
 import type { TaskStatus } from '../vendor/status.js';
 import { activityColumns, linksOf, linksSent, ownerOf } from './activity.js';

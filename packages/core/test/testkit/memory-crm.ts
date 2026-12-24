@@ -11,8 +11,8 @@ import {
   DeletedRecord,
   Pipeline,
   User,
-} from 'gimble';
-import { type CallContext, type ObjectHandler, SignedIn } from 'gimble/connector';
+} from '@gimble/core';
+import { type CallContext, type ObjectHandler, SignedIn } from '@gimble/core/connector';
 import { openCrm } from '../../src/testkit/open-crm.js';
 import { replayClock } from '../../src/testkit/replay-clock.js';
 import { apply, failed, features, mockConnector, mockVersion } from './mock-connector.js';

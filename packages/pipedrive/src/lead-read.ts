@@ -2,8 +2,8 @@
 // https://developers.pipedrive.com/docs/api/v1/openapi.yaml (GET /leads/{id}: id "in the UUID format")
 // https://developers.pipedrive.com/docs/api/v2/openapi.yaml (GET /persons and /organizations: ids "comma separated
 // array of up to 100 entity ids")
-import type { Lead } from 'gimble';
-import { type CallContext, fail, type Outcome } from 'gimble/connector';
+import type { Lead } from '@gimble/core';
+import { type CallContext, fail, type Outcome } from '@gimble/core/connector';
 import type { z } from 'zod';
 import { classify, messages } from './classify.js';
 import { leadIdPattern, leadOf, type Linked } from './map/lead.js';

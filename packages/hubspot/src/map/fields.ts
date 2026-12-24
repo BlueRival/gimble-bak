@@ -2,8 +2,8 @@
 // https://developers.hubspot.com/docs/api-reference/latest/crm/properties/guide
 // https://developers.hubspot.com/docs/api-reference/latest/crm/properties/get-properties
 // https://developers.hubspot.com/docs/api-reference/latest/account/account-information/get-account-details
-import { CurrencyCode, FieldDefinition, type FieldType, type ObjectType } from 'gimble';
-import type { TenantSettings } from 'gimble/connector';
+import { CurrencyCode, FieldDefinition, type FieldType, type ObjectType } from '@gimble/core';
+import type { TenantSettings } from '@gimble/core/connector';
 import type { Account } from '../vendor/auth.js';
 import type { Property } from '../vendor/property.js';
 

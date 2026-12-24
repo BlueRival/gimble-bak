@@ -18,8 +18,8 @@ import {
   TaskCreate,
   TaskUpdate,
   UpdateOptions,
-} from 'gimble';
-import { optionalFields } from 'gimble/connector';
+} from '@gimble/core';
+import { optionalFields } from '@gimble/core/connector';
 import { describe, expect, test } from 'vitest';
 import { generate } from '../../../src/testkit/generate.js';
 import { everyDefinition, forType, input } from '../../testkit/generate-input.js';

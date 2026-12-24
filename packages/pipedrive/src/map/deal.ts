@@ -1,8 +1,16 @@
 // How Pipedrive deals become unified deals and back, written from:
 // https://developers.pipedrive.com/docs/api/v2/openapi.yaml (GET, POST, PATCH /deals/{id}: the fields; status "open",
 // "won", "lost"; close_time and lost_reason "can only be set" on a closed or lost deal; person_id is one person)
-import { CurrencyCode, type Deal, type DealUpdate, type JsonObject, LocalDate, type Money, RemoteId } from 'gimble';
-import type { Outcome } from 'gimble/connector';
+import {
+  CurrencyCode,
+  type Deal,
+  type DealUpdate,
+  type JsonObject,
+  LocalDate,
+  type Money,
+  RemoteId,
+} from '@gimble/core';
+import type { Outcome } from '@gimble/core/connector';
 import type { VendorDeal } from '../vendor/deal.js';
 import type { UnifiedFields } from './fields.js';
 import {

@@ -1,5 +1,5 @@
-import { FieldDefinition, Instant, MeetingCreate, RemoteId } from 'gimble';
-import { type FieldCache, TenantSettings } from 'gimble/connector';
+import { FieldDefinition, Instant, MeetingCreate, RemoteId } from '@gimble/core';
+import { type FieldCache, TenantSettings } from '@gimble/core/connector';
 import { describe, expect, it } from 'vitest';
 import { meetings } from '../../src/meeting.js';
 import { callContext, fakeHttp } from './http.js';

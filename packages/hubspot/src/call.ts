@@ -1,8 +1,8 @@
 // The call handlers, written from:
 // https://developers.hubspot.com/docs/api-reference/latest/crm/activities/calls/guide
 // https://developers.hubspot.com/docs/api-reference/latest/crm/associations/associate-records/guide
-import type { Call, CallCreate, CallUpdate } from 'gimble';
-import type { FeatureOf, ObjectHandler } from 'gimble/connector';
+import type { Call, CallCreate, CallUpdate } from '@gimble/core';
+import type { FeatureOf, ObjectHandler } from '@gimble/core/connector';
 import { readWrite, unreadable } from './features.js';
 import { type Link, linkedRecords } from './links.js';
 import { callCreated, callLinks, callOf, callProperties } from './map/call.js';

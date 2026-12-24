@@ -15,6 +15,8 @@ export const ACCOUNT_URL = `${API_BASE}/account-info/${API_VERSION}/details`;
 export const objectsUrl = (object: string) => `${API_BASE}/crm/objects/${API_VERSION}/${object}`;
 /** The path of the property definitions of one object. */
 export const propertiesUrl = (object: string) => `${API_BASE}/crm/properties/${API_VERSION}/${object}`;
+/** The path of the pipelines of one object, by its object type id. */
+export const pipelinesUrl = (object: string) => `${API_BASE}/crm/pipelines/${API_VERSION}/${object}`;
 /** The path of the owners, the people records are assigned to. */
 export const OWNERS_URL = `${API_BASE}/crm/owners/${API_VERSION}`;
 /** The path of the associations from one object to another, such as `contacts` to `companies`. */

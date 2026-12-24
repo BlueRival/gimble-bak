@@ -1,0 +1,150 @@
+{
+  "source": "https://www.zoho.com/crm/developer/docs/api/v8/insert-records.html",
+  "operation": "create",
+  "input": {
+    "subject": "Demo",
+    "startAt": "2026-03-02T09:00:00Z",
+    "endAt": "2026-03-02T10:00:00Z",
+    "allDay": false,
+    "body": "Show the product",
+    "ownerId": "3652397000000186017",
+    "location": "Room 1",
+    "attendees": [
+      {
+        "ref": {
+          "objectType": "contact",
+          "id": "3652397000000649020"
+        }
+      }
+    ],
+    "links": [
+      {
+        "objectType": "company",
+        "id": "3652397000000649001"
+      }
+    ],
+    "customFields": {
+      "Region": {
+        "type": "enum",
+        "value": "north"
+      },
+      "Seats": {
+        "type": "number",
+        "value": "25"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "url": "https://www.zohoapis.eu/crm/v8/Events",
+    "body": {
+      "data": [
+        {
+          "Description": "Show the product",
+          "Owner": {
+            "id": "3652397000000186017"
+          },
+          "Event_Title": "Demo",
+          "Venue": "Room 1",
+          "All_day": false,
+          "Start_DateTime": "2026-03-02T09:00:00+00:00",
+          "End_DateTime": "2026-03-02T10:00:00+00:00",
+          "Participants": [
+            {
+              "type": "contact",
+              "participant": "3652397000000649020"
+            }
+          ],
+          "$send_notification": false,
+          "What_Id": {
+            "id": "3652397000000649001"
+          },
+          "$se_module": "Accounts",
+          "Region": "north",
+          "Seats": 25
+        }
+      ]
+    }
+  },
+  "responses": [
+    {
+      "status": 201,
+      "body": {
+        "data": [
+          {
+            "code": "SUCCESS",
+            "details": {
+              "Modified_Time": "2026-02-10T13:30:00+01:00",
+              "Modified_By": {
+                "name": "Ada Example",
+                "id": "3652397000000186017"
+              },
+              "Created_Time": "2026-01-05T11:00:00+01:00",
+              "id": "3652397000000649070",
+              "Created_By": {
+                "name": "Ada Example",
+                "id": "3652397000000186017"
+              }
+            },
+            "message": "record added",
+            "status": "success"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "data": [
+          {
+            "id": "3652397000000649070",
+            "Event_Title": "Demo",
+            "All_day": false,
+            "Start_DateTime": "2026-03-02T10:00:00+01:00",
+            "End_DateTime": "2026-03-02T11:00:00+01:00",
+            "Venue": "Room 1",
+            "Description": "Show the product",
+            "Who_Id": null,
+            "Owner": {
+              "name": "Ada Example",
+              "id": "3652397000000186017"
+            },
+            "Created_Time": "2026-01-05T11:00:00+01:00",
+            "Modified_Time": "2026-02-10T13:30:00+01:00",
+            "Region": "north",
+            "Seats": 25,
+            "What_Id": {
+              "name": "Example Co",
+              "id": "3652397000000649001"
+            },
+            "$se_module": "Accounts",
+            "Participants": [
+              {
+                "id": "3652397000000649099",
+                "type": "contact",
+                "participant": "3652397000000649020",
+                "name": "Bo Example",
+                "Email": "bo@example.test",
+                "invited": false,
+                "status": "not_known"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "customFields": {
+      "Region": {
+        "type": "enum",
+        "value": "north"
+      },
+      "Seats": {
+        "type": "number",
+        "value": "25"
+      }
+    }
+  }
+}

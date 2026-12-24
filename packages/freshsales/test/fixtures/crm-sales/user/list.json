@@ -1,0 +1,33 @@
+{
+  "source": "https://developers.freshworks.com/crm/api/#admin_configuration",
+  "operation": "list",
+  "input": {},
+  "request": {
+    "method": "GET",
+    "url": "https://example.myfreshworks.com/crm/sales/api/selector/owners"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "users": [
+          {
+            "id": 1,
+            "display_name": "Ada Example",
+            "email": "ada@example.test",
+            "is_active": true
+          },
+          {
+            "id": 2,
+            "display_name": "Bo Example",
+            "email": "bo@example.test",
+            "is_active": true
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

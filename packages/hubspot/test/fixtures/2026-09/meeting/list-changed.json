@@ -96,6 +96,15 @@
         "startedAt": "2026-02-03T04:05:06.000Z",
         "completedAt": "2026-02-03T04:05:06.100Z"
       }
+    },
+    {
+      "status": 200,
+      "body": {
+        "status": "COMPLETE",
+        "results": [],
+        "startedAt": "2026-02-03T04:05:06.000Z",
+        "completedAt": "2026-02-03T04:05:06.100Z"
+      }
     }
   ],
   "expect": {

@@ -29,6 +29,10 @@
       {
         "objectType": "deal",
         "id": "901"
+      },
+      {
+        "objectType": "lead",
+        "id": "1001"
       }
     ]
   },
@@ -113,6 +117,17 @@
             {
               "associationCategory": "HUBSPOT_DEFINED",
               "associationTypeId": 216
+            }
+          ]
+        },
+        {
+          "to": {
+            "id": "1001"
+          },
+          "types": [
+            {
+              "associationCategory": "HUBSPOT_DEFINED",
+              "associationTypeId": 647
             }
           ]
         }

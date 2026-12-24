@@ -6,14 +6,31 @@ code that knows Salesforce's API.
 ## Status
 
 In development and not published. It is built from the samples in Salesforce's API documentation, and will be
-published once it passes the connector checks against a Salesforce test org. The live test is not written yet.
+published once it passes the connector checks against a Salesforce test org.
+
+## Live test
+
+`npm run test:live -w @gimble/salesforce` runs the connector checks against a real Salesforce org. It is never part of
+`npm test` or CI. It reads these environment variables, and stops before any request when a required one is missing:
+
+| Variable                          | What it holds                                                                                                                                                                    |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GIMBLE_SALESFORCE_CLIENT_ID`     | Required: the consumer key of your external client app.                                                                                                                          |
+| `GIMBLE_SALESFORCE_CLIENT_SECRET` | Required: the consumer secret of the same app.                                                                                                                                   |
+| `GIMBLE_LIVE_SEED`                | Optional: the number that picks the test data. Each run logs the seed it used, so a failing run can be repeated.                                                                 |
+| `GIMBLE_LIVE_RECORD`              | Optional: `1` saves every call of the run under `test/fixtures/`, without tokens and with the account replaced, for `npm test` to replay. Read the files before you commit them. |
+
+The run prints an address. Open it in a browser and sign in to the test account. The browser then returns to
+`http://localhost:8765/callback` on your machine, so add that address to the app at the CRM first.
+
+The run creates records and deletes them at the end. Use an account that holds nothing else.
 
 ## Sign-in
 
 - Pass your external client app's `clientId` and `clientSecret`. Setup sends the user to Salesforce to approve the
   app, with PKCE, and asks for the `api` and `refresh_token` scopes. The app must allow both.
-- `loginHost` is `login.salesforce.com` unless you pass another: `test.salesforce.com` or an org's My Domain host
-  (`<name>.my.salesforce.com`).
+- `loginHost` is `login.salesforce.com` unless you pass an org's My Domain host (`<name>.my.salesforce.com`). A sandbox
+  needs its own: `<name>--<sandbox>.sandbox.my.salesforce.com`. `test.salesforce.com` is not accepted.
 - Each sign-in links one Salesforce org. Every request goes to the org's own host, which Salesforce names at sign-in.
 - Salesforce does not say when an access token expires: it lasts as long as the org's session timeout. When a request
   is refused for the token, the connector gets a new one with the refresh token. Revoking a link revokes the refresh

@@ -162,7 +162,7 @@ describe('callCreated', () => {
   });
 
   it('refuses a link to a record a call cannot link to', () => {
-    const got = callCreated(write({ links: [{ objectType: 'lead', id: '5' }] }));
+    const got = callCreated(write({ links: [{ objectType: 'user', id: '5' }] }));
     expect(got).toMatchObject({ ok: false, error: { code: 'validation_failed', issues: [{ path: 'links.0' }] } });
   });
 });

@@ -6,7 +6,7 @@ import type { Profile } from './values.js';
 // What every step of the live suite shares: the run, the problems it reports, and the walk over pages.
 
 export type LiveStep =
-  'start' | 'create' | 'update' | 'search' | 'list' | 'delete' | 'list_deleted' | 'unsupported' | 'cleanup';
+  'start' | 'create' | 'update' | 'search' | 'list' | 'delete' | 'list_deleted' | 'unsupported' | 'changes' | 'cleanup';
 
 /** One thing the CRM did that a correct connector does not do. */
 export interface LiveProblem {

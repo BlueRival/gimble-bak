@@ -4,7 +4,7 @@
 // https://developers.hubspot.com/docs/api-reference/latest/crm/owners/guide (owners have no properties)
 // https://developers.hubspot.com/docs/api-reference/latest/crm/owners/get-owners (the queues among the owners)
 import type { FieldDefinition, ObjectType } from '@gimble/server';
-import { fail, type FieldsContext, type FieldsHandler, type HttpRequest, type Outcome } from '@gimble/server/connector';
+import { type FieldsContext, type FieldsHandler, type HttpRequest, type Outcome } from '@gimble/server/connector';
 import { ACCOUNT_URL, OWNERS_URL, propertiesUrl } from './api.js';
 import { classify } from './classify.js';
 import { callUnified } from './map/call.js';
@@ -12,6 +12,7 @@ import { emailUnified } from './map/email.js';
 import { meetingUnified } from './map/meeting.js';
 import { companyUnified } from './map/company.js';
 import { contactUnified } from './map/contact.js';
+import { dealUnified } from './map/deal.js';
 import { leadUnified } from './map/lead.js';
 import { noteUnified } from './map/note.js';
 import { definitionOf, type UnifiedProperties, settingsOf } from './map/fields.js';
@@ -21,11 +22,14 @@ import { Account } from './vendor/auth.js';
 import { type Owner, OwnerPage } from './vendor/owner.js';
 import { Properties } from './vendor/property.js';
 
-/** The HubSpot object behind each unified object this connector reads, with the properties behind unified fields. */
-const objects: Partial<Record<ObjectType, { readonly name: string; readonly unified: UnifiedProperties }>> = {
+type WithFields = Exclude<ObjectType, 'user' | 'pipeline'>;
+
+/** The HubSpot object behind each unified object with fields, with the properties behind unified fields. */
+const objects: Readonly<Record<WithFields, { readonly name: string; readonly unified: UnifiedProperties }>> = {
   company: { name: 'companies', unified: companyUnified },
   contact: { name: 'contacts', unified: contactUnified },
   lead: { name: 'leads', unified: leadUnified },
+  deal: { name: 'deals', unified: dealUnified },
   note: { name: 'notes', unified: noteUnified },
   task: { name: 'tasks', unified: taskUnified },
   call: { name: 'calls', unified: callUnified },
@@ -72,9 +76,8 @@ async function withQueues(
 
 export const fields: FieldsHandler = {
   list: async (ctx, objectType) => {
-    if (objectType === 'user') return { ok: true, value: { items: [] } };
+    if (objectType === 'user' || objectType === 'pipeline') return { ok: true, value: { items: [] } };
     const object = objects[objectType];
-    if (object === undefined) return fail('unsupported', `This connection has no fields for ${objectType}.`);
     const got = await ctx.http.json(read('fields.list', propertiesUrl(object.name)), Properties, classify);
     if (!got.ok) return got;
     const definitions = got.value.value.results.map((property) => definitionOf(objectType, property, object.unified));

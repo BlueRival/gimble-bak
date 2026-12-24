@@ -1,0 +1,114 @@
+{
+  "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/query/page-results",
+  "operation": "list",
+  "input": {
+    "pageSize": 1
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://example.api.crm4.dynamics.com/api/data/v9.2/appointments",
+    "query": {
+      "$select": "createdon,modifiedon,subject,description,scheduledstart,scheduledend,isalldayevent,location,_regardingobjectid_value,_ownerid_value,_transactioncurrencyid_value,new_region,new_seats",
+      "$expand": "transactioncurrencyid($select=isocurrencycode),appointment_activity_parties($select=participationtypemask,addressused,_partyid_value)",
+      "$orderby": "modifiedon,activityid"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "@odata.etag": "W/\"1001\"",
+            "createdon": "2026-01-05T10:00:00Z",
+            "modifiedon": "2026-02-10T12:30:00Z",
+            "_ownerid_value": "00000000-0000-4000-8000-000000000001",
+            "_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "systemuser",
+            "_transactioncurrencyid_value": "00000000-0000-4000-8000-000000000100",
+            "transactioncurrencyid": {
+              "transactioncurrencyid": "00000000-0000-4000-8000-000000000100",
+              "isocurrencycode": "EUR"
+            },
+            "activityid": "00000000-0000-4000-8000-000000000070",
+            "subject": "Demo",
+            "description": "Show the product",
+            "scheduledstart": "2026-03-02T09:00:00Z",
+            "scheduledend": "2026-03-02T10:00:00Z",
+            "isalldayevent": false,
+            "location": "Room 1",
+            "new_region": 1,
+            "new_seats": 25,
+            "_regardingobjectid_value": "00000000-0000-4000-8000-000000000010",
+            "_regardingobjectid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "account",
+            "appointment_activity_parties": [
+              {
+                "activitypartyid": "00000000-0000-4000-8000-000000000905",
+                "participationtypemask": 5,
+                "addressused": "bo@example.test",
+                "_partyid_value": "00000000-0000-4000-8000-000000000020",
+                "_partyid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "contact"
+              },
+              {
+                "activitypartyid": "00000000-0000-4000-8000-000000000907",
+                "participationtypemask": 7,
+                "addressused": "ada@example.test",
+                "_partyid_value": "00000000-0000-4000-8000-000000000001",
+                "_partyid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "systemuser"
+              }
+            ]
+          }
+        ],
+        "@odata.nextLink": "https://example.api.crm4.dynamics.com/api/data/v9.2/appointments?$select=activityid&$skiptoken=page-2"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "value": [
+          {
+            "@odata.etag": "W/\"1001\"",
+            "createdon": "2026-01-05T10:00:00Z",
+            "modifiedon": "2026-02-10T12:30:00Z",
+            "_ownerid_value": "00000000-0000-4000-8000-000000000001",
+            "_ownerid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "systemuser",
+            "_transactioncurrencyid_value": "00000000-0000-4000-8000-000000000100",
+            "transactioncurrencyid": {
+              "transactioncurrencyid": "00000000-0000-4000-8000-000000000100",
+              "isocurrencycode": "EUR"
+            },
+            "activityid": "00000000-0000-4000-8000-000000000079",
+            "subject": "Demo",
+            "description": "Show the product",
+            "scheduledstart": "2026-03-02T09:00:00Z",
+            "scheduledend": "2026-03-02T10:00:00Z",
+            "isalldayevent": false,
+            "location": "Room 1",
+            "new_region": null,
+            "new_seats": null,
+            "_regardingobjectid_value": "00000000-0000-4000-8000-000000000010",
+            "_regardingobjectid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "account",
+            "appointment_activity_parties": [
+              {
+                "activitypartyid": "00000000-0000-4000-8000-000000000905",
+                "participationtypemask": 5,
+                "addressused": "bo@example.test",
+                "_partyid_value": "00000000-0000-4000-8000-000000000020",
+                "_partyid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "contact"
+              },
+              {
+                "activitypartyid": "00000000-0000-4000-8000-000000000907",
+                "participationtypemask": 7,
+                "addressused": "ada@example.test",
+                "_partyid_value": "00000000-0000-4000-8000-000000000001",
+                "_partyid_value@Microsoft.Dynamics.CRM.lookuplogicalname": "systemuser"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

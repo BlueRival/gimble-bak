@@ -1,0 +1,83 @@
+{
+  "source": "https://developers.hubspot.com/docs/api-reference/latest/crm/pipelines/get-pipelines",
+  "operation": "list",
+  "input": {},
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "results": [
+          {
+            "id": "default",
+            "label": "Sales Pipeline",
+            "displayOrder": 0,
+            "createdAt": "2025-12-01T00:00:00.000Z",
+            "updatedAt": "2025-12-01T00:00:00.000Z",
+            "archived": false,
+            "stages": [
+              {
+                "id": "appointmentscheduled",
+                "label": "Appointment Scheduled",
+                "displayOrder": 0,
+                "metadata": {
+                  "isClosed": "false",
+                  "probability": "0.2"
+                },
+                "createdAt": "2025-12-01T00:00:00.000Z",
+                "updatedAt": "2025-12-01T00:00:00.000Z",
+                "archived": false,
+                "writePermissions": "CRM_PERMISSIONS_ENFORCEMENT"
+              },
+              {
+                "id": "contractsent",
+                "label": "Contract Sent",
+                "displayOrder": 1,
+                "metadata": {
+                  "isClosed": "false",
+                  "probability": "0.9"
+                },
+                "createdAt": "2025-12-01T00:00:00.000Z",
+                "updatedAt": "2025-12-01T00:00:00.000Z",
+                "archived": false,
+                "writePermissions": "CRM_PERMISSIONS_ENFORCEMENT"
+              },
+              {
+                "id": "closedwon",
+                "label": "Closed Won",
+                "displayOrder": 2,
+                "metadata": {
+                  "isClosed": "true",
+                  "probability": "1.0"
+                },
+                "createdAt": "2025-12-01T00:00:00.000Z",
+                "updatedAt": "2025-12-01T00:00:00.000Z",
+                "archived": false,
+                "writePermissions": "CRM_PERMISSIONS_ENFORCEMENT"
+              },
+              {
+                "id": "closedlost",
+                "label": "Closed Lost",
+                "displayOrder": 3,
+                "metadata": {
+                  "isClosed": "true",
+                  "probability": "0.0"
+                },
+                "createdAt": "2025-12-01T00:00:00.000Z",
+                "updatedAt": "2025-12-01T00:00:00.000Z",
+                "archived": false,
+                "writePermissions": "CRM_PERMISSIONS_ENFORCEMENT"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  },
+  "request": {
+    "method": "GET",
+    "url": "https://api.hubapi.com/crm/pipelines/2026-09/0-3"
+  }
+}

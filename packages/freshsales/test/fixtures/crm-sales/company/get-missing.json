@@ -1,0 +1,25 @@
+{
+  "source": "https://developers.freshworks.com/crm/api/#error",
+  "operation": "get",
+  "input": {
+    "id": "999"
+  },
+  "responses": [
+    {
+      "status": 404,
+      "body": {
+        "errors": {
+          "code": 404,
+          "message": [
+            "Gone"
+          ]
+        }
+      }
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "not_found",
+    "retryable": false
+  }
+}

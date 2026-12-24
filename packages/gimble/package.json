@@ -26,6 +26,9 @@
   "types": "./index.d.cts",
   "typesVersions": {
     "*": {
+      "app": [
+        "./app.d.cts"
+      ],
       "connector": [
         "./connector.d.cts"
       ],
@@ -43,6 +46,16 @@
       "require": {
         "types": "./index.d.cts",
         "default": "./index.cjs"
+      }
+    },
+    "./app": {
+      "import": {
+        "types": "./app.d.mts",
+        "default": "./app.mjs"
+      },
+      "require": {
+        "types": "./app.d.cts",
+        "default": "./app.cjs"
       }
     },
     "./connector": {

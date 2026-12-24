@@ -1,0 +1,39 @@
+{
+  "source": "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-auth-code-flow",
+  "inputs": {
+    "environmentUrl": "https://example.crm4.dynamics.com"
+  },
+  "callbackParams": {
+    "code": "code-1"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "token_type": "Bearer",
+        "scope": "https://example.crm4.dynamics.com/user_impersonation",
+        "expires_in": 3600,
+        "access_token": "access-1",
+        "refresh_token": "refresh-1"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "BusinessUnitId": "00000000-0000-4000-8000-000000000006",
+        "UserId": "00000000-0000-4000-8000-000000000001",
+        "OrganizationId": "00000000-0000-4000-8000-000000000007"
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "token_type": "Bearer",
+        "scope": "https://example.crm4.dynamics.com/user_impersonation",
+        "expires_in": 3600,
+        "access_token": "access-2",
+        "refresh_token": "refresh-2"
+      }
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "source": "https://www.zoho.com/crm/developer/docs/api/v8/insert-records.html",
+  "operation": "create",
+  "input": {
+    "subject": "First talk",
+    "at": "2026-02-02T09:00:00Z",
+    "direction": "outbound",
+    "body": "Talked about prices",
+    "ownerId": "3652397000000186017",
+    "durationSeconds": 300,
+    "links": [
+      {
+        "objectType": "contact",
+        "id": "3652397000000649020"
+      }
+    ]
+  },
+  "responses": [
+    {
+      "status": 202,
+      "body": {
+        "data": [
+          {
+            "code": "INVALID_DATA",
+            "details": {
+              "expected_data_type": "integer",
+              "api_name": "Seats"
+            },
+            "message": "invalid data",
+            "status": "error"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "validation_failed",
+    "retryable": false
+  }
+}

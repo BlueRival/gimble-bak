@@ -1,0 +1,18 @@
+{
+  "source": "https://www.zoho.com/crm/developer/docs/api/v8/status-codes.html",
+  "operation": "get",
+  "input": {
+    "id": "3652397000000999999"
+  },
+  "responses": [
+    {
+      "status": 204,
+      "body": ""
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "not_found",
+    "retryable": false
+  }
+}

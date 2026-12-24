@@ -1,0 +1,31 @@
+{
+  "source": "https://learn.microsoft.com/en-us/previous-versions/dynamicscrm-2016/developers-guide/mt491164(v=crm.8)",
+  "operation": "convert",
+  "input": {
+    "id": "00000000-0000-4000-8000-000000000030",
+    "input": {
+      "contact": {
+        "mode": "create"
+      },
+      "company": {
+        "mode": "create"
+      }
+    }
+  },
+  "responses": [
+    {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "0x80048d19",
+          "message": "The lead is already closed."
+        }
+      }
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "validation_failed",
+    "retryable": false
+  }
+}

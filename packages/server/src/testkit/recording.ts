@@ -52,14 +52,24 @@ async function responseOf(response: Response): Promise<Exchange['response']> {
   return { status: response.status, headers, body: bodyOf(await response.clone().text()) };
 }
 
-/** Wraps a fetch so that each request it sends and the response to it are kept until `take`. */
+// The names OAuth gives them (RFC 6749). A sign-in or a refresh carries at least one.
+const secretName = /\b(access_token|refresh_token|client_secret)\b/;
+
+const carriesSecret = ({ request, response }: Exchange) =>
+  secretName.test(JSON.stringify([request.query, request.body, response.body]));
+
+/**
+ * Wraps a fetch so that each request it sends and the response to it are kept until `take`. An exchange that signs in
+ * or gets a new token is never kept.
+ */
 export function recordingFetch(fetch: typeof globalThis.fetch): RecordingFetch {
   let exchanges: Exchange[] = [];
   return {
     fetch: async (input, init) => {
       const request = await requestOf(new Request(input, init));
       const response = await fetch(input, init);
-      exchanges.push({ request, response: await responseOf(response) });
+      const exchange = { request, response: await responseOf(response) };
+      if (!carriesSecret(exchange)) exchanges.push(exchange);
       return response;
     },
     take: () => {

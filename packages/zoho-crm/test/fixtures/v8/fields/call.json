@@ -1,0 +1,480 @@
+{
+  "source": "https://www.zoho.com/crm/developer/docs/api/v8/field-meta.html",
+  "request": {
+    "method": "GET",
+    "url": "https://www.zohoapis.eu/crm/v8/settings/fields",
+    "query": {
+      "module": "Calls"
+    }
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "fields": [
+          {
+            "api_name": "Subject",
+            "field_label": "Subject",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": true,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 255
+          },
+          {
+            "api_name": "Call_Type",
+            "field_label": "Call Type",
+            "data_type": "picklist",
+            "custom_field": false,
+            "system_mandatory": true,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "pick_list_values": [
+              {
+                "display_value": "Outbound",
+                "sequence_number": 1,
+                "actual_value": "Outbound",
+                "type": "used"
+              },
+              {
+                "display_value": "Inbound",
+                "sequence_number": 2,
+                "actual_value": "Inbound",
+                "type": "used"
+              },
+              {
+                "display_value": "Missed",
+                "sequence_number": 3,
+                "actual_value": "Missed",
+                "type": "used"
+              }
+            ]
+          },
+          {
+            "api_name": "Call_Start_Time",
+            "field_label": "Call Start Time",
+            "data_type": "datetime",
+            "custom_field": false,
+            "system_mandatory": true,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            }
+          },
+          {
+            "api_name": "Call_Duration",
+            "field_label": "Call Duration",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 20
+          },
+          {
+            "api_name": "Call_Duration_in_seconds",
+            "field_label": "Call Duration in seconds",
+            "data_type": "integer",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": true,
+            "read_only": true,
+            "operation_type": {
+              "web_create": false,
+              "web_update": false,
+              "api_create": false,
+              "api_update": false
+            }
+          },
+          {
+            "api_name": "Call_Result",
+            "field_label": "Call Result",
+            "data_type": "picklist",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "pick_list_values": [
+              {
+                "display_value": "Interested",
+                "sequence_number": 1,
+                "actual_value": "Interested",
+                "type": "used"
+              },
+              {
+                "display_value": "Not interested",
+                "sequence_number": 2,
+                "actual_value": "Not interested",
+                "type": "used"
+              }
+            ]
+          },
+          {
+            "api_name": "Description",
+            "field_label": "Description",
+            "data_type": "textarea",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 32000
+          },
+          {
+            "api_name": "Who_Id",
+            "field_label": "Who Id",
+            "data_type": "lookup",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "lookup": {
+              "module": {
+                "api_name": "Contacts",
+                "id": "3652397000000000001"
+              }
+            }
+          },
+          {
+            "api_name": "What_Id",
+            "field_label": "What Id",
+            "data_type": "multi_module_lookup",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            }
+          },
+          {
+            "api_name": "Owner",
+            "field_label": "Owner",
+            "data_type": "ownerlookup",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            }
+          },
+          {
+            "api_name": "Created_Time",
+            "field_label": "Created Time",
+            "data_type": "datetime",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": true,
+            "read_only": true,
+            "operation_type": {
+              "web_create": false,
+              "web_update": false,
+              "api_create": false,
+              "api_update": false
+            }
+          },
+          {
+            "api_name": "Modified_Time",
+            "field_label": "Modified Time",
+            "data_type": "datetime",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": true,
+            "read_only": true,
+            "operation_type": {
+              "web_create": false,
+              "web_update": false,
+              "api_create": false,
+              "api_update": false
+            }
+          },
+          {
+            "api_name": "Region",
+            "field_label": "Region",
+            "data_type": "picklist",
+            "custom_field": true,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "pick_list_values": [
+              {
+                "display_value": "North",
+                "sequence_number": 1,
+                "actual_value": "north",
+                "type": "used"
+              },
+              {
+                "display_value": "South",
+                "sequence_number": 2,
+                "actual_value": "south",
+                "type": "used"
+              }
+            ]
+          },
+          {
+            "api_name": "Seats",
+            "field_label": "Seats",
+            "data_type": "integer",
+            "custom_field": true,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "definitions": [
+    {
+      "objectType": "call",
+      "key": "Subject",
+      "label": "Subject",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "subject",
+      "required": true,
+      "readOnly": false,
+      "maxLength": 255
+    },
+    {
+      "objectType": "call",
+      "key": "Call_Type",
+      "label": "Call Type",
+      "type": "enum",
+      "custom": false,
+      "unifiedField": "direction",
+      "required": true,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "Outbound",
+          "label": "Outbound",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "Inbound",
+          "label": "Inbound",
+          "active": true,
+          "order": 1
+        },
+        {
+          "key": "Missed",
+          "label": "Missed",
+          "active": true,
+          "order": 2
+        }
+      ]
+    },
+    {
+      "objectType": "call",
+      "key": "Call_Start_Time",
+      "label": "Call Start Time",
+      "type": "datetime",
+      "custom": false,
+      "unifiedField": "at",
+      "required": true,
+      "readOnly": false
+    },
+    {
+      "objectType": "call",
+      "key": "Call_Duration",
+      "label": "Call Duration",
+      "type": "text",
+      "custom": false,
+      "unifiedField": "durationSeconds",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 20
+    },
+    {
+      "objectType": "call",
+      "key": "Call_Duration_in_seconds",
+      "label": "Call Duration in seconds",
+      "type": "number",
+      "custom": false,
+      "unifiedField": "durationSeconds",
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "call",
+      "key": "Call_Result",
+      "label": "Call Result",
+      "type": "enum",
+      "custom": false,
+      "unifiedField": "outcome",
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "Interested",
+          "label": "Interested",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "Not interested",
+          "label": "Not interested",
+          "active": true,
+          "order": 1
+        }
+      ]
+    },
+    {
+      "objectType": "call",
+      "key": "Description",
+      "label": "Description",
+      "type": "textarea",
+      "custom": false,
+      "unifiedField": "body",
+      "required": false,
+      "readOnly": false,
+      "maxLength": 32000
+    },
+    {
+      "objectType": "call",
+      "key": "Who_Id",
+      "label": "Who Id",
+      "type": "reference",
+      "custom": false,
+      "unifiedField": "links",
+      "required": false,
+      "readOnly": false,
+      "referenceTo": [
+        "contact"
+      ]
+    },
+    {
+      "objectType": "call",
+      "key": "What_Id",
+      "label": "What Id",
+      "type": "unsupported",
+      "custom": false,
+      "unifiedField": "links",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "call",
+      "key": "Owner",
+      "label": "Owner",
+      "type": "user",
+      "custom": false,
+      "unifiedField": "ownerId",
+      "required": false,
+      "readOnly": false
+    },
+    {
+      "objectType": "call",
+      "key": "Created_Time",
+      "label": "Created Time",
+      "type": "datetime",
+      "custom": false,
+      "unifiedField": "createdAt",
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "call",
+      "key": "Modified_Time",
+      "label": "Modified Time",
+      "type": "datetime",
+      "custom": false,
+      "unifiedField": "updatedAt",
+      "required": false,
+      "readOnly": true
+    },
+    {
+      "objectType": "call",
+      "key": "Region",
+      "label": "Region",
+      "type": "enum",
+      "custom": true,
+      "required": false,
+      "readOnly": false,
+      "options": [
+        {
+          "key": "north",
+          "label": "North",
+          "active": true,
+          "order": 0
+        },
+        {
+          "key": "south",
+          "label": "South",
+          "active": true,
+          "order": 1
+        }
+      ]
+    },
+    {
+      "objectType": "call",
+      "key": "Seats",
+      "label": "Seats",
+      "type": "number",
+      "custom": true,
+      "required": false,
+      "readOnly": false
+    }
+  ]
+}

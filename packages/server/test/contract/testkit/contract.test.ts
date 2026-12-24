@@ -47,6 +47,7 @@ describe('runConnectorContract', () => {
       'client',
       'vendor_leak',
       'agreement',
+      'changes',
     ]);
     expect(report.map(({ check }) => check)).toEqual(contractChecks);
     expect(report.every(({ passed }) => passed)).toBe(true);

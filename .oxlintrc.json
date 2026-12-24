@@ -217,7 +217,19 @@
       "rules": {
         "gimble/no-vendor-name": [
           "error",
-          { "names": ["Dynamics", "Dataverse", "HubSpot", "Microsoft", "Pipedrive", "Salesforce", "Zoho"] }
+          {
+            "names": [
+              "Dynamics",
+              "Dataverse",
+              "Freshsales",
+              "Freshworks",
+              "HubSpot",
+              "Microsoft",
+              "Pipedrive",
+              "Salesforce",
+              "Zoho"
+            ]
+          }
         ]
       }
     },

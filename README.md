@@ -16,8 +16,8 @@ each customer uses.**
 gimble is for applications that link their customers' CRM accounts: users, companies, contacts, leads, deals,
 pipelines, tasks, notes, calls and meetings, custom fields included. This package is the part that is the same for
 every CRM. Each CRM has its own connector package. It is at version 0.0.x: connectors for HubSpot, Salesforce,
-Pipedrive, Zoho CRM and Dynamics 365 Sales are written but not on npm yet, so this package cannot reach a CRM on its
-own, and its interface will change.
+Pipedrive, Zoho CRM, Dynamics 365 Sales and Freshsales are written but not on npm yet, so this package cannot reach a
+CRM on its own, and its interface will change.
 
 - **Typed:** every record, input and result has a TypeScript type and a zod schema that checks it at run time.
 - **No throws for expected outcomes:** not found, refused, rate limited and unsupported come back as results.

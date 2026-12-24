@@ -662,51 +662,62 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
 - Auth: `api_key` only. The vendor documents no OAuth for apps outside its marketplace. Each user has one key, sent as
   `Authorization: Token token=<key>`. The setup inputs are the API key and `bundleAlias` (the host name shown under
   the key, for example `example.myfreshworks.com`); `verifyApiKey` checks it with one call to the owners selector.
-  `pkce: false`, `refreshTokenRotation: 'none'`. No revoke. A `401` is `auth_required`, and the grant then needs a
-  new key.
+  `pkce: false`, `refreshTokenRotation: 'none'`. No revoke. A `401` is `auth_required`, and the grant then needs a new
+  key.
 - Tenancy: `one_per_grant`. One key reaches the CRM account named by the bundle alias, and the vendor offers no
   account id endpoint, so `tenant.tenantId` is the bundle alias in lower case.
 - allowedHosts: `*.myfreshworks.com` and `*.freshworks.com`. A bundle alias outside them is `validation_failed`.
 - Objects:
   - user: the owners selector, `list` only (id and name; no email, so user search is not declared).
-  - company: `sales_accounts`. contact: `contacts`; `companyId` is the entry of `sales_accounts` with
-    `is_primary`. The other links go into `customFields` until many to many links exist (roadmap).
+  - company: `sales_accounts`. contact: `contacts`; `companyId` is the entry of `sales_accounts` with `is_primary`. A
+    write of it keeps the other links. Those are not read until many to many links exist (roadmap).
   - lead: not declared. The reference has no lead endpoint; leads are contacts with a lifecycle stage.
   - deal: `deals`. `amount` and `currency_id` (code from the currencies selector, cached per tenant); `closeDate` is
-    `expected_close`; `companyId` is `sales_account_id`. `contactIds` is written as the difference against the
-    current list (`contacts_added_list`, `contacts_removed_list`), so an update that changes it reads first. How
-    contacts are read on a deal is unsettled.
-  - pipeline: the deal pipelines selector and each pipeline's stages. Closed stages carry `choice_type` 4; how a won
-    stage differs from a lost one is unsettled, and until it is settled `outcome` is not done. No stage probability.
-  - task: `tasks`. The list endpoint needs one filter, so `list` runs the open and the completed filter in turn.
-    meeting: `appointments`, the same way. note: `notes`, `create`, `update` and `delete` only (the reference has no
-    read). call: not declared (calls can be logged but not read). email: not declared.
-- Sync: there is no list without a view and no modified-since filter. `list` uses the account's default view of all
-  records (unsettled: which view that is), sorted by `updated_at` descending, and stops at the first record older
-  than `modifiedSince`. Records updated while a sync pages can move between pages, so `modifiedSince: best_effort`.
-  Page size is unsettled (default 25).
-- Deletes: not declared. The vendor has no deleted-records list.
+    `expected_close`; `companyId` is `sales_account_id`. `contactIds` is written as the difference against the current
+    list (`contacts_added_list`, `contacts_removed_list`), so an update that changes it reads first. How contacts are
+    read on a deal is unsettled: they are taken from `contact_ids`, from `contacts` in the deal, or from `contacts`
+    beside a single deal.
+  - pipeline: the deal pipelines selector and each pipeline's stages. Closed stages carry `choice_type` 4. Only the
+    name tells a won stage from a lost one: the word Won or Lost. A closed stage with neither is `response_invalid`,
+    never a guess. The default pipeline is the one whose stages `selector/deal_stages` gives. No stage probability.
+  - task: `tasks`. The list endpoint needs one filter, so `list` runs the open and the completed filter in turn. A
+    task's due is an instant. meeting: `appointments`, the same way; attendees are contacts or users and
+    `create_only`, since an update adds to them; `ownerId` is `creater_id`, read only. Each links to one contact,
+    company or deal. note: `notes`, `create`, `update` and `delete` only (the reference has no read). call: not
+    declared (calls can be logged but not read). email: not declared.
+- Sync: there is no list without a view and no modified-since filter. `list` uses the view whose name starts with All,
+  or for deals the view Recent Deals, which the vendor names for it (unsettled). With `modifiedSince` it sorts by
+  `updated_at` descending and stops at the first older record; without, by `created_at` ascending. Tasks and
+  appointments have no order to ask for, so all of them are read and the older ones left out. A listed record that
+  lacks fields the model needs is read on its own. Records updated while a sync pages can move between pages, so
+  `modifiedSince: best_effort`. Page size is unsettled (default 25). An answer does not name its page, so the cursor
+  holds the first record of the page before, and a page that starts with it again repeats the cursor.
+- Deletes: `delete` is declared, `recoverable` for contacts, companies and deals (inferred: the hard delete is a call
+  of its own) and `permanent` for the others. `list_deleted` is not declared: the vendor has no deleted-records list.
 - Search: the lookup endpoint, exact match on one field: contacts by email and name, companies and deals by name.
   Phone and website search are not declared (the lookup does not take them). `searchConsistency: eventual` (a guess:
   the docs do not say).
 - Concurrency: `optimisticConcurrency: false`. Clearing a field sends `null` (unsettled: the docs state it for reads).
-- Custom fields: `settings/<entity>/fields`, custom ones read from and written to the `custom_field` object with
-  `cf_` keys. The key is the field's `name`. Type mapping: `text` text; `textarea` and `paragraph` textarea;
-  `number` and `decimal` number; `checkbox` boolean; `date` date; `date_time` datetime; `dropdown` and `radio` enum
-  and `multi_select_dropdown` multi_enum, with the choice id as the option key (unsettled); `auto_complete`
-  reference (unsettled); every other type unknown.
+- Custom fields: `settings/<entity>/fields`, custom ones read from and written to the `custom_field` object with `cf_`
+  keys. The key is the field's `name`. Type mapping: `text` text; `textarea` and `paragraph` textarea; `number` and
+  `decimal` number; `checkbox` boolean; `date` date; `date_time` datetime; `dropdown` and `radio` enum and
+  `multi_select_dropdown` multi_enum, where the option key of a custom field is the text of the choice, since the
+  samples store that, and the option key of a standard field is the choice id; `auto_complete` reference by its
+  `lookup_type`, and user for `user`, read only when it names neither; every other type unknown. Several choices are
+  joined with semicolons (unsettled). Standard fields that back no unified field are read only. The number of
+  employees is a range, so it stays in `customFields`.
 - Money: `amount` in the deal's currency; `base_currency_amount` goes into `customFields`.
 - Limits: `rate` 400 per 60 seconds and 1,000 per 3,600 seconds per tenant (the Free and Growth plans; hosts on Pro
   and Enterprise override with 2,000 and 5,000 per hour). One vendor article says the limit is per account, another
   per user; the defaults assume per account, the stricter reading.
 - Errors: `{ errors: { code, message } }`. `400` is `validation_failed`, `401` is `auth_required`, `403` is
   `permission_denied`, `404` is `not_found`, `429` is `rate_limited` (no `Retry-After` is documented, so core's
-  backoff applies), `500` is `unavailable`. Accounts created before 2018-08-17 return `500` for validation errors;
-  the connector cannot tell those apart, which a README note says.
+  backoff applies), `500` is `unavailable`. Accounts created before 2018-08-17 return `500` for validation errors; the
+  connector cannot tell those apart, which a README note says.
 - Unsettled: the default all-records view and page size; reading a deal's contacts; won versus lost stages; reading
-  notes; how `null` clears a field; choice keys; whether limits count per account or per user; rate limit headers;
-  how duplicates are reported; the older `freshsales.io` hosts; whether a free test account exists beyond the
-  trial (14 days; no free plan was listed in December 2026).
+  notes; how `null` clears a field; choice keys; whether limits count per account or per user; rate limit headers; how
+  duplicates are reported; the older `freshsales.io` hosts; whether a free test account exists beyond the trial (14
+  days; no free plan was listed in December 2026).
 
 ## Candidates for later
 

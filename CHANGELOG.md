@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.121 - 2026-12-24
+
+- Internal: the repository metrics no longer name the retired Best Practices level.
+
 ## 0.0.120 - 2026-12-24
 
 - Internal: an outage of the Scorecard service no longer fails the Scorecard workflow.

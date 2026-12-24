@@ -1,6 +1,6 @@
 {
   "name": "gimble",
-  "version": "0.0.120",
+  "version": "0.0.121",
   "type": "module",
   "description": "One TypeScript interface for many CRM systems. The short name of @gimble/server.",
   "keywords": [
@@ -79,6 +79,6 @@
     "node": "^22.12.0 || ^24.0.0 || >=26.0.0"
   },
   "dependencies": {
-    "@gimble/server": "^0.0.120"
+    "@gimble/server": "^0.0.121"
   }
 }

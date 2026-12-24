@@ -73,6 +73,23 @@ one of them, pass the limits of that plan in `limitsOverride`.
 - A contact has one email address, up to three phone numbers (work, mobile and fax, one each) and one address.
   A contact's company is its primary company, read only. A contact's birthday is not read yet.
 
+## Changes
+
+HubSpot sends the changes of every connected account to one address of your app. Set it up once, in the webhook settings
+of the app: enter the address your application passes to `watch`, and subscribe to the events you want. The connector
+reads creation, deletion, privacy deletion, restore, merge, property change and association change, for companies,
+contacts, leads, tasks, calls, meetings, notes and emails.
+
+- `crm.changes.watch` sends nothing to HubSpot, so its `objectTypes` do not limit what arrives. Your subscriptions do.
+- Every request is checked with the app's `clientSecret`. Without it the connector reports no changes.
+- Pass `receiveChanges` the public address that HubSpot called, because it is a part of the signature.
+- A request that takes more than 5 minutes to arrive is refused.
+- Events for leads, tasks, calls, meetings, notes and emails exist only in HubSpot's newer format (`object.creation` and
+  the like), which HubSpot calls a beta. For companies and contacts both formats are read.
+
+Not yet checked against a HubSpot account: the name of the field that holds the type of an event, which HubSpot's
+documentation gives in two ways. Both are read.
+
 ## Changes since a time
 
 `list` with `modifiedSince` uses HubSpot's search, which lags a little behind writes. A record changed just before a

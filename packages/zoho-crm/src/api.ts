@@ -40,6 +40,8 @@ export const scopes = [
   'ZohoCRM.org.READ',
   'ZohoCRM.settings.ALL',
   'ZohoCRM.coql.READ',
+  'ZohoCRM.notifications.CREATE',
+  'ZohoCRM.notifications.DELETE',
   'ZohoSearch.securesearch.READ',
 ].join(',');
 

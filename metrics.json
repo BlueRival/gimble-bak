@@ -24,12 +24,12 @@
     "testMs": 273,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 816783
+    "unpackedBytes": 816995
   },
   "@gimble/pipedrive": {
     "linesPct": 100,
     "branchesPct": 99.17,
-    "tests": 313,
+    "tests": 314,
     "testMs": 60,
     "lintProblems": 0,
     "strayFiles": 0,
@@ -51,16 +51,16 @@
     "testMs": 592,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 2794868
+    "unpackedBytes": 2794801
   },
   "@gimble/zoho-crm": {
-    "linesPct": 99.77,
-    "branchesPct": 88.85,
-    "tests": 136,
+    "linesPct": 99.78,
+    "branchesPct": 89.11,
+    "tests": 142,
     "testMs": 444,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 953297
+    "unpackedBytes": 984772
   },
   "repository": {
     "vulnerabilities": 0,

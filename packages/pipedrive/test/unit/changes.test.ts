@@ -64,6 +64,11 @@ describe('changes', () => {
     expect(await changes.stop(ctx, { attributes: {} })).toEqual({ ok: true, value: undefined });
   });
 
+  it('refuses a webhook without a user name and password', () => {
+    const request = { method: 'POST', url: address, headers: {}, body: '{}' };
+    expect(changes.read(request, { now: 0, secret: 's-1' })).toMatchObject({ error: { code: 'permission_denied' } });
+  });
+
   it('reads the kind of an activity from its last state', () => {
     expect(activity('delete', null, { type: 'call' })).toEqual(['call deleted']);
     expect(activity('change', { type: 'lunch' }, { type: 'email' })).toEqual(['task updated']);

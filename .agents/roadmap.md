@@ -84,7 +84,7 @@ live suite included.
 ## M11. Webhooks
 
 - Do: `crm.changes` and `receiveChanges` (`architecture.md` section 9; owner review), then a `ChangesHandler` for each
-  connector (`connector-contract.md` section 11). Pipedrive and HubSpot have theirs.
+  connector (`connector-contract.md` section 11). Pipedrive, HubSpot and Zoho CRM have theirs.
 
 ## M12. Release 0.1.0
 

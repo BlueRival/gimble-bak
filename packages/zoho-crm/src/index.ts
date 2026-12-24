@@ -2,6 +2,7 @@ import { type Connector, UsageError } from '@gimble/server/connector';
 import { API_VERSION } from './api.js';
 import { authFor } from './auth.js';
 import { callFeatures, calls } from './call.js';
+import { changes } from './changes.js';
 import { companies, companyFeatures } from './company.js';
 import { contactFeatures, contacts } from './contact.js';
 import { dealFeatures, deals } from './deal.js';
@@ -61,6 +62,7 @@ export const zohoCrm: Connector = {
       auth: authFor(options),
       versions: { [API_VERSION]: version },
       defaultVersion: options.defaultVersion ?? API_VERSION,
+      changes,
     };
   },
 };

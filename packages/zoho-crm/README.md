@@ -65,6 +65,16 @@ for lists, searches and lead conversions. Other editions allow 10 to 25 at a tim
 - Settings: the home currency and time zone of the organization. An amount in another currency can be written only in an
   organization with several currencies.
 
+## Changes
+
+`crm.changes.watch` opens a Zoho notification channel, and `crm.changes.stop` closes it. It reports users, companies,
+contacts, leads, deals, tasks, calls and meetings that are created, updated or deleted. Notes and pipelines are not
+reported.
+
+- A channel lasts a week at most. Start a watch that `replaces` it before its `endsAt`.
+- Zoho does not say when a record changed, so a change has no `at`.
+- A user who signed in before the connector asked for the notification scopes must sign in again.
+
 ## Not yet checked against a Zoho CRM organization
 
 These are taken from the documentation, or are not stated in it, and wait for the live tests:
@@ -81,5 +91,8 @@ These are taken from the documentation, or are not stated in it, and wait for th
 - Whether a refresh ever gives a new refresh token.
 - How the answer to a used-up daily limit differs from the one to too many requests at a time.
 - Whether a deleted note can be restored.
+- The names of the operations in a notification, whether changes of users are reported, and how a restored or merged
+  record is reported.
+- Whether closing a notification channel that has expired is an error.
 
 Home page: https://bluerival.com/oss/gimble/zoho-crm

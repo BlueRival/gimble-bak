@@ -498,8 +498,8 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   for each entity: tasks, calls and meetings share `activity`, and pipelines need `pipeline` and `stage`. A stage that
   changes is an update of its pipeline. An activity whose type becomes another kind is `deleted` as the old kind and
   `created` as the new one. A delete with `merged_to_id` is `merged`.
-- Unsettled for changes: whether the address keeps its query, which holds the id of the watch; the scope that `POST
-/webhooks` needs (the API definition names `admin`); whether a delete of a merged record always carries
+- Unsettled for changes: whether the address keeps its query, which holds the id of the watch; the scope that
+  managing webhooks needs (the API definition names `admin`); whether a delete of a merged record always carries
   `merged_to_id`; what a restore sends; whether converting a lead sends a delete; the format of `meta.timestamp` (the
   guide says 10 characters, its samples hold RFC 3339; anything else gives no `at`).
 
@@ -578,6 +578,14 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   error; the unit of `Call_Duration` (the API pages say hours and minutes, the help pages minutes and seconds); the
   times of an all-day event; a query over three modules of `What_Id`; a deal in a layout that is not the default one;
   converting without a company; merged records; search page size.
+
+- Changes: proof `watch`, with one notification channel for all the modules of a watch and the secret as its token, which
+  comes back in the body. A channel lasts a week at most, and one hour when more is asked, so it is opened for a week less
+  five minutes, and `endsAt` is the earliest expiry in the answer. Notes and pipelines have no notifications. A
+  notification names no account, and gives the time it was sent and not the time of the change, so there is no `at`.
+- Unsettled for changes: whether the address keeps its query, which holds the id of the watch; the names of the operations
+  (the sample shows `insert`; an unknown one is read as an update); how a restored or merged record is reported; whether
+  `users.all`, which only an example names, works; the answer to closing a channel that has expired.
 
 ## 5. Dynamics 365 Sales (`dynamics-365`)
 

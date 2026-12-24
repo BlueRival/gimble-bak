@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.127 - 2026-12-24
+
+- Internal: the HubSpot connector's setup and README name service keys.
+
 ## 0.0.126 - 2026-12-24
 
 - Fixed: the contract suite no longer fails a connector whose first page of a list needs an extra request.

@@ -30,8 +30,14 @@ function audit() {
   }
 }
 
-async function getJson(url, headers = {}) {
+/** The one place that sends a request. */
+async function get(url, headers = {}) {
   const response = await fetch(url, { headers: { accept: 'application/json', ...headers } });
+  return response;
+}
+
+async function getJson(url, headers) {
+  const response = await get(url, headers);
   if (!response.ok) throw new Error(`${url} answered ${response.status}.`);
   return response.json();
 }
@@ -39,7 +45,7 @@ async function getJson(url, headers = {}) {
 /** The project at Scorecard's public API, or why that service gave no answer. */
 async function scorecardOf(repo) {
   const url = `https://api.securityscorecards.dev/projects/github.com/${repo}`;
-  const response = await fetch(url).catch((error) => ({ failed: error.message }));
+  const response = await get(url).catch((error) => ({ failed: error.message }));
   if (response.failed !== undefined) return { unavailable: `${url} did not answer: ${response.failed}.` };
   if (outageOf(response.status)) return { unavailable: `${url} answered ${response.status}.` };
   if (!response.ok) throw new Error(`${url} answered ${response.status}.`);

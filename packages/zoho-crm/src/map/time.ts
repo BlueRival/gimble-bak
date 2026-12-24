@@ -14,5 +14,29 @@ export function instantOf(value: string | null | undefined): Instant | undefined
   return Number.isNaN(time.getTime()) ? undefined : Instant.parse(time.toISOString());
 }
 
+function zoneFormat(timeZone: string) {
+  try {
+    return new Intl.DateTimeFormat('en-US', { timeZone, timeZoneName: 'longOffset' });
+  } catch {
+    // A name that is no time zone.
+    return undefined;
+  }
+}
+
+/** The offset of a time zone from UTC at a moment, such as `+05:30`, or that of UTC for no known zone. */
+function offsetOf(moment: number, timeZone: string | undefined): string {
+  const parts = timeZone === undefined ? undefined : zoneFormat(timeZone)?.formatToParts(moment);
+  const name = parts?.find(({ type }) => type === 'timeZoneName')?.value.slice('GMT'.length) ?? '';
+  return name === '' ? '+00:00' : name;
+}
+
+/** The time a clock in the zone shows, given as if it were UTC, the way Zoho writes it. */
+export function wallTime(wall: number, timeZone: string | undefined): string {
+  const shown = new Date(wall).toISOString().slice(0, 19);
+  // The offset is that of the moment itself, which differs from the one at the same time in UTC around a clock change.
+  const moment = Date.parse(`${shown}${offsetOf(wall, timeZone)}`);
+  return `${shown}${offsetOf(moment, timeZone)}`;
+}
+
 /** An instant the way Zoho writes one, in UTC, cut to whole seconds. */
 export const zohoTime = (instant: string) => `${new Date(instant).toISOString().slice(0, 19)}+00:00`;

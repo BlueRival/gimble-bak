@@ -29,6 +29,8 @@ export interface RecordKind<Unified, Changes> {
   readonly sent: (changes: Changes, view: View, clear: readonly string[]) => Outcome<JsonObject>;
   /** Fields a list always reads, whether or not the account lists them as fields. */
   readonly columns?: readonly string[];
+  /** Adds to the rows of a query what a query does not give. */
+  readonly complete?: (ctx: CallContext, page: Page<Row>) => Promise<Outcome<Page<Row>>>;
 }
 
 export async function viewOf(ctx: CallContext, objectType: ObjectType): Promise<Outcome<View>> {
@@ -66,9 +68,9 @@ async function selected<Unified, Changes>(
   ctx: CallContext,
   { operation, fields, modifiedSince, ...rest }: Wanted & { readonly operation: string },
 ): Promise<Outcome<Page<Unified>>> {
-  const whole = await viewOf(ctx, kind.objectType);
-  if (!whole.ok) return whole;
-  const view = narrowed(whole.value, fields);
+  const every = await viewOf(ctx, kind.objectType);
+  if (!every.ok) return every;
+  const view = narrowed(every.value, fields);
   const page = await select(ctx, {
     ...rest,
     module: kind.module,
@@ -76,8 +78,9 @@ async function selected<Unified, Changes>(
     columns: [...(kind.columns ?? []), ...view.definitions.map(({ key }) => key)],
     ...(modifiedSince === undefined ? {} : { since: modifiedSince }),
   });
-  if (!page.ok) return page;
-  return { ok: true, value: { ...page.value, items: page.value.items.map((row) => kind.read(row, view)) } };
+  const whole = page.ok && kind.complete !== undefined ? await kind.complete(ctx, page.value) : page;
+  if (!whole.ok) return whole;
+  return { ok: true, value: { ...whole.value, items: whole.value.items.map((row) => kind.read(row, view)) } };
 }
 
 async function get<Unified, Changes>(
@@ -101,6 +104,10 @@ interface Edit<Changes> {
   readonly id?: RemoteId;
 }
 
+/** The fields that hold a value: a new record has nothing to empty. */
+const filled = (body: JsonObject): JsonObject =>
+  Object.fromEntries(Object.entries(body).filter(([, value]) => value !== null));
+
 /** Creates or changes a record, and gives its id. */
 async function save<Unified, Changes>(
   kind: RecordKind<Unified, Changes>,
@@ -116,7 +123,10 @@ async function save<Unified, Changes>(
     id === undefined
       ? ({ ...request(ctx, `${kind.objectType}.create`, kind.module), method: 'POST', retrySafe: false } as const)
       : ({ ...request(ctx, `${kind.objectType}.update`, `${kind.module}/${id}`), method: 'PUT' } as const);
-  const sent: HttpRequest = { ...target, body: { kind: 'json', value: { data: [body.value] } } };
+  const sent: HttpRequest = {
+    ...target,
+    body: { kind: 'json', value: { data: [id === undefined ? filled(body.value) : body.value] } },
+  };
   const got = await ctx.http.json(sent, Written, classifyWrite);
   return got.ok ? { ok: true, value: got.value.value.data[0].details.id } : got;
 }

@@ -1,0 +1,31 @@
+{
+  "source": "https://www.zoho.com/crm/developer/docs/api/v8/delete-records.html",
+  "operation": "delete",
+  "input": {
+    "id": "3652397000000649040"
+  },
+  "request": {
+    "method": "DELETE",
+    "url": "https://www.zohoapis.eu/crm/v8/Leads/3652397000000649040"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": {
+        "data": [
+          {
+            "code": "SUCCESS",
+            "details": {
+              "id": "3652397000000649040"
+            },
+            "message": "record deleted",
+            "status": "success"
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

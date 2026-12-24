@@ -1,0 +1,463 @@
+{
+  "source": "https://www.zoho.com/crm/developer/docs/api/v8/insert-records.html",
+  "operation": "create",
+  "input": {
+    "name": "First order",
+    "amount": {
+      "amount": "1200.5",
+      "currency": "EUR"
+    },
+    "pipelineId": "Standard (Standard)",
+    "stageId": "Qualification",
+    "companyId": "3652397000000649001",
+    "contactIds": [
+      "3652397000000649020"
+    ],
+    "probability": "10",
+    "closeDate": "2026-06-30",
+    "ownerId": "3652397000000186017",
+    "source": "Web Site",
+    "customFields": {
+      "Region": {
+        "type": "enum",
+        "value": "north"
+      },
+      "Seats": {
+        "type": "number",
+        "value": "25"
+      }
+    }
+  },
+  "request": {
+    "method": "POST",
+    "url": "https://www.zohoapis.eu/crm/v8/Deals",
+    "body": {
+      "data": [
+        {
+          "Probability": 10,
+          "Closing_Date": "2026-06-30",
+          "Owner": {
+            "id": "3652397000000186017"
+          },
+          "Lead_Source": "Web Site",
+          "Deal_Name": "First order",
+          "Amount": 1200.5,
+          "Account_Name": {
+            "id": "3652397000000649001"
+          },
+          "Pipeline": "Standard (Standard)",
+          "Stage": "Qualification",
+          "Contact_Name": {
+            "id": "3652397000000649020"
+          },
+          "Region": "north",
+          "Seats": 25
+        }
+      ]
+    }
+  },
+  "responses": [
+    {
+      "status": 201,
+      "body": {
+        "data": [
+          {
+            "code": "SUCCESS",
+            "details": {
+              "Modified_Time": "2026-02-10T13:30:00+01:00",
+              "Modified_By": {
+                "name": "Ada Example",
+                "id": "3652397000000186017"
+              },
+              "Created_Time": "2026-01-05T11:00:00+01:00",
+              "id": "3652397000000649030",
+              "Created_By": {
+                "name": "Ada Example",
+                "id": "3652397000000186017"
+              }
+            },
+            "message": "record added",
+            "status": "success"
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "fields": [
+          {
+            "api_name": "Deal_Name",
+            "field_label": "Deal Name",
+            "data_type": "text",
+            "custom_field": false,
+            "system_mandatory": true,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "length": 120
+          },
+          {
+            "api_name": "Amount",
+            "field_label": "Amount",
+            "data_type": "currency",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "decimal_place": 2
+          },
+          {
+            "api_name": "Stage",
+            "field_label": "Stage",
+            "data_type": "picklist",
+            "custom_field": false,
+            "system_mandatory": true,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "pick_list_values": [
+              {
+                "display_value": "Qualification",
+                "sequence_number": 1,
+                "actual_value": "Qualification",
+                "type": "used",
+                "forecast_type": "Open",
+                "probability": 10
+              },
+              {
+                "display_value": "Identify Decision Makers",
+                "sequence_number": 2,
+                "actual_value": "Id. Decision Makers",
+                "type": "used",
+                "forecast_type": "Open",
+                "probability": 40
+              },
+              {
+                "display_value": "Closed Won",
+                "sequence_number": 3,
+                "actual_value": "Closed Won",
+                "type": "used",
+                "forecast_type": "Closed Won",
+                "probability": 100
+              },
+              {
+                "display_value": "Closed Lost",
+                "sequence_number": 4,
+                "actual_value": "Closed Lost",
+                "type": "used",
+                "forecast_type": "Closed Lost",
+                "probability": 0
+              }
+            ]
+          },
+          {
+            "api_name": "Pipeline",
+            "field_label": "Pipeline",
+            "data_type": "picklist",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "pick_list_values": [
+              {
+                "display_value": "Standard (Standard)",
+                "sequence_number": 1,
+                "actual_value": "Standard (Standard)",
+                "type": "used"
+              }
+            ]
+          },
+          {
+            "api_name": "Probability",
+            "field_label": "Probability",
+            "data_type": "integer",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            }
+          },
+          {
+            "api_name": "Closing_Date",
+            "field_label": "Closing Date",
+            "data_type": "date",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            }
+          },
+          {
+            "api_name": "Account_Name",
+            "field_label": "Account Name",
+            "data_type": "lookup",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "lookup": {
+              "module": {
+                "api_name": "Accounts",
+                "id": "3652397000000000001"
+              }
+            }
+          },
+          {
+            "api_name": "Contact_Name",
+            "field_label": "Contact Name",
+            "data_type": "lookup",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "lookup": {
+              "module": {
+                "api_name": "Contacts",
+                "id": "3652397000000000001"
+              }
+            }
+          },
+          {
+            "api_name": "Lead_Source",
+            "field_label": "Lead Source",
+            "data_type": "picklist",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "pick_list_values": [
+              {
+                "display_value": "Cold Call",
+                "sequence_number": 1,
+                "actual_value": "Cold Call",
+                "type": "used"
+              },
+              {
+                "display_value": "Web Site",
+                "sequence_number": 2,
+                "actual_value": "Web Site",
+                "type": "used"
+              }
+            ]
+          },
+          {
+            "api_name": "Reason_For_Loss__s",
+            "field_label": "Reason For Loss  s",
+            "data_type": "picklist",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "pick_list_values": [
+              {
+                "display_value": "Price",
+                "sequence_number": 1,
+                "actual_value": "Price",
+                "type": "used"
+              },
+              {
+                "display_value": "No budget",
+                "sequence_number": 2,
+                "actual_value": "No budget",
+                "type": "used"
+              }
+            ]
+          },
+          {
+            "api_name": "Owner",
+            "field_label": "Owner",
+            "data_type": "ownerlookup",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            }
+          },
+          {
+            "api_name": "Created_Time",
+            "field_label": "Created Time",
+            "data_type": "datetime",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": true,
+            "read_only": true,
+            "operation_type": {
+              "web_create": false,
+              "web_update": false,
+              "api_create": false,
+              "api_update": false
+            }
+          },
+          {
+            "api_name": "Modified_Time",
+            "field_label": "Modified Time",
+            "data_type": "datetime",
+            "custom_field": false,
+            "system_mandatory": false,
+            "field_read_only": true,
+            "read_only": true,
+            "operation_type": {
+              "web_create": false,
+              "web_update": false,
+              "api_create": false,
+              "api_update": false
+            }
+          },
+          {
+            "api_name": "Region",
+            "field_label": "Region",
+            "data_type": "picklist",
+            "custom_field": true,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            },
+            "pick_list_values": [
+              {
+                "display_value": "North",
+                "sequence_number": 1,
+                "actual_value": "north",
+                "type": "used"
+              },
+              {
+                "display_value": "South",
+                "sequence_number": 2,
+                "actual_value": "south",
+                "type": "used"
+              }
+            ]
+          },
+          {
+            "api_name": "Seats",
+            "field_label": "Seats",
+            "data_type": "integer",
+            "custom_field": true,
+            "system_mandatory": false,
+            "field_read_only": false,
+            "read_only": false,
+            "operation_type": {
+              "web_create": true,
+              "web_update": true,
+              "api_create": true,
+              "api_update": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "status": 200,
+      "body": {
+        "data": [
+          {
+            "id": "3652397000000649030",
+            "Deal_Name": "First order",
+            "Amount": 1200.5,
+            "Stage": "Qualification",
+            "Pipeline": "Standard (Standard)",
+            "Probability": 10,
+            "Closing_Date": "2026-06-30",
+            "Account_Name": {
+              "name": "Example Co",
+              "id": "3652397000000649001"
+            },
+            "Contact_Name": {
+              "name": "Bo Example",
+              "id": "3652397000000649020"
+            },
+            "Lead_Source": "Web Site",
+            "Reason_For_Loss__s": null,
+            "Owner": {
+              "name": "Ada Example",
+              "id": "3652397000000186017"
+            },
+            "Created_Time": "2026-01-05T11:00:00+01:00",
+            "Modified_Time": "2026-02-10T13:30:00+01:00",
+            "Region": "north",
+            "Seats": 25
+          }
+        ]
+      }
+    }
+  ],
+  "expect": {
+    "ok": true,
+    "customFields": {
+      "Region": {
+        "type": "enum",
+        "value": "north"
+      },
+      "Seats": {
+        "type": "number",
+        "value": "25"
+      }
+    }
+  }
+}

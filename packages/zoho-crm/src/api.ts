@@ -26,6 +26,9 @@ const environments = ['www', 'sandbox', 'developer'] as const;
 /** The API hosts of a data center, one per environment. */
 export const apiHosts = ({ api }: DataCenter) => environments.map((environment) => `${environment}.${api}`);
 
+/** Every host the connector may call: the accounts server and the API hosts of each data center. */
+export const allowedHosts = Object.values(dataCenters).flatMap((center) => [center.accounts, ...apiHosts(center)]);
+
 export const authorizeUrl = ({ accounts }: DataCenter) => `https://${accounts}/oauth/v2/auth`;
 export const tokenUrl = ({ accounts }: DataCenter) => `https://${accounts}/oauth/v2/token`;
 export const revokeUrl = ({ accounts }: DataCenter) => `https://${accounts}/oauth/v2/token/revoke`;

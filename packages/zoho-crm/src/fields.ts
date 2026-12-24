@@ -1,14 +1,17 @@
 // Field definitions and tenant settings, written from:
 // https://www.zoho.com/crm/developer/docs/api/v8/field-meta.html (GET /settings/fields?module=, in one answer)
 // https://www.zoho.com/crm/developer/docs/api/v8/get-org-data.html (GET /org: iso_code, the home currency; time_zone)
-import type { FieldDefinition, Page } from '@gimble/core';
+import type { FieldDefinition, ObjectType, Page } from '@gimble/core';
 import { type FieldsContext, fail, type FieldsHandler, type Outcome, TenantSettings } from '@gimble/core/connector';
 import { classify } from './classify.js';
+import { callUnified } from './map/call.js';
 import { accountUnified } from './map/company.js';
 import { contactUnified } from './map/contact.js';
 import { dealUnified } from './map/deal.js';
 import { definitionOf } from './map/fields.js';
 import { leadUnified } from './map/lead.js';
+import { meetingUnified } from './map/meeting.js';
+import { taskUnified } from './map/task.js';
 import { request } from './records.js';
 import { Organizations } from './vendor/auth.js';
 import { Fields } from './vendor/field.js';
@@ -19,7 +22,12 @@ const sources = {
   contact: { module: 'Contacts', unified: contactUnified },
   lead: { module: 'Leads', unified: leadUnified },
   deal: { module: 'Deals', unified: dealUnified },
+  task: { module: 'Tasks', unified: taskUnified },
+  call: { module: 'Calls', unified: callUnified },
+  meeting: { module: 'Events', unified: meetingUnified },
 } as const;
+/** The objects whose fields Zoho does not list. */
+const fieldless: ReadonlySet<ObjectType> = new Set(['user', 'pipeline', 'note']);
 const hasSource = (objectType: string): objectType is keyof typeof sources => Object.hasOwn(sources, objectType);
 
 async function fieldsOf(ctx: FieldsContext, objectType: keyof typeof sources): Promise<Outcome<Page<FieldDefinition>>> {
@@ -36,7 +44,7 @@ async function fieldsOf(ctx: FieldsContext, objectType: keyof typeof sources): P
 export const fields: FieldsHandler = {
   list: (ctx, objectType) => {
     if (hasSource(objectType)) return fieldsOf(ctx, objectType);
-    if (objectType === 'user' || objectType === 'pipeline') return Promise.resolve({ ok: true, value: { items: [] } });
+    if (fieldless.has(objectType)) return Promise.resolve({ ok: true, value: { items: [] } });
     return Promise.resolve(fail('unsupported', `This connection has no fields for ${objectType}.`));
   },
   settings: async (ctx) => {

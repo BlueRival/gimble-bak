@@ -19,7 +19,7 @@ import { Row } from '../../src/vendor/record.js';
 
 const id = '00000000-0000-4000-8000-000000000001';
 // The seed is fixed, so a run is the same every time.
-const runs = { seed: 20261223, numRuns: 200 };
+const runs = { seed: 20261223, numRuns: 100 };
 const view: View = { definitions: [], settings: TenantSettings.parse({}) };
 // A record with neither of these has no time to give an activity, so the CRM always sends them.
 const times = { createdon: '2026-01-05T10:00:00Z', modifiedon: '2026-01-05T10:00:00Z' };

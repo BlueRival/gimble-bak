@@ -55,6 +55,11 @@ test('passes changes that are proven, read, started and stopped as the fixture s
   expect(await problems({ ...app, read }, { source: from, received: [own] })).toBe('');
   // It accepts a request whose body was changed after it was signed.
   expect(await problems(app, { source: from, received: [own] })).toContain('changed body');
+  // It accepts a request that has lost its headers.
+  const bare: typeof app.read = (request, input) =>
+    app.read({ ...request, headers: { ...own.request.headers, ...request.headers } }, input);
+  const open = { ...app, read: bare };
+  expect(await problems(open, { source: from, received: [own] })).toContain('without its headers');
 });
 
 test('needs a fixture for changes, and changes for a fixture', async () => {
@@ -69,7 +74,6 @@ test('finds a request read wrong, a forged one that is accepted, and a body that
   expect(await problems(good, { ...changes, received: [unread] })).toContain('response_invalid');
   const open = { ...good, read: () => ({ ok: true as const, value: [updated] }) };
   const accepted = await problems(open, changes);
-  expect(accepted).toContain('without its headers');
   expect(accepted).toContain('another secret');
   expect(accepted).toContain('cannot be read');
 });

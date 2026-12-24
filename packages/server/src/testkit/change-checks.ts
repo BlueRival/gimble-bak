@@ -51,8 +51,8 @@ function receivedProblems(handler: ChangesHandler, received: Received, secret: s
   const got = read(request);
   const isRight = got !== 'threw' && got.ok && isDeepStrictEqual(got.value, received.changes);
   const wrong = isRight ? [] : [`it should give ${JSON.stringify(received.changes)} and ${toldRead(got)}.`];
-  const bare = refusalProblem('without its headers', 'permission_denied', read({ ...request, headers: {} }));
   if (handler.proof === 'app') {
+    const bare = refusalProblem('without its headers', 'permission_denied', read({ ...request, headers: {} }));
     const changed = read({ ...request, body: `${request.body} ` });
     return [...wrong, ...bare, ...refusalProblem('with a changed body', 'permission_denied', changed)];
   }
@@ -60,7 +60,6 @@ function receivedProblems(handler: ChangesHandler, received: Received, secret: s
   const garbled = read({ ...request, body: '{"' });
   return [
     ...wrong,
-    ...bare,
     ...refusalProblem('for a watch with another secret', 'permission_denied', forged),
     ...refusalProblem('whose body cannot be read', 'response_invalid', garbled),
   ];

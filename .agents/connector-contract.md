@@ -446,10 +446,11 @@ against the mock fetch:
 10. Nothing of the vendor reaches the client: for every fixture, no returned error contains the vendor's name, code or
     message from that fixture.
 11. Versions agree: the same record, given as a fixture in each version's format, has the same id and field keys.
-12. Changes (section 11): every received request of the changes fixture gives exactly its changes. Without its headers,
-    with another secret (proof `watch`) or with a changed body (proof `app`) it returns `permission_denied`. For proof
-    `watch`, a body that cannot be read returns `response_invalid`, and starting and stopping a watch sends exactly the
-    requests of the fixture. The fixture shows a change of every object that `supports` lists, and no other kind.
+12. Changes (section 11): every received request of the changes fixture gives exactly its changes. With another secret
+    (proof `watch`), or without its headers or with a changed body (proof `app`), it returns `permission_denied`. For
+    proof `watch`, a body that cannot be read returns `response_invalid`, and starting and stopping a watch sends
+    exactly the requests of the fixture. The fixture shows a change of every object that `supports` lists, and no
+    other kind.
 
 `runConnectorContract` returns a promise of a report. It does not call a test framework itself, so the testkit depends
 on none. A connector's test asserts that the report has no failures, in whatever framework it uses. The testkit also

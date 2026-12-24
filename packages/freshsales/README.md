@@ -60,6 +60,15 @@ account. The Pro plan allows 2,000 in an hour and the Enterprise plan 5,000; pas
 - Deleted records are not listed. A deleted company, contact or deal can be restored in Freshsales.
 - Settings: the currency, when the account has only one.
 
+## Changes
+
+Freshsales has no API for webhooks, so `crm.changes.watch` sends nothing and returns `steps`: the workflows that an
+administrator makes by hand, two for each object, with the values to enter. Workflows need the Growth plan or a higher one.
+
+- New companies, contacts and deals are reported, and updates of the fields named in the conditions of the workflow.
+- Deletes are not reported, and neither are other objects.
+- `crm.changes.stop` cannot remove the workflows. The administrator does that.
+
 ## Errors
 
 Accounts made before 17 August 2018 answer invalid input with the status for a failure of the server, so this package
@@ -81,6 +90,7 @@ These are inferred from the documentation, or are not stated in it, and wait for
 - The names in the answers that list users and currencies.
 - Whether the limits count for an account or for a user.
 - How a duplicate is reported.
+- That a workflow calls the address with its query, and fills in an id as digits.
 - Accounts on the older `freshsales.io` addresses. Setup refuses those now.
 
 Home page: https://bluerival.com/oss/gimble/freshsales

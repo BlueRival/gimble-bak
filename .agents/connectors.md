@@ -745,6 +745,14 @@ ContactId, IsPrimary FROM OpportunityContactRoles)`, the primary contact first; 
   duplicates are reported; the older `freshsales.io` hosts; whether a free test account exists beyond the trial (14
   days; no free plan was listed in December 2026).
 
+- Changes: proof `watch`, with `steps`: no API makes a workflow, so an administrator makes two for each object, one for new
+  records and one for new or updated ones. The secret of the watch is in the header `X-Gimble-Secret`, and the content is
+  one we define. Companies, contacts and deals only, because only their ids have a documented placeholder. Workflows have
+  no trigger for a delete. An update counts only when it changes a field in the conditions of the workflow, so
+  `modifiedSince` still finds the others.
+- Unsettled for changes: whether the address keeps its query, which holds the id of the watch; whether the placeholder of
+  an id gives digits only; whether "is changed" is offered for every type of field.
+
 ## Candidates for later
 
 Notes: `vendors/prior-art.md` (one pass over vendor pages; many cells are not read). Ranked by fit with the unified

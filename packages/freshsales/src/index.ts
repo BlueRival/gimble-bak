@@ -1,6 +1,7 @@
 import { type Connector, UsageError } from '@gimble/server/connector';
 import { API_VERSION } from './api.js';
 import { auth } from './auth.js';
+import { changes } from './changes.js';
 import { companies, companyFeatures } from './company.js';
 import { contactFeatures, contacts } from './contact.js';
 import { dealFeatures, deals } from './deal.js';
@@ -55,6 +56,7 @@ export const freshsales: Connector = {
       auth,
       versions: { [API_VERSION]: version },
       defaultVersion: options.defaultVersion ?? API_VERSION,
+      changes,
     };
   },
 };

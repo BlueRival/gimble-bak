@@ -9,13 +9,13 @@
     "unpackedBytes": 1093377
   },
   "@gimble/freshsales": {
-    "linesPct": 99.55,
-    "branchesPct": 90.63,
-    "tests": 122,
+    "linesPct": 99.56,
+    "branchesPct": 90.72,
+    "tests": 127,
     "testMs": 441,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 825643
+    "unpackedBytes": 842654
   },
   "@gimble/hubspot": {
     "linesPct": 100,
@@ -46,12 +46,12 @@
   },
   "@gimble/server": {
     "linesPct": 99.77,
-    "branchesPct": 98.12,
-    "tests": 612,
+    "branchesPct": 98.13,
+    "tests": 614,
     "testMs": 592,
     "lintProblems": 0,
     "strayFiles": 0,
-    "unpackedBytes": 2794801
+    "unpackedBytes": 2801294
   },
   "@gimble/zoho-crm": {
     "linesPct": 99.78,

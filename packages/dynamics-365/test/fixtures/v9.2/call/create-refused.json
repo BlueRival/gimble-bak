@@ -1,0 +1,35 @@
+{
+  "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/compose-http-requests-handle-errors",
+  "operation": "create",
+  "input": {
+    "subject": "First talk",
+    "at": "2026-02-02T09:00:00Z",
+    "direction": "outbound",
+    "body": "Talked about prices",
+    "ownerId": "00000000-0000-4000-8000-000000000001",
+    "durationSeconds": 300,
+    "phone": "+1 555 0102",
+    "links": [
+      {
+        "objectType": "contact",
+        "id": "00000000-0000-4000-8000-000000000020"
+      }
+    ]
+  },
+  "responses": [
+    {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "0x80048d19",
+          "message": "Error identified in Payload provided by the user"
+        }
+      }
+    }
+  ],
+  "expect": {
+    "ok": false,
+    "code": "validation_failed",
+    "retryable": false
+  }
+}

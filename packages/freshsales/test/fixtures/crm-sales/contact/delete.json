@@ -1,0 +1,20 @@
+{
+  "source": "https://developers.freshworks.com/crm/api/#delete_a_contact",
+  "operation": "delete",
+  "input": {
+    "id": "20"
+  },
+  "request": {
+    "method": "DELETE",
+    "url": "https://example.myfreshworks.com/crm/sales/api/contacts/20"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "body": true
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

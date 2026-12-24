@@ -1,0 +1,20 @@
+{
+  "source": "https://learn.microsoft.com/en-us/power-apps/developer/data-platform/webapi/update-delete-table-rows",
+  "operation": "delete",
+  "input": {
+    "id": "00000000-0000-4000-8000-000000000010"
+  },
+  "request": {
+    "method": "DELETE",
+    "url": "https://example.api.crm4.dynamics.com/api/data/v9.2/accounts(00000000-0000-4000-8000-000000000010)"
+  },
+  "responses": [
+    {
+      "status": 204,
+      "body": ""
+    }
+  ],
+  "expect": {
+    "ok": true
+  }
+}

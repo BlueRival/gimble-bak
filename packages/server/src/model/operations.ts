@@ -105,8 +105,19 @@ export const ObjectCapabilities = z
   .readonly();
 export type ObjectCapabilities = z.infer<typeof ObjectCapabilities>;
 
+export const ChangeKind = z.enum(['created', 'updated', 'deleted', 'restored', 'merged']);
+export type ChangeKind = z.infer<typeof ChangeKind>;
+
+/** The kinds of change a CRM reports, by object. An absent object reports none. */
+export const ChangeKinds = z.partialRecord(ObjectType, z.array(ChangeKind).min(1).readonly()).readonly();
+export type ChangeKinds = z.infer<typeof ChangeKinds>;
+
 /** What one connection supports. An absent object supports nothing. */
 export const Capabilities = z
-  .strictObject({ objects: z.partialRecord(ObjectType, ObjectCapabilities).readonly() })
+  .strictObject({
+    objects: z.partialRecord(ObjectType, ObjectCapabilities).readonly(),
+    /** The changes that `changes.watch` can report. Absent when there are none. */
+    changes: ChangeKinds.exactOptional(),
+  })
   .readonly();
 export type Capabilities = z.infer<typeof Capabilities>;

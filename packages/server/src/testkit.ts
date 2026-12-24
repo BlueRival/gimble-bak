@@ -7,6 +7,7 @@ export type { CheckName, CheckResult, ContractInput, ContractReport } from './te
 export { loadFixtures } from './testkit/fixtures.js';
 export type {
   CallFixture,
+  ChangesFixture,
   Fixtures,
   FieldsFixture,
   SettingsFixture,
@@ -23,6 +24,8 @@ export type { LiveProblem, LiveStep } from './testkit/live-run.js';
 export { recordingFetch } from './testkit/recording.js';
 export type { Exchange, RecordingFetch } from './testkit/recording.js';
 export type { Recorder } from './testkit/live-record.js';
+export { browserSignIn } from './testkit/browser-sign-in.js';
+export type { BrowserSignIn, BrowserSignInInput } from './testkit/browser-sign-in.js';
 export { runLive } from './testkit/live-connection.js';
 export type { LiveRunInput, LiveRunReport } from './testkit/live-connection.js';
 export { scrubOf } from './testkit/scrub.js';

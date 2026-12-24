@@ -1,6 +1,6 @@
 {
   "name": "@gimble/server",
-  "version": "0.0.129",
+  "version": "0.0.130",
   "type": "module",
   "description": "One TypeScript interface for many CRM systems. Early preview.",
   "keywords": [

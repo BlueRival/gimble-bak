@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'vitest';
-import { scrubOf } from '../../../src/testkit/scrub.js';
+import { scrubEmails, scrubHosts, scrubOf } from '../../../src/testkit/scrub.js';
 
 describe('scrubOf', () => {
   test('replaces each secret wherever it stands alone', () => {
@@ -36,5 +36,38 @@ describe('scrubOf', () => {
 
   test('ignores empty secrets, and gives the same text back when there are none', () => {
     expect(scrubOf(['', ''])('{"a":""}')).toBe('{"a":""}');
+  });
+});
+
+describe('scrubHosts', () => {
+  const scrub = scrubHosts(['login.example.com', '*.my.example.com']);
+
+  test('replaces the name of the account in its own address, wherever it stands', () => {
+    const text = 'https://acme-7.my.example.com/x, ACME-7.my.example.com and acme-7.eu.my.example.com';
+    expect(scrub(text)).toBe(
+      'https://example-co.my.example.com/x, example-co.my.example.com and example-co.eu.my.example.com',
+    );
+  });
+
+  test('leaves the addresses that every account shares, and others', () => {
+    const text = 'https://login.example.com/x https://my.example.com https://acme.my.example.com.au';
+    expect(scrub(text)).toBe(text);
+    expect(scrubHosts(['api.my.example.com', '*.my.example.com'])('api.my.example.com')).toBe('api.my.example.com');
+  });
+});
+
+describe('scrubEmails', () => {
+  test('replaces the email address of a person, and keeps the made up ones', () => {
+    const text = JSON.stringify({ owner: 'pat.o+x@acme.co.uk', email: 'a@example.com', other: 'b@mail.example.org' });
+    expect(JSON.parse(scrubEmails(text))).toEqual({
+      owner: 'person@example.com',
+      email: 'a@example.com',
+      other: 'b@mail.example.org',
+    });
+  });
+
+  test('leaves the name of a property that holds an at sign', () => {
+    const text = '{"owner@odata.bind":"/users(1)"}';
+    expect(scrubEmails(text)).toBe(text);
   });
 });

@@ -617,12 +617,13 @@ construction; ids that identify the tenant are still scrubbed. The library write
 - `recordingFetch(fetch)` wraps the fetch the caller passes to `connect`, and returns `{ fetch, take }`. `take()` gives
   the exchanges sent since the last `take`, oldest first, and forgets them. An exchange is the request (method, the URL
   without its query, the query, the body) and the response (status, headers without `set-cookie`, body). A body that
-  parses as JSON is kept as JSON and any other as text; an empty request body is left out.
+  parses as JSON is kept as JSON and any other as text; an empty request body is left out. An exchange whose bodies or
+  query name an `access_token`, a `refresh_token` or a `client_secret` is never kept.
 - `runLiveSuite` takes `record: { take, save, scrub }`. Before each call it makes through an object of the `Crm`
-  (`fields`, `capabilities` and `limits` are not recorded), it calls `take` and drops what it gives; after the call it
-  calls `take` again. When the call sent a request, it builds one call fixture: `source` is `sandbox <date of the run>`,
-  `operation` and `input` are the call's in the form of section 9, `request` is the first exchange's, `responses` are
-  every exchange's in order, and `expect` is how the call ended, without `customFields`.
+  (`users`, who are real people, `fields`, `capabilities` and `limits` are not recorded), it calls `take` and drops what
+  it gives; after the call it calls `take` again. When the call sent a request, it builds one call fixture: `source` is
+  `sandbox <date of the run>`, `operation` and `input` are the call's in the form of section 9, `request` is the first
+  exchange's, `responses` are every exchange's in order, and `expect` is how the call ended, without `customFields`.
 - `scrub(text)` gets the fixture as JSON text and returns it with the ids that identify the tenant replaced. The caller
   writes it, because only the caller knows which ids those are. The suite hands the result to `save(file, fixture)`,
   with `file` `<object>/live-<n>-<operation>.json` and `n` the number of the call in the run, three digits. The caller
@@ -643,12 +644,14 @@ connector's `test/live/` file calls.
   the setup fails.
 - A connector that signs in at the CRM's own page passes `signIn: await browserSignIn({ port, log? })`. It listens on
   `http://localhost:<port>/callback`, logs the address a person opens, and gives core what the browser
-  brings back. It never logs that, because it holds the sign-in code. Such a run is refused with `fixtures`: a call can
-  hold a new token or the address of the account, which the scrub does not know.
+  brings back. It never logs that, because it holds the sign-in code.
 - It connects with a `fieldCacheTtlMs` of one day and calls `runLiveSuite` once.
 - With `fixtures`, the connector's fixture directory, it records the run: `save` writes each fixture to
-  `<fixtures>/<version of the connection>/<file>`, and `scrub` is `scrubOf` of every input value and the connection's
-  tenant id. The connector's contract test then replays them in `npm test`, which names each one that does not.
+  `<fixtures>/<version of the connection>/<file>`, and `scrub` replaces the name of the account in its own address
+  (`scrubHosts` of the manifest's `allowedHosts`), every email address outside `example.com`, `.net` and `.org`
+  (`scrubEmails`), and then every input value, the tenant id and the tenant's name (`scrubOf`). A person reads the saved
+  files before they are committed. The connector's contract test then replays them in `npm test`, which names each one
+  that does not.
 - It resolves to `{ ok: true, live }`, with the live suite's report.
 - `scrubOf(secrets)` replaces each secret where it stands alone, not inside a longer word or number: the n-th by
   `secret-<n>`, or by a number of the same length when it is all digits, so the JSON still parses.

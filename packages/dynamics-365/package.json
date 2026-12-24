@@ -45,7 +45,7 @@
     "test:live": "vitest run --root ../.. --config vitest.live.config.mts packages/dynamics-365/test/live"
   },
   "dependencies": {
-    "@gimble/server": "^0.0.129",
+    "@gimble/server": "^0.0.130",
     "zod": "^4.6.7"
   }
 }

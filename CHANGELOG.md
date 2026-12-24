@@ -1,5 +1,9 @@
 # Change log
 
+## 0.0.130 - 2026-12-24
+
+- Changed: a recorded live run keeps no tokens, users, email addresses or account addresses, and can sign in through the browser.
+
 ## 0.0.129 - 2026-12-24
 
 - Internal: the Salesforce README names only login hosts that the connector accepts.

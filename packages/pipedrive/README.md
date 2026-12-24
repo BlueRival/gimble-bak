@@ -13,11 +13,12 @@ once it passes the connector checks against a Pipedrive test account.
 `npm run test:live -w @gimble/pipedrive` runs the connector checks against a real Pipedrive account. It is never part of
 `npm test` or CI. It reads these environment variables:
 
-| Variable                 | What it holds                                                                                                                           |
-| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `GIMBLE_PIPEDRIVE_TOKEN` | Required: the personal API token of a user in a Pipedrive sandbox. Without it the run stops before sending any request.                 |
-| `GIMBLE_LIVE_SEED`       | Optional: the number that picks the test data. Each run logs the seed it used, so a failing run can be repeated.                        |
-| `GIMBLE_LIVE_RECORD`     | Optional: `1` saves every call of the run under `test/fixtures/`, with the token and the account id replaced, for `npm test` to replay. |
+| Variable                 | What it holds                                                                                                                                                                                                       |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GIMBLE_PIPEDRIVE_TOKEN` | Required: the personal API token of a user in a Pipedrive sandbox. Without it the run stops before sending any request.                                                                                             |
+| `GIMBLE_LIVE_SEED`       | Optional: the number that picks the test data. Each run logs the seed it used, so a failing run can be repeated.                                                                                                    |
+| `GIMBLE_LIVE_RECORD`     | Optional: `1` saves every call of the run under `test/fixtures/`, with the token and the account id replaced, for `npm test` to replay.                                                                             |
+| `GIMBLE_LIVE_ADDRESS`    | Optional: a public https address that forwards to `http://localhost:8766` on your machine, such as that of a tunnel. With it, the run also checks that the CRM reports the records it creates, updates and deletes. |
 
 The run creates records in the account and deletes them at the end.
 

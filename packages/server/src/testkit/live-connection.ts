@@ -5,10 +5,12 @@ import { connect, inspect, type Result } from '../index.js';
 import type { Clock, Connector, JsonObject } from '../connector.js';
 import type { BrowserSignIn } from './browser-sign-in.js';
 import type { Recorder } from './live-record.js';
-import { type LiveReport, runLiveSuite } from './live-suite.js';
+import { watchLive } from './live-changes.js';
+import { type LiveInput, type LiveReport, runLiveSuite } from './live-suite.js';
 import { heldConnection, signIn } from './open-crm.js';
 import { type RecordingFetch, recordingFetch } from './recording.js';
 import { scrubEmails, scrubHosts, scrubOf } from './scrub.js';
+import type { WebhookReceiver } from './webhook-receiver.js';
 
 export interface LiveRunInput {
   readonly connector: Connector;
@@ -17,6 +19,8 @@ export interface LiveRunInput {
   readonly inputs: Readonly<Record<string, string>>;
   /** Has a person sign in, for a connector that signs in at the CRM's own page. */
   readonly signIn?: BrowserSignIn;
+  /** Where the CRM reports changes to. Absent means that changes are not checked. `runLive` closes it. */
+  readonly receiver?: WebhookReceiver;
   readonly seed: number;
   /**
    * The connector's fixture directory. When given, each call is saved in the folder of the connection's version, where
@@ -65,7 +69,8 @@ function recorder(directory: string, { take }: RecordingFetch, scrub: Recorder['
 
 /** Signs in with `inputs` and opens the connection, with every request it sends recorded. */
 async function open(input: LiveRunInput) {
-  const { connector, options, inputs, fixtures, signIn: browser, fetch = globalThis.fetch, ...suite } = input;
+  const { connector, options, inputs, fixtures, signIn: browser, receiver: _, ...rest } = input;
+  const { fetch = globalThis.fetch, ...suite } = rest;
   const recording = recordingFetch(fetch);
   const runtime = { ...suite, fetch: recording.fetch };
   const signed = await signIn({ ...runtime, connector, options, setup: { inputs }, ...(browser && { browser }) });
@@ -81,17 +86,36 @@ async function open(input: LiveRunInput) {
   return { ok: true as const, crm, suite: { ...suite, ...record } };
 }
 
+/** Runs the live suite, and checks that the CRM reports what it does when there is a receiver. */
+async function runWatched({ connector, options, receiver }: LiveRunInput, suite: LiveInput): Promise<LiveReport> {
+  if (receiver === undefined) return runLiveSuite(suite);
+  const watch = await watchLive({ ...suite, connector, options, receiver });
+  const live = await runLiveSuite(suite);
+  const found = await watch.finish(live.records);
+  const { log = console.log } = suite;
+  for (const { objectType = '', message } of found) log(`Changes: ${objectType} ${message}`);
+  return { ...live, passed: live.passed && found.length === 0, problems: [...live.problems, ...found] };
+}
+
+async function runOnce(input: LiveRunInput): Promise<LiveRunReport> {
+  const opened = await open(input);
+  if (!opened.ok) return opened;
+  const { crm, suite } = opened;
+  try {
+    return { ok: true, live: await runWatched(input, { ...suite, crm }) };
+  } finally {
+    await crm.close();
+  }
+}
+
 /**
  * Signs in with `inputs`, opens the connection and runs the live suite once. With `fixtures`, it saves every call the
  * suite makes as a call fixture, with the inputs, the account and email addresses replaced.
  */
 export async function runLive(input: LiveRunInput): Promise<LiveRunReport> {
-  const opened = await open(input);
-  if (!opened.ok) return opened;
-  const { crm, suite } = opened;
   try {
-    return { ok: true, live: await runLiveSuite({ ...suite, crm }) };
+    return await runOnce(input);
   } finally {
-    await crm.close();
+    await input.receiver?.close();
   }
 }

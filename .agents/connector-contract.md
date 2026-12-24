@@ -646,7 +646,7 @@ construction; ids that identify the tenant are still scrubbed. The library write
   from another file, so that fixture does not replay. The caller runs `runConnectorContract` on the saved fixtures
   before keeping them, which names each one that does not.
 
-Running against a sandbox: `runLive({ connector, options, inputs, signIn?, seed, fixtures?, fetch?, clock?, log? })` is what a
+Running against a sandbox: `runLive({ connector, options, inputs, signIn?, receiver?, seed, fixtures?, fetch?, clock?, log? })` is what a
 connector's `test/live/` file calls.
 
 - It runs the connector's setup with `inputs` as the answers to its form. It resolves to `{ ok: false, message }` when
@@ -661,6 +661,13 @@ connector's `test/live/` file calls.
   (`scrubEmails`), and then every input value, the tenant id and the tenant's name (`scrubOf`). A person reads the saved
   files before they are committed. The connector's contract test then replays them in `npm test`, which names each one
   that does not.
+- With `receiver: await webhookReceiver({ address, port, log? })` it also checks the changes of section 11. The receiver
+  listens on `http://localhost:<port>`, which the operator's public `address` forwards to. Before the suite, `runLive`
+  starts a watch on every object the connection reports changes of. When the watch has steps for a person, the receiver
+  logs them, with the secret of the watch, and waits until that person opens `/done` on it. Each request goes through
+  `receiveChanges` as it arrives. After the suite, every record it created, updated or deleted must have been reported
+  within five minutes, as far as the connection lists that kind of change. A change that did not come and a request that
+  could not be read are problems of the step `changes`. Then it stops the watch and closes the receiver.
 - It resolves to `{ ok: true, live }`, with the live suite's report.
 - `scrubOf(secrets)` replaces each secret where it stands alone, not inside a longer word or number: the n-th by
   `secret-<n>`, or by a number of the same length when it is all digits, so the JSON still parses.

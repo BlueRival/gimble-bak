@@ -26,6 +26,8 @@ export type { Exchange, RecordingFetch } from './testkit/recording.js';
 export type { Recorder } from './testkit/live-record.js';
 export { browserSignIn } from './testkit/browser-sign-in.js';
 export type { BrowserSignIn, BrowserSignInInput } from './testkit/browser-sign-in.js';
+export { webhookReceiver } from './testkit/webhook-receiver.js';
+export type { WebhookReceiver, WebhookReceiverInput } from './testkit/webhook-receiver.js';
 export { runLive } from './testkit/live-connection.js';
 export type { LiveRunInput, LiveRunReport } from './testkit/live-connection.js';
 export { scrubOf } from './testkit/scrub.js';
